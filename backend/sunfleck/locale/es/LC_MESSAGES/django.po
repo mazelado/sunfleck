@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Sunfleck\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-26 05:24+0000\n"
-"PO-Revision-Date: 2026-11-26 05:30+0000\n"
+"POT-Creation-Date: 2026-11-28 19:37+0000\n"
+"PO-Revision-Date: 2026-11-28 19:45+0000\n"
 "Last-Translator: Sunfleck contributors\n"
 "Language-Team: Spanish\n"
 "Language: es\n"
@@ -121,7 +121,8 @@ msgstr "usuarios"
 #: sunfleck/garden/models.py:26 sunfleck/notifications/models.py:19
 #: sunfleck/places/models.py:31 sunfleck/places/models.py:95
 #: sunfleck/places/models.py:157 sunfleck/plants/models.py:73
-#: sunfleck/plants/models.py:229 sunfleck/taxonomy/models.py:38
+#: sunfleck/plants/models.py:229 sunfleck/sensors/models.py:25
+#: sunfleck/taxonomy/models.py:48
 msgid "name"
 msgstr "nombre"
 
@@ -218,7 +219,7 @@ msgstr "mensaje"
 msgid "messages"
 msgstr "mensajes"
 
-#: sunfleck/care/models.py:24 sunfleck/taxonomy/models.py:37
+#: sunfleck/care/models.py:24 sunfleck/taxonomy/models.py:47
 msgid "key"
 msgstr "clave"
 
@@ -635,6 +636,7 @@ msgid "In the ground"
 msgstr "En el suelo"
 
 #: sunfleck/places/models.py:96 sunfleck/places/models.py:156
+#: sunfleck/sensors/models.py:21 sunfleck/sensors/models.py:71
 msgid "kind"
 msgstr "tipo"
 
@@ -843,8 +845,8 @@ msgstr "Agua"
 msgid "Garden soil"
 msgstr "Tierra de jardín"
 
-#: sunfleck/plants/models.py:89 sunfleck/taxonomy/models.py:42
-#: sunfleck/taxonomy/models.py:80
+#: sunfleck/plants/models.py:89 sunfleck/taxonomy/models.py:52
+#: sunfleck/taxonomy/models.py:94
 msgid "care profile"
 msgstr "perfil de cuidados"
 
@@ -946,7 +948,7 @@ msgstr "%(name)s (%(method)s)"
 msgid "%(name)s (%(method)s %(number)d)"
 msgstr "%(name)s (%(method)s %(number)d)"
 
-#: sunfleck/plugins/models.py:19
+#: sunfleck/plugins/models.py:19 sunfleck/sensors/models.py:22
 msgid "plugin"
 msgstr "complemento"
 
@@ -978,62 +980,130 @@ msgstr "ajuste de complemento"
 msgid "plugin settings"
 msgstr "ajustes de complementos"
 
-#: sunfleck/taxonomy/models.py:39
+#: sunfleck/sensors/models.py:23
+msgid "sensor"
+msgstr "sensor"
+
+#: sunfleck/sensors/models.py:27
+msgid "latest reading"
+msgstr "última lectura"
+
+#: sunfleck/sensors/models.py:28 sunfleck/sensors/models.py:73
+msgid "measured at"
+msgstr "medida el"
+
+#: sunfleck/sensors/models.py:32
+msgid "plant sensor"
+msgstr "sensor de planta"
+
+#: sunfleck/sensors/models.py:33
+msgid "plant sensors"
+msgstr "sensores de planta"
+
+#: sunfleck/sensors/models.py:47
+msgid "date"
+msgstr "fecha"
+
+#: sunfleck/sensors/models.py:48
+msgid "lowest"
+msgstr "mínima"
+
+#: sunfleck/sensors/models.py:49
+msgid "highest"
+msgstr "máxima"
+
+#: sunfleck/sensors/models.py:50
+msgid "average"
+msgstr "media"
+
+#: sunfleck/sensors/models.py:51
+msgid "last"
+msgstr "última"
+
+#: sunfleck/sensors/models.py:52
+msgid "readings"
+msgstr "lecturas"
+
+#: sunfleck/sensors/models.py:55
+msgid "sensor day"
+msgstr "día de sensor"
+
+#: sunfleck/sensors/models.py:56
+msgid "sensor days"
+msgstr "días de sensor"
+
+#: sunfleck/sensors/models.py:72
+msgid "reading"
+msgstr "lectura"
+
+#: sunfleck/sensors/models.py:76
+msgid "reading kept with care"
+msgstr "lectura guardada con el cuidado"
+
+#: sunfleck/sensors/models.py:77
+msgid "readings kept with care"
+msgstr "lecturas guardadas con el cuidado"
+
+#: sunfleck/taxonomy/models.py:49
 msgid "profile"
 msgstr "perfil"
 
-#: sunfleck/taxonomy/models.py:43
+#: sunfleck/taxonomy/models.py:53
 msgid "care profiles"
 msgstr "perfiles de cuidados"
 
-#: sunfleck/taxonomy/models.py:51
+#: sunfleck/taxonomy/models.py:61
 msgid "Genus"
 msgstr "Género"
 
-#: sunfleck/taxonomy/models.py:52
+#: sunfleck/taxonomy/models.py:62
 msgid "Species"
 msgstr "Especie"
 
-#: sunfleck/taxonomy/models.py:58
+#: sunfleck/taxonomy/models.py:68
 msgid "scientific name"
 msgstr "nombre científico"
 
-#: sunfleck/taxonomy/models.py:59
+#: sunfleck/taxonomy/models.py:69
 msgid "rank"
 msgstr "rango"
 
-#: sunfleck/taxonomy/models.py:60
+#: sunfleck/taxonomy/models.py:70
 msgid "genus"
 msgstr "género"
 
-#: sunfleck/taxonomy/models.py:61
+#: sunfleck/taxonomy/models.py:71
 msgid "family"
 msgstr "familia"
 
-#: sunfleck/taxonomy/models.py:62
+#: sunfleck/taxonomy/models.py:72
 msgid "common names"
 msgstr "nombres comunes"
 
-#: sunfleck/taxonomy/models.py:63
+#: sunfleck/taxonomy/models.py:73
 msgid "older names"
 msgstr "nombres anteriores"
 
-#: sunfleck/taxonomy/models.py:64
+#: sunfleck/taxonomy/models.py:74
 msgid "note"
 msgstr "nota"
 
-#: sunfleck/taxonomy/models.py:68
+#: sunfleck/taxonomy/models.py:78
 msgid "toxicity"
 msgstr "toxicidad"
 
-#: sunfleck/taxonomy/models.py:73
+#: sunfleck/taxonomy/models.py:82
+msgid "harmful to people"
+msgstr "dañina para las personas"
+
+#: sunfleck/taxonomy/models.py:87
 msgid "crop timing"
 msgstr "calendario de cultivo"
 
-#: sunfleck/taxonomy/models.py:86
+#: sunfleck/taxonomy/models.py:101
 msgid "genus or species"
 msgstr "género o especie"
 
-#: sunfleck/taxonomy/models.py:87
+#: sunfleck/taxonomy/models.py:102
 msgid "genera and species"
 msgstr "géneros y especies"

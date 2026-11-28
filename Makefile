@@ -101,7 +101,7 @@ compile-messages: ## Compile the server's translations, to see them when running
 	$(BACKEND) $(DEV_ENV) uv run python manage.py compilemessages --ignore=.venv
 
 messages: ## Update the server's translation files (add a language with LOCALE=de); see docs/translating.md
-	$(BACKEND) uv run python manage.py makemessages $(if $(LOCALE),--locale $(LOCALE),--all) \
+	$(BACKEND) $(DEV_ENV) uv run python manage.py makemessages $(if $(LOCALE),--locale $(LOCALE),--all) \
 		--ignore=.venv --ignore="*/tests/*" --no-obsolete
 
 docker: ## Build the production Docker image as sunfleck:dev
