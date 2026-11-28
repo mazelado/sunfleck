@@ -143,7 +143,7 @@ The roadmap says Sunfleck records the ratio and explains it. It doesn't recommen
 | 2 | `feat(care)`: fertilizers, with the API, export and the Fertilizers page (decisions 1, 2, 6) | ~400 lines |
 | 3 | `feat(care)`: which fertilizer and how strong, when fertilizing is logged, with quick log (decisions 2, 7) | ~250 lines |
 | 4 | `feat(prediction)`: slow-release fertilizers push back the next feeding (decision 3) | ~250 lines |
-| 5 | `docs(care)`: a review of fertilizer strength for all 31 profiles, for the maintainer to decide on | docs only |
+| 5 | `docs(care)`: a [review of fertilizer strength](care-review-2026-11-fertilizer-strength.md) for all 31 profiles, for the maintainer to decide on | docs only |
 | 6 | `feat(care)`: strength in the dataset and in **Why?**, with the wording for growth (decisions 4, 5) | ~200 lines, plus the dataset |
 
 PRs 2 to 4 don't depend on the review, so they can go ahead while it's being read.
