@@ -1255,7 +1255,8 @@
       "all": "Todos",
       "indoor": "Interior",
       "outdoor": "Exterior"
-    }
+    },
+    "fertilizeStrength": "{{when}}, a {{strength}}"
   },
   "schedules": {
     "none": "Aún no tiene pauta de cuidados.",
@@ -1354,7 +1355,7 @@
       "notLogged": "Aún sin registrar, así que se cuenta desde el {{date}}",
       "fertilizeInterval_one": "Cada día mientras crece",
       "fertilizeInterval_other": "Cada {{count}} días mientras crece",
-      "fertilizePause": "Sin abono en {{months}}. Vuelve a empezar el {{date}}",
+      "fertilizePause": "Sin abono en {{months}}, cuando menos crece. Vuelve a empezar el {{date}}",
       "neverFertilize": "Su perfil de cuidados no necesita abono",
       "dormantNoFertilizer": "En reposo: sin abono hasta que vuelva a crecer",
       "propagatingNoFertilizer": "En propagación: sin abono hasta que arraigue (luego márcala como Activa)",
@@ -1375,7 +1376,9 @@
       "yourRoutine": "Ajustada a cada cuánto riegas",
       "yourRoutineSince": "Ajustada a cada cuánto riegas (desde el {{date}})",
       "slowRelease_one": "Abono de liberación lenta aplicado el {{date}}: alimenta durante {{count}} semana aproximadamente, hasta el {{until}}",
-      "slowRelease_other": "Abono de liberación lenta aplicado el {{date}}: alimenta durante unas {{count}} semanas, hasta el {{until}}"
+      "slowRelease_other": "Abono de liberación lenta aplicado el {{date}}: alimenta durante unas {{count}} semanas, hasta el {{until}}",
+      "fertilizeStrength": "{{strength}}, comparada con la dosis de la etiqueta, según las fuentes de su perfil de cuidados",
+      "fertilizeStrengthGeneral": "Muchos servicios de extensión agraria recomiendan abonos líquidos a la mitad de la dosis de la etiqueta para plantas en maceta. Sigue la etiqueta si indica otra cosa"
     },
     "amount": {
       "pot": "Unos {{amount}} cada vez, o hasta que salga un poco por abajo",

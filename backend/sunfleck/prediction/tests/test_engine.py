@@ -452,7 +452,7 @@ def test_fertilizing_follows_the_profiles_interval() -> None:
 
     assert prediction.interval_days == 30
     assert prediction.next_due == date(2026, 3, 31)  # overdue
-    assert codes(prediction) == ["fertilize_interval"]
+    assert codes(prediction) == ["fertilize_interval", "fertilize_strength"]
 
 
 def test_fertilizing_waits_out_the_pause_months() -> None:
@@ -486,6 +486,28 @@ def test_overdue_fertilizing_waits_if_the_pause_has_begun() -> None:
     assert prediction.next_due == date(2027, 3, 1)
 
 
+def test_fertilizing_says_how_strong_where_the_profile_does() -> None:
+    history = History(last_done=date(2026, 3, 1), started_on=date(2026, 1, 1))
+    half = replace(AROID, fertilize_strength="half")
+
+    known = predict_fertilizing(half, Conditions(latitude=LONDON), history, SPRING_DAY)
+    unknown = predict_fertilizing(AROID, Conditions(latitude=LONDON), history, SPRING_DAY)
+
+    assert factor(known, "fertilize_strength").details == {"strength": "half"}
+    # The profile's sources don't say: the app gives general advice instead.
+    assert factor(unknown, "fertilize_strength").details == {"strength": None}
+    assert known.next_due == unknown.next_due
+
+
+def test_the_dataset_gives_strength_only_where_its_sources_do() -> None:
+    dataset = load_dataset(settings.CARE_DATA_DIR)
+    profiles = {key: Profile.from_dataset(profile) for key, profile in dataset.archetypes.items()}
+
+    assert profiles["succulent"].fertilize_strength == "half"
+    assert profiles["spring_bulb"].fertilize_strength == "full"
+    assert profiles["tropical_aroid"].fertilize_strength is None
+
+
 def test_a_slow_release_fertilizer_waits_until_it_runs_out() -> None:
     history = History(last_done=date(2026, 4, 1), started_on=date(2026, 1, 1), slow_release_days=84)
 
@@ -507,7 +529,7 @@ def test_a_short_slow_release_changes_nothing() -> None:
     prediction = predict_fertilizing(AROID, Conditions(latitude=LONDON), history, SPRING_DAY)
 
     assert prediction.next_due == date(2026, 5, 1)
-    assert codes(prediction) == ["fertilize_interval"]
+    assert codes(prediction) == ["fertilize_interval", "fertilize_strength"]
 
 
 def test_the_pause_months_still_apply_after_slow_release_runs_out() -> None:
@@ -517,7 +539,12 @@ def test_the_pause_months_still_apply_after_slow_release_runs_out() -> None:
 
     # It runs out on 24 November, in the pause: fertilizing waits for March.
     assert prediction.next_due == date(2027, 3, 1)
-    assert codes(prediction) == ["fertilize_interval", "slow_release", "fertilize_pause"]
+    assert codes(prediction) == [
+        "fertilize_interval",
+        "fertilize_strength",
+        "slow_release",
+        "fertilize_pause",
+    ]
 
 
 def test_some_plants_are_never_fertilized() -> None:

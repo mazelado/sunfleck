@@ -23,7 +23,7 @@ import {
   useLogCare,
   useUpdateCareEvent,
 } from "../../api/care";
-import { useFertilizers, useLastFertilizing } from "../../api/fertilizers";
+import { useFertilizers } from "../../api/fertilizers";
 import { useSchedules } from "../../api/schedules";
 import { ErrorAlert } from "../../components/ErrorAlert";
 import { toLocalInput } from "../../lib/relativeTime";
@@ -31,6 +31,7 @@ import { useUnits } from "../../lib/useUnits";
 import { enteredWater, waterFromMl, waterToMl, waterVolume } from "../../lib/units";
 import { useApplyFieldErrors } from "../auth/serverErrors";
 import { FertilizingFields, type FertilizingValue } from "../fertilizers/FertilizingFields";
+import { useStartingFertilizing } from "../fertilizers/useStartingFertilizing";
 import { CareTypeDialog } from "./CareTypeDialog";
 import { suggestedLitres } from "./scheduleText";
 import { useCareTypeName } from "./useCareTypeName";
@@ -92,21 +93,17 @@ export function CareEventDialog({ plantId, event, careTypeId, onClose }: CareEve
   const hasFertilizers = (useFertilizers().data ?? []).length > 0;
   const isFertilizing =
     selectedType?.key === "fertilize" && selectedType.is_builtin && hasFertilizers;
-  const last = useLastFertilizing(plantId, !event && isFertilizing).data;
+  const starting = useStartingFertilizing(plantId, !event && isFertilizing);
   const startedFromLast = useRef(false);
   useEffect(() => {
     // New care starts from what was used last time, once, unless it's been chosen already.
-    if (!last || startedFromLast.current) return;
+    if (!starting || startedFromLast.current) return;
     startedFromLast.current = true;
     if (!form.isDirty("fertilizing")) {
-      const fertilizing = {
-        fertilizerId: last.fertilizer ? String(last.fertilizer.id) : null,
-        strength: last.strength,
-      };
-      form.setInitialValues({ ...form.getInitialValues(), fertilizing });
-      form.setFieldValue("fertilizing", fertilizing);
+      form.setInitialValues({ ...form.getInitialValues(), fertilizing: starting });
+      form.setFieldValue("fertilizing", starting);
     }
-  }, [last, form]);
+  }, [starting, form]);
   const isWatering = selectedType?.counts_as_watering ?? false;
   // What the schedule for this care suggests giving; for another kind of watering (e.g. bottom
   // watering, with no schedule of its own), what the plant's watering schedule suggests.

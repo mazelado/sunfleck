@@ -176,10 +176,21 @@ def test_list_and_read_care_profiles(client_as: ClientAs) -> None:
         "let_dry": "top_half",
     }
     assert aroid["light"]["outdoor_exposure"] == []
-    assert aroid["fertilizing"] == {"interval_days": 30, "pause_months_north": [11, 12, 1, 2]}
+    assert aroid["fertilizing"] == {
+        "interval_days": 30,
+        "pause_months_north": [11, 12, 1, 2],
+        "strength": None,
+    }
     assert "Monstera" in aroid["genera"]
     assert aroid["status"] == "reviewed"
     assert missing.status_code == 404
+
+
+@pytest.mark.django_db
+def test_a_profile_says_how_strong_to_feed_where_its_sources_do(client_as: ClientAs) -> None:
+    profile = client_as(Role.VIEWER).get("/api/v1/care-profiles/succulent").json()
+
+    assert profile["fertilizing"]["strength"] == "half"
 
 
 @pytest.mark.django_db

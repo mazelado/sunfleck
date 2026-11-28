@@ -92,7 +92,11 @@
           "required": ["interval_days", "pause_months_north"],
           "properties": {
             "interval_days": { "type": "integer", "minimum": 7, "maximum": 365 },
-            "pause_months_north": { "$ref": "#/$defs/months" }
+            "pause_months_north": { "$ref": "#/$defs/months" },
+            "strength": {
+              "description": "How strong to mix a liquid or soluble feed, compared with the label's dose. Only where sources say so.",
+              "enum": ["full", "half", "quarter"]
+            }
           }
         }
       ]

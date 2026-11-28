@@ -75,6 +75,11 @@ class TemperatureOut(Schema):
 class FertilizingOut(Schema):
     interval_days: int
     pause_months_north: list[int]
+    strength: Literal["full", "half", "quarter"] | None = Field(
+        default=None,
+        description="How strong to mix a liquid feed, compared with its label, where the "
+        "profile's sources say so.",
+    )
 
 
 class CareProfileSummaryOut(Schema):

@@ -1880,6 +1880,23 @@
             },
             "title": "Pause Months North",
             "type": "array"
+          },
+          "strength": {
+            "anyOf": [
+              {
+                "enum": [
+                  "full",
+                  "half",
+                  "quarter"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How strong to mix a liquid feed, compared with its label, where the profile's sources say so.",
+            "title": "Strength"
           }
         },
         "required": [

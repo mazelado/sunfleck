@@ -940,7 +940,8 @@
       "all": "All",
       "indoor": "Indoor",
       "outdoor": "Outdoor"
-    }
+    },
+    "fertilizeStrength": "{{when}}, at {{strength}}"
   },
   "schedules": {
     "none": "No care schedule yet.",
@@ -1039,7 +1040,7 @@
       "notLogged": "Not logged yet, so counting from {{date}}",
       "fertilizeInterval_one": "Every day while growing",
       "fertilizeInterval_other": "Every {{count}} days while growing",
-      "fertilizePause": "No fertilizing in {{months}}. It starts again on {{date}}",
+      "fertilizePause": "No fertilizing in {{months}}, when it grows least. It starts again on {{date}}",
       "neverFertilize": "Its care profile doesn't need fertilizing",
       "dormantNoFertilizer": "Dormant: no fertilizing until it grows again",
       "propagatingNoFertilizer": "Propagating: no fertilizing until it has taken (then mark it Active)",
@@ -1060,7 +1061,9 @@
       "yourRoutine": "Matched to how often you water",
       "yourRoutineSince": "Matched to how often you water (since {{date}})",
       "slowRelease_one": "Slow-release fertilizer given on {{date}}: it feeds for about {{count}} week, until {{until}}",
-      "slowRelease_other": "Slow-release fertilizer given on {{date}}: it feeds for about {{count}} weeks, until {{until}}"
+      "slowRelease_other": "Slow-release fertilizer given on {{date}}: it feeds for about {{count}} weeks, until {{until}}",
+      "fertilizeStrength": "{{strength}}, compared with the label's dose, as the sources for its care profile say",
+      "fertilizeStrengthGeneral": "Many extension services suggest liquid feeds at half the label's strength for plants in pots. Follow the label if it says otherwise"
     },
     "amount": {
       "pot": "About {{amount}} each time, or until a little drains from the bottom",

@@ -43,6 +43,8 @@ fertilizing:
   - 12
   - 1
   - 2
+  # Checked in docs/care-review-2026-11-fertilizer-strength.md.
+  strength: half
 status: reviewed
 sources:
 - 'Growing herbs in home gardens. University of Minnesota Extension. https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/growing-herbs, accessed 2026-11-20'

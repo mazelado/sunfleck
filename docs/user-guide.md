@@ -224,6 +224,15 @@ lists the latest harvests. Exports include them.
   start from what you used last time for that plant, and fertilizing in one tap (on the
   plant's page or on Today) uses the same. The timeline shows what was used. Without any
   fertilizers added, nothing is asked.
+- **How strong**: **Why?** for fertilizing says how strong to mix a liquid feed, where the
+  sources for the plant's care profile say so (e.g. half strength for succulents and
+  bromeliads, the label's dose for spring bulbs), and logging fertilizing starts from it.
+  Where they don't, it gives general advice instead: many extension services suggest half the
+  label's strength for plants in pots (for example the University of Minnesota's
+  [spring houseplant care](https://extension.umn.edu/yard-and-garden-news/spring-houseplant-care)
+  and Illinois Extension's
+  [tropical houseplants](https://extension.illinois.edu/blogs/flowers-fruits-and-frass/2014-01-02-tips-caring-tropical-houseplants)).
+  The sources are in the [review](care-review-2026-11-fertilizer-strength.md).
 - **Slow-release fertilizers**: when the last feeding was with a slow-release fertilizer,
   the next one waits until it runs out (the weeks it lasts, from its label), and **Why?**
   says so. The usual interval and the winter pause still apply after that. If you change

@@ -32,7 +32,7 @@ under the same license. Why we write our own data rather than copy it is explain
 | `light.outdoor_exposure` | For outdoor use: `full_sun`, `part_shade`, `shade` |
 | `humidity` | `low`, `medium`, `medium_high`, `high` |
 | `temperature_c` | `min` it survives, the `ideal_min`–`ideal_max` range, and the `max` it tolerates, in °C |
-| `fertilizing` | `interval_days` while growing, and `pause_months_north` when not to feed. `null` means never fertilize |
+| `fertilizing` | `interval_days` while growing, `pause_months_north` when not to feed, and optionally `strength`: how strong to mix a liquid or soluble feed compared with its label (`full`, `half` or `quarter`), only where sources say so. `null` means never fertilize |
 | `dormancy_months_north` | Months of rest, if any |
 | `status` | `draft` (written from general knowledge) or `reviewed` (checked against the cited sources). In a reviewed profile, `watering.interval_days` are still starting estimates unless a comment says otherwise: sources say how dry the soil should be before watering, not how many days apart. A comment above a field also marks values the sources describe only in words, or don't give at all |
 | `sources` | Where the values come from. At least one |

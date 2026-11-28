@@ -37,6 +37,8 @@ fertilizing:
   - 11
   - 12
   - 1
+  # Checked in docs/care-review-2026-11-fertilizer-strength.md.
+  strength: half
 status: reviewed
 sources:
 - 'Schlumbergera. NC State Extension Plant Toolbox. https://plants.ces.ncsu.edu/plants/schlumbergera/, accessed 2026-11-20'

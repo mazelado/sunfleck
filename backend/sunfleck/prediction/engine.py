@@ -110,6 +110,9 @@ class Profile:
     temperature_ideal_max: float
     fertilize_days: int | None
     fertilize_pause_north: frozenset[int] = frozenset()
+    # How strong to mix a liquid feed compared with its label (full, half or quarter), where
+    # the sources say so.
+    fertilize_strength: str | None = None
     # How much of the soil may dry between waterings (the dataset's `let_dry`), and whether
     # the plant grows in soil at all: air plants are soaked or misted, so no amount applies.
     let_dry: str | None = None
@@ -133,6 +136,7 @@ class Profile:
             fertilize_pause_north=frozenset(
                 fertilizing["pause_months_north"] if fertilizing else ()
             ),
+            fertilize_strength=fertilizing.get("strength") if fertilizing else None,
             let_dry=profile["watering"].get("let_dry"),
             in_soil=profile.get("key") != "air_plant",
             humidity=profile.get("humidity"),
@@ -512,7 +516,12 @@ def predict_fertilizing(
     def fed_in(day: date) -> bool:
         return day.month not in paused
 
-    factors = [Factor("fertilize_interval", details={"days": interval})]
+    factors = [
+        Factor("fertilize_interval", details={"days": interval}),
+        # How strong, from the profile; None when its sources don't say, and the app gives
+        # general advice instead.
+        Factor("fertilize_strength", details={"strength": profile.fertilize_strength}),
+    ]
     due, counted_from_start = _due(history, interval)
     if counted_from_start:
         factors.append(Factor("not_logged", details={"since": history.started_on.isoformat()}))

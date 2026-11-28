@@ -38,6 +38,8 @@ fertilizing:
   - 12
   - 1
   - 2
+  # Checked in docs/care-review-2026-11-fertilizer-strength.md.
+  strength: half
 notes:
   en: 'Keep water in the central cup, and empty and refill it every month or two. Never put fertilizer in the cup.'
 status: reviewed

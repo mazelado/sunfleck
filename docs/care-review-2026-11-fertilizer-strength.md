@@ -2,9 +2,9 @@
 
 Part of 1.5 Orchid ([plan](fertilizer-plan-2026-11.md), decision 4). The roadmap's advice is
 "half strength, monthly while growing". The dataset already has how often and when to stop, but
-not how strong. This review checks what the sources say about strength for all 31 profiles. It's
-**for the maintainer to decide on**; nothing in `data/care/` changes until the decisions are
-made, in a follow-up PR that records them.
+not how strong. This review checks what the sources say about strength for all 31 profiles. It was
+**for the maintainer to decide on**: the decisions are [at the end](#decided-2026-11-28), and
+were applied in dataset 2026.11.10.
 
 - **Field proposed:** an optional `fertilizing.strength`, one of `full`, `half` or `quarter`,
   for liquid and soluble feeds. When it's missing, **Why?** says nothing about strength for
@@ -191,3 +191,14 @@ strength are listed here. The others were read again and said nothing about it, 
 Minnesota *Ask Extension* page on fertilizers (refused), and the University of Wisconsin's Boston
 fern page (its host couldn't be reached from this session). None of the proposals depend on
 them, except that UF1 was read for part 1.
+
+### Decided (2026-11-28)
+
+1. **Decisions 1 to 4: A, as recommended.** "Follow the label" counts as `full`; words without a
+   number only agree with a number; profiles with one source stay unset; and **Why?** shows
+   the general note where a profile has no strength.
+2. **Decision 5, as recommended:** `begonia_gesneriad` and `leafy_herb` at `half`;
+   `epiphytic_orchid`, `humid_tropical_foliage` and `bedding_annual` left unset.
+3. **Applied** in dataset 2026.11.10: `succulent`, `bromeliad`, `forest_cactus`,
+   `semi_succulent_epiphyte`, `begonia_gesneriad` and `leafy_herb` at `half`, and
+   `easy_foliage`, `spring_bulb` and `temperate_shrub` at `full`, each with its sources.

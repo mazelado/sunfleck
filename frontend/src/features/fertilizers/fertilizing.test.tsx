@@ -133,6 +133,49 @@ describe("logging fertilizing", () => {
     expect(logged()).toMatchObject({ fertilizer_id: granules.id, strength: null });
   });
 
+  it("starts from the care profile's strength when none was used before", async () => {
+    setUp([feed]);
+    server.use(
+      http.get("*/api/v1/plants/7/last-fertilizing", () =>
+        HttpResponse.json({ fertilizer: null, strength: null }),
+      ),
+      http.get("*/api/v1/plants/7/schedules", () =>
+        HttpResponse.json([
+          {
+            id: 2,
+            plant_id: 7,
+            care_type: fertilize,
+            mode: "predicted",
+            fixed_interval_days: null,
+            origin: "suggested",
+            enabled: true,
+            started_on: "2026-04-01",
+            snoozed_until: null,
+            due_on: "2026-05-01",
+            routine_suggestion: null,
+            routine_since: null,
+            interval_days: 30,
+            next_due: "2026-05-01",
+            factors: [
+              { code: "fertilize_interval", multiplier: 1, details: { days: 30 } },
+              { code: "fertilize_strength", multiplier: 1, details: { strength: "half" } },
+            ],
+          },
+        ]),
+      ),
+    );
+    const { user } = renderApp("/plants/7");
+
+    const dialog = await openFertilizing(user);
+
+    await waitFor(() => {
+      expect(within(dialog).getByRole("combobox", { name: /Strength/ })).toHaveValue(
+        "Half strength",
+      );
+    });
+    expect(within(dialog).getByRole("combobox", { name: /Fertilizer used/ })).toHaveValue("");
+  });
+
   it("asks nothing in a household without fertilizers", async () => {
     const logged = setUp([]);
     const { user } = renderApp("/plants/7");

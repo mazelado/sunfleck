@@ -22,6 +22,11 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 - **Slow-release fertilizers push back the next feeding** until they run out, from the
   weeks they last. **Why?** shows it, e.g. "Slow-release fertilizer given on Apr 15: it
   feeds for about 12 weeks, until Jul 8". The winter pause still applies afterwards.
+- **How strong to fertilize**, in **Why?** and the care guide: half strength, or the label's
+  dose, for the 9 care profiles whose sources say so (care dataset 2026.11.10, from a
+  [review](docs/care-review-2026-11-fertilizer-strength.md)), and general advice from
+  extension services for the others. Logging fertilizing starts from the profile's strength
+  when none was used before. **Why?** also says the winter pause is when a plant grows least.
 
 ### Security
 

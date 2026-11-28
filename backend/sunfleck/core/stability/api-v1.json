@@ -339,6 +339,7 @@
       "fertilizing": "null|object",
       "fertilizing.interval_days": "integer",
       "fertilizing.pause_months_north": "array",
+      "fertilizing.strength": "null|string",
       "genera": "array",
       "humidity": "string",
       "key": "string",

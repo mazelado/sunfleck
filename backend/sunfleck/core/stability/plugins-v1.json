@@ -255,6 +255,7 @@
       "dli_ideal",
       "fertilize_days",
       "fertilize_pause_north",
+      "fertilize_strength",
       "humidity",
       "in_soil",
       "let_dry",

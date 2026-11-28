@@ -211,7 +211,15 @@ describe("wording", () => {
         multiplier: 1,
         details: { months: [1, 2, 11, 12], resumes_on: "2027-03-01" },
       }).text,
-    ).toBe("No fertilizing in Nov–Feb. It starts again on Mar 1, 2027");
+    ).toBe("No fertilizing in Nov–Feb, when it grows least. It starts again on Mar 1, 2027");
+    expect(
+      explain({ code: "fertilize_strength", multiplier: 1, details: { strength: "half" } }).text,
+    ).toBe(
+      "Half strength, compared with the label's dose, as the sources for its care profile say",
+    );
+    expect(
+      explain({ code: "fertilize_strength", multiplier: 1, details: { strength: null } }).text,
+    ).toMatch(/^Many extension services suggest liquid feeds at half the label's strength/);
     expect(
       explain({
         code: "slow_release",

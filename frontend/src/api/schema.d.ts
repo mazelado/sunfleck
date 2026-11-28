@@ -2622,6 +2622,11 @@ export interface components {
             interval_days: number;
             /** Pause Months North */
             pause_months_north: number[];
+            /**
+             * Strength
+             * @description How strong to mix a liquid feed, compared with its label, where the profile's sources say so.
+             */
+            strength?: ("full" | "half" | "quarter") | null;
         };
         /** FrostDatesIn */
         FrostDatesIn: {
