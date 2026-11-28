@@ -345,11 +345,11 @@ A plant's sensors, read through Home Assistant, on its page. How it's built is i
 
 ### Orchid: fertilizer (planned)
 
-How it's built is in [the plan](fertilizer-plan-2026-11.md), for the maintainer to decide on.
+How it's built is in [the plan](fertilizer-plan-2026-11.md), as decided.
 
 - **Your fertilizers:** each product with its N-P-K and how you dilute it, and which one was
   used when fertilizing is logged.
-- **Why?** for fertilizing, as for watering: the season, the plant's growth and its profile.
+- **Why?** for fertilizing, as for watering: the season, whether it's growing, and its profile.
 - **Strength, not ratios:** the advice is about how strong and how often ("half strength,
   monthly while growing"), which matters more for potted plants than the N-P-K ratio. Sunfleck
   records the ratio and explains it, but doesn't recommend one per plant.

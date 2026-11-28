@@ -1,9 +1,9 @@
 # Fertilizer (1.5 Orchid): the plan
 
-This plan is for the maintainer to decide on before any code is written, as the
+This plan was for the maintainer to decide on before any code was written, as the
 [sensors plan](sensors-plan-2026-11.md) was for 1.4. Orchid adds a model, a field in the
 export format, a field in the care dataset and a factor in the predictions, and each of these
-is hard to undo once it ships.
+is hard to undo once it ships. The decisions are [at the end](#decided-2026-11-28).
 
 What the [roadmap](roadmap.md#orchid-fertilizer-planned) promises for 1.5:
 
@@ -157,3 +157,11 @@ PRs 2 to 4 don't depend on the review, so they can go ahead while it's being rea
 5. Growth: **A** (the existing season, dormancy and propagation factors), or B?
 6. N-P-K: **A** (a general explanation), or B?
 7. Choosing the product: **A** (in the log dialog, last used pre-filled), or B?
+
+### Decided (2026-11-28)
+
+1. **Decisions 1 to 7: as recommended** (option A each time). A `Fertilizer` model per
+   household; the label's dose on the product and a strength of full, half or quarter on each
+   feeding; a slow-release product pushes back the next feeding; strength in the dataset as an
+   optional field, after a review; growth from the season, dormancy and propagation; a general
+   explanation of N-P-K; the product chosen in the log dialog, with the last one pre-filled.
