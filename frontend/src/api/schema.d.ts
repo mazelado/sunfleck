@@ -2518,7 +2518,7 @@ export interface components {
             name: string;
             /**
              * Nitrogen
-             * @description N, % by weight.
+             * @description N, as on the label (%).
              */
             nitrogen?: number | null;
             /**
@@ -2528,12 +2528,12 @@ export interface components {
             notes: string;
             /**
              * Phosphorus
-             * @description P, % by weight.
+             * @description P, as on the label (%).
              */
             phosphorus?: number | null;
             /**
              * Potassium
-             * @description K, % by weight.
+             * @description K, as on the label (%).
              */
             potassium?: number | null;
         };

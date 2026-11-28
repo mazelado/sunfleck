@@ -72,9 +72,15 @@ class FertilizerIn(Schema):
         description="`liquid` (liquid or soluble, mixed into water), `slow_release` (granules "
         "or sticks that feed for weeks), or `other` (e.g. compost).",
     )
-    nitrogen: float | None = Field(default=None, ge=0, le=100, description="N, % by weight.")
-    phosphorus: float | None = Field(default=None, ge=0, le=100, description="P, % by weight.")
-    potassium: float | None = Field(default=None, ge=0, le=100, description="K, % by weight.")
+    nitrogen: float | None = Field(
+        default=None, ge=0, le=100, description="N, as on the label (%)."
+    )
+    phosphorus: float | None = Field(
+        default=None, ge=0, le=100, description="P, as on the label (%)."
+    )
+    potassium: float | None = Field(
+        default=None, ge=0, le=100, description="K, as on the label (%)."
+    )
     dose_amount: float | None = Field(
         default=None,
         gt=0,

@@ -9,6 +9,14 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 
 ## [Unreleased]
 
+### Added
+
+- **Your fertilizers**, under **Settings → Fertilizers**: each one with its N-P-K, its form
+  (liquid or soluble, slow-release, or other), and the dose from its label, such as "5 ml in
+  1 litre" or "1 tsp per gallon", or how long a slow-release one lasts. The page explains what
+  N, P and K are for. Fertilizers are in exports. Choosing which one you used when you log
+  fertilizing comes next, in 1.5 (see [the plan](docs/fertilizer-plan-2026-11.md)).
+
 ### Security
 
 - **Sunfleck's containers run without special rights**: the Compose file drops all of the

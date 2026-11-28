@@ -47,7 +47,8 @@
     "data": "Export and import",
     "install": "Install app",
     "about": "About Sunfleck",
-    "settings": "Settings"
+    "settings": "Settings",
+    "fertilizers": "Fertilizers"
   },
   "about": {
     "title": "About Sunfleck",
@@ -1514,7 +1515,8 @@
     "careTypesAbout": "The kinds of care you keep track of, such as watering, misting and repotting.",
     "profileAbout": "Your name, picture, language and units.",
     "pluginsAbout": "Extras an Admin can turn on: the weather, plant identification and AI.",
-    "dataAbout": "Download your household's plants and history, or bring them into another Sunfleck."
+    "dataAbout": "Download your household's plants and history, or bring them into another Sunfleck.",
+    "fertilizersAbout": "The fertilizers you use: their N-P-K, and how you dilute them."
   },
   "welcome": {
     "stepOf": "Step {{step}} of {{of}}",
@@ -1554,6 +1556,77 @@
     "water": {
       "question": "When was {{name}} last watered?",
       "next": "Finish"
+    }
+  },
+  "fertilizers": {
+    "title": "Fertilizers",
+    "intro": "The fertilizers you use, with their N-P-K and how you dilute them.",
+    "yours": "Your fertilizers",
+    "add": "Add fertilizer",
+    "new": "New fertilizer",
+    "edit": "Edit {{name}}",
+    "noneYet": "None yet. Add the ones you use, as on their labels.",
+    "name": "Name",
+    "namePlaceholder": "e.g. Tomato feed",
+    "form": "Form",
+    "forms": {
+      "liquid": "Liquid or soluble",
+      "slow_release": "Slow-release",
+      "other": "Other"
+    },
+    "nitrogen": "N (%)",
+    "phosphorus": "P (%)",
+    "potassium": "K (%)",
+    "npkHelp": "As on the label, e.g. 4-1.5-8. Leave empty if it doesn't say.",
+    "npkBadge": "N-P-K {{npk}}",
+    "dose": "Full-strength dose",
+    "doseHelp": "As on the label: how much, in how much water.",
+    "doseAmount": "Dose",
+    "doseUnit": "Dose unit",
+    "doseWater": "Water",
+    "doseWaterUnit": "Water unit",
+    "in": "in",
+    "doseIncomplete": "Give both how much and how much water, or neither.",
+    "doseUnits": {
+      "ml": "ml",
+      "tsp": "tsp",
+      "tbsp": "tbsp",
+      "g": "g"
+    },
+    "waterUnits": {
+      "litres": "litres",
+      "gallons": "gallons"
+    },
+    "doseAmounts": {
+      "ml": "{{value}} ml",
+      "tsp": "{{value}} tsp",
+      "tbsp": "{{value}} tbsp",
+      "g": "{{value}} g"
+    },
+    "waterAmounts": {
+      "litres_one": "{{value}} litre",
+      "litres_other": "{{value}} litres",
+      "gallons_one": "{{value}} gallon",
+      "gallons_other": "{{value}} gallons"
+    },
+    "doseSummary": "{{amount}} in {{water}} of water",
+    "lastsWeeks": "Lasts about (weeks)",
+    "lastsWeeksHelp": "How long one feeding lasts, from its label.",
+    "lastsSummary_one": "Slow-release: lasts about {{count}} week",
+    "lastsSummary_other": "Slow-release: lasts about {{count}} weeks",
+    "notes": "Notes",
+    "delete": "Delete {{name}}",
+    "deleteTitle": "Delete {{name}}?",
+    "deleteConfirm": "It's removed from your fertilizers.",
+    "deleted": "{{name}} deleted",
+    "about": {
+      "title": "What N-P-K means",
+      "intro": "The three numbers on a label show how much of three nutrients a fertilizer has, in this order:",
+      "nitrogen": "N, nitrogen: for growing leaves and stems.",
+      "phosphorus": "P, phosphorus: for healthy roots and shoots.",
+      "potassium": "K, potassium: for flowers, fruit and hardiness to cold.",
+      "advice": "Sunfleck doesn't recommend a ratio for each plant. Its advice is about how often to feed, and when to stop for the winter.",
+      "source": "Source: the RHS's advice on fertilisers."
     }
   }
 }

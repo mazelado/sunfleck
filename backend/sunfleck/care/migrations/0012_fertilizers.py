@@ -47,7 +47,7 @@ class Migration(migrations.Migration):
                             django.core.validators.MinValueValidator(0),
                             django.core.validators.MaxValueValidator(100),
                         ],
-                        verbose_name="phosphate (P, %)",
+                        verbose_name="phosphorus (P, %)",
                     ),
                 ),
                 (
@@ -59,7 +59,7 @@ class Migration(migrations.Migration):
                             django.core.validators.MinValueValidator(0),
                             django.core.validators.MaxValueValidator(100),
                         ],
-                        verbose_name="potash (K, %)",
+                        verbose_name="potassium (K, %)",
                     ),
                 ),
                 (

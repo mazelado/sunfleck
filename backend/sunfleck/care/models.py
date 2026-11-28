@@ -97,7 +97,7 @@ class Fertilizer(models.Model):
 
     household = models.ForeignKey(Household, on_delete=models.CASCADE, related_name="fertilizers")
     name = models.CharField(_("name"), max_length=100)
-    # N-P-K, as on the label: percentages by weight. All three, or none when it isn't known.
+    # N-P-K, as on the label (%). All three, or none when it isn't known.
     nitrogen = models.FloatField(
         _("nitrogen (N, %)"),
         null=True,
@@ -105,13 +105,13 @@ class Fertilizer(models.Model):
         validators=[MinValueValidator(0), MaxValueValidator(100)],
     )
     phosphorus = models.FloatField(
-        _("phosphate (P, %)"),
+        _("phosphorus (P, %)"),
         null=True,
         blank=True,
         validators=[MinValueValidator(0), MaxValueValidator(100)],
     )
     potassium = models.FloatField(
-        _("potash (K, %)"),
+        _("potassium (K, %)"),
         null=True,
         blank=True,
         validators=[MinValueValidator(0), MaxValueValidator(100)],

@@ -35,6 +35,7 @@ export const server = setupServer(
   http.get("*/api/v1/me", () => notSignedIn()),
   http.get("*/api/v1/sites", () => HttpResponse.json([])),
   http.get("*/api/v1/seeds", () => HttpResponse.json(listOf([]))),
+  http.get("*/api/v1/fertilizers", () => HttpResponse.json(listOf([]))),
   http.get("*/api/v1/plants/:plantId/harvests", () =>
     HttpResponse.json({
       items: [],

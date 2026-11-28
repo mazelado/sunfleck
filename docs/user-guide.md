@@ -209,6 +209,15 @@ lists the latest harvests. Exports include them.
   pests are built in. Add your own under **Care types**, e.g. "Bottom water" (which you can
   mark as a kind of watering), or with **Add a care type** while logging care or adding a
   schedule.
+- **Fertilizers**: under **Settings → Fertilizers**, add the ones you use, as on their labels:
+  the N-P-K (e.g. 4-1.5-8), and whether it's **liquid or soluble**, **slow-release** (granules
+  or sticks) or **other** (e.g. compost). For a liquid or soluble one, add the full-strength
+  dose from its label: how much, in ml, teaspoons, tablespoons or grams, in how much water,
+  in litres or gallons. For a slow-release one, add about how many weeks it lasts. The page
+  also explains what N, P and K are for, after the RHS's
+  [advice on fertilisers](https://www.rhs.org.uk/advice/profile?pid=304). Sunfleck doesn't
+  recommend a ratio for each plant: its advice is about how often to fertilize, and when to
+  stop for the winter.
 - **Schedules** say when each kind of care is due:
   - **Predicted** (watering and fertilizing): Sunfleck works out the interval from the care
     profile, the season, the light, the temperature, the humidity indoors, the pot and,

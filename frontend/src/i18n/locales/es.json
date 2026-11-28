@@ -19,7 +19,8 @@
     "data": "Exportar e importar",
     "install": "Instalar la app",
     "about": "Acerca de Sunfleck",
-    "settings": "Ajustes"
+    "settings": "Ajustes",
+    "fertilizers": "Abonos"
   },
   "common": {
     "loading": "Cargando…",
@@ -474,7 +475,8 @@
     "careTypesAbout": "Los tipos de cuidado que registras, como regar, pulverizar o trasplantar.",
     "profileAbout": "Tu nombre, tu foto, tu idioma y tus unidades.",
     "pluginsAbout": "Extras que un Admin puede activar: el tiempo, la identificación de plantas y la IA.",
-    "dataAbout": "Descarga las plantas y el historial de tu hogar, o llévalos a otro Sunfleck."
+    "dataAbout": "Descarga las plantas y el historial de tu hogar, o llévalos a otro Sunfleck.",
+    "fertilizersAbout": "Los abonos que usas: su N-P-K y cómo los diluyes."
   },
   "profile": {
     "title": "Perfil",
@@ -1554,6 +1556,77 @@
       "light": "¿Recibe luz suficiente?",
       "repot": "¿Cuándo debo trasplantarla?",
       "grow": "¿Cómo puedo ayudarla a crecer?"
+    }
+  },
+  "fertilizers": {
+    "title": "Abonos",
+    "intro": "Los abonos que usas, con su N-P-K y cómo los diluyes.",
+    "yours": "Tus abonos",
+    "add": "Añadir abono",
+    "new": "Nuevo abono",
+    "edit": "Editar {{name}}",
+    "noneYet": "Todavía ninguno. Añade los que usas, como en su etiqueta.",
+    "name": "Nombre",
+    "namePlaceholder": "p. ej., abono para tomates",
+    "form": "Tipo",
+    "forms": {
+      "liquid": "Líquido o soluble",
+      "slow_release": "Liberación lenta",
+      "other": "Otro"
+    },
+    "nitrogen": "N (%)",
+    "phosphorus": "P (%)",
+    "potassium": "K (%)",
+    "npkHelp": "Como en la etiqueta, p. ej., 4-1,5-8. Déjalo vacío si no lo indica.",
+    "npkBadge": "N-P-K {{npk}}",
+    "dose": "Dosis completa",
+    "doseHelp": "Como en la etiqueta: cuánto, en cuánta agua.",
+    "doseAmount": "Dosis",
+    "doseUnit": "Unidad de la dosis",
+    "doseWater": "Agua",
+    "doseWaterUnit": "Unidad del agua",
+    "in": "en",
+    "doseIncomplete": "Indica la cantidad y el agua, o ninguna de las dos.",
+    "doseUnits": {
+      "ml": "ml",
+      "tsp": "cdta.",
+      "tbsp": "cda.",
+      "g": "g"
+    },
+    "waterUnits": {
+      "litres": "litros",
+      "gallons": "galones"
+    },
+    "doseAmounts": {
+      "ml": "{{value}} ml",
+      "tsp": "{{value}} cdta.",
+      "tbsp": "{{value}} cda.",
+      "g": "{{value}} g"
+    },
+    "waterAmounts": {
+      "litres_one": "{{value}} litro",
+      "litres_other": "{{value}} litros",
+      "gallons_one": "{{value}} galón",
+      "gallons_other": "{{value}} galones"
+    },
+    "doseSummary": "{{amount}} en {{water}} de agua",
+    "lastsWeeks": "Dura unas (semanas)",
+    "lastsWeeksHelp": "Cuánto dura una aplicación, según su etiqueta.",
+    "lastsSummary_one": "Liberación lenta: dura unas {{count}} semana",
+    "lastsSummary_other": "Liberación lenta: dura unas {{count}} semanas",
+    "notes": "Notas",
+    "delete": "Eliminar {{name}}",
+    "deleteTitle": "¿Eliminar {{name}}?",
+    "deleteConfirm": "Se quita de tus abonos.",
+    "deleted": "Se ha eliminado {{name}}",
+    "about": {
+      "title": "Qué significa N-P-K",
+      "intro": "Los tres números de la etiqueta indican cuánto tiene un abono de tres nutrientes, en este orden:",
+      "nitrogen": "N, nitrógeno: para que crezcan las hojas y los tallos.",
+      "phosphorus": "P, fósforo: para raíces y brotes sanos.",
+      "potassium": "K, potasio: para las flores, los frutos y la resistencia al frío.",
+      "advice": "Sunfleck no recomienda una proporción para cada planta. Sus consejos son sobre cada cuánto abonar y cuándo parar en invierno.",
+      "source": "Fuente: los consejos de la RHS sobre abonos."
     }
   }
 }
