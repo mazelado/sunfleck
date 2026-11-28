@@ -5,7 +5,7 @@ This plan was for the maintainer to decide on before any code was written, as th
 export format, a field in the care dataset and a factor in the predictions, and each of these
 is hard to undo once it ships. The decisions are [at the end](#decided-2026-11-28).
 
-What the [roadmap](roadmap.md#orchid-fertilizer-planned) promises for 1.5:
+What the [roadmap](roadmap.md#orchid-fertilizer-released) promises for 1.5:
 
 - **Your fertilizers:** each product with its N-P-K and how you dilute it, and which one was
   used when fertilizing is logged.

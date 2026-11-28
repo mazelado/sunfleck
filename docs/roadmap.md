@@ -67,7 +67,7 @@ ships in one release or a few, and when plans change, only the release plan belo
 | **1.2 Lavender** | [Trust](#lavender-trust-released) | Released 2026-11-26 |
 | **1.3 Monstera** | [Simple by default](#monstera-simple-by-default-released) | Released 2026-11-27 |
 | **1.4 Nasturtium** | [Sensors, to look at](#nasturtium-sensors-to-look-at-released) | Released 2026-11-27 |
-| **1.5 Orchid** | [Fertilizer](#orchid-fertilizer-planned) | Planned |
+| **1.5 Orchid** | [Fertilizer](#orchid-fertilizer-released) | Released 2026-11-28 |
 | **1.6 Peony** | [Sensors that inform](#peony-sensors-that-inform-planned) | Planned |
 | **2.0 Quince** | [Depth when you want it, complete](#quince-depth-when-you-want-it-complete-planned) | Planned |
 
@@ -199,7 +199,7 @@ Growing more plants from the ones you have, and finding each one's page quickly.
 Split from Hibiscus (0.8), not yet scheduled.
 
 - A supplies inventory for soil and pots, with optional reminders to restock. (Fertilizers
-  are planned in [Orchid](#orchid-fertilizer-planned).)
+  are in [Orchid](#orchid-fertilizer-released).)
 - Statistics for the whole household. (A plant's own watering history is planned in
   [Lavender](#lavender-trust-released).)
 - A growth time-lapse from photos.
@@ -343,9 +343,10 @@ A plant's sensors, read through Home Assistant, on its page. How it's built is i
 - **Soil moisture was tested against a fake Home Assistant server only,** not a real plant
   sensor; temperature and humidity entities can be tried with any Home Assistant.
 
-### Orchid: fertilizer (planned)
+### Orchid: fertilizer (released)
 
-How it's built is in [the plan](fertilizer-plan-2026-11.md), as decided.
+The fertilizers you use, and how strong and how often to feed. How it's built is in
+[the plan](fertilizer-plan-2026-11.md), as decided.
 
 - **Your fertilizers:** each product with its N-P-K and how you dilute it, and which one was
   used when fertilizing is logged.
@@ -353,6 +354,10 @@ How it's built is in [the plan](fertilizer-plan-2026-11.md), as decided.
 - **Strength, not ratios:** the advice is about how strong and how often ("half strength,
   monthly while growing"), which matters more for potted plants than the N-P-K ratio. Sunfleck
   records the ratio and explains it, but doesn't recommend one per plant.
+- **How strong, from the sources:** 9 care profiles say how strong, after a
+  [review](care-review-2026-11-fertilizer-strength.md) of their sources. For the others, Sunfleck
+  gives general advice from extension services instead.
+- **Slow-release fertilizers** push back the next feeding until they run out.
 
 ### Peony: sensors that inform (planned)
 
