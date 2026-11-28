@@ -2,7 +2,7 @@
  * A liquid or soluble fertilizer's dose: "20 ml in 4.5 litres of water", or "1 tsp per
  * gallon". The API stores it metric (ml or g, in litres); people enter it as on the label.
  */
-import type { Fertilizer, FertilizerInput } from "../../api/fertilizers";
+import type { Fertilizer, FertilizerInput, Strength } from "../../api/fertilizers";
 import type { UnitSystem } from "../../lib/units";
 
 /** What the dose is measured in, as on a label: ml, teaspoons and tablespoons by volume. */
@@ -85,4 +85,11 @@ export function formatNpk(fertilizer: Fertilizer, locale: string): string | null
 
 function round(value: number): number {
   return Math.round(value * 100) / 100;
+}
+
+const FRACTION: Record<Strength, number> = { full: 1, half: 0.5, quarter: 0.25 };
+
+/** How much to mix at a strength: half strength of "5 ml in 1 litre" is 2.5 ml in 1 litre. */
+export function doseAt(dose: DoseEntry, strength: Strength): DoseEntry {
+  return { ...dose, amount: dose.amount * FRACTION[strength] };
 }

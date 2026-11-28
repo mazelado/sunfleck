@@ -1627,6 +1627,21 @@
       "potassium": "K, potassium: for flowers, fruit and hardiness to cold.",
       "advice": "Sunfleck doesn't recommend a ratio for each plant. Its advice is about how often to feed, and when to stop for the winter.",
       "source": "Source: the RHS's advice on fertilisers."
+    },
+    "used": "Fertilizer used",
+    "notSaid": "Not said",
+    "strength": "Strength",
+    "strengths": {
+      "full": "Full strength",
+      "half": "Half strength",
+      "quarter": "Quarter strength"
+    },
+    "mix": "{{strength}}: {{dose}}",
+    "withStrength": "{{name}}, {{strength}}",
+    "strengthsAfterName": {
+      "full": "full strength",
+      "half": "half strength",
+      "quarter": "quarter strength"
     }
   }
 }

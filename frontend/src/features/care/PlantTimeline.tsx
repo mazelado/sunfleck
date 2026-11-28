@@ -34,6 +34,7 @@ import { ErrorAlert } from "../../components/ErrorAlert";
 import { PersonAvatar } from "../../components/PersonAvatar";
 import { formatDateAndTime, relativeDay } from "../../lib/relativeTime";
 import { waterFromMl } from "../../lib/units";
+import { FertilizedBadge } from "../fertilizers/FertilizedBadge";
 import { useUnits } from "../../lib/useUnits";
 import { CareEventDialog } from "./CareEventDialog";
 import { CareIcon } from "./icons";
@@ -164,6 +165,7 @@ function CareEntry({ event, canEdit, askFeedback, onEdit }: CareEntryProps) {
               {t("care.soil", { feedback: t(`care.feedback.${event.feedback}`) })}
             </Badge>
           )}
+          <FertilizedBadge event={event} />
           {given && (
             <Badge size="sm" variant="light" color="blue" tt="none">
               {t("care.gave", {

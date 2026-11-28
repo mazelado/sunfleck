@@ -53,3 +53,21 @@ export function useDeleteFertilizer() {
     onSuccess: invalidate,
   });
 }
+
+export type Strength = components["schemas"]["Strength"];
+
+export const STRENGTHS: Strength[] = ["full", "half", "quarter"];
+
+/** What the plant was fertilized with last time, to start from when logging it again. */
+export function useLastFertilizing(plantId: number, enabled: boolean) {
+  return useQuery({
+    queryKey: ["plants", plantId, "last-fertilizing"],
+    queryFn: async () =>
+      unwrap(
+        await api.GET("/api/v1/plants/{plant_id}/last-fertilizing", {
+          params: { path: { plant_id: plantId } },
+        }),
+      ),
+    enabled,
+  });
+}

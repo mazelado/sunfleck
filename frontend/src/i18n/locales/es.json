@@ -1627,6 +1627,21 @@
       "potassium": "K, potasio: para las flores, los frutos y la resistencia al frío.",
       "advice": "Sunfleck no recomienda una proporción para cada planta. Sus consejos son sobre cada cuánto abonar y cuándo parar en invierno.",
       "source": "Fuente: los consejos de la RHS sobre abonos."
+    },
+    "used": "Abono usado",
+    "notSaid": "Sin indicar",
+    "strength": "Concentración",
+    "strengths": {
+      "full": "Dosis completa",
+      "half": "Media dosis",
+      "quarter": "Un cuarto de dosis"
+    },
+    "mix": "{{strength}}: {{dose}}",
+    "withStrength": "{{name}}, {{strength}}",
+    "strengthsAfterName": {
+      "full": "dosis completa",
+      "half": "media dosis",
+      "quarter": "un cuarto de dosis"
     }
   }
 }

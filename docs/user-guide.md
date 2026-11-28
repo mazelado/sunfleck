@@ -218,6 +218,12 @@ lists the latest harvests. Exports include them.
   [advice on fertilisers](https://www.rhs.org.uk/advice/profile?pid=304). Sunfleck doesn't
   recommend a ratio for each plant: its advice is about how often to fertilize, and when to
   stop for the winter.
+- **Which fertilizer, and how strong**: when you log fertilizing with details, choose the
+  fertilizer you used and, for a liquid or soluble one, its strength (full, half or quarter).
+  Sunfleck says how much that is, e.g. "Half strength: 10 ml in 4.5 litres of water". Both
+  start from what you used last time for that plant, and fertilizing in one tap (on the
+  plant's page or on Today) uses the same. The timeline shows what was used. Without any
+  fertilizers added, nothing is asked.
 - **Schedules** say when each kind of care is due:
   - **Predicted** (watering and fertilizing): Sunfleck works out the interval from the care
     profile, the season, the light, the temperature, the humidity indoors, the pot and,
