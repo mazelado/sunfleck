@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Sunfleck\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 19:52+0000\n"
-"PO-Revision-Date: 2026-11-26 05:30+0000\n"
+"POT-Creation-Date: 2026-11-28 21:28+0000\n"
+"PO-Revision-Date: 2026-11-28 19:45+0000\n"
 "Last-Translator: Sunfleck contributors\n"
 "Language-Team: Spanish\n"
 "Language: es\n"
@@ -1054,83 +1054,67 @@ msgstr "ajustes de complementos"
 
 #: sunfleck/sensors/models.py:23
 msgid "sensor"
-msgstr ""
+msgstr "sensor"
 
 #: sunfleck/sensors/models.py:27
-#, fuzzy
-#| msgid "latest error at"
 msgid "latest reading"
-msgstr "último error el"
+msgstr "última lectura"
 
 #: sunfleck/sensors/models.py:28 sunfleck/sensors/models.py:73
-#, fuzzy
-#| msgid "PPFD measured at (cm)"
 msgid "measured at"
-msgstr "PPFD medida a (cm)"
+msgstr "medida el"
 
 #: sunfleck/sensors/models.py:32
-#, fuzzy
-#| msgid "plants"
 msgid "plant sensor"
-msgstr "plantas"
+msgstr "sensor de planta"
 
 #: sunfleck/sensors/models.py:33
-#, fuzzy
-#| msgid "plants"
 msgid "plant sensors"
-msgstr "plantas"
+msgstr "sensores de planta"
 
 #: sunfleck/sensors/models.py:47
 msgid "date"
-msgstr ""
+msgstr "fecha"
 
 #: sunfleck/sensors/models.py:48
-#, fuzzy
-#| msgid "South-west"
 msgid "lowest"
-msgstr "Suroeste"
+msgstr "mínima"
 
 #: sunfleck/sensors/models.py:49
 msgid "highest"
-msgstr ""
+msgstr "máxima"
 
 #: sunfleck/sensors/models.py:50
 msgid "average"
-msgstr ""
+msgstr "media"
 
 #: sunfleck/sensors/models.py:51
-#, fuzzy
-#| msgid "Plastic"
 msgid "last"
-msgstr "Plástico"
+msgstr "última"
 
 #: sunfleck/sensors/models.py:52
-#, fuzzy
-#| msgid "settings"
 msgid "readings"
-msgstr "ajustes"
+msgstr "lecturas"
 
 #: sunfleck/sensors/models.py:55
 msgid "sensor day"
-msgstr ""
+msgstr "día de sensor"
 
 #: sunfleck/sensors/models.py:56
-#, fuzzy
-#| msgid "every (days)"
 msgid "sensor days"
-msgstr "cada (días)"
+msgstr "días de sensor"
 
 #: sunfleck/sensors/models.py:72
 msgid "reading"
-msgstr ""
+msgstr "lectura"
 
 #: sunfleck/sensors/models.py:76
 msgid "reading kept with care"
-msgstr ""
+msgstr "lectura guardada con el cuidado"
 
 #: sunfleck/sensors/models.py:77
 msgid "readings kept with care"
-msgstr ""
+msgstr "lecturas guardadas con el cuidado"
 
 #: sunfleck/taxonomy/models.py:49
 msgid "profile"
@@ -1182,7 +1166,7 @@ msgstr "toxicidad"
 
 #: sunfleck/taxonomy/models.py:82
 msgid "harmful to people"
-msgstr ""
+msgstr "dañina para las personas"
 
 #: sunfleck/taxonomy/models.py:87
 msgid "crop timing"

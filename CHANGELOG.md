@@ -44,6 +44,8 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   healthy when it has finished a job in the last 30 minutes, so "unhealthy" means reminders
   and other background jobs have stopped. No need to download a new `compose.yaml`: the
   check is in the image (#288).
+- **The admin's sensor pages are in Spanish too**: their labels were missing or wrong (e.g.
+  "plantas" for a plant sensor) (#289).
 
 ## [1.4.0] - 2026-11-27
 
