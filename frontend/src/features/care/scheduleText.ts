@@ -19,6 +19,7 @@ import {
   waterVolume,
 } from "../../lib/units";
 import type { UnitSystem } from "../../lib/units";
+import type { Strength } from "../../api/fertilizers";
 import { formatDate } from "../plants/dates";
 import { formatMonths } from "../taxonomy/months";
 
@@ -164,6 +165,18 @@ export function explainFactor(factor: Factor, { t, locale, units }: ExplainConte
         return t("schedules.factors.fertilizePause", {
           months: formatMonths((details.months as number[] | undefined) ?? [], locale),
           date: date("resumes_on") ?? "",
+        });
+      case "fertilize_strength":
+        return typeof details.strength === "string"
+          ? t("schedules.factors.fertilizeStrength", {
+              strength: t(`fertilizers.strengths.${details.strength as Strength}`),
+            })
+          : t("schedules.factors.fertilizeStrengthGeneral");
+      case "slow_release":
+        return t("schedules.factors.slowRelease", {
+          date: date("given_on") ?? "",
+          until: date("runs_out_on") ?? "",
+          count: Math.round(number("days") / 7),
         });
       case "never_fertilize":
         return t("schedules.factors.neverFertilize");

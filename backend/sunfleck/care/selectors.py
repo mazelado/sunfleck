@@ -72,7 +72,7 @@ def plant_timeline(
     """The plant's care events and photos, newest first, and the cursor for the next page
     (None on the last page)."""
     events = (
-        plant.care_events.select_related("care_type", "performed_by")
+        plant.care_events.select_related("care_type", "performed_by", "fertilizer")
         .filter(_older_than(before, "care", "performed_at"))
         .order_by("-performed_at", "-id")[: limit + 1]
     )
@@ -134,7 +134,7 @@ def schedule_history(schedule: CareSchedule, limit: int = 20) -> list[HistoryEnt
     ).order_by("-calculated_at", "-pk")
     events = (
         _care_for(schedule)
-        .select_related("care_type", "performed_by")
+        .select_related("care_type", "performed_by", "fertilizer")
         .annotate(
             prediction_id=Subquery(before.values("pk")[:1]),
             predicted_due=Subquery(before.values("next_due")[:1]),
@@ -210,3 +210,16 @@ def soil_summary(schedule: CareSchedule, today: date) -> tuple[SoilCounts, SoilC
         )
     recent, earlier = periods
     return recent, earlier
+
+
+def last_fertilizing(plant: Plant) -> CareEvent | None:
+    """The last time the plant was fertilized with a fertilizer or a strength recorded, for
+    what to use next time."""
+    return (
+        plant.care_events.filter(care_type__household=None, care_type__key="fertilize")
+        .filter(skipped=False)
+        .filter(Q(fertilizer__isnull=False) | ~Q(strength=""))
+        .select_related("fertilizer")
+        .order_by("-performed_at", "-id")
+        .first()
+    )

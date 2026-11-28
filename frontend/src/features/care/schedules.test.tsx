@@ -211,7 +211,24 @@ describe("wording", () => {
         multiplier: 1,
         details: { months: [1, 2, 11, 12], resumes_on: "2027-03-01" },
       }).text,
-    ).toBe("No fertilizing in Nov–Feb. It starts again on Mar 1, 2027");
+    ).toBe("No fertilizing in Nov–Feb, when it grows least. It starts again on Mar 1, 2027");
+    expect(
+      explain({ code: "fertilize_strength", multiplier: 1, details: { strength: "half" } }).text,
+    ).toBe(
+      "Half strength, compared with the label's dose, as the sources for its care profile say",
+    );
+    expect(
+      explain({ code: "fertilize_strength", multiplier: 1, details: { strength: null } }).text,
+    ).toMatch(/^Many extension services suggest liquid feeds at half the label's strength/);
+    expect(
+      explain({
+        code: "slow_release",
+        multiplier: 1,
+        details: { given_on: "2026-04-15", days: 84, runs_out_on: "2026-07-08" },
+      }).text,
+    ).toBe(
+      "Slow-release fertilizer given on Apr 15, 2026: it feeds for about 12 weeks, until Jul 8, 2026",
+    );
     expect(explain({ code: "rain", multiplier: 1, details: { mm: 12.7 } }).text).toBe(
       "Rain: 0.5 in in the last two days, so the soil is still moist",
     );
@@ -664,6 +681,8 @@ function historyEntry(
       notes: "",
       feedback: null,
       amount_ml: null,
+      fertilizer: null,
+      strength: null,
       skipped: false,
       estimated: false,
       ...event,

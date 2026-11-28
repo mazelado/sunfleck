@@ -38,6 +38,21 @@ export function CareProfileFacts({ profile, southern = false }: CareProfileFacts
   const units = useUnits();
   const months = (list: number[]) => formatMonths(forHemisphere(list, southern), i18n.language);
   const temperature = (celsius: number) => formatTemperature(celsius, units, i18n.language);
+  const fertilizingText = (fertilizing: NonNullable<CareProfile["fertilizing"]>) => {
+    const when =
+      fertilizing.pause_months_north.length > 0
+        ? t("guide.fertilizePause", {
+            days: fertilizing.interval_days,
+            months: months(fertilizing.pause_months_north),
+          })
+        : t("guide.fertilizeEvery", { days: fertilizing.interval_days });
+    return fertilizing.strength
+      ? t("guide.fertilizeStrength", {
+          when,
+          strength: t(`fertilizers.strengthsAfterName.${fertilizing.strength}`),
+        })
+      : when;
+  };
 
   const days = Object.values(profile.watering.interval_days).filter(
     (value): value is number => value !== null,
@@ -78,14 +93,7 @@ export function CareProfileFacts({ profile, southern = false }: CareProfileFacts
     [
       IconFlask,
       t("guide.fertilize"),
-      fertilizing === null
-        ? t("guide.neverFertilize")
-        : fertilizing.pause_months_north.length > 0
-          ? t("guide.fertilizePause", {
-              days: fertilizing.interval_days,
-              months: months(fertilizing.pause_months_north),
-            })
-          : t("guide.fertilizeEvery", { days: fertilizing.interval_days }),
+      fertilizing === null ? t("guide.neverFertilize") : fertilizingText(fertilizing),
     ],
   ];
   if (profile.dormancy_months_north.length > 0) {

@@ -150,6 +150,10 @@ export const routes: RouteObject[] = [
                 ...page(() => import("./features/care/CareTypesPage"), "CareTypesPage"),
               },
               {
+                path: "/settings/fertilizers",
+                ...page(() => import("./features/fertilizers/FertilizersPage"), "FertilizersPage"),
+              },
+              {
                 path: "/settings/notifications",
                 ...page(() => import("./features/settings/NotificationsPage"), "NotificationsPage"),
               },

@@ -21,9 +21,13 @@ from sunfleck.care import services as care_services
 from sunfleck.care.models import (
     CareEvent,
     CareSchedule,
+    DoseUnit,
     Feedback,
+    Fertilizer,
+    FertilizerForm,
     ScheduleAdjustment,
     ScheduleMode,
+    Strength,
 )
 from sunfleck.care.tests.factories import builtin
 from sunfleck.core import images
@@ -184,6 +188,27 @@ def filled(household: Household, ada: Membership) -> Household:
         attribution="Suggested by AI (test)",
         created_at=datetime(2026, 8, 2, 10, tzinfo=UTC),
     )
+    tomato_feed = Fertilizer.objects.create(
+        household=household,
+        name="Tomato feed",
+        nitrogen=4,
+        phosphorus=1.5,
+        potassium=8,
+        dose_amount=20,
+        dose_unit=DoseUnit.MILLILITRES,
+        dose_water_litres=4.5,
+        notes="Once the first fruit has set",
+    )
+    Fertilizer.objects.create(
+        household=household, name="Granules", form=FertilizerForm.SLOW_RELEASE, lasts_weeks=12
+    )
+    CareEvent.objects.create(
+        plant=monty,
+        care_type=builtin("fertilize"),
+        performed_at=datetime(2026, 5, 3, 9, tzinfo=UTC),
+        fertilizer=tomato_feed,
+        strength=Strength.HALF,
+    )
     SeedPacket.objects.create(
         household=household,
         taxon=Taxon.objects.get(scientific_name="Solanum lycopersicum"),
@@ -243,6 +268,7 @@ def comparable(household: Household) -> dict[str, Any]:
         "cover_photo": "photos",
         "performed_by": "members",
         "parent": "plants",
+        "fertilizer": "fertilizers",
     }
 
     def number(kind: str, value: int) -> int:
@@ -295,7 +321,10 @@ def test_an_export_imports_into_a_new_household_unchanged(
     target.refresh_from_db()
     assert (target.name, target.garden, target.collection) == ("Fern Gully", True, False)
     assert comparable(target) == before
-    assert (summary.sites, summary.plants, summary.photos, summary.care_events) == (1, 2, 2, 2)
+    assert (summary.sites, summary.plants, summary.photos, summary.care_events) == (1, 2, 2, 3)
+    fertilized = CareEvent.objects.get(plant__household=target, care_type=builtin("fertilize"))
+    assert fertilized.fertilizer is not None
+    assert (fertilized.fertilizer.name, fertilized.strength) == ("Tomato feed", "half")
     # Care is credited to the member with the same email.
     event = CareEvent.objects.get(plant__household=target, feedback=Feedback.TOO_DRY)
     assert (event.performed_by, event.amount_ml) == (ada.user, 750)
@@ -411,7 +440,7 @@ def test_exports_from_before_sensors_import(filled: Household) -> None:
     target = new_household()
     importer.import_into(target, io.BytesIO(rewrite(export_bytes(filled), drop_sensors)))
 
-    assert CareEvent.objects.filter(plant__household=target).count() == 2
+    assert CareEvent.objects.filter(plant__household=target).count() == 3
     assert _sensors(target) == []
     assert _care_readings(target) == []
 
@@ -474,6 +503,25 @@ def test_exports_from_before_seeds_import(filled: Household) -> None:
     importer.import_into(target, io.BytesIO(data))
 
     assert not SeedPacket.objects.filter(household=target).exists()
+
+
+def test_exports_from_before_fertilizers_import(filled: Household) -> None:
+    target = new_household()
+
+    def drop_fertilizers(exported: dict[str, Any]) -> None:
+        del exported["fertilizers"]
+        for plant in exported["plants"]:
+            for event in plant["care_events"]:
+                del event["fertilizer"]
+                del event["strength"]
+
+    data = rewrite(export_bytes(filled), drop_fertilizers)
+
+    importer.import_into(target, io.BytesIO(data))
+
+    assert not Fertilizer.objects.filter(household=target).exists()
+    fertilized = CareEvent.objects.get(plant__household=target, care_type=builtin("fertilize"))
+    assert (fertilized.fertilizer, fertilized.strength) == (None, "")
 
 
 def test_exports_from_before_the_wishlist_import(filled: Household) -> None:
@@ -618,6 +666,19 @@ def first_plant(exported: dict[str, Any]) -> dict[str, Any]:
             "unknown care type",
         ),
         (lambda e: e["plants"][0].pop("nickname"), "plants.0.nickname"),
+        (lambda e: e["fertilizers"][0].update(form="spray"), "fertilizer 'Tomato feed'"),
+        (
+            lambda e: first_plant(e)["care_events"][0].update(fertilizer=999),
+            "unknown fertilizer 999",
+        ),
+        (
+            lambda e: first_plant(e)["care_events"][0].update(strength="double"),
+            "care of 'Monty'",
+        ),
+        (
+            lambda e: e["fertilizers"][1].update(dose_amount=5, dose_unit="g"),
+            "fertilizer 'Granules': Only a liquid or soluble fertilizer has a dose.",
+        ),
         (
             lambda e: first_plant(e)["schedules"][1].update(fixed_interval_days=0),
             "schedule of 'Monty'",
@@ -764,7 +825,7 @@ def test_the_commands_export_and_import(
 
     output = capsys.readouterr().out
     assert "Exported Fern Gully: 2 plants, 2 photos" in output
-    assert "Imported 1 sites, 2 plants, 2 photos and 2 care events" in output
+    assert "Imported 1 sites, 2 plants, 2 photos and 3 care events" in output
     assert "Enter the API keys again for: Plant identification (Pl@ntNet)" in output
     target.refresh_from_db()
     assert comparable(target) == before

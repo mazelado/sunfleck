@@ -10,7 +10,7 @@ from typing import Any
 from django.db.models import Model
 from django.db.models.signals import post_delete, post_save, pre_delete
 
-from sunfleck.care.models import CareEvent, CareSchedule
+from sunfleck.care.models import CareEvent, CareSchedule, Fertilizer
 from sunfleck.places.models import LightSource, Location, Site
 from sunfleck.plants.models import Plant, PlantLight
 from sunfleck.taxonomy.models import CareArchetype, Taxon
@@ -35,6 +35,11 @@ def _care_logged(sender: type[Model], instance: CareEvent, created: bool, **kwar
         from sunfleck.care.schedules import end_snoozes
 
         end_snoozes(instance)
+
+
+def _fertilizer(sender: type[Model], instance: Fertilizer, **kwargs: Any) -> None:
+    # How long a slow-release fertilizer lasts moves the next feeding of plants given it.
+    mark_out_of_date(care_events__fertilizer=instance.pk)
 
 
 def _location(sender: type[Model], instance: Location, **kwargs: Any) -> None:
@@ -64,6 +69,11 @@ def connect() -> None:
         for signal in (post_save, post_delete):
             signal.connect(_by_plant_id, sender=model, dispatch_uid=f"care_schedules_{model}")
     post_save.connect(_care_logged, sender=CareEvent, dispatch_uid="care_schedules_snoozes")
+    post_save.connect(_fertilizer, sender=Fertilizer, dispatch_uid="care_schedules_fertilizer")
+    # Before deleting: afterwards, the care no longer points at it.
+    pre_delete.connect(
+        _fertilizer, sender=Fertilizer, dispatch_uid="care_schedules_fertilizer_delete"
+    )
     post_save.connect(_location, sender=Location, dispatch_uid="care_schedules_location")
     # Before deleting: afterwards, its plants no longer point at it.
     pre_delete.connect(_location, sender=Location, dispatch_uid="care_schedules_location_del")

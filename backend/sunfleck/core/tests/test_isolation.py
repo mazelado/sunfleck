@@ -27,7 +27,7 @@ from sunfleck.accounts.models import Household, Invitation, Membership, Role
 from sunfleck.accounts.tests.factories import HouseholdFactory, MembershipFactory
 from sunfleck.ai.models import Conversation
 from sunfleck.care import schedules
-from sunfleck.care.models import CareEvent, CareType, ScheduleMode
+from sunfleck.care.models import CareEvent, CareType, Fertilizer, ScheduleMode
 from sunfleck.care.schedules import ScheduleData
 from sunfleck.care.tests.factories import builtin
 from sunfleck.config.api import api
@@ -84,6 +84,8 @@ BODIES: dict[tuple[str, str], Any] = {
     ("PUT", "/api/v1/care-schedules/{schedule_id}/snooze"): {"until": None},
     ("POST", "/api/v1/care-types"): {"name": "Bottom water"},
     ("PUT", "/api/v1/care-types/{care_type_id}"): {"name": "Bottom water"},
+    ("POST", "/api/v1/fertilizers"): {"name": "Tomato feed"},
+    ("PUT", "/api/v1/fertilizers/{fertilizer_id}"): {"name": "Tomato feed"},
     ("POST", "/api/v1/conversations/{conversation_id}/messages"): {"question": "Why?"},
     ("PATCH", "/api/v1/household"): {"name": "Renamed"},
     ("POST", "/api/v1/household/invitations"): {"email": "new@example.com", "role": "viewer"},
@@ -215,6 +217,7 @@ def make_household(name: str) -> World:
     care_type = CareType.objects.create(household=household, name="Mist twice")
     harvest = Harvest.objects.create(plant=plant, harvested_on=date(2026, 4, 1))
     seed = SeedPacket.objects.create(household=household, name="Tomato")
+    fertilizer = Fertilizer.objects.create(household=household, name="Houseplant feed")
     wish = Wish.objects.create(household=household, name="Hoya")
     conversation = Conversation.objects.create(
         plant=plant, title="Yellow leaves?", updated_at=timezone.now()
@@ -249,6 +252,7 @@ def make_household(name: str) -> World:
         "care_type_id": care_type.pk,
         "harvest_id": harvest.pk,
         "seed_id": seed.pk,
+        "fertilizer_id": fertilizer.pk,
         "wish_id": wish.pk,
         "conversation_id": conversation.pk,
         "invitation_id": invitation.pk,

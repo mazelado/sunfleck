@@ -4,6 +4,7 @@ import {
   IconChevronRight,
   IconDatabaseExport,
   IconDroplet,
+  IconFlask,
   IconPuzzle,
   IconUser,
   IconUsers,
@@ -52,6 +53,12 @@ export function SettingsPage() {
       icon: IconDroplet,
       name: t("nav.careTypes"),
       about: t("settings.careTypesAbout"),
+    },
+    {
+      to: "/settings/fertilizers",
+      icon: IconFlask,
+      name: t("nav.fertilizers"),
+      about: t("settings.fertilizersAbout"),
     },
     {
       to: "/settings/profile",

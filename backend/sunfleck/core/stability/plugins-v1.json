@@ -96,12 +96,14 @@
       "created_at",
       "estimated",
       "feedback",
+      "fertilizer",
       "id",
       "notes",
       "performed_at",
       "performed_by",
       "plant",
       "skipped",
+      "strength",
       "updated_at"
     ],
     "care.CareType": [
@@ -253,6 +255,7 @@
       "dli_ideal",
       "fertilize_days",
       "fertilize_pause_north",
+      "fertilize_strength",
       "humidity",
       "in_soil",
       "let_dry",

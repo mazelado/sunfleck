@@ -39,6 +39,8 @@ fertilizing:
   - 12
   - 1
   - 2
+  # Checked in docs/care-review-2026-11-fertilizer-strength.md.
+  strength: half
 status: reviewed
 sources:
 - 'Hoya carnosa. NC State Extension Plant Toolbox. https://plants.ces.ncsu.edu/plants/hoya-carnosa/, accessed 2026-11-20'

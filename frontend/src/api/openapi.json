@@ -229,6 +229,18 @@
             ],
             "description": "Care types that count as watering only: how the soil was beforehand."
           },
+          "fertilizer_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Fertilizing only: one of the household's fertilizers. When neither this nor `strength` is given, new care uses what was used the last time the plant was fertilized, and corrected care keeps what it had.",
+            "title": "Fertilizer Id"
+          },
           "notes": {
             "default": "",
             "maxLength": 2000,
@@ -262,6 +274,17 @@
             "description": "Checked, but decided not to (e.g. the soil was still wet).",
             "title": "Skipped",
             "type": "boolean"
+          },
+          "strength": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Strength"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Fertilizing only, and not for a slow-release or other fertilizer: how strong it was mixed, compared with the label's dose."
           }
         },
         "required": [
@@ -407,6 +430,18 @@
             ],
             "description": "Care types that count as watering only: how the soil was beforehand."
           },
+          "fertilizer_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Fertilizing only: one of the household's fertilizers. When neither this nor `strength` is given, new care uses what was used the last time the plant was fertilized, and corrected care keeps what it had.",
+            "title": "Fertilizer Id"
+          },
           "notes": {
             "default": "",
             "maxLength": 2000,
@@ -431,6 +466,17 @@
             "description": "Checked, but decided not to (e.g. the soil was still wet).",
             "title": "Skipped",
             "type": "boolean"
+          },
+          "strength": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Strength"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Fertilizing only, and not for a slow-release or other fertilizer: how strong it was mixed, compared with the label's dose."
           }
         },
         "required": [
@@ -471,6 +517,17 @@
               }
             ]
           },
+          "fertilizer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FertilizerNameOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Fertilizing only: the fertilizer used, if it's known and still there."
+          },
           "id": {
             "title": "Id",
             "type": "integer"
@@ -501,6 +558,17 @@
           "skipped": {
             "title": "Skipped",
             "type": "boolean"
+          },
+          "strength": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Strength"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Fertilizing only: how strong it was mixed, compared with the label's dose."
           }
         },
         "required": [
@@ -512,6 +580,8 @@
           "notes",
           "feedback",
           "amount_ml",
+          "fertilizer",
+          "strength",
           "skipped",
           "estimated"
         ],
@@ -1459,6 +1529,15 @@
         "title": "Direction",
         "type": "string"
       },
+      "DoseUnit": {
+        "description": "What a liquid or soluble fertilizer's dose is measured in.",
+        "enum": [
+          "ml",
+          "g"
+        ],
+        "title": "DoseUnit",
+        "type": "string"
+      },
       "Exposure": {
         "enum": [
           "full_sun",
@@ -1504,6 +1583,291 @@
         "title": "Feedback",
         "type": "string"
       },
+      "FertilizerForm": {
+        "description": "How a fertilizer is given, which decides what's recorded about it.",
+        "enum": [
+          "liquid",
+          "slow_release",
+          "other"
+        ],
+        "title": "FertilizerForm",
+        "type": "string"
+      },
+      "FertilizerIn": {
+        "properties": {
+          "dose_amount": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0,
+                "maximum": 1000.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Liquid or soluble only: the label's full-strength dose, in `dose_unit`, for `dose_water_litres` of water. All three, or none.",
+            "title": "Dose Amount"
+          },
+          "dose_unit": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DoseUnit"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "`ml` (by volume) or `g`."
+          },
+          "dose_water_litres": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0,
+                "maximum": 1000.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dose Water Litres"
+          },
+          "form": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FertilizerForm"
+              }
+            ],
+            "default": "liquid",
+            "description": "`liquid` (liquid or soluble, mixed into water), `slow_release` (granules or sticks that feed for weeks), or `other` (e.g. compost)."
+          },
+          "lasts_weeks": {
+            "anyOf": [
+              {
+                "maximum": 52,
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Slow-release only: about how long it feeds for, from its label.",
+            "title": "Lasts Weeks"
+          },
+          "name": {
+            "description": "As on the label.",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "nitrogen": {
+            "anyOf": [
+              {
+                "maximum": 100,
+                "minimum": 0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "N, as on the label (%).",
+            "title": "Nitrogen"
+          },
+          "notes": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Notes",
+            "type": "string"
+          },
+          "phosphorus": {
+            "anyOf": [
+              {
+                "maximum": 100,
+                "minimum": 0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "P, as on the label (%).",
+            "title": "Phosphorus"
+          },
+          "potassium": {
+            "anyOf": [
+              {
+                "maximum": 100,
+                "minimum": 0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "K, as on the label (%).",
+            "title": "Potassium"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "FertilizerIn",
+        "type": "object"
+      },
+      "FertilizerNameOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "FertilizerNameOut",
+        "type": "object"
+      },
+      "FertilizerOut": {
+        "properties": {
+          "dose_amount": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dose Amount"
+          },
+          "dose_unit": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DoseUnit"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "dose_water_litres": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dose Water Litres"
+          },
+          "form": {
+            "$ref": "#/components/schemas/FertilizerForm"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "lasts_weeks": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lasts Weeks"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "nitrogen": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nitrogen"
+          },
+          "notes": {
+            "title": "Notes",
+            "type": "string"
+          },
+          "phosphorus": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phosphorus"
+          },
+          "potassium": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Potassium"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "form",
+          "nitrogen",
+          "phosphorus",
+          "potassium",
+          "dose_amount",
+          "dose_unit",
+          "dose_water_litres",
+          "lasts_weeks",
+          "notes"
+        ],
+        "title": "FertilizerOut",
+        "type": "object"
+      },
+      "FertilizerPage": {
+        "properties": {
+          "count": {
+            "description": "How many fertilizers there are, across all pages.",
+            "title": "Count",
+            "type": "integer"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/FertilizerOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items",
+          "count"
+        ],
+        "title": "FertilizerPage",
+        "type": "object"
+      },
       "FertilizingOut": {
         "properties": {
           "interval_days": {
@@ -1516,6 +1880,23 @@
             },
             "title": "Pause Months North",
             "type": "array"
+          },
+          "strength": {
+            "anyOf": [
+              {
+                "enum": [
+                  "full",
+                  "half",
+                  "quarter"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How strong to mix a liquid feed, compared with its label, where the profile's sources say so.",
+            "title": "Strength"
           }
         },
         "required": [
@@ -2330,6 +2711,36 @@
           "invited_by"
         ],
         "title": "InvitationPreviewOut",
+        "type": "object"
+      },
+      "LastFertilizingOut": {
+        "properties": {
+          "fertilizer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FertilizerOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "strength": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Strength"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "fertilizer",
+          "strength"
+        ],
+        "title": "LastFertilizingOut",
         "type": "object"
       },
       "LightLevelOut": {
@@ -6197,6 +6608,16 @@
         "title": "SpeciesOut",
         "type": "object"
       },
+      "Strength": {
+        "description": "How strong a liquid or soluble fertilizer was mixed, compared with its label's dose.",
+        "enum": [
+          "full",
+          "half",
+          "quarter"
+        ],
+        "title": "Strength",
+        "type": "string"
+      },
       "SuggestionOut": {
         "properties": {
           "care_type": {
@@ -7688,6 +8109,172 @@
         "summary": "Export",
         "tags": [
           "export and import"
+        ]
+      }
+    },
+    "/api/v1/fertilizers": {
+      "get": {
+        "description": "The household's fertilizers, by name.",
+        "operationId": "sunfleck_care_api_list_fertilizers",
+        "parameters": [
+          {
+            "description": "How many to return; everything up to 500 by default.",
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 500,
+              "description": "How many to return; everything up to 500 by default.",
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "How many to skip.",
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "description": "How many to skip.",
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FertilizerPage"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "List Fertilizers",
+        "tags": [
+          "care"
+        ]
+      },
+      "post": {
+        "operationId": "sunfleck_care_api_create_fertilizer",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FertilizerIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FertilizerOut"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Create Fertilizer",
+        "tags": [
+          "care"
+        ]
+      }
+    },
+    "/api/v1/fertilizers/{fertilizer_id}": {
+      "delete": {
+        "operationId": "sunfleck_care_api_delete_fertilizer",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "fertilizer_id",
+            "required": true,
+            "schema": {
+              "title": "Fertilizer Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Delete Fertilizer",
+        "tags": [
+          "care"
+        ]
+      },
+      "put": {
+        "operationId": "sunfleck_care_api_update_fertilizer",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "fertilizer_id",
+            "required": true,
+            "schema": {
+              "title": "Fertilizer Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FertilizerIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FertilizerOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Update Fertilizer",
+        "tags": [
+          "care"
         ]
       }
     },
@@ -10082,6 +10669,44 @@
         "summary": "Log Harvest",
         "tags": [
           "garden"
+        ]
+      }
+    },
+    "/api/v1/plants/{plant_id}/last-fertilizing": {
+      "get": {
+        "description": "The fertilizer and strength used the last time the plant was fertilized, to start\nfrom the next time. Both are null if neither was recorded.",
+        "operationId": "sunfleck_care_api_last_fertilizing",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "title": "Plant Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LastFertilizingOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Last Fertilizing",
+        "tags": [
+          "care"
         ]
       }
     },

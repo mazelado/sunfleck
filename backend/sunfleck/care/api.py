@@ -1,5 +1,5 @@
-"""Care API: care types, the care log, each plant's timeline of care and photos, and care
-schedules with the suggested routine.
+"""Care API: care types, fertilizers, the care log, each plant's timeline of care and photos,
+and care schedules with the suggested routine.
 
 Everyone in the household can see care; Gardeners and Admins can log and change it.
 """
@@ -17,15 +17,23 @@ from sunfleck.accounts.models import Household, Role, User
 from sunfleck.accounts.permissions import require_role
 from sunfleck.care import learning, schedules, selectors, services
 from sunfleck.care.models import (
+    MAX_DOSE_AMOUNT,
+    MAX_DOSE_WATER_LITRES,
+    MAX_LASTS_WEEKS,
     MAX_WATER_ML,
     CareEvent,
     CareSchedule,
     CareType,
+    DoseUnit,
     Feedback,
+    Fertilizer,
+    FertilizerForm,
     ScheduleMode,
     ScheduleOrigin,
+    Strength,
 )
 from sunfleck.core.errors import ApiError
+from sunfleck.core.pagination import ListQuery, paginate
 from sunfleck.places.models import Site
 from sunfleck.places.time import site_today
 from sunfleck.plants.api import PhotoOut, PlantLocationOut, location_out, photo_out
@@ -58,6 +66,69 @@ class CareTypeIn(Schema):
     )
 
 
+class FertilizerIn(Schema):
+    name: str = Field(min_length=1, max_length=100, description="As on the label.")
+    form: FertilizerForm = Field(
+        default=FertilizerForm.LIQUID,
+        description="`liquid` (liquid or soluble, mixed into water), `slow_release` (granules "
+        "or sticks that feed for weeks), or `other` (e.g. compost).",
+    )
+    nitrogen: float | None = Field(
+        default=None, ge=0, le=100, description="N, as on the label (%)."
+    )
+    phosphorus: float | None = Field(
+        default=None, ge=0, le=100, description="P, as on the label (%)."
+    )
+    potassium: float | None = Field(
+        default=None, ge=0, le=100, description="K, as on the label (%)."
+    )
+    dose_amount: float | None = Field(
+        default=None,
+        gt=0,
+        le=MAX_DOSE_AMOUNT,
+        description="Liquid or soluble only: the label's full-strength dose, in `dose_unit`, "
+        "for `dose_water_litres` of water. All three, or none.",
+    )
+    dose_unit: DoseUnit | None = Field(default=None, description="`ml` (by volume) or `g`.")
+    dose_water_litres: float | None = Field(default=None, gt=0, le=MAX_DOSE_WATER_LITRES)
+    lasts_weeks: int | None = Field(
+        default=None,
+        ge=1,
+        le=MAX_LASTS_WEEKS,
+        description="Slow-release only: about how long it feeds for, from its label.",
+    )
+    notes: str = Field(default="", max_length=2000)
+
+
+class FertilizerOut(Schema):
+    id: int
+    name: str
+    form: FertilizerForm
+    nitrogen: float | None
+    phosphorus: float | None
+    potassium: float | None
+    dose_amount: float | None
+    dose_unit: DoseUnit | None
+    dose_water_litres: float | None
+    lasts_weeks: int | None
+    notes: str
+
+
+class FertilizerPage(Schema):
+    items: list[FertilizerOut]
+    count: int = Field(description="How many fertilizers there are, across all pages.")
+
+
+class FertilizerNameOut(Schema):
+    id: int
+    name: str
+
+
+class LastFertilizingOut(Schema):
+    fertilizer: FertilizerOut | None
+    strength: Strength | None
+
+
 class PersonOut(Schema):
     id: int
     display_name: str
@@ -73,6 +144,12 @@ class CareEventOut(Schema):
     notes: str
     feedback: Feedback | None
     amount_ml: int | None = Field(description="Watering only: how much water was given, in ml.")
+    fertilizer: FertilizerNameOut | None = Field(
+        description="Fertilizing only: the fertilizer used, if it's known and still there."
+    )
+    strength: Strength | None = Field(
+        description="Fertilizing only: how strong it was mixed, compared with the label's dose."
+    )
     skipped: bool
     estimated: bool = Field(
         description="Estimated when the plant was added, rather than logged as it happened."
@@ -94,9 +171,25 @@ class CareEventIn(Schema):
         description="Care types that count as watering only, and not skipped: how much water "
         "was given, in millilitres.",
     )
+    fertilizer_id: int | None = Field(
+        default=None,
+        description="Fertilizing only: one of the household's fertilizers. When neither this "
+        "nor `strength` is given, new care uses what was used the last time the plant was "
+        "fertilized, and corrected care keeps what it had.",
+    )
+    strength: Strength | None = Field(
+        default=None,
+        description="Fertilizing only, and not for a slow-release or other fertilizer: how "
+        "strong it was mixed, compared with the label's dose.",
+    )
     skipped: bool = Field(
         default=False, description="Checked, but decided not to (e.g. the soil was still wet)."
     )
+
+    def to_data(self) -> "services.CareEventData":
+        given = self.model_fields_set & {"fertilizer_id", "strength"}
+        fields = self.model_dump(exclude={"plant_ids"})
+        return services.CareEventData(**fields, fertilizer_not_given=not given)
 
 
 class TimelineItemOut(Schema):
@@ -296,6 +389,22 @@ def _care_type_out(care_type: CareType) -> CareTypeOut:
     )
 
 
+def _fertilizer_out(fertilizer: Fertilizer) -> FertilizerOut:
+    return FertilizerOut(
+        id=fertilizer.pk,
+        name=fertilizer.name,
+        form=FertilizerForm(fertilizer.form),
+        nitrogen=fertilizer.nitrogen,
+        phosphorus=fertilizer.phosphorus,
+        potassium=fertilizer.potassium,
+        dose_amount=fertilizer.dose_amount,
+        dose_unit=DoseUnit(fertilizer.dose_unit) if fertilizer.dose_unit else None,
+        dose_water_litres=fertilizer.dose_water_litres,
+        lasts_weeks=fertilizer.lasts_weeks,
+        notes=fertilizer.notes,
+    )
+
+
 def _person_out(user: User | None) -> PersonOut | None:
     if user is None:
         return None
@@ -314,6 +423,10 @@ def _event_out(event: CareEvent) -> CareEventOut:
         notes=event.notes,
         feedback=Feedback(event.feedback) if event.feedback else None,
         amount_ml=event.amount_ml,
+        fertilizer=FertilizerNameOut(id=event.fertilizer.pk, name=event.fertilizer.name)
+        if event.fertilizer
+        else None,
+        strength=Strength(event.strength) if event.strength else None,
         skipped=event.skipped,
         estimated=event.estimated,
     )
@@ -440,9 +553,18 @@ def _get_care_type(household: Household, care_type_id: int) -> CareType:
     return care_type
 
 
+def _get_fertilizer(household: Household, fertilizer_id: int) -> Fertilizer:
+    fertilizer = household.fertilizers.filter(pk=fertilizer_id).first()
+    if fertilizer is None:
+        raise ApiError(404, "fertilizer_not_found", "This fertilizer doesn't exist.")
+    return fertilizer
+
+
 def _get_event(household: Household, event_id: int) -> CareEvent:
     event = (
-        CareEvent.objects.select_related("care_type", "performed_by", "plant__household")
+        CareEvent.objects.select_related(
+            "care_type", "performed_by", "fertilizer", "plant__household"
+        )
         .filter(pk=event_id, plant__household=household)
         .first()
     )
@@ -484,6 +606,41 @@ def delete_care_type(request: HttpRequest, care_type_id: int) -> Status[None]:
     return Status(204, None)
 
 
+# --- Fertilizers -------------------------------------------------------------------------------
+
+
+@router.get("/fertilizers", response=FertilizerPage)
+def list_fertilizers(request: HttpRequest, query: Query[ListQuery]) -> FertilizerPage:
+    """The household's fertilizers, by name."""
+    household = require_role(request, Role.VIEWER).household
+    items, count = paginate(household.fertilizers.order_by("name", "id"), query)
+    return FertilizerPage(items=[_fertilizer_out(item) for item in items], count=count)
+
+
+@router.post("/fertilizers", response={201: FertilizerOut})
+def create_fertilizer(request: HttpRequest, data: FertilizerIn) -> Status[FertilizerOut]:
+    household = require_role(request, Role.GARDENER).household
+    fertilizer = services.create_fertilizer(household, services.FertilizerData(**data.model_dump()))
+    return Status(201, _fertilizer_out(fertilizer))
+
+
+@router.put("/fertilizers/{fertilizer_id}", response=FertilizerOut)
+def update_fertilizer(
+    request: HttpRequest, fertilizer_id: int, data: FertilizerIn
+) -> FertilizerOut:
+    household = require_role(request, Role.GARDENER).household
+    fertilizer = _get_fertilizer(household, fertilizer_id)
+    services.update_fertilizer(fertilizer, services.FertilizerData(**data.model_dump()))
+    return _fertilizer_out(fertilizer)
+
+
+@router.delete("/fertilizers/{fertilizer_id}", response={204: None})
+def delete_fertilizer(request: HttpRequest, fertilizer_id: int) -> Status[None]:
+    household = require_role(request, Role.GARDENER).household
+    _get_fertilizer(household, fertilizer_id).delete()
+    return Status(204, None)
+
+
 # --- The care log -----------------------------------------------------------------------------
 
 
@@ -492,7 +649,7 @@ def log_care(request: HttpRequest, plant_id: int, data: CareEventIn) -> Status[C
     """Log care given to a plant: by default just now, by the signed-in person."""
     membership = require_role(request, Role.GARDENER)
     plant = get_plant(membership.household, plant_id)
-    event = services.log_care(plant, services.CareEventData(**data.model_dump()), membership.user)
+    event = services.log_care(plant, data.to_data(), membership.user)
     return Status(201, _event_out(event))
 
 
@@ -500,12 +657,8 @@ def log_care(request: HttpRequest, plant_id: int, data: CareEventIn) -> Status[C
 def log_care_for_plants(request: HttpRequest, data: BulkCareIn) -> Status[list[CareEventOut]]:
     """Log the same care for several plants at once, e.g. watering a whole room; all or none."""
     membership = require_role(request, Role.GARDENER)
-    fields = data.model_dump(exclude={"plant_ids"})
     events = services.log_care_for_plants(
-        membership.household,
-        data.plant_ids,
-        services.CareEventData(**fields),
-        membership.user,
+        membership.household, data.plant_ids, data.to_data(), membership.user
     )
     return Status(201, [_event_out(event) for event in events])
 
@@ -514,7 +667,7 @@ def log_care_for_plants(request: HttpRequest, data: BulkCareIn) -> Status[list[C
 def update_care_event(request: HttpRequest, event_id: int, data: CareEventIn) -> CareEventOut:
     household = require_role(request, Role.GARDENER).household
     event = _get_event(household, event_id)
-    services.update_care_event(event, services.CareEventData(**data.model_dump()))
+    services.update_care_event(event, data.to_data())
     return _event_out(event)
 
 
@@ -523,6 +676,18 @@ def delete_care_event(request: HttpRequest, event_id: int) -> Status[None]:
     household = require_role(request, Role.GARDENER).household
     _get_event(household, event_id).delete()
     return Status(204, None)
+
+
+@router.get("/plants/{plant_id}/last-fertilizing", response=LastFertilizingOut)
+def last_fertilizing(request: HttpRequest, plant_id: int) -> LastFertilizingOut:
+    """The fertilizer and strength used the last time the plant was fertilized, to start
+    from the next time. Both are null if neither was recorded."""
+    household = require_role(request, Role.VIEWER).household
+    last = selectors.last_fertilizing(get_plant(household, plant_id))
+    return LastFertilizingOut(
+        fertilizer=_fertilizer_out(last.fertilizer) if last and last.fertilizer else None,
+        strength=Strength(last.strength) if last and last.strength else None,
+    )
 
 
 @router.get("/plants/{plant_id}/timeline", response=TimelinePage)

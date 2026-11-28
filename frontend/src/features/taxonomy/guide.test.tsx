@@ -25,7 +25,7 @@ const aroid: CareProfile = {
   light: { dli_min: 6, dli_ideal: 10, dli_max: 20, outdoor_exposure: [] },
   humidity: "medium_high",
   temperature_c: { min: 13, ideal_min: 18, ideal_max: 27, max: 32 },
-  fertilizing: { interval_days: 30, pause_months_north: [11, 12, 1, 2] },
+  fertilizing: { interval_days: 30, pause_months_north: [11, 12, 1, 2], strength: "half" },
   dormancy_months_north: [],
   status: "draft",
   sources: ["Sunfleck contributors' general horticultural knowledge (2026)."],
@@ -132,7 +132,7 @@ describe("care guide", () => {
     expect(screen.getByText("when the top third of the soil is dry")).toBeVisible();
     expect(screen.getByText("Bright indirect light")).toBeVisible();
     expect(screen.getByText("Best at 64°F–81°F; survives 55°F to 90°F")).toBeVisible();
-    expect(screen.getByText("Every 30 days, but not in Nov–Feb")).toBeVisible();
+    expect(screen.getByText("Every 30 days, but not in Nov–Feb, at half strength")).toBeVisible();
   });
 
   it("adds a species to the wishlist", async () => {
@@ -377,6 +377,8 @@ describe("species and care profile of a plant", () => {
     );
     expect(screen.getByText("From its species")).toBeVisible();
     // November–February in the north is May–August in the south.
-    expect(await screen.findByText("Every 30 days, but not in May–Aug")).toBeVisible();
+    expect(
+      await screen.findByText("Every 30 days, but not in May–Aug, at half strength"),
+    ).toBeVisible();
   });
 });

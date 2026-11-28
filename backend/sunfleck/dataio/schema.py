@@ -44,6 +44,22 @@ class CustomCareType(Model):
     counts_as_watering: bool
 
 
+class Fertilizer(Model):
+    """Added in 1.5."""
+
+    ref: int
+    name: str
+    form: str
+    nitrogen: float | None
+    phosphorus: float | None
+    potassium: float | None
+    dose_amount: float | None
+    dose_unit: str
+    dose_water_litres: float | None
+    lasts_weeks: int | None
+    notes: str
+
+
 class LightSource(Model):
     ref: int
     kind: str
@@ -129,6 +145,9 @@ class CareEvent(Model):
     amount_ml: int | None = None
     # Added in 1.4.
     readings: list[CareReading] = Field(default_factory=list)
+    # Fertilizing only (added in 1.5): a fertilizer's `ref`, and how strong it was mixed.
+    fertilizer: int | None = None
+    strength: str = ""
 
 
 class Harvest(Model):
@@ -273,6 +292,8 @@ class Export(Model):
     collection: bool = True
     members: list[Member] = Field(default_factory=list)
     care_types: list[CustomCareType] = Field(default_factory=list)
+    # Added in 1.5.
+    fertilizers: list[Fertilizer] = Field(default_factory=list)
     sites: list[Site] = Field(default_factory=list)
     plants: list[Plant] = Field(default_factory=list)
     # Added in 0.7.

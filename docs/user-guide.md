@@ -209,6 +209,34 @@ lists the latest harvests. Exports include them.
   pests are built in. Add your own under **Care types**, e.g. "Bottom water" (which you can
   mark as a kind of watering), or with **Add a care type** while logging care or adding a
   schedule.
+- **Fertilizers**: under **Settings → Fertilizers**, add the ones you use, as on their labels:
+  the N-P-K (e.g. 4-1.5-8), and whether it's **liquid or soluble**, **slow-release** (granules
+  or sticks) or **other** (e.g. compost). For a liquid or soluble one, add the full-strength
+  dose from its label: how much, in ml, teaspoons, tablespoons or grams, in how much water,
+  in litres or gallons. For a slow-release one, add about how many weeks it lasts. The page
+  also explains what N, P and K are for, after the RHS's
+  [advice on fertilisers](https://www.rhs.org.uk/advice/profile?pid=304). Sunfleck doesn't
+  recommend a ratio for each plant: its advice is about how often to fertilize, and when to
+  stop for the winter.
+- **Which fertilizer, and how strong**: when you log fertilizing with details, choose the
+  fertilizer you used and, for a liquid or soluble one, its strength (full, half or quarter).
+  Sunfleck says how much that is, e.g. "Half strength: 10 ml in 4.5 litres of water". Both
+  start from what you used last time for that plant, and fertilizing in one tap (on the
+  plant's page or on Today) uses the same. The timeline shows what was used. Without any
+  fertilizers added, nothing is asked.
+- **How strong**: **Why?** for fertilizing says how strong to mix a liquid feed, where the
+  sources for the plant's care profile say so (e.g. half strength for succulents and
+  bromeliads, the label's dose for spring bulbs), and logging fertilizing starts from it.
+  Where they don't, it gives general advice instead: many extension services suggest half the
+  label's strength for plants in pots (for example the University of Minnesota's
+  [spring houseplant care](https://extension.umn.edu/yard-and-garden-news/spring-houseplant-care)
+  and Illinois Extension's
+  [tropical houseplants](https://extension.illinois.edu/blogs/flowers-fruits-and-frass/2014-01-02-tips-caring-tropical-houseplants)).
+  The sources are in the [review](care-review-2026-11-fertilizer-strength.md).
+- **Slow-release fertilizers**: when the last feeding was with a slow-release fertilizer,
+  the next one waits until it runs out (the weeks it lasts, from its label), and **Why?**
+  says so. The usual interval and the winter pause still apply after that. If you change
+  how long it lasts, the plants given it are worked out again.
 - **Schedules** say when each kind of care is due:
   - **Predicted** (watering and fertilizing): Sunfleck works out the interval from the care
     profile, the season, the light, the temperature, the humidity indoors, the pot and,

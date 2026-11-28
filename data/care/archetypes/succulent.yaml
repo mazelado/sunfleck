@@ -43,6 +43,8 @@ fertilizing:
   - 12
   - 1
   - 2
+  # Checked in docs/care-review-2026-11-fertilizer-strength.md.
+  strength: half
 status: reviewed
 sources:
 - 'Cacti and succulents. University of Minnesota Extension. https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/cacti-and-succulents, accessed 2026-11-15'

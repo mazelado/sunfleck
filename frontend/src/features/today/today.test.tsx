@@ -110,6 +110,8 @@ function event(id: number, plantId: number): CareEvent {
     notes: "",
     feedback: null,
     amount_ml: null,
+    fertilizer: null,
+    strength: null,
     skipped: false,
     estimated: false,
   };

@@ -23,6 +23,7 @@ const pages: [string, string, string][] = [
   ["Care guide", "/guide", "Care guide"],
   ["Profile", "/settings/profile", "Profile"],
   ["Household", "/settings/household", "Household"],
+  ["Fertilizers", "/settings/fertilizers", "Fertilizers"],
   ["Notifications", "/settings/notifications", "Notifications"],
   ["Plugins", "/settings/plugins", "Plugins"],
   ["Export and import", "/settings/data", "Export and import"],

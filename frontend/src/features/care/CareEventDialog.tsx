@@ -12,7 +12,7 @@ import {
 } from "@mantine/core";
 import { useForm } from "@mantine/form";
 import { IconPlus } from "@tabler/icons-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import {
@@ -23,12 +23,15 @@ import {
   useLogCare,
   useUpdateCareEvent,
 } from "../../api/care";
+import { useFertilizers } from "../../api/fertilizers";
 import { useSchedules } from "../../api/schedules";
 import { ErrorAlert } from "../../components/ErrorAlert";
 import { toLocalInput } from "../../lib/relativeTime";
 import { useUnits } from "../../lib/useUnits";
 import { enteredWater, waterFromMl, waterToMl, waterVolume } from "../../lib/units";
 import { useApplyFieldErrors } from "../auth/serverErrors";
+import { FertilizingFields, type FertilizingValue } from "../fertilizers/FertilizingFields";
+import { useStartingFertilizing } from "../fertilizers/useStartingFertilizing";
 import { CareTypeDialog } from "./CareTypeDialog";
 import { suggestedLitres } from "./scheduleText";
 import { useCareTypeName } from "./useCareTypeName";
@@ -48,6 +51,7 @@ interface CareFormValues {
   when: string;
   feedback: Feedback | null;
   amount: WaterAmountValue;
+  fertilizing: FertilizingValue;
   skipped: boolean;
   notes: string;
 }
@@ -75,13 +79,32 @@ export function CareEventDialog({ plantId, event, careTypeId, onClose }: CareEve
       amount: event?.amount_ml
         ? waterFromMl(event.amount_ml, units)
         : { value: "", unit: units === "imperial" ? "cups" : "ml" },
+      fertilizing: {
+        fertilizerId: event?.fertilizer ? String(event.fertilizer.id) : null,
+        strength: event?.strength ?? null,
+      },
       skipped: event?.skipped ?? false,
       notes: event?.notes ?? "",
     },
   });
   const values = form.getValues();
-  const isWatering =
-    careTypes.find((type) => String(type.id) === values.careTypeId)?.counts_as_watering ?? false;
+  const selectedType = careTypes.find((type) => String(type.id) === values.careTypeId);
+  // Fertilizing, in a household with fertilizers: which one, and how strong.
+  const hasFertilizers = (useFertilizers().data ?? []).length > 0;
+  const isFertilizing =
+    selectedType?.key === "fertilize" && selectedType.is_builtin && hasFertilizers;
+  const starting = useStartingFertilizing(plantId, !event && isFertilizing);
+  const startedFromLast = useRef(false);
+  useEffect(() => {
+    // New care starts from what was used last time, once, unless it's been chosen already.
+    if (!starting || startedFromLast.current) return;
+    startedFromLast.current = true;
+    if (!form.isDirty("fertilizing")) {
+      form.setInitialValues({ ...form.getInitialValues(), fertilizing: starting });
+      form.setFieldValue("fertilizing", starting);
+    }
+  }, [starting, form]);
+  const isWatering = selectedType?.counts_as_watering ?? false;
   // What the schedule for this care suggests giving; for another kind of watering (e.g. bottom
   // watering, with no schedule of its own), what the plant's watering schedule suggests.
   const schedule =
@@ -99,6 +122,13 @@ export function CareEventDialog({ plantId, event, careTypeId, onClose }: CareEve
       feedback: isWatering ? formValues.feedback : null,
       amount_ml: isWatering && !formValues.skipped && entered ? waterToMl(entered) : null,
       skipped: formValues.skipped,
+      // Left out when the fields aren't shown: the server keeps or fills in what it knows.
+      ...(isFertilizing && {
+        fertilizer_id: formValues.skipped
+          ? null
+          : Number(formValues.fertilizing.fertilizerId) || null,
+        strength: formValues.skipped ? null : formValues.fertilizing.strength,
+      }),
     };
     try {
       if (event) {
@@ -112,6 +142,8 @@ export function CareEventDialog({ plantId, event, careTypeId, onClose }: CareEve
         care_type_id: "careTypeId",
         performed_at: "when",
         amount_ml: "amount",
+        fertilizer_id: "fertilizer",
+        strength: "strength",
       });
     }
   });
@@ -187,6 +219,18 @@ export function CareEventDialog({ plantId, event, careTypeId, onClose }: CareEve
               error={form.errors.amount as string | undefined}
               onChange={(amount) => {
                 form.setFieldValue("amount", amount);
+              }}
+            />
+          )}
+          {isFertilizing && !values.skipped && (
+            <FertilizingFields
+              value={values.fertilizing}
+              errors={{
+                fertilizer: form.errors.fertilizer as string | undefined,
+                strength: form.errors.strength as string | undefined,
+              }}
+              onChange={(fertilizing) => {
+                form.setFieldValue("fertilizing", fertilizing);
               }}
             />
           )}

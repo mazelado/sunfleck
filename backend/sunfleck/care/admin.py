@@ -2,13 +2,25 @@
 
 from django.contrib import admin
 
-from sunfleck.care.models import CareEvent, CareSchedule, CareType, ScheduleAdjustment
+from sunfleck.care.models import (
+    CareEvent,
+    CareSchedule,
+    CareType,
+    Fertilizer,
+    ScheduleAdjustment,
+)
 
 
 @admin.register(CareType)
 class CareTypeAdmin(admin.ModelAdmin[CareType]):
     list_display = ("name", "key", "household", "icon", "affects_prediction")
     list_filter = ("household",)
+
+
+@admin.register(Fertilizer)
+class FertilizerAdmin(admin.ModelAdmin[Fertilizer]):
+    list_display = ("name", "household", "form", "nitrogen", "phosphorus", "potassium")
+    list_filter = ("household", "form")
 
 
 @admin.register(CareEvent)

@@ -83,6 +83,17 @@
     },
     "response": {}
   },
+  "DELETE /api/v1/fertilizers/{fertilizer_id}": {
+    "request": {
+      "fields": {
+        "path:fertilizer_id": "integer"
+      },
+      "required": [
+        "path:fertilizer_id"
+      ]
+    },
+    "response": {}
+  },
   "DELETE /api/v1/harvests/{harvest_id}": {
     "request": {
       "fields": {
@@ -328,6 +339,7 @@
       "fertilizing": "null|object",
       "fertilizing.interval_days": "integer",
       "fertilizing.pause_months_north": "array",
+      "fertilizing.strength": "null|string",
       "genera": "array",
       "humidity": "string",
       "key": "string",
@@ -379,6 +391,9 @@
       "[].care_event.care_type.name": "string",
       "[].care_event.estimated": "boolean",
       "[].care_event.feedback": "null|string",
+      "[].care_event.fertilizer": "null|object",
+      "[].care_event.fertilizer.id": "integer",
+      "[].care_event.fertilizer.name": "string",
       "[].care_event.id": "integer",
       "[].care_event.notes": "string",
       "[].care_event.performed_at": "string",
@@ -388,6 +403,7 @@
       "[].care_event.performed_by.id": "integer",
       "[].care_event.plant_id": "integer",
       "[].care_event.skipped": "boolean",
+      "[].care_event.strength": "null|string",
       "[].days_from_due": "integer|null",
       "[].done_on": "string",
       "[].predicted": "boolean",
@@ -464,6 +480,31 @@
       "required": []
     },
     "response": {}
+  },
+  "GET /api/v1/fertilizers": {
+    "request": {
+      "fields": {
+        "query:limit": "integer",
+        "query:offset": "integer"
+      },
+      "required": []
+    },
+    "response": {
+      "(body)": "object",
+      "count": "integer",
+      "items": "array",
+      "items[].dose_amount": "null|number",
+      "items[].dose_unit": "null|string",
+      "items[].dose_water_litres": "null|number",
+      "items[].form": "string",
+      "items[].id": "integer",
+      "items[].lasts_weeks": "integer|null",
+      "items[].name": "string",
+      "items[].nitrogen": "null|number",
+      "items[].notes": "string",
+      "items[].phosphorus": "null|number",
+      "items[].potassium": "null|number"
+    }
   },
   "GET /api/v1/health": {
     "request": {
@@ -937,6 +978,32 @@
       "this_year.year": "integer"
     }
   },
+  "GET /api/v1/plants/{plant_id}/last-fertilizing": {
+    "request": {
+      "fields": {
+        "path:plant_id": "integer"
+      },
+      "required": [
+        "path:plant_id"
+      ]
+    },
+    "response": {
+      "(body)": "object",
+      "fertilizer": "null|object",
+      "fertilizer.dose_amount": "null|number",
+      "fertilizer.dose_unit": "null|string",
+      "fertilizer.dose_water_litres": "null|number",
+      "fertilizer.form": "string",
+      "fertilizer.id": "integer",
+      "fertilizer.lasts_weeks": "integer|null",
+      "fertilizer.name": "string",
+      "fertilizer.nitrogen": "null|number",
+      "fertilizer.notes": "string",
+      "fertilizer.phosphorus": "null|number",
+      "fertilizer.potassium": "null|number",
+      "strength": "null|string"
+    }
+  },
   "GET /api/v1/plants/{plant_id}/light": {
     "request": {
       "fields": {
@@ -1142,6 +1209,9 @@
       "items[].care_event.care_type.name": "string",
       "items[].care_event.estimated": "boolean",
       "items[].care_event.feedback": "null|string",
+      "items[].care_event.fertilizer": "null|object",
+      "items[].care_event.fertilizer.id": "integer",
+      "items[].care_event.fertilizer.name": "string",
       "items[].care_event.id": "integer",
       "items[].care_event.notes": "string",
       "items[].care_event.performed_at": "string",
@@ -1151,6 +1221,7 @@
       "items[].care_event.performed_by.id": "integer",
       "items[].care_event.plant_id": "integer",
       "items[].care_event.skipped": "boolean",
+      "items[].care_event.strength": "null|string",
       "items[].kind": "string",
       "items[].photo": "null|object",
       "items[].photo.caption": "string",
@@ -1608,10 +1679,12 @@
         "amount_ml": "integer|null",
         "care_type_id": "integer",
         "feedback": "null|string",
+        "fertilizer_id": "integer|null",
         "notes": "string",
         "performed_at": "null|string",
         "plant_ids": "array",
-        "skipped": "boolean"
+        "skipped": "boolean",
+        "strength": "null|string"
       },
       "required": [
         "care_type_id",
@@ -1631,6 +1704,9 @@
       "[].care_type.name": "string",
       "[].estimated": "boolean",
       "[].feedback": "null|string",
+      "[].fertilizer": "null|object",
+      "[].fertilizer.id": "integer",
+      "[].fertilizer.name": "string",
       "[].id": "integer",
       "[].notes": "string",
       "[].performed_at": "string",
@@ -1639,7 +1715,8 @@
       "[].performed_by.display_name": "string",
       "[].performed_by.id": "integer",
       "[].plant_id": "integer",
-      "[].skipped": "boolean"
+      "[].skipped": "boolean",
+      "[].strength": "null|string"
     }
   },
   "POST /api/v1/care-profile-suggestions": {
@@ -1792,6 +1869,39 @@
       "started_by": "null|string",
       "title": "string",
       "updated_at": "string"
+    }
+  },
+  "POST /api/v1/fertilizers": {
+    "request": {
+      "fields": {
+        "dose_amount": "null|number",
+        "dose_unit": "null|string",
+        "dose_water_litres": "null|number",
+        "form": "object",
+        "lasts_weeks": "integer|null",
+        "name": "string",
+        "nitrogen": "null|number",
+        "notes": "string",
+        "phosphorus": "null|number",
+        "potassium": "null|number"
+      },
+      "required": [
+        "name"
+      ]
+    },
+    "response": {
+      "(body)": "object",
+      "dose_amount": "null|number",
+      "dose_unit": "null|string",
+      "dose_water_litres": "null|number",
+      "form": "string",
+      "id": "integer",
+      "lasts_weeks": "integer|null",
+      "name": "string",
+      "nitrogen": "null|number",
+      "notes": "string",
+      "phosphorus": "null|number",
+      "potassium": "null|number"
     }
   },
   "POST /api/v1/household/invitations": {
@@ -2244,10 +2354,12 @@
         "amount_ml": "integer|null",
         "care_type_id": "integer",
         "feedback": "null|string",
+        "fertilizer_id": "integer|null",
         "notes": "string",
         "path:plant_id": "integer",
         "performed_at": "null|string",
-        "skipped": "boolean"
+        "skipped": "boolean",
+        "strength": "null|string"
       },
       "required": [
         "care_type_id",
@@ -2267,6 +2379,9 @@
       "care_type.name": "string",
       "estimated": "boolean",
       "feedback": "null|string",
+      "fertilizer": "null|object",
+      "fertilizer.id": "integer",
+      "fertilizer.name": "string",
       "id": "integer",
       "notes": "string",
       "performed_at": "string",
@@ -2275,7 +2390,8 @@
       "performed_by.display_name": "string",
       "performed_by.id": "integer",
       "plant_id": "integer",
-      "skipped": "boolean"
+      "skipped": "boolean",
+      "strength": "null|string"
     }
   },
   "POST /api/v1/plants/{plant_id}/conversations": {
@@ -2811,10 +2927,12 @@
         "amount_ml": "integer|null",
         "care_type_id": "integer",
         "feedback": "null|string",
+        "fertilizer_id": "integer|null",
         "notes": "string",
         "path:event_id": "integer",
         "performed_at": "null|string",
-        "skipped": "boolean"
+        "skipped": "boolean",
+        "strength": "null|string"
       },
       "required": [
         "care_type_id",
@@ -2834,6 +2952,9 @@
       "care_type.name": "string",
       "estimated": "boolean",
       "feedback": "null|string",
+      "fertilizer": "null|object",
+      "fertilizer.id": "integer",
+      "fertilizer.name": "string",
       "id": "integer",
       "notes": "string",
       "performed_at": "string",
@@ -2842,7 +2963,8 @@
       "performed_by.display_name": "string",
       "performed_by.id": "integer",
       "plant_id": "integer",
-      "skipped": "boolean"
+      "skipped": "boolean",
+      "strength": "null|string"
     }
   },
   "PUT /api/v1/care-schedules/{schedule_id}": {
@@ -2953,6 +3075,41 @@
       "is_builtin": "boolean",
       "key": "null|string",
       "name": "string"
+    }
+  },
+  "PUT /api/v1/fertilizers/{fertilizer_id}": {
+    "request": {
+      "fields": {
+        "dose_amount": "null|number",
+        "dose_unit": "null|string",
+        "dose_water_litres": "null|number",
+        "form": "object",
+        "lasts_weeks": "integer|null",
+        "name": "string",
+        "nitrogen": "null|number",
+        "notes": "string",
+        "path:fertilizer_id": "integer",
+        "phosphorus": "null|number",
+        "potassium": "null|number"
+      },
+      "required": [
+        "name",
+        "path:fertilizer_id"
+      ]
+    },
+    "response": {
+      "(body)": "object",
+      "dose_amount": "null|number",
+      "dose_unit": "null|string",
+      "dose_water_litres": "null|number",
+      "form": "string",
+      "id": "integer",
+      "lasts_weeks": "integer|null",
+      "name": "string",
+      "nitrogen": "null|number",
+      "notes": "string",
+      "phosphorus": "null|number",
+      "potassium": "null|number"
     }
   },
   "PUT /api/v1/light-sources/{light_id}": {

@@ -9,6 +9,25 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 
 ## [Unreleased]
 
+### Added
+
+- **Your fertilizers**, under **Settings → Fertilizers**: each one with its N-P-K, its form
+  (liquid or soluble, slow-release, or other), and the dose from its label, such as "5 ml in
+  1 litre" or "1 tsp per gallon", or how long a slow-release one lasts. The page explains what
+  N, P and K are for. Fertilizers are in exports (#290).
+- **Which fertilizer was used, and how strong**, when fertilizing is logged: full, half or
+  quarter strength, with how much that is ("Half strength: 10 ml in 4.5 litres of water").
+  Both start from what was used last time for the plant, also when fertilizing in one tap,
+  and the timeline and exports show them (#290).
+- **Slow-release fertilizers push back the next feeding** until they run out, from the
+  weeks they last. **Why?** shows it, e.g. "Slow-release fertilizer given on Apr 15, 2026: it
+  feeds for about 12 weeks, until Jul 8, 2026". The winter pause still applies afterwards (#290).
+- **How strong to fertilize**, in **Why?** and the care guide: half strength, or the label's
+  dose, for the 9 care profiles whose sources say so (care dataset 2026.11.10, from a
+  [review](docs/care-review-2026-11-fertilizer-strength.md)), and general advice from
+  extension services for the others. Logging fertilizing starts from the profile's strength
+  when none was used before. **Why?** also says the winter pause is when a plant grows least (#290).
+
 ### Security
 
 - **Sunfleck's containers run without special rights**: the Compose file drops all of the

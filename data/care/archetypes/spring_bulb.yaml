@@ -50,6 +50,8 @@ fertilizing:
   - 11
   - 12
   - 1
+  # Checked in docs/care-review-2026-11-fertilizer-strength.md.
+  strength: full
 dormancy_months_north:
 - 6
 - 7

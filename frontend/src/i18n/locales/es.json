@@ -19,7 +19,8 @@
     "data": "Exportar e importar",
     "install": "Instalar la app",
     "about": "Acerca de Sunfleck",
-    "settings": "Ajustes"
+    "settings": "Ajustes",
+    "fertilizers": "Abonos"
   },
   "common": {
     "loading": "Cargando…",
@@ -474,7 +475,8 @@
     "careTypesAbout": "Los tipos de cuidado que registras, como regar, pulverizar o trasplantar.",
     "profileAbout": "Tu nombre, tu foto, tu idioma y tus unidades.",
     "pluginsAbout": "Extras que un Admin puede activar: el tiempo, la identificación de plantas y la IA.",
-    "dataAbout": "Descarga las plantas y el historial de tu hogar, o llévalos a otro Sunfleck."
+    "dataAbout": "Descarga las plantas y el historial de tu hogar, o llévalos a otro Sunfleck.",
+    "fertilizersAbout": "Los abonos que usas: su N-P-K y cómo los diluyes."
   },
   "profile": {
     "title": "Perfil",
@@ -1253,7 +1255,8 @@
       "all": "Todos",
       "indoor": "Interior",
       "outdoor": "Exterior"
-    }
+    },
+    "fertilizeStrength": "{{when}}, a {{strength}}"
   },
   "schedules": {
     "none": "Aún no tiene pauta de cuidados.",
@@ -1352,7 +1355,7 @@
       "notLogged": "Aún sin registrar, así que se cuenta desde el {{date}}",
       "fertilizeInterval_one": "Cada día mientras crece",
       "fertilizeInterval_other": "Cada {{count}} días mientras crece",
-      "fertilizePause": "Sin abono en {{months}}. Vuelve a empezar el {{date}}",
+      "fertilizePause": "Sin abono en {{months}}, cuando menos crece. Vuelve a empezar el {{date}}",
       "neverFertilize": "Su perfil de cuidados no necesita abono",
       "dormantNoFertilizer": "En reposo: sin abono hasta que vuelva a crecer",
       "propagatingNoFertilizer": "En propagación: sin abono hasta que arraigue (luego márcala como Activa)",
@@ -1371,7 +1374,11 @@
       "waterBalance": "Desde que se regó, el tiempo se ha llevado {{used}} de agua de la tierra y la lluvia ha devuelto {{rain}}; la tierra retiene {{capacity}}, así que vuelve a estar seca el {{when}}",
       "waterBalanceLater": "Desde que se regó, el tiempo se ha llevado {{used}} de agua de la tierra y la lluvia ha devuelto {{rain}}; la tierra retiene {{capacity}}, así que no estará seca antes de que acabe el pronóstico",
       "yourRoutine": "Ajustada a cada cuánto riegas",
-      "yourRoutineSince": "Ajustada a cada cuánto riegas (desde el {{date}})"
+      "yourRoutineSince": "Ajustada a cada cuánto riegas (desde el {{date}})",
+      "slowRelease_one": "Abono de liberación lenta aplicado el {{date}}: alimenta durante {{count}} semana aproximadamente, hasta el {{until}}",
+      "slowRelease_other": "Abono de liberación lenta aplicado el {{date}}: alimenta durante unas {{count}} semanas, hasta el {{until}}",
+      "fertilizeStrength": "{{strength}}, comparada con la dosis de la etiqueta, según las fuentes de su perfil de cuidados",
+      "fertilizeStrengthGeneral": "Muchos servicios de extensión agraria recomiendan abonos líquidos a la mitad de la dosis de la etiqueta para plantas en maceta. Sigue la etiqueta si indica otra cosa"
     },
     "amount": {
       "pot": "Unos {{amount}} cada vez, o hasta que salga un poco por abajo",
@@ -1554,6 +1561,92 @@
       "light": "¿Recibe luz suficiente?",
       "repot": "¿Cuándo debo trasplantarla?",
       "grow": "¿Cómo puedo ayudarla a crecer?"
+    }
+  },
+  "fertilizers": {
+    "title": "Abonos",
+    "intro": "Los abonos que usas, con su N-P-K y cómo los diluyes.",
+    "yours": "Tus abonos",
+    "add": "Añadir abono",
+    "new": "Nuevo abono",
+    "edit": "Editar {{name}}",
+    "noneYet": "Todavía ninguno. Añade los que usas, como en su etiqueta.",
+    "name": "Nombre",
+    "namePlaceholder": "p. ej., abono para tomates",
+    "form": "Tipo",
+    "forms": {
+      "liquid": "Líquido o soluble",
+      "slow_release": "Liberación lenta",
+      "other": "Otro"
+    },
+    "nitrogen": "N (%)",
+    "phosphorus": "P (%)",
+    "potassium": "K (%)",
+    "npkHelp": "Como en la etiqueta, p. ej., 4-1,5-8. Déjalo vacío si no lo indica.",
+    "npkBadge": "N-P-K {{npk}}",
+    "dose": "Dosis completa",
+    "doseHelp": "Como en la etiqueta: cuánto, en cuánta agua.",
+    "doseAmount": "Dosis",
+    "doseUnit": "Unidad de la dosis",
+    "doseWater": "Agua",
+    "doseWaterUnit": "Unidad del agua",
+    "in": "en",
+    "doseIncomplete": "Indica la cantidad y el agua, o ninguna de las dos.",
+    "doseUnits": {
+      "ml": "ml",
+      "tsp": "cdta.",
+      "tbsp": "cda.",
+      "g": "g"
+    },
+    "waterUnits": {
+      "litres": "litros",
+      "gallons": "galones"
+    },
+    "doseAmounts": {
+      "ml": "{{value}} ml",
+      "tsp": "{{value}} cdta.",
+      "tbsp": "{{value}} cda.",
+      "g": "{{value}} g"
+    },
+    "waterAmounts": {
+      "litres_one": "{{value}} litro",
+      "litres_other": "{{value}} litros",
+      "gallons_one": "{{value}} galón",
+      "gallons_other": "{{value}} galones"
+    },
+    "doseSummary": "{{amount}} en {{water}} de agua",
+    "lastsWeeks": "Dura unas (semanas)",
+    "lastsWeeksHelp": "Cuánto dura una aplicación, según su etiqueta.",
+    "lastsSummary_one": "Liberación lenta: dura unas {{count}} semana",
+    "lastsSummary_other": "Liberación lenta: dura unas {{count}} semanas",
+    "notes": "Notas",
+    "delete": "Eliminar {{name}}",
+    "deleteTitle": "¿Eliminar {{name}}?",
+    "deleteConfirm": "Se quita de tus abonos.",
+    "deleted": "Se ha eliminado {{name}}",
+    "about": {
+      "title": "Qué significa N-P-K",
+      "intro": "Los tres números de la etiqueta indican cuánto tiene un abono de tres nutrientes, en este orden:",
+      "nitrogen": "N, nitrógeno: para que crezcan las hojas y los tallos.",
+      "phosphorus": "P, fósforo: para raíces y brotes sanos.",
+      "potassium": "K, potasio: para las flores, los frutos y la resistencia al frío.",
+      "advice": "Sunfleck no recomienda una proporción para cada planta. Sus consejos son sobre cada cuánto abonar y cuándo parar en invierno.",
+      "source": "Fuente: los consejos de la RHS sobre abonos."
+    },
+    "used": "Abono usado",
+    "notSaid": "Sin indicar",
+    "strength": "Concentración",
+    "strengths": {
+      "full": "Dosis completa",
+      "half": "Media dosis",
+      "quarter": "Un cuarto de dosis"
+    },
+    "mix": "{{strength}}: {{dose}}",
+    "withStrength": "{{name}}, {{strength}}",
+    "strengthsAfterName": {
+      "full": "dosis completa",
+      "half": "media dosis",
+      "quarter": "un cuarto de dosis"
     }
   }
 }

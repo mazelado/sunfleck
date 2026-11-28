@@ -10,7 +10,7 @@ so reading them rarely has to; `manage.py recalculate_schedules` recalculates th
 
 import json
 from collections.abc import Iterable
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from datetime import UTC, date, datetime, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo
@@ -27,6 +27,7 @@ from sunfleck.care.models import (
     CareEvent,
     CareSchedule,
     CareType,
+    FertilizerForm,
     ScheduleAdjustment,
     ScheduleMode,
     ScheduleOrigin,
@@ -136,7 +137,15 @@ def history_for(plant: Plant, care_type: CareType, started_on: date) -> History:
         events = events.filter(care_type__counts_as_watering=True)
     else:
         events = events.filter(care_type=care_type)
-    last = events.order_by("-performed_at").values_list("performed_at", flat=True).first()
+    latest = (
+        events.order_by("-performed_at", "-id")
+        .values_list("performed_at", "fertilizer__form", "fertilizer__lasts_weeks")
+        .first()
+    )
+    last = latest[0] if latest else None
+    slow_release = (
+        _slow_release_days(*latest[1:]) if latest and _is_fertilizing(care_type) else None
+    )
     feedback: list[str] = []
     if care_type.counts_as_watering:
         recent = (
@@ -149,19 +158,32 @@ def history_for(plant: Plant, care_type: CareType, started_on: date) -> History:
         last_done=last.astimezone(plant_zone(plant)).date() if last else None,
         started_on=started_on,
         feedback=feedback,
+        slow_release_days=slow_release,
     )
+
+
+def _is_fertilizing(care_type: CareType) -> bool:
+    return care_type.is_builtin and care_type.key == "fertilize"
+
+
+def _slow_release_days(form: str | None, lasts_weeks: int | None) -> int | None:
+    """How long the fertilizer given feeds for, if it's slow-release and that's known."""
+    return lasts_weeks * 7 if form == FertilizerForm.SLOW_RELEASE and lasts_weeks else None
 
 
 @dataclass
 class Histories:
     """The care history of many plants, read at once (see `load_histories`): what
-    `history_for` reads for one plant and care type, in two queries for all of them."""
+    `history_for` reads for one plant and care type, in three queries for all of them."""
 
     # The latest care of each type for each plant, and of any kind of watering.
     last: dict[tuple[int, int], datetime]
     last_watering: dict[int, datetime]
     # Each plant's latest soil feedback on watering, oldest first.
     feedback: dict[int, list[str]]
+    # For plants whose latest fertilizing was with a slow-release fertilizer: how many days it
+    # feeds for.
+    slow_release: dict[int, int] = field(default_factory=dict)
 
     def history(self, plant: Plant, care_type: CareType, started_on: date) -> History:
         if care_type.counts_as_watering:
@@ -174,6 +196,9 @@ class Histories:
             last_done=last.astimezone(plant_zone(plant)).date() if last else None,
             started_on=started_on,
             feedback=feedback,
+            slow_release_days=self.slow_release.get(plant.pk)
+            if _is_fertilizing(care_type)
+            else None,
         )
 
 
@@ -211,7 +236,26 @@ def load_histories(plant_ids: Iterable[int]) -> Histories:
     feedback: dict[int, list[str]] = {}
     for plant_id, value in recent:
         feedback.setdefault(plant_id, []).append(value)
-    return Histories(last, last_watering, feedback)
+    fertilized = (
+        CareEvent.objects.filter(
+            plant_id__in=ids, care_type__household=None, care_type__key="fertilize"
+        )
+        .annotate(
+            rank=OverWindow(
+                RowNumber(),
+                partition_by=F("plant_id"),
+                order_by=[F("performed_at").desc(), F("id").desc()],
+            )
+        )
+        .filter(rank=1)
+        .values_list("plant_id", "fertilizer__form", "fertilizer__lasts_weeks")
+    )
+    slow_release = {
+        plant_id: days
+        for plant_id, form, weeks in fertilized
+        if (days := _slow_release_days(form, weeks)) is not None
+    }
+    return Histories(last, last_watering, feedback, slow_release)
 
 
 # --- Predictions ------------------------------------------------------------------------------
