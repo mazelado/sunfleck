@@ -21,7 +21,10 @@ from sunfleck.care import services as care_services
 from sunfleck.care.models import (
     CareEvent,
     CareSchedule,
+    DoseUnit,
     Feedback,
+    Fertilizer,
+    FertilizerForm,
     ScheduleAdjustment,
     ScheduleMode,
 )
@@ -183,6 +186,20 @@ def filled(household: Household, ada: Membership) -> Household:
         text="Probably too much water.",
         attribution="Suggested by AI (test)",
         created_at=datetime(2026, 8, 2, 10, tzinfo=UTC),
+    )
+    Fertilizer.objects.create(
+        household=household,
+        name="Tomato feed",
+        nitrogen=4,
+        phosphorus=1.5,
+        potassium=8,
+        dose_amount=20,
+        dose_unit=DoseUnit.MILLILITRES,
+        dose_water_litres=4.5,
+        notes="Once the first fruit has set",
+    )
+    Fertilizer.objects.create(
+        household=household, name="Granules", form=FertilizerForm.SLOW_RELEASE, lasts_weeks=12
     )
     SeedPacket.objects.create(
         household=household,
@@ -476,6 +493,15 @@ def test_exports_from_before_seeds_import(filled: Household) -> None:
     assert not SeedPacket.objects.filter(household=target).exists()
 
 
+def test_exports_from_before_fertilizers_import(filled: Household) -> None:
+    target = new_household()
+    data = rewrite(export_bytes(filled), lambda exported: exported.pop("fertilizers"))
+
+    importer.import_into(target, io.BytesIO(data))
+
+    assert not Fertilizer.objects.filter(household=target).exists()
+
+
 def test_exports_from_before_the_wishlist_import(filled: Household) -> None:
     target = new_household()
     data = rewrite(export_bytes(filled), lambda exported: exported.pop("wishlist"))
@@ -618,6 +644,11 @@ def first_plant(exported: dict[str, Any]) -> dict[str, Any]:
             "unknown care type",
         ),
         (lambda e: e["plants"][0].pop("nickname"), "plants.0.nickname"),
+        (lambda e: e["fertilizers"][0].update(form="spray"), "fertilizer 'Tomato feed'"),
+        (
+            lambda e: e["fertilizers"][1].update(dose_amount=5, dose_unit="g"),
+            "fertilizer 'Granules': Only a liquid or soluble fertilizer has a dose.",
+        ),
         (
             lambda e: first_plant(e)["schedules"][1].update(fixed_interval_days=0),
             "schedule of 'Monty'",

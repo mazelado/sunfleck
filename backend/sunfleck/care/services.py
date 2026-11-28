@@ -1,4 +1,4 @@
-"""Business rules for care types and the care log.
+"""Business rules for care types, fertilizers and the care log.
 
 API endpoints call these functions; they never change care data directly.
 """
@@ -11,7 +11,14 @@ from django.db.models import Q, QuerySet
 from django.utils import timezone
 
 from sunfleck.accounts.models import Household, User
-from sunfleck.care.models import CareEvent, CareType, Feedback
+from sunfleck.care.models import (
+    CareEvent,
+    CareType,
+    DoseUnit,
+    Feedback,
+    Fertilizer,
+    FertilizerForm,
+)
 from sunfleck.core.errors import ServiceError
 from sunfleck.plants.models import Plant
 from sunfleck.plants.time import plant_local
@@ -106,6 +113,102 @@ def _require_custom(care_type: CareType) -> Household:
     if care_type.household is None:
         raise CareError("builtin_care_type", "Built-in care types can't be changed.")
     return care_type.household
+
+
+# --- Fertilizers -------------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class FertilizerData:
+    name: str
+    form: FertilizerForm = FertilizerForm.LIQUID
+    nitrogen: float | None = None
+    phosphorus: float | None = None
+    potassium: float | None = None
+    dose_amount: float | None = None
+    dose_unit: DoseUnit | None = None
+    dose_water_litres: float | None = None
+    lasts_weeks: int | None = None
+    notes: str = ""
+
+
+def check_fertilizer(data: FertilizerData) -> None:
+    """Check that what's given fits together, as the importer also does.
+
+    Raises:
+        CareError: If it doesn't.
+    """
+    npk = (data.nitrogen, data.phosphorus, data.potassium)
+    if any(value is None for value in npk) and any(value is not None for value in npk):
+        raise CareError("npk_incomplete", "Give all three of N, P and K, or none.", "nitrogen")
+    if sum(value or 0 for value in npk) > 100:
+        raise CareError("npk_too_high", "N, P and K add up to more than 100%.", "nitrogen")
+    dose = (data.dose_amount, data.dose_unit, data.dose_water_litres)
+    if any(value is not None for value in dose):
+        if data.form != FertilizerForm.LIQUID:
+            raise CareError(
+                "dose_not_liquid", "Only a liquid or soluble fertilizer has a dose.", "dose_amount"
+            )
+        if any(value is None for value in dose):
+            raise CareError(
+                "dose_incomplete", "Give the amount, its unit, and how much water.", "dose_amount"
+            )
+    if data.lasts_weeks is not None and data.form != FertilizerForm.SLOW_RELEASE:
+        raise CareError(
+            "lasts_not_slow_release",
+            "Only a slow-release fertilizer lasts for some weeks.",
+            "lasts_weeks",
+        )
+
+
+def _apply_fertilizer(fertilizer: Fertilizer, household: Household, data: FertilizerData) -> None:
+    check_fertilizer(data)
+    name = data.name.strip()
+    taken = household.fertilizers.filter(name__iexact=name)
+    if fertilizer.pk:
+        taken = taken.exclude(pk=fertilizer.pk)
+    if taken.exists():
+        raise CareError("fertilizer_exists", "There's already a fertilizer with this name.", "name")
+    fertilizer.name = name
+    fertilizer.form = data.form
+    fertilizer.nitrogen = data.nitrogen
+    fertilizer.phosphorus = data.phosphorus
+    fertilizer.potassium = data.potassium
+    fertilizer.dose_amount = data.dose_amount
+    fertilizer.dose_unit = data.dose_unit or ""
+    fertilizer.dose_water_litres = data.dose_water_litres
+    fertilizer.lasts_weeks = data.lasts_weeks
+    fertilizer.notes = data.notes.strip()
+    try:
+        # In a savepoint, as for care types: a second request at the same moment gets the
+        # same error, not a crash.
+        with transaction.atomic():
+            fertilizer.save()
+    except IntegrityError as exc:
+        raise CareError(
+            "fertilizer_exists", "There's already a fertilizer with this name.", "name"
+        ) from exc
+
+
+def create_fertilizer(household: Household, data: FertilizerData) -> Fertilizer:
+    """Add a fertilizer to the household's.
+
+    Raises:
+        CareError: If one has this name already, or what's given doesn't fit its form.
+    """
+    fertilizer = Fertilizer(household=household)
+    _apply_fertilizer(fertilizer, household, data)
+    return fertilizer
+
+
+def update_fertilizer(fertilizer: Fertilizer, data: FertilizerData) -> Fertilizer:
+    """Change a fertilizer.
+
+    Raises:
+        CareError: If another has this name, or what's given doesn't fit its form.
+    """
+    _apply_fertilizer(fertilizer, fertilizer.household, data)
+    return fertilizer
 
 
 # --- The care log -----------------------------------------------------------------------------

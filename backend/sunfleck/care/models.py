@@ -1,4 +1,4 @@
-"""Care types (watering, fertilizing, ...), the care log, and care schedules."""
+"""Care types (watering, fertilizing, ...), fertilizers, the care log, and care schedules."""
 
 from datetime import date
 
@@ -64,6 +64,101 @@ class CareType(models.Model):
     @property
     def is_builtin(self) -> bool:
         return self.household_id is None
+
+
+class FertilizerForm(models.TextChoices):
+    """How a fertilizer is given, which decides what's recorded about it."""
+
+    # Mixed into water at the label's dose, often at less than full strength.
+    LIQUID = "liquid", _("Liquid or soluble")
+    # Coated granules or sticks, which feed for weeks or months.
+    SLOW_RELEASE = "slow_release", _("Slow-release")
+    # Anything else, e.g. compost, worm castings, or granules dug in.
+    OTHER = "other", _("Other")
+
+
+class DoseUnit(models.TextChoices):
+    """What a liquid or soluble fertilizer's dose is measured in."""
+
+    MILLILITRES = "ml", _("ml")  # by volume, including spoonfuls of a powder
+    GRAMS = "g", _("g")
+
+
+# Limits on what can be recorded for a fertilizer.
+MAX_DOSE_AMOUNT = 1000.0  # ml or g
+MAX_DOSE_WATER_LITRES = 1000.0
+MAX_LASTS_WEEKS = 52
+
+
+class Fertilizer(models.Model):
+    """A fertilizer the household uses: its N-P-K, and how it's diluted or how long it lasts.
+
+    Sunfleck records the N-P-K and explains it, but doesn't recommend a ratio for a plant."""
+
+    household = models.ForeignKey(Household, on_delete=models.CASCADE, related_name="fertilizers")
+    name = models.CharField(_("name"), max_length=100)
+    # N-P-K, as on the label: percentages by weight. All three, or none when it isn't known.
+    nitrogen = models.FloatField(
+        _("nitrogen (N, %)"),
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(0), MaxValueValidator(100)],
+    )
+    phosphorus = models.FloatField(
+        _("phosphate (P, %)"),
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(0), MaxValueValidator(100)],
+    )
+    potassium = models.FloatField(
+        _("potash (K, %)"),
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(0), MaxValueValidator(100)],
+    )
+    form = models.CharField(
+        _("form"), max_length=16, choices=FertilizerForm.choices, default=FertilizerForm.LIQUID
+    )
+    # Liquid or soluble only: the label's full-strength dose, `dose_amount` (ml or g) in
+    # `dose_water_litres` of water. All three, or none.
+    dose_amount = models.FloatField(
+        _("dose"),
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(0.01), MaxValueValidator(MAX_DOSE_AMOUNT)],
+    )
+    dose_unit = models.CharField(_("dose unit"), max_length=2, choices=DoseUnit.choices, blank=True)
+    dose_water_litres = models.FloatField(
+        _("in water (litres)"),
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(0.01), MaxValueValidator(MAX_DOSE_WATER_LITRES)],
+    )
+    # Slow-release only: about how long it feeds for, from its label.
+    lasts_weeks = models.PositiveSmallIntegerField(
+        _("lasts (weeks)"),
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(1), MaxValueValidator(MAX_LASTS_WEEKS)],
+    )
+    notes = models.TextField(_("notes"), blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = _("fertilizer")
+        verbose_name_plural = _("fertilizers")
+        ordering = ["name", "id"]
+        constraints = [
+            # The service checks first, with a clear error; this holds when two requests
+            # arrive at once.
+            models.UniqueConstraint(
+                "household", Lower("name"), name="fertilizer_name_unique_per_household"
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return self.name
 
 
 # The most water that can be recorded for one watering: 1,000 litres, enough for a large bed.

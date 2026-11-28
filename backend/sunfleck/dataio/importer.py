@@ -22,7 +22,16 @@ from pydantic import ValidationError as SchemaError
 
 from sunfleck.accounts.models import Household, User
 from sunfleck.ai.models import Conversation, Message
-from sunfleck.care.models import CareEvent, CareSchedule, CareType, ScheduleAdjustment
+from sunfleck.care import services as care_services
+from sunfleck.care.models import (
+    CareEvent,
+    CareSchedule,
+    CareType,
+    DoseUnit,
+    Fertilizer,
+    FertilizerForm,
+    ScheduleAdjustment,
+)
 from sunfleck.core.images import (
     IMAGE_MAX_EDGE,
     IMAGE_QUALITY,
@@ -93,6 +102,7 @@ class _Importer:
         self.summary = Summary()
         self.saved_files: list[tuple[Any, str]] = []
         self.care_types: dict[int, CareType] = {}
+        self.fertilizers: dict[int, Fertilizer] = {}
         self.builtin = {c.key: c for c in CareType.objects.filter(household__isnull=True)}
         self.locations: dict[int, Location] = {}
         self.lights: dict[int, LightSource] = {}
@@ -138,6 +148,42 @@ class _Importer:
             _check(care_type, f"care type {item.name!r}")
             care_type.save()
             self.care_types[item.ref] = care_type
+
+    def import_fertilizers(self, fertilizers: list[schema.Fertilizer]) -> None:
+        for item in fertilizers:
+            where = f"fertilizer {item.name!r}"
+            fertilizer = Fertilizer(
+                household=self.household,
+                name=item.name,
+                form=item.form,
+                nitrogen=item.nitrogen,
+                phosphorus=item.phosphorus,
+                potassium=item.potassium,
+                dose_amount=item.dose_amount,
+                dose_unit=item.dose_unit,
+                dose_water_litres=item.dose_water_litres,
+                lasts_weeks=item.lasts_weeks,
+                notes=item.notes,
+            )
+            _check(fertilizer, where)
+            try:
+                care_services.check_fertilizer(
+                    care_services.FertilizerData(
+                        name=item.name,
+                        form=FertilizerForm(item.form),
+                        nitrogen=item.nitrogen,
+                        phosphorus=item.phosphorus,
+                        potassium=item.potassium,
+                        dose_amount=item.dose_amount,
+                        dose_unit=DoseUnit(item.dose_unit) if item.dose_unit else None,
+                        dose_water_litres=item.dose_water_litres,
+                        lasts_weeks=item.lasts_weeks,
+                    )
+                )
+            except care_services.CareError as exc:
+                raise _invalid(where, exc) from exc
+            fertilizer.save()
+            self.fertilizers[item.ref] = fertilizer
 
     def import_sites(self, sites: list[schema.Site]) -> None:
         zones = available_timezones()
@@ -516,6 +562,7 @@ class _Importer:
         self.household.save(update_fields=["name", "garden", "collection", "updated_at"])
         self.import_members(data.members)
         self.import_care_types(data.care_types)
+        self.import_fertilizers(data.fertilizers)
         self.import_sites(data.sites)
         for plant in data.plants:
             self.import_plant(plant)
@@ -559,6 +606,7 @@ def is_empty(household: Household) -> bool:
         or household.seeds.exists()
         or household.wishlist.exists()
         or CareType.objects.filter(household=household).exists()
+        or household.fertilizers.exists()
     )
 
 

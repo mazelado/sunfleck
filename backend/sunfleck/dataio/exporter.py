@@ -14,7 +14,13 @@ from django.utils import timezone
 from sunfleck import __version__
 from sunfleck.accounts.models import Household
 from sunfleck.ai.models import Conversation
-from sunfleck.care.models import CareEvent, CareSchedule, CareType, ScheduleAdjustment
+from sunfleck.care.models import (
+    CareEvent,
+    CareSchedule,
+    CareType,
+    Fertilizer,
+    ScheduleAdjustment,
+)
 from sunfleck.dataio import schema
 from sunfleck.garden.models import Harvest, SeedPacket
 from sunfleck.places.models import Site
@@ -291,6 +297,22 @@ def build(household: Household) -> schema.Export:
                 counts_as_watering=care_type.counts_as_watering,
             )
             for care_type in CareType.objects.filter(household=household).order_by("pk")
+        ],
+        fertilizers=[
+            schema.Fertilizer(
+                ref=fertilizer.pk,
+                name=fertilizer.name,
+                form=fertilizer.form,
+                nitrogen=fertilizer.nitrogen,
+                phosphorus=fertilizer.phosphorus,
+                potassium=fertilizer.potassium,
+                dose_amount=fertilizer.dose_amount,
+                dose_unit=fertilizer.dose_unit,
+                dose_water_litres=fertilizer.dose_water_litres,
+                lasts_weeks=fertilizer.lasts_weeks,
+                notes=fertilizer.notes,
+            )
+            for fertilizer in Fertilizer.objects.filter(household=household).order_by("pk")
         ],
         sites=_sites(household),
         plants=[_plant(plant) for plant in plants],

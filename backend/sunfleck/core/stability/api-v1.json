@@ -83,6 +83,17 @@
     },
     "response": {}
   },
+  "DELETE /api/v1/fertilizers/{fertilizer_id}": {
+    "request": {
+      "fields": {
+        "path:fertilizer_id": "integer"
+      },
+      "required": [
+        "path:fertilizer_id"
+      ]
+    },
+    "response": {}
+  },
   "DELETE /api/v1/harvests/{harvest_id}": {
     "request": {
       "fields": {
@@ -464,6 +475,31 @@
       "required": []
     },
     "response": {}
+  },
+  "GET /api/v1/fertilizers": {
+    "request": {
+      "fields": {
+        "query:limit": "integer",
+        "query:offset": "integer"
+      },
+      "required": []
+    },
+    "response": {
+      "(body)": "object",
+      "count": "integer",
+      "items": "array",
+      "items[].dose_amount": "null|number",
+      "items[].dose_unit": "null|string",
+      "items[].dose_water_litres": "null|number",
+      "items[].form": "string",
+      "items[].id": "integer",
+      "items[].lasts_weeks": "integer|null",
+      "items[].name": "string",
+      "items[].nitrogen": "null|number",
+      "items[].notes": "string",
+      "items[].phosphorus": "null|number",
+      "items[].potassium": "null|number"
+    }
   },
   "GET /api/v1/health": {
     "request": {
@@ -1794,6 +1830,39 @@
       "updated_at": "string"
     }
   },
+  "POST /api/v1/fertilizers": {
+    "request": {
+      "fields": {
+        "dose_amount": "null|number",
+        "dose_unit": "null|string",
+        "dose_water_litres": "null|number",
+        "form": "object",
+        "lasts_weeks": "integer|null",
+        "name": "string",
+        "nitrogen": "null|number",
+        "notes": "string",
+        "phosphorus": "null|number",
+        "potassium": "null|number"
+      },
+      "required": [
+        "name"
+      ]
+    },
+    "response": {
+      "(body)": "object",
+      "dose_amount": "null|number",
+      "dose_unit": "null|string",
+      "dose_water_litres": "null|number",
+      "form": "string",
+      "id": "integer",
+      "lasts_weeks": "integer|null",
+      "name": "string",
+      "nitrogen": "null|number",
+      "notes": "string",
+      "phosphorus": "null|number",
+      "potassium": "null|number"
+    }
+  },
   "POST /api/v1/household/invitations": {
     "request": {
       "fields": {
@@ -2953,6 +3022,41 @@
       "is_builtin": "boolean",
       "key": "null|string",
       "name": "string"
+    }
+  },
+  "PUT /api/v1/fertilizers/{fertilizer_id}": {
+    "request": {
+      "fields": {
+        "dose_amount": "null|number",
+        "dose_unit": "null|string",
+        "dose_water_litres": "null|number",
+        "form": "object",
+        "lasts_weeks": "integer|null",
+        "name": "string",
+        "nitrogen": "null|number",
+        "notes": "string",
+        "path:fertilizer_id": "integer",
+        "phosphorus": "null|number",
+        "potassium": "null|number"
+      },
+      "required": [
+        "name",
+        "path:fertilizer_id"
+      ]
+    },
+    "response": {
+      "(body)": "object",
+      "dose_amount": "null|number",
+      "dose_unit": "null|string",
+      "dose_water_litres": "null|number",
+      "form": "string",
+      "id": "integer",
+      "lasts_weeks": "integer|null",
+      "name": "string",
+      "nitrogen": "null|number",
+      "notes": "string",
+      "phosphorus": "null|number",
+      "potassium": "null|number"
     }
   },
   "PUT /api/v1/light-sources/{light_id}": {
