@@ -84,6 +84,17 @@ class DoseUnit(models.TextChoices):
     GRAMS = "g", _("g")
 
 
+class Strength(models.TextChoices):
+    """How strong a liquid or soluble fertilizer was mixed, compared with its label's dose."""
+
+    FULL = "full", _("Full strength")
+    HALF = "half", _("Half strength")
+    QUARTER = "quarter", _("Quarter strength")
+
+
+# How much of the label's dose each strength is.
+STRENGTH_FRACTION = {Strength.FULL: 1.0, Strength.HALF: 0.5, Strength.QUARTER: 0.25}
+
 # Limits on what can be recorded for a fertilizer.
 MAX_DOSE_AMOUNT = 1000.0  # ml or g
 MAX_DOSE_WATER_LITRES = 1000.0
@@ -199,6 +210,17 @@ class CareEvent(models.Model):
         blank=True,
         validators=[MinValueValidator(1), MaxValueValidator(MAX_WATER_ML)],
     )
+    # Fertilizing only: which fertilizer was used (kept as unknown if it's deleted later), and
+    # for a liquid or soluble one, how strong it was mixed.
+    fertilizer = models.ForeignKey(
+        Fertilizer,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="events",
+        verbose_name=_("fertilizer"),
+    )
+    strength = models.CharField(_("strength"), max_length=8, choices=Strength.choices, blank=True)
     skipped = models.BooleanField(_("skipped"), default=False)
     # Not logged as it happened, but estimated when the plant was added ("a few days ago"), so
     # its first due dates are right. Not used to learn the person's routine.

@@ -136,6 +136,8 @@ def _plant(plant: Plant) -> schema.Plant:
                 notes=event.notes,
                 feedback=event.feedback,
                 amount_ml=event.amount_ml,
+                fertilizer=event.fertilizer_id,
+                strength=event.strength,
                 skipped=event.skipped,
                 estimated=event.estimated,
                 readings=[

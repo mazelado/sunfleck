@@ -18,7 +18,9 @@ from sunfleck.care.models import (
     Feedback,
     Fertilizer,
     FertilizerForm,
+    Strength,
 )
+from sunfleck.care.selectors import last_fertilizing
 from sunfleck.core.errors import ServiceError
 from sunfleck.plants.models import Plant
 from sunfleck.plants.time import plant_local
@@ -223,6 +225,50 @@ class CareEventData:
     amount_ml: int | None = None
     skipped: bool = False
     estimated: bool = False
+    # Fertilizing only: which fertilizer, and how strong.
+    fertilizer_id: int | None = None
+    strength: Strength | None = None
+    # Neither was given (e.g. care logged in one tap): new care uses what was used last time
+    # for this plant, and corrected care keeps what it had.
+    fertilizer_not_given: bool = False
+
+
+def _fertilizer_for(
+    event: CareEvent, household: Household, care_type: CareType, data: CareEventData
+) -> tuple[Fertilizer | None, str]:
+    """The fertilizer and strength to record with the event."""
+    fertilizing = care_type.is_builtin and care_type.key == "fertilize" and not data.skipped
+    if data.fertilizer_not_given:
+        if not fertilizing:
+            return None, ""
+        if event.pk and event.care_type_id == care_type.pk:
+            return event.fertilizer, event.strength
+        last = last_fertilizing(event.plant)
+        if last is None:
+            return None, ""
+        mixed = last.fertilizer is None or last.fertilizer.form == FertilizerForm.LIQUID
+        return last.fertilizer, last.strength if mixed else ""
+    fertilizer = None
+    if data.fertilizer_id is not None:
+        fertilizer = household.fertilizers.filter(pk=data.fertilizer_id).first()
+        if fertilizer is None:
+            raise CareError(
+                "fertilizer_not_found", "This fertilizer doesn't exist.", "fertilizer_id"
+            )
+    if (fertilizer or data.strength) and not fertilizing:
+        field = "fertilizer_id" if fertilizer else "strength"
+        if data.skipped:
+            raise CareError("fertilizer_when_skipped", "Skipped care has no fertilizer.", field)
+        raise CareError(
+            "fertilizer_only_for_fertilizing", "A fertilizer is only for fertilizing.", field
+        )
+    if data.strength and fertilizer and fertilizer.form != FertilizerForm.LIQUID:
+        raise CareError(
+            "strength_only_for_liquid",
+            "Only a liquid or soluble fertilizer is mixed at a strength.",
+            "strength",
+        )
+    return fertilizer, data.strength or ""
 
 
 def _apply_event(event: CareEvent, household: Household, data: CareEventData) -> None:
@@ -254,6 +300,7 @@ def _apply_event(event: CareEvent, household: Household, data: CareEventData) ->
             raise CareError(
                 "amount_when_skipped", "Skipped care has no amount of water.", "amount_ml"
             )
+    event.fertilizer, event.strength = _fertilizer_for(event, household, care_type, data)
     event.care_type = care_type
     event.performed_at = performed_at.astimezone(UTC)
     event.notes = data.notes.strip()
@@ -270,8 +317,9 @@ def log_care(plant: Plant, data: CareEventData, user: User | None) -> CareEvent:
 
     Raises:
         CareError: If the care type isn't one of the household's, the time is in the future,
-            soil feedback or an amount of water is given for anything but watering, or an
-            amount is given for skipped care.
+            soil feedback or an amount of water is given for anything but watering, a
+            fertilizer or strength for anything but fertilizing, a strength for a fertilizer
+            that isn't mixed, or any of these for skipped care.
     """
     event = CareEvent(plant=plant, performed_by=user)
     _apply_event(event, plant.household, data)
@@ -301,7 +349,7 @@ def log_care_for_plants(
 
 
 def update_care_event(event: CareEvent, data: CareEventData) -> CareEvent:
-    """Correct a logged event (type, time, notes, feedback, amount, skipped).
+    """Correct a logged event (type, time, notes, feedback, amount, fertilizer, skipped).
 
     Raises:
         CareError: As for `log_care`.

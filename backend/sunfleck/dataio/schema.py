@@ -145,6 +145,9 @@ class CareEvent(Model):
     amount_ml: int | None = None
     # Added in 1.4.
     readings: list[CareReading] = Field(default_factory=list)
+    # Fertilizing only (added in 1.5): a fertilizer's `ref`, and how strong it was mixed.
+    fertilizer: int | None = None
+    strength: str = ""
 
 
 class Harvest(Model):

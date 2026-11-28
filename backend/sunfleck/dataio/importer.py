@@ -123,6 +123,14 @@ class _Importer:
             raise _invalid(where, f"unknown care type {ref.key or ref.ref}")
         return found
 
+    def fertilizer(self, ref: int | None, where: str) -> Fertilizer | None:
+        if ref is None:
+            return None
+        found = self.fertilizers.get(ref)
+        if found is None:
+            raise _invalid(where, f"unknown fertilizer {ref}")
+        return found
+
     # --- Parts ----------------------------------------------------------------------------
 
     def import_members(self, members: list[schema.Member]) -> None:
@@ -371,6 +379,8 @@ class _Importer:
                 notes=event_item.notes,
                 feedback=event_item.feedback,
                 amount_ml=event_item.amount_ml,
+                fertilizer=self.fertilizer(event_item.fertilizer, where),
+                strength=event_item.strength,
                 skipped=event_item.skipped,
                 estimated=event_item.estimated,
             )

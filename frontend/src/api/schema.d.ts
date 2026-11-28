@@ -1267,6 +1267,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/plants/{plant_id}/last-fertilizing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Last Fertilizing
+         * @description The fertilizer and strength used the last time the plant was fertilized, to start
+         *     from the next time. Both are null if neither was recorded.
+         */
+        get: operations["sunfleck_care_api_last_fertilizing"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/plants/{plant_id}/light": {
         parameters: {
             query?: never;
@@ -1920,6 +1941,11 @@ export interface components {
             /** @description Care types that count as watering only: how the soil was beforehand. */
             feedback?: components["schemas"]["Feedback"] | null;
             /**
+             * Fertilizer Id
+             * @description Fertilizing only: one of the household's fertilizers. When neither this nor `strength` is given, new care uses what was used the last time the plant was fertilized, and corrected care keeps what it had.
+             */
+            fertilizer_id?: number | null;
+            /**
              * Notes
              * @default
              */
@@ -1937,6 +1963,8 @@ export interface components {
              * @default false
              */
             skipped: boolean;
+            /** @description Fertilizing only, and not for a slow-release or other fertilizer: how strong it was mixed, compared with the label's dose. */
+            strength?: components["schemas"]["Strength"] | null;
         };
         /** CalendarAddressOut */
         CalendarAddressOut: {
@@ -1994,6 +2022,11 @@ export interface components {
             /** @description Care types that count as watering only: how the soil was beforehand. */
             feedback?: components["schemas"]["Feedback"] | null;
             /**
+             * Fertilizer Id
+             * @description Fertilizing only: one of the household's fertilizers. When neither this nor `strength` is given, new care uses what was used the last time the plant was fertilized, and corrected care keeps what it had.
+             */
+            fertilizer_id?: number | null;
+            /**
              * Notes
              * @default
              */
@@ -2009,6 +2042,8 @@ export interface components {
              * @default false
              */
             skipped: boolean;
+            /** @description Fertilizing only, and not for a slow-release or other fertilizer: how strong it was mixed, compared with the label's dose. */
+            strength?: components["schemas"]["Strength"] | null;
         };
         /** CareEventOut */
         CareEventOut: {
@@ -2024,6 +2059,8 @@ export interface components {
              */
             estimated: boolean;
             feedback: components["schemas"]["Feedback"] | null;
+            /** @description Fertilizing only: the fertilizer used, if it's known and still there. */
+            fertilizer: components["schemas"]["FertilizerNameOut"] | null;
             /** Id */
             id: number;
             /** Notes */
@@ -2038,6 +2075,8 @@ export interface components {
             plant_id: number;
             /** Skipped */
             skipped: boolean;
+            /** @description Fertilizing only: how strong it was mixed, compared with the label's dose. */
+            strength: components["schemas"]["Strength"] | null;
         };
         /** CareLevelOut */
         CareLevelOut: {
@@ -2537,6 +2576,13 @@ export interface components {
              */
             potassium?: number | null;
         };
+        /** FertilizerNameOut */
+        FertilizerNameOut: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+        };
         /** FertilizerOut */
         FertilizerOut: {
             /** Dose Amount */
@@ -2896,6 +2942,11 @@ export interface components {
             /** Invited By */
             invited_by: string | null;
             role: components["schemas"]["Role"];
+        };
+        /** LastFertilizingOut */
+        LastFertilizingOut: {
+            fertilizer: components["schemas"]["FertilizerOut"] | null;
+            strength: components["schemas"]["Strength"] | null;
         };
         /** LightLevelOut */
         LightLevelOut: {
@@ -4310,6 +4361,12 @@ export interface components {
             synonyms: string[];
             toxicity?: components["schemas"]["ToxicityOut"] | null;
         };
+        /**
+         * Strength
+         * @description How strong a liquid or soluble fertilizer was mixed, compared with its label's dose.
+         * @enum {string}
+         */
+        Strength: "full" | "half" | "quarter";
         /** SuggestionOut */
         SuggestionOut: {
             care_type: components["schemas"]["CareTypeOut"];
@@ -6624,6 +6681,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HarvestOut"];
+                };
+            };
+        };
+    };
+    sunfleck_care_api_last_fertilizing: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plant_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LastFertilizingOut"];
                 };
             };
         };

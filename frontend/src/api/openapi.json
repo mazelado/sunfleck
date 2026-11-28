@@ -229,6 +229,18 @@
             ],
             "description": "Care types that count as watering only: how the soil was beforehand."
           },
+          "fertilizer_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Fertilizing only: one of the household's fertilizers. When neither this nor `strength` is given, new care uses what was used the last time the plant was fertilized, and corrected care keeps what it had.",
+            "title": "Fertilizer Id"
+          },
           "notes": {
             "default": "",
             "maxLength": 2000,
@@ -262,6 +274,17 @@
             "description": "Checked, but decided not to (e.g. the soil was still wet).",
             "title": "Skipped",
             "type": "boolean"
+          },
+          "strength": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Strength"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Fertilizing only, and not for a slow-release or other fertilizer: how strong it was mixed, compared with the label's dose."
           }
         },
         "required": [
@@ -407,6 +430,18 @@
             ],
             "description": "Care types that count as watering only: how the soil was beforehand."
           },
+          "fertilizer_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Fertilizing only: one of the household's fertilizers. When neither this nor `strength` is given, new care uses what was used the last time the plant was fertilized, and corrected care keeps what it had.",
+            "title": "Fertilizer Id"
+          },
           "notes": {
             "default": "",
             "maxLength": 2000,
@@ -431,6 +466,17 @@
             "description": "Checked, but decided not to (e.g. the soil was still wet).",
             "title": "Skipped",
             "type": "boolean"
+          },
+          "strength": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Strength"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Fertilizing only, and not for a slow-release or other fertilizer: how strong it was mixed, compared with the label's dose."
           }
         },
         "required": [
@@ -471,6 +517,17 @@
               }
             ]
           },
+          "fertilizer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FertilizerNameOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Fertilizing only: the fertilizer used, if it's known and still there."
+          },
           "id": {
             "title": "Id",
             "type": "integer"
@@ -501,6 +558,17 @@
           "skipped": {
             "title": "Skipped",
             "type": "boolean"
+          },
+          "strength": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Strength"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Fertilizing only: how strong it was mixed, compared with the label's dose."
           }
         },
         "required": [
@@ -512,6 +580,8 @@
           "notes",
           "feedback",
           "amount_ml",
+          "fertilizer",
+          "strength",
           "skipped",
           "estimated"
         ],
@@ -1648,6 +1718,24 @@
         "title": "FertilizerIn",
         "type": "object"
       },
+      "FertilizerNameOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "FertilizerNameOut",
+        "type": "object"
+      },
       "FertilizerOut": {
         "properties": {
           "dose_amount": {
@@ -2606,6 +2694,36 @@
           "invited_by"
         ],
         "title": "InvitationPreviewOut",
+        "type": "object"
+      },
+      "LastFertilizingOut": {
+        "properties": {
+          "fertilizer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FertilizerOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "strength": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Strength"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "fertilizer",
+          "strength"
+        ],
+        "title": "LastFertilizingOut",
         "type": "object"
       },
       "LightLevelOut": {
@@ -6472,6 +6590,16 @@
         ],
         "title": "SpeciesOut",
         "type": "object"
+      },
+      "Strength": {
+        "description": "How strong a liquid or soluble fertilizer was mixed, compared with its label's dose.",
+        "enum": [
+          "full",
+          "half",
+          "quarter"
+        ],
+        "title": "Strength",
+        "type": "string"
       },
       "SuggestionOut": {
         "properties": {
@@ -10524,6 +10652,44 @@
         "summary": "Log Harvest",
         "tags": [
           "garden"
+        ]
+      }
+    },
+    "/api/v1/plants/{plant_id}/last-fertilizing": {
+      "get": {
+        "description": "The fertilizer and strength used the last time the plant was fertilized, to start\nfrom the next time. Both are null if neither was recorded.",
+        "operationId": "sunfleck_care_api_last_fertilizing",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "title": "Plant Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LastFertilizingOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Last Fertilizing",
+        "tags": [
+          "care"
         ]
       }
     },

@@ -30,6 +30,7 @@ from sunfleck.care.models import (
     FertilizerForm,
     ScheduleMode,
     ScheduleOrigin,
+    Strength,
 )
 from sunfleck.core.errors import ApiError
 from sunfleck.core.pagination import ListQuery, paginate
@@ -118,6 +119,16 @@ class FertilizerPage(Schema):
     count: int = Field(description="How many fertilizers there are, across all pages.")
 
 
+class FertilizerNameOut(Schema):
+    id: int
+    name: str
+
+
+class LastFertilizingOut(Schema):
+    fertilizer: FertilizerOut | None
+    strength: Strength | None
+
+
 class PersonOut(Schema):
     id: int
     display_name: str
@@ -133,6 +144,12 @@ class CareEventOut(Schema):
     notes: str
     feedback: Feedback | None
     amount_ml: int | None = Field(description="Watering only: how much water was given, in ml.")
+    fertilizer: FertilizerNameOut | None = Field(
+        description="Fertilizing only: the fertilizer used, if it's known and still there."
+    )
+    strength: Strength | None = Field(
+        description="Fertilizing only: how strong it was mixed, compared with the label's dose."
+    )
     skipped: bool
     estimated: bool = Field(
         description="Estimated when the plant was added, rather than logged as it happened."
@@ -154,9 +171,25 @@ class CareEventIn(Schema):
         description="Care types that count as watering only, and not skipped: how much water "
         "was given, in millilitres.",
     )
+    fertilizer_id: int | None = Field(
+        default=None,
+        description="Fertilizing only: one of the household's fertilizers. When neither this "
+        "nor `strength` is given, new care uses what was used the last time the plant was "
+        "fertilized, and corrected care keeps what it had.",
+    )
+    strength: Strength | None = Field(
+        default=None,
+        description="Fertilizing only, and not for a slow-release or other fertilizer: how "
+        "strong it was mixed, compared with the label's dose.",
+    )
     skipped: bool = Field(
         default=False, description="Checked, but decided not to (e.g. the soil was still wet)."
     )
+
+    def to_data(self) -> "services.CareEventData":
+        given = self.model_fields_set & {"fertilizer_id", "strength"}
+        fields = self.model_dump(exclude={"plant_ids"})
+        return services.CareEventData(**fields, fertilizer_not_given=not given)
 
 
 class TimelineItemOut(Schema):
@@ -390,6 +423,10 @@ def _event_out(event: CareEvent) -> CareEventOut:
         notes=event.notes,
         feedback=Feedback(event.feedback) if event.feedback else None,
         amount_ml=event.amount_ml,
+        fertilizer=FertilizerNameOut(id=event.fertilizer.pk, name=event.fertilizer.name)
+        if event.fertilizer
+        else None,
+        strength=Strength(event.strength) if event.strength else None,
         skipped=event.skipped,
         estimated=event.estimated,
     )
@@ -525,7 +562,9 @@ def _get_fertilizer(household: Household, fertilizer_id: int) -> Fertilizer:
 
 def _get_event(household: Household, event_id: int) -> CareEvent:
     event = (
-        CareEvent.objects.select_related("care_type", "performed_by", "plant__household")
+        CareEvent.objects.select_related(
+            "care_type", "performed_by", "fertilizer", "plant__household"
+        )
         .filter(pk=event_id, plant__household=household)
         .first()
     )
@@ -610,7 +649,7 @@ def log_care(request: HttpRequest, plant_id: int, data: CareEventIn) -> Status[C
     """Log care given to a plant: by default just now, by the signed-in person."""
     membership = require_role(request, Role.GARDENER)
     plant = get_plant(membership.household, plant_id)
-    event = services.log_care(plant, services.CareEventData(**data.model_dump()), membership.user)
+    event = services.log_care(plant, data.to_data(), membership.user)
     return Status(201, _event_out(event))
 
 
@@ -618,12 +657,8 @@ def log_care(request: HttpRequest, plant_id: int, data: CareEventIn) -> Status[C
 def log_care_for_plants(request: HttpRequest, data: BulkCareIn) -> Status[list[CareEventOut]]:
     """Log the same care for several plants at once, e.g. watering a whole room; all or none."""
     membership = require_role(request, Role.GARDENER)
-    fields = data.model_dump(exclude={"plant_ids"})
     events = services.log_care_for_plants(
-        membership.household,
-        data.plant_ids,
-        services.CareEventData(**fields),
-        membership.user,
+        membership.household, data.plant_ids, data.to_data(), membership.user
     )
     return Status(201, [_event_out(event) for event in events])
 
@@ -632,7 +667,7 @@ def log_care_for_plants(request: HttpRequest, data: BulkCareIn) -> Status[list[C
 def update_care_event(request: HttpRequest, event_id: int, data: CareEventIn) -> CareEventOut:
     household = require_role(request, Role.GARDENER).household
     event = _get_event(household, event_id)
-    services.update_care_event(event, services.CareEventData(**data.model_dump()))
+    services.update_care_event(event, data.to_data())
     return _event_out(event)
 
 
@@ -641,6 +676,18 @@ def delete_care_event(request: HttpRequest, event_id: int) -> Status[None]:
     household = require_role(request, Role.GARDENER).household
     _get_event(household, event_id).delete()
     return Status(204, None)
+
+
+@router.get("/plants/{plant_id}/last-fertilizing", response=LastFertilizingOut)
+def last_fertilizing(request: HttpRequest, plant_id: int) -> LastFertilizingOut:
+    """The fertilizer and strength used the last time the plant was fertilized, to start
+    from the next time. Both are null if neither was recorded."""
+    household = require_role(request, Role.VIEWER).household
+    last = selectors.last_fertilizing(get_plant(household, plant_id))
+    return LastFertilizingOut(
+        fertilizer=_fertilizer_out(last.fertilizer) if last and last.fertilizer else None,
+        strength=Strength(last.strength) if last and last.strength else None,
+    )
 
 
 @router.get("/plants/{plant_id}/timeline", response=TimelinePage)
