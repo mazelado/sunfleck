@@ -9,6 +9,11 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-11-28
+
+**Orchid.** Fertilizer: the fertilizers you use, how strong to mix them, and slow-release
+feeds that push back the next feeding.
+
 ### Added
 
 - **Your fertilizers**, under **Settings → Fertilizers**: each one with its N-P-K, its form
@@ -874,7 +879,8 @@ plants between locations, and finding plants without a care routine.
 - **Docker image** for `linux/amd64` and `linux/arm64`, with SQLite by default, PostgreSQL and
   Redis optional, and a background worker.
 
-[Unreleased]: https://github.com/mazelado/sunfleck/compare/v1.4.0...HEAD
+[Unreleased]: https://github.com/mazelado/sunfleck/compare/v1.5.0...HEAD
+[1.5.0]: https://github.com/mazelado/sunfleck/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/mazelado/sunfleck/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/mazelado/sunfleck/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/mazelado/sunfleck/compare/v1.1.0...v1.2.0
