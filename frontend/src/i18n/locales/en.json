@@ -1058,7 +1058,9 @@
       "waterBalance": "Since it was watered, the weather took {{used}} of water from the soil and rain gave back {{rain}}; the soil holds {{capacity}}, so it's dry again on {{when}}",
       "waterBalanceLater": "Since it was watered, the weather took {{used}} of water from the soil and rain gave back {{rain}}; the soil holds {{capacity}}, so it won't be dry before the forecast ends",
       "yourRoutine": "Matched to how often you water",
-      "yourRoutineSince": "Matched to how often you water (since {{date}})"
+      "yourRoutineSince": "Matched to how often you water (since {{date}})",
+      "slowRelease_one": "Slow-release fertilizer given on {{date}}: it feeds for about {{count}} week, until {{until}}",
+      "slowRelease_other": "Slow-release fertilizer given on {{date}}: it feeds for about {{count}} weeks, until {{until}}"
     },
     "amount": {
       "pot": "About {{amount}} each time, or until a little drains from the bottom",

@@ -19,6 +19,9 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   quarter strength, with how much that is ("Half strength: 10 ml in 4.5 litres of water").
   Both start from what was used last time for the plant, also when fertilizing in one tap,
   and the timeline and exports show them.
+- **Slow-release fertilizers push back the next feeding** until they run out, from the
+  weeks they last. **Why?** shows it, e.g. "Slow-release fertilizer given on Apr 15: it
+  feeds for about 12 weeks, until Jul 8". The winter pause still applies afterwards.
 
 ### Security
 

@@ -165,6 +165,12 @@ export function explainFactor(factor: Factor, { t, locale, units }: ExplainConte
           months: formatMonths((details.months as number[] | undefined) ?? [], locale),
           date: date("resumes_on") ?? "",
         });
+      case "slow_release":
+        return t("schedules.factors.slowRelease", {
+          date: date("given_on") ?? "",
+          until: date("runs_out_on") ?? "",
+          count: Math.round(number("days") / 7),
+        });
       case "never_fertilize":
         return t("schedules.factors.neverFertilize");
       case "dormant_no_fertilizer":

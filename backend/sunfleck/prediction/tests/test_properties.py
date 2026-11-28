@@ -1,5 +1,6 @@
 """Rules that must hold for any plant, place, and day (property-based tests with Hypothesis)."""
 
+from dataclasses import replace
 from datetime import date, timedelta
 
 from django.conf import settings
@@ -65,7 +66,12 @@ def conditions(draw: st.DrawFn) -> Conditions:
 def histories(draw: st.DrawFn, today: date) -> History:
     started_on = draw(st.dates(today - timedelta(days=3650), today))
     last_done = draw(st.none() | st.dates(started_on, today))
-    return History(last_done, started_on, draw(st.lists(st.sampled_from(FEEDBACK))))
+    return History(
+        last_done,
+        started_on,
+        draw(st.lists(st.sampled_from(FEEDBACK))),
+        draw(st.none() | st.integers(min_value=7, max_value=364)),
+    )
 
 
 @given(
@@ -162,6 +168,31 @@ def test_fertilizing_is_never_due_in_a_pause_month(
         # Due on a day that isn't paused; and if overdue, today isn't paused either.
         paused = local_months(profile.fertilize_pause_north, conditions.latitude)
         assert max(prediction.next_due, today).month not in paused
+
+
+@given(
+    profile=st.sampled_from(PROFILES),
+    conditions=conditions(),
+    today=days,
+    data=st.data(),
+)
+def test_slow_release_only_ever_makes_fertilizing_later(
+    profile: Profile, conditions: Conditions, today: date, data: st.DataObject
+) -> None:
+    history = data.draw(histories(today))
+    without = replace(history, slow_release_days=None)
+
+    prediction = predict_fertilizing(profile, conditions, history, today)
+    plain = predict_fertilizing(profile, conditions, without, today)
+
+    assert prediction.interval_days == plain.interval_days
+    if prediction.next_due is not None and plain.next_due is not None:
+        assert prediction.next_due >= plain.next_due
+        if history.last_done and history.slow_release_days:
+            # Never due while it's still feeding.
+            assert prediction.next_due >= history.last_done + timedelta(
+                days=history.slow_release_days
+            )
 
 
 @given(day=days, latitude=st.floats(min_value=0.1, max_value=66))

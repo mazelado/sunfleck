@@ -224,6 +224,10 @@ lists the latest harvests. Exports include them.
   start from what you used last time for that plant, and fertilizing in one tap (on the
   plant's page or on Today) uses the same. The timeline shows what was used. Without any
   fertilizers added, nothing is asked.
+- **Slow-release fertilizers**: when the last feeding was with a slow-release fertilizer,
+  the next one waits until it runs out (the weeks it lasts, from its label), and **Why?**
+  says so. The usual interval and the winter pause still apply after that. If you change
+  how long it lasts, the plants given it are worked out again.
 - **Schedules** say when each kind of care is due:
   - **Predicted** (watering and fertilizing): Sunfleck works out the interval from the care
     profile, the season, the light, the temperature, the humidity indoors, the pot and,

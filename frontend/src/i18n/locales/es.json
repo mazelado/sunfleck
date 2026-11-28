@@ -1373,7 +1373,9 @@
       "waterBalance": "Desde que se regó, el tiempo se ha llevado {{used}} de agua de la tierra y la lluvia ha devuelto {{rain}}; la tierra retiene {{capacity}}, así que vuelve a estar seca el {{when}}",
       "waterBalanceLater": "Desde que se regó, el tiempo se ha llevado {{used}} de agua de la tierra y la lluvia ha devuelto {{rain}}; la tierra retiene {{capacity}}, así que no estará seca antes de que acabe el pronóstico",
       "yourRoutine": "Ajustada a cada cuánto riegas",
-      "yourRoutineSince": "Ajustada a cada cuánto riegas (desde el {{date}})"
+      "yourRoutineSince": "Ajustada a cada cuánto riegas (desde el {{date}})",
+      "slowRelease_one": "Abono de liberación lenta aplicado el {{date}}: alimenta durante {{count}} semana aproximadamente, hasta el {{until}}",
+      "slowRelease_other": "Abono de liberación lenta aplicado el {{date}}: alimenta durante unas {{count}} semanas, hasta el {{until}}"
     },
     "amount": {
       "pot": "Unos {{amount}} cada vez, o hasta que salga un poco por abajo",

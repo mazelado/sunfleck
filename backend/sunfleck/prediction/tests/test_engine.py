@@ -486,6 +486,40 @@ def test_overdue_fertilizing_waits_if_the_pause_has_begun() -> None:
     assert prediction.next_due == date(2027, 3, 1)
 
 
+def test_a_slow_release_fertilizer_waits_until_it_runs_out() -> None:
+    history = History(last_done=date(2026, 4, 1), started_on=date(2026, 1, 1), slow_release_days=84)
+
+    prediction = predict_fertilizing(AROID, Conditions(latitude=LONDON), history, SPRING_DAY)
+
+    # The profile's interval stays how often to feed; only the date moves.
+    assert prediction.interval_days == 30
+    assert prediction.next_due == date(2026, 6, 24)
+    assert factor(prediction, "slow_release").details == {
+        "given_on": "2026-04-01",
+        "days": 84,
+        "runs_out_on": "2026-06-24",
+    }
+
+
+def test_a_short_slow_release_changes_nothing() -> None:
+    history = History(last_done=date(2026, 4, 1), started_on=date(2026, 1, 1), slow_release_days=14)
+
+    prediction = predict_fertilizing(AROID, Conditions(latitude=LONDON), history, SPRING_DAY)
+
+    assert prediction.next_due == date(2026, 5, 1)
+    assert codes(prediction) == ["fertilize_interval"]
+
+
+def test_the_pause_months_still_apply_after_slow_release_runs_out() -> None:
+    history = History(last_done=date(2026, 9, 1), started_on=date(2026, 1, 1), slow_release_days=84)
+
+    prediction = predict_fertilizing(AROID, Conditions(latitude=LONDON), history, date(2026, 9, 2))
+
+    # It runs out on 24 November, in the pause: fertilizing waits for March.
+    assert prediction.next_due == date(2027, 3, 1)
+    assert codes(prediction) == ["fertilize_interval", "slow_release", "fertilize_pause"]
+
+
 def test_some_plants_are_never_fertilized() -> None:
     prediction = predict_fertilizing(CARNIVORE, Conditions(), WATERED, SPRING_DAY)
 

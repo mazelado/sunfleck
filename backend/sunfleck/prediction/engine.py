@@ -212,6 +212,9 @@ class History:
     started_on: date
     # Watering only: soil feedback, oldest first ("too_dry", "just_right", "still_wet").
     feedback: Sequence[str] = ()
+    # Fertilizing only: when the last feeding was a slow-release fertilizer, about how many
+    # days it feeds for, from its label.
+    slow_release_days: int | None = None
 
 
 # --- Watering ---------------------------------------------------------------------------------
@@ -493,9 +496,10 @@ def predict_watering(
 def predict_fertilizing(
     profile: Profile, conditions: Conditions, history: History, today: date
 ) -> Prediction:
-    """When a plant next needs fertilizing: at the profile's interval, except in its pause
-    months (shifted for the southern hemisphere), while it's dormant, and until it has taken
-    when it's grown from another plant."""
+    """When a plant next needs fertilizing: at the profile's interval, or when a slow-release
+    fertilizer given last time runs out if that's later; except in its pause months (shifted
+    for the southern hemisphere), while it's dormant, and until it has taken when it's grown
+    from another plant."""
     if profile.fertilize_days is None:
         return Prediction(None, None, (Factor("never_fertilize"),))
     if conditions.dormant:
@@ -512,6 +516,21 @@ def predict_fertilizing(
     due, counted_from_start = _due(history, interval)
     if counted_from_start:
         factors.append(Factor("not_logged", details={"since": history.started_on.isoformat()}))
+    if history.last_done and history.slow_release_days:
+        # A slow-release fertilizer feeds for weeks: the next feeding waits until it runs out.
+        runs_out = history.last_done + timedelta(days=history.slow_release_days)
+        if runs_out > due:
+            due = runs_out
+            factors.append(
+                Factor(
+                    "slow_release",
+                    details={
+                        "given_on": history.last_done.isoformat(),
+                        "days": history.slow_release_days,
+                        "runs_out_on": runs_out.isoformat(),
+                    },
+                )
+            )
     if not fed_in(max(due, today)):
         resumes = next_month_start(max(due, today), fed_in)
         factors.append(
