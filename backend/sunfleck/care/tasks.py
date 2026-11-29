@@ -5,6 +5,7 @@ import logging
 from huey import crontab
 from huey.contrib.djhuey import db_periodic_task
 
+from sunfleck.care import sharing
 from sunfleck.care.schedules import recalculate_out_of_date
 
 logger = logging.getLogger(__name__)
@@ -22,3 +23,11 @@ def recalculate_schedules() -> None:
     count = recalculate_out_of_date()
     if count:
         logger.info("Recalculated %d care schedules", count)
+
+
+@db_periodic_task(crontab(minute="*/5"), name="care.share_care_status")
+def share_care_status() -> None:
+    """Every 5 minutes: tell the plugins that share it (e.g. Home Assistant's "needs water")
+    whether each plant needs watering, so a watering logged, or soil that dried, shows there
+    soon. Plugins send on only what changed."""
+    sharing.share_care_status()

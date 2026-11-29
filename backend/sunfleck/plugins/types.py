@@ -230,3 +230,20 @@ class SensorReading:
     value: float | None
     # When the sensor last reported the value (timezone-aware).
     measured_at: datetime
+
+
+@dataclass(frozen=True)
+class CareStatus:
+    """Whether a plant needs a kind of care now, for plugins that share it elsewhere (see the
+    `care_status` hook), e.g. as "needs water" in a home automation system."""
+
+    plant_id: int
+    plant_name: str
+    # "water" (any kind of watering). A plain string, so other kinds can be added.
+    care: str
+    # Due today or overdue, in the plant's own time zone.
+    needs_it: bool
+    # When it's next due; None while it isn't needed (a resting season, or dormant).
+    due_on: date | None
+    # The plant's page: a full address with SUNFLECK_PUBLIC_URL set, else a path ("/plants/7").
+    url: str

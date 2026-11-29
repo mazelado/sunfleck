@@ -74,6 +74,43 @@ def get(url: str, token: str) -> Response:
             return Response(exc.code, exc.read())
 
 
+def post(url: str, token: str, body: dict[str, Any]) -> Response:
+    """Send a POST request with a JSON body; return the status and body, for errors too.
+    Replaced in tests."""
+    request = urllib.request.Request(  # noqa: S310 - the server the Admin set
+        url,
+        data=json.dumps(body).encode(),
+        headers={"Accept": "application/json", "Content-Type": "application/json"},
+        method="POST",
+    )
+    request.add_unredirected_header("Authorization", f"Bearer {token}")
+    try:
+        with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as answer:  # noqa: S310
+            return Response(answer.status, answer.read())
+    except urllib.error.HTTPError as exc:
+        with exc:
+            return Response(exc.code, exc.read())
+
+
+def set_state(base_url: str, token: str, entity_id: str, state: dict[str, Any]) -> None:
+    """Set an entity's state (`{"state": ..., "attributes": {...}}`), creating it if needed,
+    with POST /api/states/<entity_id>. Home Assistant doesn't keep states set this way across
+    its restarts: they're set again.
+
+    Raises:
+        HomeAssistantError: If Home Assistant can't be reached or refuses.
+    """
+    _check_settings(base_url, token)
+    path = "/api/states/" + quote(entity_id, safe="")
+    try:
+        response = post(base_url + path, token, state)
+    except (OSError, ValueError) as exc:
+        raise HomeAssistantError(
+            f"Home Assistant couldn't be reached: {exc}", "unavailable"
+        ) from exc
+    _check_status(response, path)
+
+
 def check(base_url: str, token: str) -> SettingsCheck:
     """Whether Home Assistant answers with these settings, and how many sensors it has."""
     try:
@@ -142,12 +179,7 @@ def read(base_url: str, token: str, entity_ids: list[str]) -> list[SensorReading
 
 def _get_json(base_url: str, path: str, token: str, *, missing_ok: bool = False) -> Any:
     """The JSON Home Assistant answers at `path`, or None for 404 with `missing_ok`."""
-    if not base_url or not token:
-        raise HomeAssistantError("Set the server address and the access token.", "missing_settings")
-    if not base_url.startswith(("http://", "https://")):
-        # urlopen also opens file: and ftp: addresses; the settings refuse them, this is a
-        # second check.
-        raise HomeAssistantError(f"{base_url} isn't an http:// address.", "missing_settings")
+    _check_settings(base_url, token)
     try:
         response = get(base_url + path, token)
     except (OSError, ValueError) as exc:  # network errors and timeouts; ValueError: bad URL
@@ -156,6 +188,24 @@ def _get_json(base_url: str, path: str, token: str, *, missing_ok: bool = False)
         ) from exc
     if response.status == 404 and missing_ok:
         return None
+    _check_status(response, path)
+    try:
+        return json.loads(response.body)
+    except ValueError as exc:
+        raise HomeAssistantError(f"{path} didn't answer with JSON.", "invalid_answer") from exc
+
+
+def _check_settings(base_url: str, token: str) -> None:
+    if not base_url or not token:
+        raise HomeAssistantError("Set the server address and the access token.", "missing_settings")
+    if not base_url.startswith(("http://", "https://")):
+        # urlopen also opens file: and ftp: addresses; the settings refuse them, this is a
+        # second check.
+        raise HomeAssistantError(f"{base_url} isn't an http:// address.", "missing_settings")
+
+
+def _check_status(response: Response, path: str) -> None:
+    """Raises HomeAssistantError unless Home Assistant answered 200 or 201."""
     if response.status in (401, 403):
         raise HomeAssistantError(
             f"Home Assistant refused the access token (HTTP {response.status}).", "invalid_api_key"
@@ -164,14 +214,10 @@ def _get_json(base_url: str, path: str, token: str, *, missing_ok: bool = False)
         raise HomeAssistantError(
             f"Home Assistant answered HTTP {response.status} at {path}.", "unavailable"
         )
-    if response.status != 200:
+    if response.status not in (200, 201):
         raise HomeAssistantError(
             f"Home Assistant answered HTTP {response.status} at {path}.", "invalid_answer"
         )
-    try:
-        return json.loads(response.body)
-    except ValueError as exc:
-        raise HomeAssistantError(f"{path} didn't answer with JSON.", "invalid_answer") from exc
 
 
 def _states(answer: Any) -> list[dict[str, Any]]:
