@@ -9,6 +9,13 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 
 ## [Unreleased]
 
+### Fixed
+
+- **A plant's care buttons stay in one place on a phone.** On wider phones, the Water button
+  moved below the text on the day watering fell due, because its **Later** button is wider
+  than **⋯**. Now every row puts its buttons on a line of their own on a phone, and "About
+  every 42 days" no longer breaks into two centred lines (#292).
+
 ## [1.5.0] - 2026-11-28
 
 **Orchid.** Fertilizer: the fertilizers you use, how strong to mix them, and slow-release
