@@ -22,7 +22,7 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   point makes it due sooner. **Why?** says which, with the reading, and a sensor can't put
   watering off past twice the usual time. Sunfleck notices within 15 minutes, and Today
   follows. Logging a watering says when your answer teaches a sensor that's still learning.
-  Tested with made-up readings only (#PR).
+  Tested with made-up readings only (#295).
 
 ### Fixed
 
