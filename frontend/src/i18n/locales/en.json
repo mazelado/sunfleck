@@ -1392,7 +1392,18 @@
     "day": "Day",
     "lowest": "Lowest",
     "average": "Average",
-    "highest": "Highest"
+    "highest": "Highest",
+    "calibration": {
+      "learningNone": "Learning when to water: answer “How was the soil?” when you water {{plant}}, and Sunfleck learns what this sensor reads when it's time.",
+      "learning": "Learning when to water: {{count}} of {{needed}} answers so far.",
+      "learningSame": "Learning when to water: the answers so far are all the same, so it needs a different one too.",
+      "ready": "Water at about {{point}}: learned from {{count}} answers.",
+      "disagree": "The answers don't agree yet, so this is a rough guess.",
+      "relearn": "Start learning again",
+      "relearnTitle": "Start learning when to water again?",
+      "relearnMessage": "For after repotting {{plant}}, or moving the sensor in the pot. From now on, only new “How was the soil?” answers count. The earlier ones stay in the care history.",
+      "relearned": "{{plant}}'s soil sensor is learning when to water again."
+    }
   },
   "routine": {
     "suggest": "You've been watering about every {{yours}} days, but the schedule says every {{schedule}}. Match the schedule to your routine?",

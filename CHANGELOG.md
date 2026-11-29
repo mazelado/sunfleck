@@ -9,6 +9,15 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 
 ## [Unreleased]
 
+### Added
+
+- **A soil sensor learns when to water from your answers.** From the "How was the soil?"
+  answers given when watering, the plant's **Sensors** card shows the reading at which
+  watering is just right: "Water at about 28%: learned from 5 answers". It needs 3 answers of
+  two kinds, and says when the answers don't agree. **Start learning again**, in the sensor's
+  menu, is for after repotting. It doesn't change the predictions yet. This was tested with
+  made-up readings only, not a real plant sensor (#294).
+
 ### Fixed
 
 - **A plant's care buttons stay in one place on a phone.** On wider phones, the Water button

@@ -1148,6 +1148,13 @@
       "(body)": "object",
       "count": "integer",
       "items": "array",
+      "items[].calibration": "null|object",
+      "items[].calibration.agrees": "boolean",
+      "items[].calibration.answers": "integer",
+      "items[].calibration.needed": "integer",
+      "items[].calibration.ready": "boolean",
+      "items[].calibration.since": "string",
+      "items[].calibration.watering_point": "null|number",
       "items[].kind": "string",
       "items[].measured_at": "null|string",
       "items[].name": "string",
@@ -2663,6 +2670,34 @@
       "started_on": "string"
     }
   },
+  "POST /api/v1/plants/{plant_id}/sensors/{kind}/recalibrate": {
+    "request": {
+      "fields": {
+        "path:kind": "string",
+        "path:plant_id": "integer"
+      },
+      "required": [
+        "path:kind",
+        "path:plant_id"
+      ]
+    },
+    "response": {
+      "(body)": "object",
+      "calibration": "null|object",
+      "calibration.agrees": "boolean",
+      "calibration.answers": "integer",
+      "calibration.needed": "integer",
+      "calibration.ready": "boolean",
+      "calibration.since": "string",
+      "calibration.watering_point": "null|number",
+      "kind": "string",
+      "measured_at": "null|string",
+      "name": "string",
+      "plugin_id": "string",
+      "sensor_id": "string",
+      "value": "null|number"
+    }
+  },
   "POST /api/v1/plugins/{plugin_id}/check": {
     "request": {
       "fields": {
@@ -3557,6 +3592,13 @@
     },
     "response": {
       "(body)": "object",
+      "calibration": "null|object",
+      "calibration.agrees": "boolean",
+      "calibration.answers": "integer",
+      "calibration.needed": "integer",
+      "calibration.ready": "boolean",
+      "calibration.since": "string",
+      "calibration.watering_point": "null|number",
       "kind": "string",
       "measured_at": "null|string",
       "name": "string",

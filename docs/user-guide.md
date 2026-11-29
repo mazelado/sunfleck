@@ -291,10 +291,24 @@ the average as a line, and a gap for days without readings. The same is written 
 the chart. Readings are collected every 15 minutes, and Sunfleck keeps a summary of each day;
 Home Assistant keeps the full history.
 
+**A soil sensor learns when to water from your answers.** Every soil sensor reads differently
+in every pot and soil, so 30% can be dry for one plant and wet for the next. When you log
+watering (or skip it) and answer **How was the soil?**, Sunfleck keeps the sensor's reading
+from the hour before. From your last 10 answers, it finds the reading at which watering is
+just right, below the readings you called "still wet" and above the ones you called "too
+dry". The card shows it: "Water at about 28%: learned from 5 answers". It needs at least 3
+answers, and two different ones (e.g. "just right" and "still wet"); until then it says how
+many it has. If some answers contradict others, the card says it's a rough guess.
+
+After repotting a plant, or moving the sensor in the pot, the old answers no longer fit:
+choose **Start learning again** in the **⋯** menu (a Gardener or an Admin). Only answers
+from then on count; the earlier ones stay in the plant's care history. Choosing a different
+sensor starts learning again too.
+
 Viewers see the readings, but can't choose sensors. Without a sensor plugin turned on, plants
-have no **Sensors** card. **Readings don't change the care predictions yet**: Sunfleck keeps
-the latest soil moisture reading with each "How was the soil?" answer, so that 1.6 can
-learn from them. Exports include each plant's sensors and their daily summaries.
+have no **Sensors** card. **Readings don't change the care predictions yet**: that comes next
+in 1.6. Exports include each plant's sensors, their daily summaries, and when each started
+learning.
 
 ## The Today page
 

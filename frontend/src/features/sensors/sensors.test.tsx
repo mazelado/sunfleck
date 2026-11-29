@@ -3,7 +3,7 @@ import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
 
 import type { Me } from "../../api/accounts";
-import type { PlantSensor, SensorChoice, SensorDay } from "../../api/sensors";
+import type { PlantSensor, SensorCalibration, SensorChoice, SensorDay } from "../../api/sensors";
 import { accessibilityProblems } from "../../test/axe";
 import { montyPlant, withPlant } from "../../test/plant";
 import { renderApp } from "../../test/render";
@@ -24,6 +24,7 @@ function sensor(overrides: Partial<PlantSensor> = {}): PlantSensor {
     name: "Monstera moisture",
     value: 42,
     measured_at: minutesAgo(10),
+    calibration: null,
     ...overrides,
   };
 }
@@ -371,5 +372,90 @@ describe("choosing sensors", () => {
     expect(await within(dialog).findByRole("radio", { name: /Shelf moisture/ })).not.toBeChecked();
     expect(asked).toEqual(["soil_moisture", "soil_moisture"]);
     expect(within(dialog).getByRole("button", { name: "Use this sensor" })).toBeDisabled();
+  });
+});
+
+const learning = (overrides: Partial<SensorCalibration> = {}): SensorCalibration => ({
+  watering_point: null,
+  answers: 0,
+  needed: 3,
+  ready: false,
+  agrees: true,
+  since: "2026-11-01T09:00:00Z",
+  ...overrides,
+});
+
+describe("a soil sensor learning when to water", () => {
+  it.each([
+    [
+      learning(),
+      "Learning when to water: answer “How was the soil?” when you water Monty, and Sunfleck learns what this sensor reads when it's time.",
+    ],
+    [learning({ answers: 1 }), "Learning when to water: 1 of 3 answers so far."],
+    [
+      learning({ answers: 3 }),
+      "Learning when to water: the answers so far are all the same, so it needs a different one too.",
+    ],
+    [
+      learning({ watering_point: 28.4, answers: 5, ready: true }),
+      "Water at about 28%: learned from 5 answers.",
+    ],
+    [
+      learning({ watering_point: 30, answers: 4, ready: true, agrees: false }),
+      "Water at about 30%: learned from 4 answers. The answers don't agree yet, so this is a rough guess.",
+    ],
+  ])("says what it has learned so far", async (calibration, text) => {
+    signInAs(viewer);
+    withSensors([sensor({ calibration })]);
+
+    renderApp("/plants/7");
+
+    const card = await findCard();
+    // The whole paragraph, also when part of it is dimmed.
+    const paragraph = await within(card).findByText(
+      (_, element) => element?.tagName === "P" && element.textContent === text,
+    );
+    expect(paragraph).toBeVisible();
+  });
+
+  it("starts learning again once that's confirmed", async () => {
+    signInAs(gardener);
+    withSensors([sensor({ calibration: learning({ watering_point: 28, answers: 5 }) })]);
+    let asked = 0;
+    server.use(
+      http.post("*/api/v1/plants/7/sensors/soil_moisture/recalibrate", () => {
+        asked += 1;
+        return HttpResponse.json(sensor({ calibration: learning() }));
+      }),
+    );
+    const { user } = renderApp("/plants/7");
+
+    await user.click(
+      await screen.findByRole("button", { name: "More actions for the soil moisture sensor" }),
+    );
+    await user.click(await screen.findByRole("menuitem", { name: "Start learning again" }));
+    const dialog = await screen.findByRole("dialog", {
+      name: "Start learning when to water again?",
+    });
+    expect(await accessibilityProblems(dialog)).toEqual([]);
+    await user.click(within(dialog).getByRole("button", { name: "Start learning again" }));
+
+    expect(
+      await screen.findByText("Monty's soil sensor is learning when to water again."),
+    ).toBeVisible();
+    expect(asked).toBe(1);
+  });
+
+  it("isn't offered for sensors that don't learn", async () => {
+    signInAs(gardener);
+    withSensors([sensor({ kind: "temperature", name: "Shelf temperature" })]);
+    const { user } = renderApp("/plants/7");
+
+    await user.click(
+      await screen.findByRole("button", { name: "More actions for the temperature sensor" }),
+    );
+
+    expect(await screen.findByRole("menuitem", { name: "Remove" })).toBeVisible();
+    expect(screen.queryByRole("menuitem", { name: "Start learning again" })).toBeNull();
   });
 });

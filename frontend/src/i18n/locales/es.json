@@ -997,7 +997,18 @@
     "day": "Día",
     "lowest": "Mínima",
     "average": "Media",
-    "highest": "Máxima"
+    "highest": "Máxima",
+    "calibration": {
+      "learningNone": "Aprendiendo cuándo regar: responde «¿Cómo estaba la tierra?» al regar {{plant}}, y Sunfleck aprende qué marca este sensor cuando toca regar.",
+      "learning": "Aprendiendo cuándo regar: {{count}} de {{needed}} respuestas por ahora.",
+      "learningSame": "Aprendiendo cuándo regar: todas las respuestas son iguales por ahora, así que necesita también una distinta.",
+      "ready": "Regar hacia {{point}}: aprendido de {{count}} respuestas.",
+      "disagree": "Las respuestas todavía no coinciden, así que es una estimación aproximada.",
+      "relearn": "Volver a aprender",
+      "relearnTitle": "¿Volver a aprender cuándo regar?",
+      "relearnMessage": "Para después de trasplantar {{plant}} o de mover el sensor en la maceta. A partir de ahora solo cuentan las nuevas respuestas a «¿Cómo estaba la tierra?». Las anteriores se quedan en el historial de cuidados.",
+      "relearned": "El sensor de humedad de {{plant}} vuelve a aprender cuándo regar."
+    }
   },
   "suggest": {
     "button": "Sugerir con IA",
