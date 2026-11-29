@@ -16,7 +16,7 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   watering is just right: "Water at about 28%: learned from 5 answers". It needs 3 answers of
   two kinds, and says when the answers don't agree. **Start learning again**, in the sensor's
   menu, is for after repotting. It doesn't change the predictions yet. This was tested with
-  made-up readings only, not a real plant sensor (#PR).
+  made-up readings only, not a real plant sensor (#294).
 
 ### Fixed
 
