@@ -23,6 +23,13 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   watering off past twice the usual time. Sunfleck notices within 15 minutes, and Today
   follows. Logging a watering says when your answer teaches a sensor that's still learning.
   Tested with made-up readings only (#295).
+- **"Needs water" in Home Assistant**, for dashboards and automations: with **Share plants'
+  watering with Home Assistant** turned on in the Home Assistant plugin (off by default),
+  each plant with a watering schedule appears there as
+  `binary_sensor.sunfleck_plant_<id>_needs_water`, on when it needs water today, with when
+  it's next due. It's updated within 5 minutes. Home Assistant forgets these after it
+  restarts, so Sunfleck sends them again every hour. Plugins can share this too, with the new
+  `care_status` hook (#296).
 
 ### Fixed
 

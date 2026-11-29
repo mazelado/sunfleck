@@ -429,7 +429,11 @@ away: open one with the arrow next to its name, or just turn it on.
 - **Home Assistant**: plants' soil moisture, and the light, temperature and humidity around
   them, from the sensors you have in Home Assistant. It needs the server's address and a
   long-lived access token, and sends Home Assistant only the token and which sensors to read.
-  See its [setup guide](../plugins/homeassistant/README.md).
+  If an Admin also turns on **Share plants' watering with Home Assistant**, each plant with a
+  watering schedule appears there as a binary sensor that's on when it needs water today,
+  such as `binary_sensor.sunfleck_plant_7_needs_water`, for dashboards and automations. Then
+  it also sends each plant's name, when it's next due and the address of its page. See its
+  [setup guide](../plugins/homeassistant/README.md).
 
 ## Export and import
 

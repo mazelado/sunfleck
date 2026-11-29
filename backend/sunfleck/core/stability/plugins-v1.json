@@ -9,6 +9,7 @@
     "Alert",
     "Candidate",
     "CareContext",
+    "CareStatus",
     "Conditions",
     "Factor",
     "FrostDates",
@@ -31,6 +32,11 @@
   "hooks": {
     "care_factors": [
       "context",
+      "settings"
+    ],
+    "care_status": [
+      "household_id",
+      "statuses",
       "settings"
     ],
     "check_settings": [
@@ -195,6 +201,14 @@
       "site",
       "started_on",
       "today"
+    ],
+    "CareStatus": [
+      "care",
+      "due_on",
+      "needs_it",
+      "plant_id",
+      "plant_name",
+      "url"
     ],
     "Conditions": [
       "bed_area_m2",

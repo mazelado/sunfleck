@@ -17,6 +17,7 @@ from sunfleck.plugins.types import (
     AiAnswer,
     AiTask,
     CareContext,
+    CareStatus,
     FrostDates,
     Identification,
     PeriodicJob,
@@ -122,4 +123,15 @@ def read_sensors(sensor_ids: list[str], settings: BaseModel | None) -> list[Sens
 
     Called in the worker, every 15 minutes, with every sensor the household chose from this
     plugin (each id once). Leave out ids it doesn't know or can't read.
+    """
+
+
+@hookspec
+def care_status(household_id: int, statuses: list[CareStatus], settings: BaseModel | None) -> None:
+    """Whether each of the household's plants needs watering now, to share elsewhere.
+
+    Called in the worker every 5 minutes, with every plant that has a watering schedule (and
+    is cared for: not given away or dead). A plant missing from `statuses` was removed, or no
+    longer has a schedule. `household_id` tells households apart, e.g. two sharing one
+    server. Send only what changed if the service is slow; nothing is expected back.
     """

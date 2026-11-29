@@ -2,7 +2,8 @@
 
 Plants' soil moisture, and the light, temperature and humidity around them, from the sensors a
 household already has in Home Assistant (e.g. a Mi Flora or a Zigbee soil sensor), read
-through Home Assistant's REST API.
+through Home Assistant's REST API. If the Admin turns it on, it also shares whether each plant
+needs water, as a binary sensor in Home Assistant.
 """
 
 from urllib.parse import urlsplit
@@ -31,6 +32,15 @@ class Settings(BaseModel):
         # Only ever sent to the server it was saved with.
         json_schema_extra={"bound_to": ["base_url"]},
     )
+    share_watering: bool = Field(
+        default=False,
+        title="Share plants' watering with Home Assistant",
+        description=(
+            "Adds a binary sensor for each plant with a watering schedule, such as "
+            "binary_sensor.sunfleck_plant_7_needs_water: on when it needs water today, with "
+            "the plant's name and when it's next due. For dashboards and automations."
+        ),
+    )
 
     @field_validator("base_url")
     @classmethod
@@ -53,7 +63,8 @@ plugin = PluginInfo(
     api_version="1",
     description=(
         "Soil moisture, light, temperature and humidity for your plants, from the sensors "
-        "you have in Home Assistant."
+        "you have in Home Assistant; and, if you turn it on, whether each plant needs water, "
+        "for dashboards and automations there."
     ),
     hooks="sunfleck_homeassistant.hooks",
     settings_schema=Settings,
@@ -61,6 +72,8 @@ plugin = PluginInfo(
         "The Home Assistant server you set: the access token, and the ids of the sensors "
         "being read (e.g. sensor.monstera_soil_moisture), every 15 minutes while a plant "
         "uses one of its sensors, and when someone chooses a sensor or tests the plugin. "
-        "Nothing about your plants or household",
+        "Only if you turn on sharing plants' watering: each plant with a watering schedule, "
+        "with its name, whether it needs water today, when it's next due and the address of "
+        "its page, when that changes and every hour",
     ),
 )
