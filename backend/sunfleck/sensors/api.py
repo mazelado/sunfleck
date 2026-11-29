@@ -14,6 +14,7 @@ from sunfleck.accounts.models import Role
 from sunfleck.accounts.permissions import require_role
 from sunfleck.core.pagination import ListQuery, paginate
 from sunfleck.plants.selectors import get_plant
+from sunfleck.prediction.calibration import MIN_ANSWERS, MIN_KINDS
 from sunfleck.sensors import choosing, selectors
 from sunfleck.sensors.models import PlantSensor, SensorDay
 
@@ -23,6 +24,26 @@ KIND = (
     "soil_moisture (%), illuminance (lx), temperature (°C) or humidity (%); "
     "more kinds may be added."
 )
+
+
+class CalibrationOut(Schema):
+    watering_point: float | None = Field(
+        description="The reading at which watering is just right, learned from the "
+        '"How was the soil?" answers; none until there are enough of them.'
+    )
+    answers: int = Field(description="How many answers it's learned from (at most 10).")
+    needed: int = Field(
+        description=f"How many answers it needs, of at least {MIN_KINDS} different kinds."
+    )
+    ready: bool = Field(description="Whether there are enough answers for a watering point.")
+    agrees: bool = Field(
+        description='False when some answers contradict others (a "still wet" reading below '
+        'a "too dry" one), so the watering point is uncertain.'
+    )
+    since: dt.datetime = Field(
+        description="Answers from this time on count: when the sensor was chosen, or when it "
+        "started learning again."
+    )
 
 
 class PlantSensorOut(Schema):
@@ -35,6 +56,23 @@ class PlantSensorOut(Schema):
         "while the sensor is unavailable."
     )
     measured_at: dt.datetime | None = Field(description="When the sensor last reported.")
+    calibration: CalibrationOut | None = Field(
+        description="For soil moisture: what the answers say about when to water."
+    )
+
+
+def _calibration_out(sensor: PlantSensor) -> CalibrationOut | None:
+    calibration = selectors.calibration(sensor)
+    if calibration is None:
+        return None
+    return CalibrationOut(
+        watering_point=calibration.watering_point,
+        answers=calibration.answers,
+        needed=MIN_ANSWERS,
+        ready=calibration.ready,
+        agrees=calibration.agrees,
+        since=sensor.calibrated_since or sensor.created_at,
+    )
 
 
 def _sensor_out(sensor: PlantSensor) -> PlantSensorOut:
@@ -45,6 +83,7 @@ def _sensor_out(sensor: PlantSensor) -> PlantSensorOut:
         name=sensor.name,
         value=sensor.value,
         measured_at=sensor.measured_at,
+        calibration=_calibration_out(sensor),
     )
 
 
@@ -131,6 +170,15 @@ def remove_plant_sensor(request: HttpRequest, plant_id: int, kind: str) -> Statu
     household = require_role(request, Role.GARDENER).household
     choosing.remove_sensor(get_plant(household, plant_id), kind)
     return Status(204, None)
+
+
+@router.post("/plants/{plant_id}/sensors/{kind}/recalibrate", response=PlantSensorOut)
+def recalibrate_plant_sensor(request: HttpRequest, plant_id: int, kind: str) -> PlantSensorOut:
+    """Start learning the soil moisture sensor's watering point again, from answers given from
+    now on: e.g. after repotting. Only for soil moisture sensors."""
+    household = require_role(request, Role.GARDENER).household
+    sensor = choosing.recalibrate(get_plant(household, plant_id), kind)
+    return _sensor_out(sensor)
 
 
 class SensorDayOut(Schema):

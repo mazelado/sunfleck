@@ -74,13 +74,16 @@ def test_everyone_sees_a_plants_sensors_with_their_latest_readings(
     PlantSensorFactory.create(plant=PlantFactory.create(household=plant.household))
     client = client_as(Role.VIEWER)
 
-    with django_assert_max_num_queries(6):  # session, user, membership, plant, sensors, plugins
+    # session, user, membership, plant, sensors, plugins, and the soil sensor's answers
+    with django_assert_max_num_queries(7):
         response = client.get(f"/api/v1/plants/{plant.pk}/sensors")
 
     assert response.status_code == 200
     body = response.json()
     assert body["count"] == 2
     assert body["plugin_on"] is True
+    assert body["items"][0].pop("calibration")["answers"] == 0
+    assert body["items"][1]["calibration"] is None  # only soil moisture learns
     assert body["items"][0] == {
         "kind": "soil_moisture",
         "plugin_id": "homeassistant",
@@ -183,7 +186,9 @@ def test_an_editor_chooses_a_sensor_named_as_the_plugin_names_it(
     response = choose(client_as(Role.GARDENER), plant, "soil_moisture", SOIL)
 
     assert response.status_code == 200
-    assert response.json() == {
+    body = response.json()
+    assert body.pop("calibration")["ready"] is False
+    assert body == {
         "kind": "soil_moisture",
         "plugin_id": "gauge",
         "sensor_id": "sensor.monstera_soil",

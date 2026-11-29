@@ -4,6 +4,7 @@ import { api, unwrap } from "./client";
 import type { components } from "./schema";
 
 export type PlantSensor = components["schemas"]["PlantSensorOut"];
+export type SensorCalibration = components["schemas"]["CalibrationOut"];
 export type SensorChoice = components["schemas"]["SensorChoiceOut"];
 export type SensorDay = components["schemas"]["SensorDayOut"];
 export type SensorInput = components["schemas"]["SensorIn"];
@@ -82,6 +83,23 @@ export function useRemoveSensor(plantId: number) {
         }),
       );
     },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: sensorsKey(plantId) }),
+  });
+}
+
+/**
+ * Start learning a soil sensor's watering point again (e.g. after repotting): only answers
+ * given from now on count.
+ */
+export function useRecalibrateSensor(plantId: number) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (kind: string) =>
+      unwrap(
+        await api.POST("/api/v1/plants/{plant_id}/sensors/{kind}/recalibrate", {
+          params: { path: { plant_id: plantId, kind } },
+        }),
+      ),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: sensorsKey(plantId) }),
   });
 }

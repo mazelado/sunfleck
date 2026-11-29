@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import type { PlantSensor } from "../../api/sensors";
 import { relativeTime } from "../../lib/relativeTime";
 import { useUnits } from "../../lib/useUnits";
+import { SensorCalibrationText } from "./SensorCalibrationText";
 import { SensorChart } from "./SensorChart";
 import { formatReading, kindName } from "./sensorKinds";
 import { SensorMenu } from "./SensorMenu";
@@ -34,6 +35,9 @@ export function SensorRow({
         <Stack gap={2}>
           <Text fw={600}>{kindName(sensor.kind, t)}</Text>
           <Reading sensor={sensor} />
+          {sensor.calibration && (
+            <SensorCalibrationText calibration={sensor.calibration} plantName={plantName} />
+          )}
           <Text size="sm" c="dimmed">
             {sensor.name}
           </Text>

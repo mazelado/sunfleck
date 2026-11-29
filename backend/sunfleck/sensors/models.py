@@ -27,6 +27,9 @@ class PlantSensor(models.Model):
     value = models.FloatField(_("latest reading"), null=True, blank=True)
     measured_at = models.DateTimeField(_("measured at"), null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
+    # Soil moisture: the "How was the soil?" answers from this time on calibrate it (see
+    # prediction/calibration.py), e.g. after repotting. None: since the sensor was chosen.
+    calibrated_since = models.DateTimeField(_("calibrated since"), null=True, blank=True)
 
     class Meta:
         verbose_name = _("plant sensor")

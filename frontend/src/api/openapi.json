@@ -349,6 +349,58 @@
         "title": "CalendarOut",
         "type": "object"
       },
+      "CalibrationOut": {
+        "properties": {
+          "agrees": {
+            "description": "False when some answers contradict others (a \"still wet\" reading below a \"too dry\" one), so the watering point is uncertain.",
+            "title": "Agrees",
+            "type": "boolean"
+          },
+          "answers": {
+            "description": "How many answers it's learned from (at most 10).",
+            "title": "Answers",
+            "type": "integer"
+          },
+          "needed": {
+            "description": "How many answers it needs, of at least 2 different kinds.",
+            "title": "Needed",
+            "type": "integer"
+          },
+          "ready": {
+            "description": "Whether there are enough answers for a watering point.",
+            "title": "Ready",
+            "type": "boolean"
+          },
+          "since": {
+            "description": "Answers from this time on count: when the sensor was chosen, or when it started learning again.",
+            "format": "date-time",
+            "title": "Since",
+            "type": "string"
+          },
+          "watering_point": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The reading at which watering is just right, learned from the \"How was the soil?\" answers; none until there are enough of them.",
+            "title": "Watering Point"
+          }
+        },
+        "required": [
+          "watering_point",
+          "answers",
+          "needed",
+          "ready",
+          "agrees",
+          "since"
+        ],
+        "title": "CalibrationOut",
+        "type": "object"
+      },
       "CandidateOut": {
         "properties": {
           "common_names": {
@@ -4553,6 +4605,17 @@
       },
       "PlantSensorOut": {
         "properties": {
+          "calibration": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CalibrationOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "For soil moisture: what the answers say about when to water."
+          },
           "kind": {
             "description": "What it measures: soil_moisture (%), illuminance (lx), temperature (°C) or humidity (%); more kinds may be added.",
             "title": "Kind",
@@ -4605,7 +4668,8 @@
           "sensor_id",
           "name",
           "value",
-          "measured_at"
+          "measured_at",
+          "calibration"
         ],
         "title": "PlantSensorOut",
         "type": "object"
@@ -11352,6 +11416,53 @@
           }
         ],
         "summary": "List Sensor Days",
+        "tags": [
+          "sensors"
+        ]
+      }
+    },
+    "/api/v1/plants/{plant_id}/sensors/{kind}/recalibrate": {
+      "post": {
+        "description": "Start learning the soil moisture sensor's watering point again, from answers given from\nnow on: e.g. after repotting. Only for soil moisture sensors.",
+        "operationId": "sunfleck_sensors_api_recalibrate_plant_sensor",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "title": "Plant Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "title": "Kind",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlantSensorOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Recalibrate Plant Sensor",
         "tags": [
           "sensors"
         ]

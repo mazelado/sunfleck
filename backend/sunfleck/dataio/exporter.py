@@ -187,6 +187,7 @@ def _plant(plant: Plant) -> schema.Plant:
                 value=sensor.value,
                 measured_at=sensor.measured_at,
                 created_at=sensor.created_at,
+                calibrated_since=sensor.calibrated_since,
                 days=[
                     schema.SensorDay(
                         date=day.date,

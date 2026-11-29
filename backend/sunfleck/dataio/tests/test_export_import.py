@@ -225,7 +225,9 @@ def filled(household: Household, ada: Membership) -> Household:
         link="https://plants.example.com/monstera",
         notes="Half-moon, not Thai Constellation",
     )
-    soil = PlantSensorFactory.create(plant=monty)
+    soil = PlantSensorFactory.create(
+        plant=monty, calibrated_since=datetime(2026, 4, 25, 18, tzinfo=UTC)
+    )
     PlantSensor.objects.filter(pk=soil.pk).update(created_at=datetime(2026, 4, 20, 8, tzinfo=UTC))
     SensorDayFactory.create(sensor=soil, date=date(2026, 4, 30))
     SensorDayFactory.create(sensor=soil, date=date(2026, 5, 1), low=12.5, last=12.5)
@@ -396,7 +398,16 @@ def _sensors(household: Household) -> list[tuple[Any, ...]]:
     return list(
         PlantSensor.objects.filter(plant__household=household)
         .order_by("kind")
-        .values_list("kind", "plugin_id", "sensor_id", "name", "value", "measured_at", "created_at")
+        .values_list(
+            "kind",
+            "plugin_id",
+            "sensor_id",
+            "name",
+            "value",
+            "measured_at",
+            "created_at",
+            "calibrated_since",
+        )
     )
 
 
@@ -422,7 +433,10 @@ def test_sensors_their_summaries_and_readings_kept_with_care_are_kept(filled: Ho
 
     assert _sensors(target) == _sensors(filled)
     assert len(_sensors(target)) == 2
-    assert _sensors(target)[0][-1] == datetime(2026, 4, 20, 8, tzinfo=UTC)
+    assert _sensors(target)[0][-2:] == (
+        datetime(2026, 4, 20, 8, tzinfo=UTC),
+        datetime(2026, 4, 25, 18, tzinfo=UTC),
+    )
     assert _sensor_days(target) == _sensor_days(filled)
     assert len(_sensor_days(target)) == 2
     assert _care_readings(target) == [
@@ -443,6 +457,20 @@ def test_exports_from_before_sensors_import(filled: Household) -> None:
     assert CareEvent.objects.filter(plant__household=target).count() == 3
     assert _sensors(target) == []
     assert _care_readings(target) == []
+
+
+def test_exports_from_before_calibration_import(filled: Household) -> None:
+    def without_calibration(exported: dict[str, Any]) -> None:
+        for plant in exported["plants"]:
+            for sensor in plant["sensors"]:
+                del sensor["calibrated_since"]
+
+    target = new_household()
+    importer.import_into(target, io.BytesIO(rewrite(export_bytes(filled), without_calibration)))
+
+    assert len(_sensors(target)) == 2
+    # Learning since the sensor was chosen.
+    assert [sensor[-1] for sensor in _sensors(target)] == [None, None]
 
 
 def test_exports_from_before_grow_light_distances_import(filled: Household) -> None:

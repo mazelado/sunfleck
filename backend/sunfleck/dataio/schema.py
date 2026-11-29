@@ -224,6 +224,8 @@ class PlantSensor(Model):
     value: float | None
     measured_at: datetime | None
     created_at: datetime
+    # Added in 1.6; older exports have none (calibrated since the sensor was chosen).
+    calibrated_since: datetime | None = None
     days: list[SensorDay] = Field(default_factory=list)
 
 

@@ -1,11 +1,12 @@
 import { ActionIcon, Button, Group, Menu, Modal, Stack, Text } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import { notifications } from "@mantine/notifications";
-import { IconDots, IconPencil, IconTrash } from "@tabler/icons-react";
+import { IconDots, IconPencil, IconRefresh, IconTrash } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 
 import { type PlantSensor, useRemoveSensor } from "../../api/sensors";
 import { ErrorAlert } from "../../components/ErrorAlert";
+import { RecalibrateDialog } from "./RecalibrateDialog";
 import { kindInSentence } from "./sensorKinds";
 
 interface SensorMenuProps {
@@ -17,11 +18,15 @@ interface SensorMenuProps {
   onChange: () => void;
 }
 
-/** Change a plant's sensor, or remove it: asked first, since its readings are forgotten. */
+/**
+ * Change a plant's sensor, start learning when to water again, or remove it: asked first,
+ * since its readings are forgotten.
+ */
 export function SensorMenu({ plantId, plantName, sensor, canChoose, onChange }: SensorMenuProps) {
   const { t } = useTranslation();
   const remove = useRemoveSensor(plantId);
   const [confirming, { open, close }] = useDisclosure(false);
+  const [relearning, relearn] = useDisclosure(false);
   const kind = kindInSentence(sensor.kind, t);
 
   async function handleRemove() {
@@ -53,6 +58,11 @@ export function SensorMenu({ plantId, plantName, sensor, canChoose, onChange }: 
               {t("sensors.change")}
             </Menu.Item>
           )}
+          {sensor.calibration && (
+            <Menu.Item leftSection={<IconRefresh size={16} />} onClick={relearn.open}>
+              {t("sensors.calibration.relearn")}
+            </Menu.Item>
+          )}
           <Menu.Item
             color="red"
             leftSection={<IconTrash size={16} />}
@@ -81,6 +91,13 @@ export function SensorMenu({ plantId, plantName, sensor, canChoose, onChange }: 
           </Group>
         </Stack>
       </Modal>
+      <RecalibrateDialog
+        plantId={plantId}
+        plantName={plantName}
+        kind={sensor.kind}
+        opened={relearning}
+        onClose={relearn.close}
+      />
     </>
   );
 }

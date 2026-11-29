@@ -10,8 +10,11 @@ from sunfleck.plants.models import Plant
 from sunfleck.plugins import SensorChoice
 from sunfleck.plugins import services as plugin_services
 from sunfleck.plugins.registry import registry
+from sunfleck.prediction.calibration import Answer, Calibration, calibrate
+from sunfleck.prediction.engine import FEEDBACK_MEMORY
+from sunfleck.sensors import kinds
 from sunfleck.sensors.kinds import KINDS
-from sunfleck.sensors.models import PlantSensor, SensorDay
+from sunfleck.sensors.models import CareReading, PlantSensor, SensorDay
 
 HOOK = "sensor_choices"
 
@@ -81,3 +84,21 @@ def plant_sensor(plant: Plant, kind: str) -> PlantSensor | None:
 def sensor_days(sensor: PlantSensor) -> QuerySet[SensorDay]:
     """The sensor's daily summaries, the newest first (one a day, so the date is unique)."""
     return SensorDay.objects.filter(sensor=sensor).order_by("-date")
+
+
+def calibration(sensor: PlantSensor) -> Calibration | None:
+    """What the plant's "How was the soil?" answers say about its soil moisture sensor (None
+    for other kinds). Only readings since the sensor was chosen, or since it started learning
+    again, count: an earlier sensor, or the same one before repotting, read differently."""
+    if sensor.kind != kinds.SOIL_MOISTURE:
+        return None
+    since = sensor.calibrated_since or sensor.created_at
+    recent = (
+        CareReading.objects.filter(
+            event__plant_id=sensor.plant_id, kind=kinds.SOIL_MOISTURE, measured_at__gte=since
+        )
+        .exclude(event__feedback="")
+        .order_by("-event__performed_at", "-event_id")
+        .values_list("event__feedback", "value")[:FEEDBACK_MEMORY]
+    )
+    return calibrate([Answer(feedback, value) for feedback, value in reversed(recent)])

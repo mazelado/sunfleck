@@ -1487,6 +1487,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/plants/{plant_id}/sensors/{kind}/recalibrate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Recalibrate Plant Sensor
+         * @description Start learning the soil moisture sensor's watering point again, from answers given from
+         *     now on: e.g. after repotting. Only for soil moisture sensors.
+         */
+        post: operations["sunfleck_sensors_api_recalibrate_plant_sensor"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/plants/{plant_id}/timeline": {
         parameters: {
             query?: never;
@@ -1988,6 +2009,40 @@ export interface components {
              * @description When a calendar app last read it.
              */
             last_read_at: string | null;
+        };
+        /** CalibrationOut */
+        CalibrationOut: {
+            /**
+             * Agrees
+             * @description False when some answers contradict others (a "still wet" reading below a "too dry" one), so the watering point is uncertain.
+             */
+            agrees: boolean;
+            /**
+             * Answers
+             * @description How many answers it's learned from (at most 10).
+             */
+            answers: number;
+            /**
+             * Needed
+             * @description How many answers it needs, of at least 2 different kinds.
+             */
+            needed: number;
+            /**
+             * Ready
+             * @description Whether there are enough answers for a watering point.
+             */
+            ready: boolean;
+            /**
+             * Since
+             * Format: date-time
+             * @description Answers from this time on count: when the sensor was chosen, or when it started learning again.
+             */
+            since: string;
+            /**
+             * Watering Point
+             * @description The reading at which watering is just right, learned from the "How was the soil?" answers; none until there are enough of them.
+             */
+            watering_point: number | null;
         };
         /** CandidateOut */
         CandidateOut: {
@@ -3523,6 +3578,8 @@ export interface components {
         };
         /** PlantSensorOut */
         PlantSensorOut: {
+            /** @description For soil moisture: what the answers say about when to water. */
+            calibration: components["schemas"]["CalibrationOut"] | null;
             /**
              * Kind
              * @description What it measures: soil_moisture (%), illuminance (lx), temperature (°C) or humidity (%); more kinds may be added.
@@ -7019,6 +7076,29 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SensorDaysOut"];
+                };
+            };
+        };
+    };
+    sunfleck_sensors_api_recalibrate_plant_sensor: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plant_id: number;
+                kind: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlantSensorOut"];
                 };
             };
         };

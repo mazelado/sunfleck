@@ -490,6 +490,7 @@ class _Importer:
             name=item.name,
             value=item.value,
             measured_at=item.measured_at,
+            calibrated_since=item.calibrated_since,
         )
         _check(sensor, where)
         sensor.save()
