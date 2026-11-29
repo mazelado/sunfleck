@@ -29,7 +29,7 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   `binary_sensor.sunfleck_plant_<id>_needs_water`, on when it needs water today, with when
   it's next due. It's updated within 5 minutes. Home Assistant forgets these after it
   restarts, so Sunfleck sends them again every hour. Plugins can share this too, with the new
-  `care_status` hook (#PR).
+  `care_status` hook (#296).
 
 ### Fixed
 
