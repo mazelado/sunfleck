@@ -361,7 +361,7 @@ The fertilizers you use, and how strong and how often to feed. How it's built is
 
 ### Peony: sensors that inform (planned)
 
-How it's built is in [the plan](peony-plan-2026-11.md), for the maintainer to decide on.
+How it's built is in [the plan](peony-plan-2026-11.md), as decided.
 
 - **Readings calibrated by your own answers:** what a plant's sensor reads when its soil was
   too dry, just right or still wet.

@@ -1,10 +1,11 @@
 # Sensors that inform (1.6 Peony): the plan
 
-This plan is for the maintainer to decide on before any code is written, as the
+This plan was for the maintainer to decide on before any code was written, as the
 [sensors plan](sensors-plan-2026-11.md) was for 1.4 and the
 [fertilizer plan](fertilizer-plan-2026-11.md) for 1.5. Peony lets a sensor change when a plant
 is due, adds a hook to the plugin API, and sends something to Home Assistant for the first
-time. Each of these is hard to undo once it ships. The decisions go at the end, once made.
+time. Each of these is hard to undo once it ships. The decisions are
+[at the end](#decided-2026-11-29).
 
 What the [roadmap](roadmap.md#peony-sensors-that-inform-planned) promises for 1.6:
 
@@ -212,3 +213,17 @@ readings, unless a real plant sensor is available before the release.
 7. Is there a real plant sensor (soil moisture, ideally with light) to try 1.6 against before
    the release? Without one, the release notes say, as for 1.4, that the soil factor was tested
    with a fake server only.
+
+### Decided (2026-11-29)
+
+1. **Decisions 1 to 6: as recommended** (option A each time). The watering point is learned
+   from the soil answers (3 answers of at least 2 kinds, with **Start learning again**); today's
+   reading decides today, within half to double the interval; schedules are recalculated only
+   when a reading crosses the watering point, and reminders stay once a day; the Home Assistant
+   plugin pushes "needs water" through a new `care_status` hook, off until an Admin turns it on;
+   measured light is shown next to the estimate, not used; temperature and humidity sensors stay
+   out of the predictions in 1.6.
+2. **The entity id is from the plant's id**, `binary_sensor.sunfleck_plant_<id>_needs_water`, so
+   it stays the same when a plant is renamed.
+3. **No real plant sensor yet.** The soil factor, calibration and measured light are tested
+   with a fake Home Assistant server and made-up readings only, and the release notes say so.
