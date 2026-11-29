@@ -22,6 +22,7 @@ import type { UnitSystem } from "../../lib/units";
 import type { Strength } from "../../api/fertilizers";
 import { formatDate } from "../plants/dates";
 import { formatMonths } from "../taxonomy/months";
+import { explainSoilFactor } from "./soilText";
 
 /** Whether Sunfleck can predict this care: watering of any kind, and fertilizing. */
 export function canPredict(careType: CareType): boolean {
@@ -215,8 +216,9 @@ export function explainFactor(factor: Factor, { t, locale, units }: ExplainConte
       case "no_care_profile":
         return t("schedules.factors.noCareProfile");
       default:
-        // A factor this version of the app doesn't know yet (e.g. from a plugin).
-        return factor.code;
+        // A soil sensor's, or one this version of the app doesn't know yet (e.g. from a
+        // plugin).
+        return explainSoilFactor(factor.code, details, t, locale) ?? factor.code;
     }
   };
 

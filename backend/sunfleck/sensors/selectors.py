@@ -1,7 +1,10 @@
 """Reading sensors: the ones plugins offer to choose from, and a plant's chosen sensors with
 their daily summaries (see docs/STYLE_GUIDE.md: selectors read, services change)."""
 
+from collections import defaultdict
+from collections.abc import Iterable
 from dataclasses import dataclass
+from datetime import datetime, timedelta
 
 from django.db.models import QuerySet
 
@@ -10,13 +13,17 @@ from sunfleck.plants.models import Plant
 from sunfleck.plugins import SensorChoice
 from sunfleck.plugins import services as plugin_services
 from sunfleck.plugins.registry import registry
-from sunfleck.prediction.calibration import Answer, Calibration, calibrate
-from sunfleck.prediction.engine import FEEDBACK_MEMORY
+from sunfleck.prediction.calibration import MIN_ANSWERS, Answer, Calibration, calibrate
+from sunfleck.prediction.engine import Factor, Soil
 from sunfleck.sensors import kinds
 from sunfleck.sensors.kinds import KINDS
 from sunfleck.sensors.models import CareReading, PlantSensor, SensorDay
 
 HOOK = "sensor_choices"
+
+# A soil reading older than this isn't used by the predictions: the sensor may have stopped
+# reporting, or been taken out of the pot.
+SOIL_READING_MAX_AGE = timedelta(hours=3)
 
 
 @dataclass(frozen=True)
@@ -86,19 +93,64 @@ def sensor_days(sensor: PlantSensor) -> QuerySet[SensorDay]:
     return SensorDay.objects.filter(sensor=sensor).order_by("-date")
 
 
-def calibration(sensor: PlantSensor) -> Calibration | None:
-    """What the plant's "How was the soil?" answers say about its soil moisture sensor (None
-    for other kinds). Only readings since the sensor was chosen, or since it started learning
-    again, count: an earlier sensor, or the same one before repotting, read differently."""
-    if sensor.kind != kinds.SOIL_MOISTURE:
-        return None
-    since = sensor.calibrated_since or sensor.created_at
-    recent = (
+def calibrations(sensors: Iterable[PlantSensor]) -> dict[int, Calibration]:
+    """What each plant's "How was the soil?" answers say about its soil moisture sensor, by
+    sensor id (other kinds are left out), in one query for all of them. Only readings since
+    the sensor was chosen, or since it started learning again, count: an earlier sensor, or
+    the same one before repotting, read differently."""
+    soil = [sensor for sensor in sensors if sensor.kind == kinds.SOIL_MOISTURE]
+    if not soil:
+        return {}
+    # A plant has at most one sensor of each kind.
+    since = {sensor.plant_id: sensor.calibrated_since or sensor.created_at for sensor in soil}
+    rows = (
         CareReading.objects.filter(
-            event__plant_id=sensor.plant_id, kind=kinds.SOIL_MOISTURE, measured_at__gte=since
+            event__plant_id__in=since,
+            kind=kinds.SOIL_MOISTURE,
+            measured_at__gte=min(since.values()),
         )
         .exclude(event__feedback="")
-        .order_by("-event__performed_at", "-event_id")
-        .values_list("event__feedback", "value")[:FEEDBACK_MEMORY]
+        .order_by("event__plant_id", "event__performed_at", "event_id")
+        .values_list("event__plant_id", "event__feedback", "value", "measured_at")
     )
-    return calibrate([Answer(feedback, value) for feedback, value in reversed(recent)])
+    answers: dict[int, list[Answer]] = defaultdict(list)
+    for plant_id, feedback, value, measured_at in rows:
+        if measured_at >= since[plant_id]:
+            answers[plant_id].append(Answer(feedback, value))
+    return {sensor.pk: calibrate(answers[sensor.plant_id]) for sensor in soil}
+
+
+def calibration(sensor: PlantSensor) -> Calibration | None:
+    """What the answers say about one sensor (see `calibrations`); None unless soil moisture."""
+    return calibrations([sensor]).get(sensor.pk)
+
+
+def soil_reading(
+    sensor: PlantSensor | None, calibrated: Calibration | None, now: datetime
+) -> tuple[Soil | None, Factor | None]:
+    """The plant's soil reading for the watering prediction, from its soil moisture sensor
+    and what the answers say about it: the reading and watering point when it's calibrated
+    and the reading is recent, or else a factor saying why it isn't used (still learning, or
+    no recent reading). Nothing without a soil sensor."""
+    if sensor is None or calibrated is None:
+        return None, None
+    if calibrated.watering_point is None:
+        return None, Factor(
+            "soil_learning", details={"answers": calibrated.answers, "needed": MIN_ANSWERS}
+        )
+    if not _recent(sensor, now) or sensor.value is None:
+        at = sensor.measured_at.isoformat() if sensor.measured_at else None
+        return None, Factor("soil_sensor_stale", details={"measured_at": at})
+    return Soil(sensor.value, calibrated.watering_point), None
+
+
+def watering_side(sensor: PlantSensor, watering_point: float | None, now: datetime) -> bool | None:
+    """Whether the soil is at or below the plant's watering point (True) or still moist
+    (False); None when the reading isn't used. A change in this moves the watering date."""
+    if watering_point is None or sensor.value is None or not _recent(sensor, now):
+        return None
+    return sensor.value <= watering_point
+
+
+def _recent(sensor: PlantSensor, now: datetime) -> bool:
+    return sensor.measured_at is not None and now - sensor.measured_at <= SOIL_READING_MAX_AGE

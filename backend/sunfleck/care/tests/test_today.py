@@ -537,7 +537,7 @@ def test_recalculating_reads_what_plants_share_once(
 
     writes = [q for q in queries.captured_queries if not q["sql"].startswith("SELECT")]
     assert len(writes) <= 2 * plants * 2  # saving each schedule (and a change, if any)
-    assert len(queries) - len(writes) <= 6  # everything else, whatever the number of plants
+    assert len(queries) - len(writes) <= 7  # everything else, whatever the number of plants
     assert {task.schedule.plant.nickname for task in tasks_due} <= {
         f"Plant {number}" for number in range(plants)
     }

@@ -17,6 +17,12 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   two kinds, and says when the answers don't agree. **Start learning again**, in the sensor's
   menu, is for after repotting. It doesn't change the predictions yet. This was tested with
   made-up readings only, not a real plant sensor (#294).
+- **A soil sensor decides whether watering is due today**, once it has learned when to water.
+  Soil still moist when watering is due waits until tomorrow; soil drier than the watering
+  point makes it due sooner. **Why?** says which, with the reading, and a sensor can't put
+  watering off past twice the usual time. Sunfleck notices within 15 minutes, and Today
+  follows. Logging a watering says when your answer teaches a sensor that's still learning.
+  Tested with made-up readings only (#PR).
 
 ### Fixed
 

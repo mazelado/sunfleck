@@ -13,6 +13,7 @@ from django.db.models.signals import post_delete, post_save, pre_delete
 from sunfleck.care.models import CareEvent, CareSchedule, Fertilizer
 from sunfleck.places.models import LightSource, Location, Site
 from sunfleck.plants.models import Plant, PlantLight
+from sunfleck.sensors.models import PlantSensor
 from sunfleck.taxonomy.models import CareArchetype, Taxon
 
 
@@ -26,7 +27,9 @@ def _plant(sender: type[Model], instance: Plant, **kwargs: Any) -> None:
     mark_out_of_date(pk=instance.pk)
 
 
-def _by_plant_id(sender: type[Model], instance: PlantLight | CareEvent, **kwargs: Any) -> None:
+def _by_plant_id(
+    sender: type[Model], instance: PlantLight | CareEvent | PlantSensor, **kwargs: Any
+) -> None:
     mark_out_of_date(pk=instance.plant_id)
 
 
@@ -65,7 +68,8 @@ def _taxon(sender: type[Model], instance: Taxon, **kwargs: Any) -> None:
 
 def connect() -> None:
     post_save.connect(_plant, sender=Plant, dispatch_uid="care_schedules_plant")
-    for model in (PlantLight, CareEvent):
+    # A plant sensor: chosen, removed, or learning again (readings come in bulk, unsignalled).
+    for model in (PlantLight, CareEvent, PlantSensor):
         for signal in (post_save, post_delete):
             signal.connect(_by_plant_id, sender=model, dispatch_uid=f"care_schedules_{model}")
     post_save.connect(_care_logged, sender=CareEvent, dispatch_uid="care_schedules_snoozes")

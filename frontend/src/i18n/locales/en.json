@@ -745,6 +745,7 @@
     "soil": "Soil: {{feedback}}",
     "howWasSoil": "How was the soil?",
     "howWasSoilHelp": "Before watering. This helps Sunfleck learn when this plant needs water.",
+    "howWasSoilLearning": "Your soil sensor is still learning when to water ({{count}} of {{needed}} answers so far): your answer teaches it.",
     "amount": "How much water?",
     "amountUnit": "Unit",
     "useSuggestedAmount": "Use the suggested {{amount}}",
@@ -1063,7 +1064,13 @@
       "slowRelease_one": "Slow-release fertilizer given on {{date}}: it feeds for about {{count}} week, until {{until}}",
       "slowRelease_other": "Slow-release fertilizer given on {{date}}: it feeds for about {{count}} weeks, until {{until}}",
       "fertilizeStrength": "{{strength}}, compared with the label's dose, as the sources for its care profile say",
-      "fertilizeStrengthGeneral": "Many extension services suggest liquid feeds at half the label's strength for plants in pots. Follow the label if it says otherwise"
+      "fertilizeStrengthGeneral": "Many extension services suggest liquid feeds at half the label's strength for plants in pots. Follow the label if it says otherwise",
+      "soilMoist": "The soil sensor reads {{value}}, still moist (water at about {{point}}): checking again tomorrow",
+      "soilMoistLimit": "The soil sensor reads {{value}}, still moist (water at about {{point}}), but it's been twice the usual time: water, and check the sensor",
+      "soilDry": "The soil sensor reads {{value}}, drier than usual (water at about {{point}}): water sooner",
+      "soilLearning": "The soil sensor is still learning when to water: {{count}} of {{needed}} answers so far",
+      "soilStale": "The soil sensor last reported {{when}}, so its reading isn't used",
+      "soilNoReading": "The soil sensor has no reading now, so it isn't used"
     },
     "amount": {
       "pot": "About {{amount}} each time, or until a little drains from the bottom",

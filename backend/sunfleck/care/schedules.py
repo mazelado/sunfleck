@@ -41,6 +41,7 @@ from sunfleck.plants.time import plant_today, plant_zone
 from sunfleck.plugins import services as plugin_services
 from sunfleck.plugins.registry import registry
 from sunfleck.plugins.types import CareContext
+from sunfleck.prediction.calibration import Calibration
 from sunfleck.prediction.engine import (
     FEEDBACK_MEMORY,
     Adjustment,
@@ -54,6 +55,9 @@ from sunfleck.prediction.engine import (
     predict_watering,
 )
 from sunfleck.prediction.light import GrowLight, Window
+from sunfleck.sensors import kinds as sensor_kinds
+from sunfleck.sensors import selectors as sensor_selectors
+from sunfleck.sensors.models import PlantSensor
 
 # Care that isn't predicted, suggested for every plant, or only indoor ones:
 # (care type key, every so many days, indoor only).
@@ -174,7 +178,8 @@ def _slow_release_days(form: str | None, lasts_weeks: int | None) -> int | None:
 @dataclass
 class Histories:
     """The care history of many plants, read at once (see `load_histories`): what
-    `history_for` reads for one plant and care type, in three queries for all of them."""
+    `history_for` reads for one plant and care type, and their soil sensors, in a few queries
+    for all of them."""
 
     # The latest care of each type for each plant, and of any kind of watering.
     last: dict[tuple[int, int], datetime]
@@ -184,6 +189,9 @@ class Histories:
     # For plants whose latest fertilizing was with a slow-release fertilizer: how many days it
     # feeds for.
     slow_release: dict[int, int] = field(default_factory=dict)
+    # Each plant's soil moisture sensor, if it has one, and what the answers say about it.
+    soil_sensors: dict[int, PlantSensor] = field(default_factory=dict)
+    calibrations: dict[int, Calibration] = field(default_factory=dict)
 
     def history(self, plant: Plant, care_type: CareType, started_on: date) -> History:
         if care_type.counts_as_watering:
@@ -255,7 +263,12 @@ def load_histories(plant_ids: Iterable[int]) -> Histories:
         for plant_id, form, weeks in fertilized
         if (days := _slow_release_days(form, weeks)) is not None
     }
-    return Histories(last, last_watering, feedback, slow_release)
+    soil_sensors = {
+        sensor.plant_id: sensor
+        for sensor in PlantSensor.objects.filter(plant_id__in=ids, kind=sensor_kinds.SOIL_MOISTURE)
+    }
+    calibrations = sensor_selectors.calibrations(soil_sensors.values())
+    return Histories(last, last_watering, feedback, slow_release, soil_sensors, calibrations)
 
 
 # --- Predictions ------------------------------------------------------------------------------
@@ -297,7 +310,16 @@ def predict(schedule: CareSchedule, today: date, histories: Histories | None = N
                 {"since": schedule.routine_set_on.isoformat() if schedule.routine_set_on else None},
             )
             extra.append(Adjustment(routine))
-        return predict_watering(profile, conditions, history, today, extra)
+        if histories is not None:
+            sensor = histories.soil_sensors.get(schedule.plant_id)
+            calibrated = histories.calibrations.get(sensor.pk) if sensor else None
+        else:
+            sensor = sensor_selectors.plant_sensor(schedule.plant, sensor_kinds.SOIL_MOISTURE)
+            calibrated = sensor_selectors.calibration(sensor) if sensor else None
+        soil, why_not = sensor_selectors.soil_reading(sensor, calibrated, timezone.now())
+        if why_not is not None:
+            extra.append(Adjustment(why_not))
+        return predict_watering(profile, conditions, history, today, extra, soil)
     return predict_fertilizing(profile, conditions, history, today)
 
 

@@ -21,7 +21,7 @@ from sunfleck.plants.time import plant_zone
 from sunfleck.plugins.registry import registry
 from sunfleck.plugins.services import remembered_states
 from sunfleck.plugins.types import SensorReading
-from sunfleck.sensors import kinds
+from sunfleck.sensors import kinds, selectors
 from sunfleck.sensors.models import CareReading, PlantSensor, SensorDay
 
 logger = logging.getLogger(__name__)
@@ -40,6 +40,9 @@ class Collected:
 
     sensors: int  # plant sensors that got a new reading
     days: int  # daily summaries that took one in
+    # Plants whose soil crossed their watering point (either way), or whose soil reading
+    # started or stopped counting: their watering is due on another day now.
+    crossed: frozenset[int] = frozenset()
 
 
 def _is_valid(item: object) -> bool:
@@ -126,9 +129,18 @@ def collect_readings() -> Collected:
     """
     now = timezone.now()
     updated: list[PlantSensor] = []
+    # Each soil sensor's watering point, and where its reading stood before this round.
+    sides: dict[int, tuple[float | None, bool | None]] = {}
+    by_household = _sensors_by_household()
+    calibrated = selectors.calibrations(
+        sensor
+        for by_plugin in by_household.values()
+        for each in by_plugin.values()
+        for sensor in each
+    )
     to_summarize: list[tuple[PlantSensor, date, float]] = []
     with remembered_states():
-        for household, by_plugin in _sensors_by_household().items():
+        for household, by_plugin in by_household.items():
             for plugin_id, sensors in by_plugin.items():
                 sensor_ids = sorted({sensor.sensor_id for sensor in sensors})
                 readings = _read(household, plugin_id, sensor_ids)
@@ -138,6 +150,10 @@ def collect_readings() -> Collected:
                         sensor.measured_at and reading.measured_at <= sensor.measured_at
                     ):
                         continue  # nothing new: a reading is counted once
+                    calibration = calibrated.get(sensor.pk)
+                    if calibration is not None:
+                        point = calibration.watering_point
+                        sides[sensor.pk] = (point, selectors.watering_side(sensor, point, now))
                     sensor.value = reading.value
                     sensor.measured_at = reading.measured_at
                     updated.append(sensor)
@@ -147,7 +163,13 @@ def collect_readings() -> Collected:
     with transaction.atomic():
         PlantSensor.objects.bulk_update(updated, ["value", "measured_at"])
         days = _summarize(to_summarize)
-    return Collected(sensors=len(updated), days=days)
+    crossed = frozenset(
+        sensor.plant_id
+        for sensor in updated
+        if sensor.pk in sides
+        and selectors.watering_side(sensor, sides[sensor.pk][0], now) != sides[sensor.pk][1]
+    )
+    return Collected(sensors=len(updated), days=days, crossed=crossed)
 
 
 def keep_soil_reading(event: CareEvent) -> CareReading | None:

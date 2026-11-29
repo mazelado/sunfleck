@@ -1,15 +1,4 @@
-import {
-  Button,
-  Checkbox,
-  Chip,
-  Group,
-  Modal,
-  Select,
-  Stack,
-  Text,
-  Textarea,
-  TextInput,
-} from "@mantine/core";
+import { Button, Checkbox, Group, Modal, Select, Stack, Textarea, TextInput } from "@mantine/core";
 import { useForm } from "@mantine/form";
 import { IconPlus } from "@tabler/icons-react";
 import { useEffect, useRef, useState } from "react";
@@ -17,7 +6,6 @@ import { useTranslation } from "react-i18next";
 
 import {
   type CareEvent,
-  FEEDBACK,
   type Feedback,
   useCareTypes,
   useLogCare,
@@ -34,6 +22,7 @@ import { FertilizingFields, type FertilizingValue } from "../fertilizers/Fertili
 import { useStartingFertilizing } from "../fertilizers/useStartingFertilizing";
 import { CareTypeDialog } from "./CareTypeDialog";
 import { suggestedLitres } from "./scheduleText";
+import { SoilQuestion } from "./SoilQuestion";
 import { useCareTypeName } from "./useCareTypeName";
 import { WaterAmountInput, type WaterAmountValue } from "./WaterAmountInput";
 
@@ -179,38 +168,13 @@ export function CareEventDialog({ plantId, event, careTypeId, onClose }: CareEve
             {...form.getInputProps("when")}
           />
           {isWatering && (
-            <Stack gap={4}>
-              <Text size="sm" fw={500} id="soil-label">
-                {t("care.howWasSoil")}{" "}
-                <Text span c="dimmed" size="xs">
-                  {t("common.optional")}
-                </Text>
-              </Text>
-              <Text size="xs" c="dimmed">
-                {t("care.howWasSoilHelp")}
-              </Text>
-              <Chip.Group
-                value={values.feedback ?? ""}
-                onChange={(value) => {
-                  form.setFieldValue("feedback", value as Feedback);
-                }}
-              >
-                <Group gap="xs" role="radiogroup" aria-labelledby="soil-label">
-                  {FEEDBACK.map((feedback) => (
-                    <Chip
-                      key={feedback}
-                      value={feedback}
-                      onClick={() => {
-                        // Tapping the chosen one again clears it.
-                        if (values.feedback === feedback) form.setFieldValue("feedback", null);
-                      }}
-                    >
-                      {t(`care.feedback.${feedback}`)}
-                    </Chip>
-                  ))}
-                </Group>
-              </Chip.Group>
-            </Stack>
+            <SoilQuestion
+              plantId={plantId}
+              value={values.feedback}
+              onChange={(value) => {
+                form.setFieldValue("feedback", value);
+              }}
+            />
           )}
           {isWatering && !values.skipped && (
             <WaterAmountInput
