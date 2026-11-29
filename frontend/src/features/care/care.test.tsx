@@ -303,6 +303,68 @@ describe("custom watering types", () => {
   });
 });
 
+describe("the soil question", () => {
+  it("says the answer teaches a soil sensor that's still learning", async () => {
+    signInAs(gardener);
+    withPlant();
+    const calibration = {
+      watering_point: null,
+      answers: 1,
+      needed: 3,
+      ready: false,
+      agrees: true,
+      since: "2026-11-01T09:00:00Z",
+    };
+    server.use(
+      http.get("*/api/v1/plants/7/sensors", () =>
+        HttpResponse.json({
+          items: [
+            {
+              kind: "soil_moisture",
+              plugin_id: "homeassistant",
+              sensor_id: "sensor.monty_soil",
+              name: "Monty soil",
+              value: 35,
+              measured_at: new Date().toISOString(),
+              calibration,
+            },
+          ],
+          count: 1,
+          plugin_on: true,
+        }),
+      ),
+      http.get("*/api/v1/plants/7/sensors/:kind/days", () =>
+        HttpResponse.json({ items: [], count: 0 }),
+      ),
+    );
+    const { user } = renderApp("/plants/7");
+
+    await user.click(await screen.findByRole("button", { name: "Add earlier care" }));
+    const dialog = await screen.findByRole("dialog", { name: "Log care" });
+
+    expect(
+      await within(dialog).findByText(
+        "Your soil sensor is still learning when to water (1 of 3 answers so far): your answer teaches it.",
+      ),
+    ).toBeVisible();
+  });
+
+  it("explains why it's asked when there's no sensor learning", async () => {
+    signInAs(gardener);
+    withPlant();
+    const { user } = renderApp("/plants/7");
+
+    await user.click(await screen.findByRole("button", { name: "Add earlier care" }));
+    const dialog = await screen.findByRole("dialog", { name: "Log care" });
+
+    expect(
+      within(dialog).getByText(
+        "Before watering. This helps Sunfleck learn when this plant needs water.",
+      ),
+    ).toBeVisible();
+  });
+});
+
 describe("history", () => {
   it("records how much water was given, the suggested amount in one tap", async () => {
     signInAs(gardener);

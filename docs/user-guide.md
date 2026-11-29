@@ -240,8 +240,9 @@ lists the latest harvests. Exports include them.
 - **Schedules** say when each kind of care is due:
   - **Predicted** (watering and fertilizing): Sunfleck works out the interval from the care
     profile, the season, the light, the temperature, the humidity indoors, the pot and,
-    outdoors, recent and forecast rain and heat. **Why?** on the plant's page shows what it
-    took into account.
+    outdoors, recent and forecast rain and heat. With a soil sensor that has learned when to
+    water, today's reading decides whether it's due today ([Sensors](#sensors)). **Why?** on
+    the plant's page shows what it took into account.
   - **Humidity indoors**: dry air dries the soil sooner. Set a room's humidity if you
     know it. If you don't, and the weather plugin is on, Sunfleck estimates it in cold
     weather: heated winter air is dry, often 20–30%. The room's page shows the estimate.
@@ -298,17 +299,37 @@ from the hour before. From your last 10 answers, it finds the reading at which w
 just right, below the readings you called "still wet" and above the ones you called "too
 dry". The card shows it: "Water at about 28%: learned from 5 answers". It needs at least 3
 answers, and two different ones (e.g. "just right" and "still wet"); until then it says how
-many it has. If some answers contradict others, the card says it's a rough guess.
+many it has. If some answers contradict others, the card says it's a rough guess. While
+it's learning, logging a watering says that your answer teaches it.
 
 After repotting a plant, or moving the sensor in the pot, the old answers no longer fit:
 choose **Start learning again** in the **⋯** menu (a Gardener or an Admin). Only answers
 from then on count; the earlier ones stay in the plant's care history. Choosing a different
 sensor starts learning again too.
 
+**Once it has learned, the soil sensor decides whether watering is due today.** The schedule
+still works out how often to water, from the care profile, the season, your answers and the
+rest; the sensor only moves the day:
+
+- **Still moist** when watering is due: it waits until tomorrow, and the sensor is checked
+  again then. **Why?** says "The soil sensor reads 42%, still moist (water at about 28%):
+  checking again tomorrow".
+- **Drier than the watering point** before it's due: it's due now, or as soon as half the
+  usual time has passed since the last watering. **Why?** says "drier than usual: water
+  sooner".
+- **Limits:** a sensor can't put watering off past twice the usual time since the last
+  watering, so a sensor that's fallen out of the pot can't leave a plant dry for long. When
+  that happens, **Why?** asks you to water and check the sensor. A reading more than 3 hours
+  old isn't used, and **Why?** says so.
+
+Sunfleck notices when the soil crosses the watering point, at the next reading (every 15
+minutes), and moves the date then: Today shows it at once. Reminders are still sent once a
+day, so a plant that turns dry after today's reminder is in tomorrow's.
+
 Viewers see the readings, but can't choose sensors. Without a sensor plugin turned on, plants
-have no **Sensors** card. **Readings don't change the care predictions yet**: that comes next
-in 1.6. Exports include each plant's sensors, their daily summaries, and when each started
-learning.
+have no **Sensors** card. Only soil moisture changes the predictions; light, temperature and
+humidity sensors are shown, not used. Exports include each plant's sensors, their daily
+summaries, and when each started learning.
 
 ## The Today page
 

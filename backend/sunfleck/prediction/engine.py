@@ -208,6 +208,15 @@ class Prediction:
 
 
 @dataclass(frozen=True)
+class Soil:
+    """A calibrated soil moisture sensor's current reading, and the reading at which watering
+    is just right for this plant (see calibration.py), both in %."""
+
+    value: float
+    watering_point: float
+
+
+@dataclass(frozen=True)
 class History:
     """What's known about past care of this kind."""
 
@@ -420,8 +429,10 @@ def predict_watering(
     history: History,
     today: date,
     extra: Sequence[Adjustment] = (),
+    soil: Soil | None = None,
 ) -> Prediction:
-    """When a plant next needs watering, and why. `extra` adds factors from plugins."""
+    """When a plant next needs watering, and why. `extra` adds factors from plugins; `soil`
+    is a calibrated soil sensor's reading, which decides whether it's due today."""
     latitude = conditions.latitude
     season = season_of(today, latitude)
     base = profile.watering_days[season]
@@ -482,6 +493,12 @@ def predict_watering(
         start = history.last_done or history.started_on
         low, high = (start + timedelta(days=_days(interval * share)) for share in OWN_DUE_LIMITS)
         due = min(max(min(own), low), high)
+    if soil is not None:
+        due, soil_factor = soil_due(
+            soil, due, today, history.last_done or history.started_on, interval
+        )
+        if soil_factor:
+            factors.append(soil_factor)
     # If it falls in a resting season, wait for that season to end.
     if not watered_in(max(due, today)):
         resumes = next_month_start(max(due, today), watered_in)
@@ -492,6 +509,36 @@ def predict_watering(
     if not_before and not_before > due:
         due = not_before
     return Prediction(interval, due, tuple(factors))
+
+
+def soil_due(
+    soil: Soil, due: date, today: date, start: date, interval: int
+) -> tuple[date, Factor | None]:
+    """Today's soil reading decides today; the interval decides further ahead.
+
+    Soil still moist when watering is due puts it off until tomorrow, when the sensor is asked
+    again. Soil drier than the watering point before the due date makes it due now. Either
+    way, within OWN_DUE_LIMITS of the interval since it was last watered, so a faulty sensor
+    can't put watering off, or bring it forward, too far.
+    """
+    low, high = (start + timedelta(days=_days(interval * share)) for share in OWN_DUE_LIMITS)
+    details: dict[str, Any] = {
+        "value": round(soil.value, 1),
+        "watering_point": round(soil.watering_point, 1),
+    }
+    moist = soil.value > soil.watering_point
+    if moist and due <= today:
+        later = min(today + timedelta(days=1), high)
+        if later <= today:
+            # Moist, but it's been as long as the limit allows: water, and check the sensor.
+            return due, Factor("soil_moist", details={**details, "limit_reached": True})
+        return later, Factor("soil_moist", details=details)
+    if not moist and due > today:
+        sooner = max(today, low)
+        if sooner >= due:
+            return due, None
+        return sooner, Factor("soil_dry", details=details)
+    return due, None
 
 
 # --- Fertilizing ------------------------------------------------------------------------------

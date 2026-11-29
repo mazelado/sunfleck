@@ -237,6 +237,7 @@
     "soil": "Tierra: {{feedback}}",
     "howWasSoil": "¿Cómo estaba la tierra?",
     "howWasSoilHelp": "Antes de regar. Así Sunfleck aprende cuándo necesita agua esta planta.",
+    "howWasSoilLearning": "El sensor de humedad todavía está aprendiendo cuándo regar ({{count}} de {{needed}} respuestas por ahora): tu respuesta le enseña.",
     "amount": "¿Cuánta agua?",
     "amountUnit": "Unidad",
     "useSuggestedAmount": "Usar los {{amount}} sugeridos",
@@ -1389,7 +1390,13 @@
       "slowRelease_one": "Abono de liberación lenta aplicado el {{date}}: alimenta durante {{count}} semana aproximadamente, hasta el {{until}}",
       "slowRelease_other": "Abono de liberación lenta aplicado el {{date}}: alimenta durante unas {{count}} semanas, hasta el {{until}}",
       "fertilizeStrength": "{{strength}}, comparada con la dosis de la etiqueta, según las fuentes de su perfil de cuidados",
-      "fertilizeStrengthGeneral": "Muchos servicios de extensión agraria recomiendan abonos líquidos a la mitad de la dosis de la etiqueta para plantas en maceta. Sigue la etiqueta si indica otra cosa"
+      "fertilizeStrengthGeneral": "Muchos servicios de extensión agraria recomiendan abonos líquidos a la mitad de la dosis de la etiqueta para plantas en maceta. Sigue la etiqueta si indica otra cosa",
+      "soilMoist": "El sensor marca {{value}}, la tierra sigue húmeda (regar hacia {{point}}): se vuelve a mirar mañana",
+      "soilMoistLimit": "El sensor marca {{value}}, la tierra sigue húmeda (regar hacia {{point}}), pero ya ha pasado el doble del tiempo habitual: riega y revisa el sensor",
+      "soilDry": "El sensor marca {{value}}, más seca de lo habitual (regar hacia {{point}}): regar antes",
+      "soilLearning": "El sensor de humedad todavía está aprendiendo cuándo regar: {{count}} de {{needed}} respuestas por ahora",
+      "soilStale": "El sensor de humedad informó por última vez {{when}}, así que no se usa su lectura",
+      "soilNoReading": "El sensor de humedad no tiene lectura ahora, así que no se usa"
     },
     "amount": {
       "pot": "Unos {{amount}} cada vez, o hasta que salga un poco por abajo",

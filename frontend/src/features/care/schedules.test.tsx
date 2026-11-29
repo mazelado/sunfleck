@@ -238,6 +238,32 @@ describe("wording", () => {
       text: "Hot spell: highs around 88°F, above the 77°F its care profile likes",
       effect: "18% sooner",
     });
+    // A soil sensor's.
+    const soil = { value: 42.4, watering_point: 28 };
+    expect(explain({ code: "soil_moist", multiplier: 1, details: soil })).toEqual({
+      text: "The soil sensor reads 42%, still moist (water at about 28%): checking again tomorrow",
+      effect: null,
+    });
+    expect(
+      explain({ code: "soil_moist", multiplier: 1, details: { ...soil, limit_reached: true } })
+        .text,
+    ).toBe(
+      "The soil sensor reads 42%, still moist (water at about 28%), but it's been twice the usual time: water, and check the sensor",
+    );
+    expect(explain({ code: "soil_dry", multiplier: 1, details: { ...soil, value: 21 } }).text).toBe(
+      "The soil sensor reads 21%, drier than usual (water at about 28%): water sooner",
+    );
+    expect(
+      explain({ code: "soil_learning", multiplier: 1, details: { answers: 2, needed: 3 } }).text,
+    ).toBe("The soil sensor is still learning when to water: 2 of 3 answers so far");
+    const fourHoursAgo = new Date(Date.now() - 4 * 3_600_000).toISOString();
+    expect(
+      explain({ code: "soil_sensor_stale", multiplier: 1, details: { measured_at: fourHoursAgo } })
+        .text,
+    ).toBe("The soil sensor last reported 4 hours ago, so its reading isn't used");
+    expect(
+      explain({ code: "soil_sensor_stale", multiplier: 1, details: { measured_at: null } }).text,
+    ).toBe("The soil sensor has no reading now, so it isn't used");
     const balance = { capacity_mm: 20, used_mm: 16, rain_mm: 0, water_use: 0.8 };
     expect(
       explain({

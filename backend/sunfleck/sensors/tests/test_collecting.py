@@ -260,9 +260,9 @@ def test_reading_takes_few_queries_however_many_plants(
         )
     gauge.readings[AIR] = reading(AIR, 21.0)
 
-    # The sensors, each household's plugin settings, then the summaries (read, changed, added)
-    # and the latest readings, in a transaction.
-    with django_assert_num_queries(1 + households + 6):
+    # The sensors, the soil sensors' answers, each household's plugin settings, then the
+    # summaries (read, changed, added) and the latest readings, in a transaction.
+    with django_assert_num_queries(2 + households + 6):
         collected = collect_readings()
 
     assert collected == Collected(sensors=6 * households, days=6 * households)
