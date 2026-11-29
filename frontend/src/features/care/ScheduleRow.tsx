@@ -52,8 +52,11 @@ export function ScheduleRow({ schedule, plantName, level, canEdit, onEdit }: Sch
 
   return (
     <Stack gap={4}>
+      {/* The text asks for 16rem so that on a phone every row puts its buttons on a line of
+          their own, whether its menu says "Later" or "⋯": at 12rem, only the narrower "⋯" fit
+          beside the text, so the buttons moved when care fell due. */}
       <Group justify="space-between" wrap="wrap" align="flex-start" gap="sm">
-        <Group gap="sm" wrap="nowrap" align="flex-start" miw={0} style={{ flex: "1 1 12rem" }}>
+        <Group gap="sm" wrap="nowrap" align="flex-start" miw={0} style={{ flex: "1 1 16rem" }}>
           <CareRing schedule={schedule} level={level} />
           <Stack gap={2} miw={0}>
             <Text fw={600}>{careName}</Text>
@@ -78,6 +81,7 @@ export function ScheduleRow({ schedule, plantName, level, canEdit, onEdit }: Sch
                   size="sm"
                   c="dimmed"
                   td="underline"
+                  ta="left"
                   aria-label={`${t("schedules.editTitle", { name: careName })}: ${interval}`}
                   onClick={onEdit}
                 >
