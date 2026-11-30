@@ -33,7 +33,7 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 - **Measured light**, from a plant's light sensor: the day's total light (mol/m²/day), on
   average over the last week's full days, on the **Sensors** card and next to the estimate on
   the **Light** card. It's shown, not used for watering. Lux is converted as for daylight, so
-  under white LED grow lights it reads up to a third high, which the card says (#PR).
+  under white LED grow lights it reads up to a third high, which the card says (#297).
 
 ### Fixed
 
