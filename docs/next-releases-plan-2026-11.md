@@ -1,9 +1,9 @@
 # After Peony: graphs, teaching, and help people don't know they want yet
 
-This plan is for the maintainer to decide on before any code is written, as the
+This plan was for the maintainer to decide on before any code was written, as the
 [Peony plan](peony-plan-2026-11.md) was for 1.6. It covers 2.0 Quince and the releases after
-it. Nothing in the [roadmap](roadmap.md) changes until the decisions are made; they'll be
-recorded [at the end](#decided), and the roadmap updated in a follow-up PR.
+it. The decisions are [at the end](#decided); the [roadmap](roadmap.md) is updated to match in
+a follow-up PR.
 
 What it's for, in the maintainer's words: **graphs, reports and data, when the user wants
 them**, and **more teaching**, because caring for plants can be intimidating at first, with
@@ -364,7 +364,7 @@ they belong together. Proposed releases (names are proposals, in alphabetical or
 | **2.1 Rose** | The right place and the right time | C1, C1b, D1, D2, D3, D4, D5; finished before late January |
 | **2.2 Sunflower** | Looking back | A1, A2, A3, A4 (totals, then bottle size), A5, A6 |
 | **2.3 Tulip** | The next step | C2, B3, C5 |
-| **2.4 Ube** | When things go wrong | B5 (after its content review), C3, C4 |
+| **2.4 Uvularia** | When things go wrong | B5 (after its content review), C3, C4 |
 
 D6's content review can run alongside, and its crops added whenever it's approved: new
 dataset entries need no release of their own beyond a patch.
@@ -480,7 +480,19 @@ On 2026-11-30, by the maintainer:
 - **Decision 1: A.** Quince takes the glossary, "why it changed" and the profile guides; 2.1
   Rose follows with the best spot, every room, and starting seeds, and is finished before late
   January, in time for the 2027 sowing season.
+- **Decisions 2 to 7: as recommended.**
+  - [2](#2-charts-build-our-own-or-add-a-library): **A,** our own charts, from `SensorChart`.
+  - [3](#3-the-symptom-guide): **A,** sourced content and plain rules ranked by the plant's
+    data, with its content reviewed in `docs/` first.
+  - [4](#4-reports-facts-not-scores): **A,** plain facts, no streaks or badges.
+  - [5](#5-looking-back-at-a-plant-that-died): **A,** offered when a plant is marked died, never
+    shown unasked, never a verdict.
+  - [6](#6-getting-every-room-in-the-app): **A,** asked where it helps, not in the setup; the
+    compass is tried on real phones afterwards.
+  - [7](#7-hardening-off-one-rule-or-per-crop): **A,** one hardening-off rule for every crop sown
+    indoors.
+- **Release names:** 2.1 Rose, 2.2 Sunflower, 2.3 Tulip, and 2.4 **Uvularia** (bellwort, a
+  woodland flower), as proposals until each release starts.
 
-Still to decide: [decisions 2 to 7](#2-charts-build-our-own-or-add-a-library). Then the roadmap
-is updated to match, in a follow-up PR: the release plan, the names, a section for each
-release, and the moves out of the unscheduled lists.
+The roadmap is updated to match in a follow-up PR: the release plan, the names, a section for
+each release, the growth time-lapse moved out of more collector features, and a theme for 2.x.

@@ -377,6 +377,9 @@ Sensors that change what Sunfleck says, not only show readings. How it's built i
 
 ### Quince: depth when you want it, complete (planned)
 
+What's added to 2.0, and the releases after it, are in
+[the plan after Peony](next-releases-plan-2026-11.md), as decided.
+
 - **The same four steps on every card,** for water, light and fertilizer: what to do, why,
   the numbers, your measurements. Each step says what the next one adds.
 - **A link for a plant sitter:** what to do each day while you're away, without an account.
