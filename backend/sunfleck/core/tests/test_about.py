@@ -52,6 +52,7 @@ def test_about_needs_sign_in(client: Client) -> None:
         ("1.3.0", "Monstera"),
         ("1.4.0", "Nasturtium"),
         ("1.5.0", "Orchid"),
+        ("1.6.0", "Peony"),
         ("2.0.0", None),
     ],
 )

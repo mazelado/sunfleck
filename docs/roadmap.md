@@ -68,7 +68,7 @@ ships in one release or a few, and when plans change, only the release plan belo
 | **1.3 Monstera** | [Simple by default](#monstera-simple-by-default-released) | Released 2026-11-27 |
 | **1.4 Nasturtium** | [Sensors, to look at](#nasturtium-sensors-to-look-at-released) | Released 2026-11-27 |
 | **1.5 Orchid** | [Fertilizer](#orchid-fertilizer-released) | Released 2026-11-28 |
-| **1.6 Peony** | [Sensors that inform](#peony-sensors-that-inform-planned) | Planned |
+| **1.6 Peony** | [Sensors that inform](#peony-sensors-that-inform-released) | Released 2026-11-30 |
 | **2.0 Quince** | [Depth when you want it, complete](#quince-depth-when-you-want-it-complete-planned) | Planned |
 
 Not yet scheduled: [more integrations](#more-integrations), split from Fuchsia,
@@ -145,7 +145,7 @@ Split from Fuchsia (0.6), not yet scheduled.
 
 - Sensor readings from Home Assistant are now planned: see
   [Nasturtium](#nasturtium-sensors-to-look-at-released) and
-  [Peony](#peony-sensors-that-inform-planned). Reading MQTT directly, without Home
+  [Peony](#peony-sensors-that-inform-released). Reading MQTT directly, without Home
   Assistant, stays here.
 - **OIDC single sign-on** (Authentik, Keycloak, Authelia, Pocket ID and others).
 - **Import from HortusFox and Plant-it.**
@@ -359,9 +359,10 @@ The fertilizers you use, and how strong and how often to feed. How it's built is
   gives general advice from extension services instead.
 - **Slow-release fertilizers** push back the next feeding until they run out.
 
-### Peony: sensors that inform (planned)
+### Peony: sensors that inform (released)
 
-How it's built is in [the plan](peony-plan-2026-11.md), as decided.
+Sensors that change what Sunfleck says, not only show readings. How it's built is in
+[the plan](peony-plan-2026-11.md), as decided.
 
 - **Readings calibrated by your own answers:** what a plant's sensor reads when its soil was
   too dry, just right or still wet.
@@ -371,6 +372,8 @@ How it's built is in [the plan](peony-plan-2026-11.md), as decided.
   there.
 - **Measured light,** where there's a light sensor, next to the estimate from windows and
   grow lights.
+- **Tested with made-up readings and a fake Home Assistant server only,** not a real plant or
+  light sensor.
 
 ### Quince: depth when you want it, complete (planned)
 

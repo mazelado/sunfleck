@@ -9,14 +9,20 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-11-30
+
+**Peony.** Sensors that inform: a soil sensor learns from your answers when to water and
+decides whether watering is due today, plants' "needs water" in Home Assistant, and measured
+light next to the estimate.
+
 ### Added
 
 - **A soil sensor learns when to water from your answers.** From the "How was the soil?"
   answers given when watering, the plant's **Sensors** card shows the reading at which
   watering is just right: "Water at about 28%: learned from 5 answers". It needs 3 answers of
   two kinds, and says when the answers don't agree. **Start learning again**, in the sensor's
-  menu, is for after repotting. It doesn't change the predictions yet. This was tested with
-  made-up readings only, not a real plant sensor (#294).
+  menu, is for after repotting. This was tested with made-up readings only, not a real plant
+  sensor (#294).
 - **A soil sensor decides whether watering is due today**, once it has learned when to water.
   Soil still moist when watering is due waits until tomorrow; soil drier than the watering
   point makes it due sooner. **Why?** says which, with the reading, and a sensor can't put
@@ -912,7 +918,8 @@ plants between locations, and finding plants without a care routine.
 - **Docker image** for `linux/amd64` and `linux/arm64`, with SQLite by default, PostgreSQL and
   Redis optional, and a background worker.
 
-[Unreleased]: https://github.com/mazelado/sunfleck/compare/v1.5.0...HEAD
+[Unreleased]: https://github.com/mazelado/sunfleck/compare/v1.6.0...HEAD
+[1.6.0]: https://github.com/mazelado/sunfleck/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/mazelado/sunfleck/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/mazelado/sunfleck/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/mazelado/sunfleck/compare/v1.2.0...v1.3.0

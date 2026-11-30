@@ -66,6 +66,7 @@ RELEASE_NAMES = {
     "1.3": "Monstera",
     "1.4": "Nasturtium",
     "1.5": "Orchid",
+    "1.6": "Peony",
 }
 
 
