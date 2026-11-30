@@ -226,5 +226,7 @@ On 2026-11-30, by the maintainer:
   - [5](#5-the-plant-sitter-link): **A** for 5a, 5b and 5c: the token on its own small API;
     today's and tomorrow's care only, with a note for the sitter; Admins only, up to 60 days.
     5d and 5e as described.
-- **Decision 6:** the maintainer asked whether a full round is needed. Options widened (a short,
-  focused check is now recommended); still to decide.
+- [Decision 6](#6-the-third-usability-check): **B,** a short, focused check before 2.0 is
+  released: a sitter link used by someone who has never seen Sunfleck, and finding why watering
+  changed and what DLI means. No full round, and no new SUS score. The roadmap's "a third
+  usability check, to compare with the first two" is reworded to match.
