@@ -7,7 +7,7 @@ is due, adds a hook to the plugin API, and sends something to Home Assistant for
 time. Each of these is hard to undo once it ships. The decisions are
 [at the end](#decided-2026-11-29).
 
-What the [roadmap](roadmap.md#peony-sensors-that-inform-planned) promises for 1.6:
+What the [roadmap](roadmap.md#peony-sensors-that-inform-released) promises for 1.6:
 
 - **Readings calibrated by your own answers:** what a plant's sensor reads when its soil was
   too dry, just right or still wet.
