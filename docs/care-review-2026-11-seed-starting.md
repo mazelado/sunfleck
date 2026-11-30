@@ -349,4 +349,10 @@ changed a few things after that:
 - **Decision 6:** the recommendation changes from the general line to per-crop days from
   MO-SEED.
 
-Still to confirm: the cabbage family, and decision 6.
+Then, by the maintainer, on the second round:
+
+- **Cabbage family: A,** keep the draft (8 to 6 weeks before the frost), now confirmed.
+- **Decision 6: A,** days to come up per crop from MO-SEED, as an optional `germination_days`
+  on `crop:`, with the general "1 to 2 weeks" for basil and chives.
+
+Everything is decided; the follow-up PR applies it to `data/care/`.
