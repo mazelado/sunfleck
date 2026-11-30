@@ -119,3 +119,16 @@ def light_verdict(dli: float, ideal: float) -> str:
     if share < 0.8:
         return "a_bit_low"
     return "good" if share <= 1.5 else "bright"
+
+
+# Measured light: an illuminance sensor reads lux, which is weighted by how the eye sees, not by
+# what plants use. For daylight, 1 lx is about 0.0185 µmol/m²/s of photosynthetic light (1/54);
+# white LED grow lights give less per lux, so this reads up to about a third high under them.
+DAYLIGHT_PPFD_PER_LUX = 0.0185
+SECONDS_PER_DAY = 86_400
+
+
+def measured_dli(average_lux: float) -> float:
+    """The daily light integral (mol/m²/day) from a day's average illuminance (lx), read
+    evenly through the whole day, night included."""
+    return max(average_lux, 0.0) * DAYLIGHT_PPFD_PER_LUX * SECONDS_PER_DAY / 1_000_000

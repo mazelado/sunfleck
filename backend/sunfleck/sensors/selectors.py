@@ -4,7 +4,7 @@ their daily summaries (see docs/STYLE_GUIDE.md: selectors read, services change)
 from collections import defaultdict
 from collections.abc import Iterable
 from dataclasses import dataclass
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 
 from django.db.models import QuerySet
 
@@ -15,11 +15,19 @@ from sunfleck.plugins import services as plugin_services
 from sunfleck.plugins.registry import registry
 from sunfleck.prediction.calibration import MIN_ANSWERS, Answer, Calibration, calibrate
 from sunfleck.prediction.engine import Factor, Soil
+from sunfleck.prediction.light import measured_dli
 from sunfleck.sensors import kinds
 from sunfleck.sensors.kinds import KINDS
 from sunfleck.sensors.models import CareReading, PlantSensor, SensorDay
 
 HOOK = "sensor_choices"
+
+# Measured light: the average of the last week's full days. A day counts if the sensor was read
+# for at least 20 hours of it (every 15 minutes): the night's darkness must be in the average,
+# so a sensor that only reports when its value changes, or a day with gaps, is left out.
+LIGHT_DAYS = 7
+LIGHT_MIN_DAYS = 3
+LIGHT_MIN_READINGS = 80
 
 # A soil reading older than this isn't used by the predictions: the sensor may have stopped
 # reporting, or been taken out of the pot.
@@ -154,3 +162,35 @@ def watering_side(sensor: PlantSensor, watering_point: float | None, now: dateti
 
 def _recent(sensor: PlantSensor, now: datetime) -> bool:
     return sensor.measured_at is not None and now - sensor.measured_at <= SOIL_READING_MAX_AGE
+
+
+@dataclass(frozen=True)
+class DailyLight:
+    """The light a light sensor measured, as a daily light integral (mol/m²/day)."""
+
+    dli: float
+    # How many full days of the last week it's the average of.
+    days: int
+
+
+def daily_lights(sensors: Iterable[PlantSensor], today: date) -> dict[int, DailyLight]:
+    """The light each illuminance sensor measured over the last week's full days (not today,
+    which isn't over), by sensor id, in one query; left out with fewer than 3 full days.
+    `today` is the plant's (each sensor's days are in its plant's time zone)."""
+    light = [sensor for sensor in sensors if sensor.kind == kinds.ILLUMINANCE]
+    if not light:
+        return {}
+    days = SensorDay.objects.filter(
+        sensor__in=light,
+        count__gte=LIGHT_MIN_READINGS,
+        date__gte=today - timedelta(days=LIGHT_DAYS),
+        date__lt=today,
+    ).values_list("sensor_id", "mean")
+    means: dict[int, list[float]] = defaultdict(list)
+    for sensor_id, mean in days:
+        means[sensor_id].append(mean)
+    return {
+        sensor_id: DailyLight(round(measured_dli(sum(found) / len(found)), 1), len(found))
+        for sensor_id, found in means.items()
+        if len(found) >= LIGHT_MIN_DAYS
+    }

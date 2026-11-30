@@ -13,7 +13,9 @@ from pydantic import Field
 from sunfleck.accounts.models import Role
 from sunfleck.accounts.permissions import require_role
 from sunfleck.core.pagination import ListQuery, paginate
+from sunfleck.plants.models import Plant
 from sunfleck.plants.selectors import get_plant
+from sunfleck.plants.time import plant_today
 from sunfleck.prediction.calibration import MIN_ANSWERS, MIN_KINDS
 from sunfleck.sensors import choosing, selectors
 from sunfleck.sensors.models import PlantSensor, SensorDay
@@ -46,6 +48,14 @@ class CalibrationOut(Schema):
     )
 
 
+class DailyLightOut(Schema):
+    dli: float = Field(
+        description="The average daily light integral, mol/m²/day, converted from lux as for "
+        "daylight (under white LED grow lights it reads up to about a third high)."
+    )
+    days: int = Field(description="How many full days of the last week it's the average of.")
+
+
 class PlantSensorOut(Schema):
     kind: str = Field(description=f"What it measures: {KIND}")
     plugin_id: str = Field(description="The plugin it's read through.")
@@ -58,6 +68,10 @@ class PlantSensorOut(Schema):
     measured_at: dt.datetime | None = Field(description="When the sensor last reported.")
     calibration: CalibrationOut | None = Field(
         description="For soil moisture: what the answers say about when to water."
+    )
+    daily_light: DailyLightOut | None = Field(
+        description="For illuminance: the light it measured over the last week, from days "
+        "it was read for at least 20 hours; none with fewer than 3 such days.",
     )
 
 
@@ -75,7 +89,9 @@ def _calibration_out(sensor: PlantSensor) -> CalibrationOut | None:
     )
 
 
-def _sensor_out(sensor: PlantSensor) -> PlantSensorOut:
+def _sensor_out(sensor: PlantSensor, plant: Plant) -> PlantSensorOut:
+    """The sensor, with what its readings say (`plant`: its plant, already loaded)."""
+    light = selectors.daily_lights([sensor], plant_today(plant)).get(sensor.pk)
     return PlantSensorOut(
         kind=sensor.kind,
         plugin_id=sensor.plugin_id,
@@ -84,6 +100,7 @@ def _sensor_out(sensor: PlantSensor) -> PlantSensorOut:
         value=sensor.value,
         measured_at=sensor.measured_at,
         calibration=_calibration_out(sensor),
+        daily_light=DailyLightOut(dli=light.dli, days=light.days) if light else None,
     )
 
 
@@ -104,7 +121,7 @@ def list_plant_sensors(
     plant = get_plant(household, plant_id)
     sensors, count = paginate(selectors.plant_sensors(plant), query)
     return PlantSensorsOut(
-        items=[_sensor_out(sensor) for sensor in sensors],
+        items=[_sensor_out(sensor, plant) for sensor in sensors],
         count=count,
         plugin_on=selectors.plugin_on(household),
     )
@@ -161,7 +178,7 @@ def choose_plant_sensor(
     household = require_role(request, Role.GARDENER).household
     plant = get_plant(household, plant_id)
     sensor = choosing.choose_sensor(plant, kind, data.plugin_id, data.sensor_id)
-    return _sensor_out(sensor)
+    return _sensor_out(sensor, plant)
 
 
 @router.delete("/plants/{plant_id}/sensors/{kind}", response={204: None})
@@ -177,8 +194,9 @@ def recalibrate_plant_sensor(request: HttpRequest, plant_id: int, kind: str) -> 
     """Start learning the soil moisture sensor's watering point again, from answers given from
     now on: e.g. after repotting. Only for soil moisture sensors."""
     household = require_role(request, Role.GARDENER).household
-    sensor = choosing.recalibrate(get_plant(household, plant_id), kind)
-    return _sensor_out(sensor)
+    plant = get_plant(household, plant_id)
+    sensor = choosing.recalibrate(plant, kind)
+    return _sensor_out(sensor, plant)
 
 
 class SensorDayOut(Schema):

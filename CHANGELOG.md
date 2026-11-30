@@ -30,6 +30,10 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   it's next due. It's updated within 5 minutes. Home Assistant forgets these after it
   restarts, so Sunfleck sends them again every hour. Plugins can share this too, with the new
   `care_status` hook (#296).
+- **Measured light**, from a plant's light sensor: the day's total light (mol/m²/day), on
+  average over the last week's full days, on the **Sensors** card and next to the estimate on
+  the **Light** card. It's shown, not used for watering. Lux is converted as for daylight, so
+  under white LED grow lights it reads up to a third high, which the card says (#297).
 
 ### Fixed
 

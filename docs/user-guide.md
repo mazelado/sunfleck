@@ -82,7 +82,8 @@ right. Every page also has a link back above its title on a wider screen.
   compares the light at its spot with what it likes in each season, in words (dim, medium,
   bright, very bright) with the numbers beside them. A room's page shows each window's light
   through the year the same way. Light is the day's total (DLI, in mol/m²/day), estimated for
-  a typical day: about 5 is dim, 10 medium, 20 bright.
+  a typical day: about 5 is dim, 10 medium, 20 bright. With a light sensor chosen for the
+  plant, the card also shows the light it measured, next to the estimate ([Sensors](#sensors)).
 
 ## Plants
 
@@ -326,9 +327,19 @@ Sunfleck notices when the soil crosses the watering point, at the next reading (
 minutes), and moves the date then: Today shows it at once. Reminders are still sent once a
 day, so a plant that turns dry after today's reminder is in tomorrow's.
 
+**A light sensor measures the light the plant gets**, as the same daily total the estimates
+use: "Light: dim, about 4.2 mol/m²/day on average over the last 6 full days", on the
+**Sensors** card and next to the estimate on the **Light** card. It's the average of the
+last week's days on which the sensor was read for at least 20 hours, since the dark night
+hours belong in it too; it shows once there are 3 such days. A sensor that only reports when
+its reading changes may never have enough: then nothing is shown. Sensors measure lux,
+which Sunfleck converts as for daylight (1 lx is about 0.0185 µmol/m²/s), so under white LED
+grow lights it reads up to about a third high; and a sensor in a leaf's shade reads low.
+
 Viewers see the readings, but can't choose sensors. Without a sensor plugin turned on, plants
-have no **Sensors** card. Only soil moisture changes the predictions; light, temperature and
-humidity sensors are shown, not used. Exports include each plant's sensors, their daily
+have no **Sensors** card. Only soil moisture changes the predictions; measured light is shown
+next to the estimate, but watering still uses the estimate, and temperature and humidity
+sensors are shown, not used. Exports include each plant's sensors, their daily
 summaries, and when each started learning.
 
 ## The Today page

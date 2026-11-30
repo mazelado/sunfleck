@@ -2513,6 +2513,19 @@ export interface components {
              */
             weeks: number[];
         };
+        /** DailyLightOut */
+        DailyLightOut: {
+            /**
+             * Days
+             * @description How many full days of the last week it's the average of.
+             */
+            days: number;
+            /**
+             * Dli
+             * @description The average daily light integral, mol/m²/day, converted from lux as for daylight (under white LED grow lights it reads up to about a third high).
+             */
+            dli: number;
+        };
         /** DiagnosisOut */
         DiagnosisOut: {
             /**
@@ -3580,6 +3593,8 @@ export interface components {
         PlantSensorOut: {
             /** @description For soil moisture: what the answers say about when to water. */
             calibration: components["schemas"]["CalibrationOut"] | null;
+            /** @description For illuminance: the light it measured over the last week, from days it was read for at least 20 hours; none with fewer than 3 such days. */
+            daily_light: components["schemas"]["DailyLightOut"] | null;
             /**
              * Kind
              * @description What it measures: soil_moisture (%), illuminance (lx), temperature (°C) or humidity (%); more kinds may be added.

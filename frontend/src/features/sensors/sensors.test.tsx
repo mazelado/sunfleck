@@ -25,6 +25,7 @@ function sensor(overrides: Partial<PlantSensor> = {}): PlantSensor {
     value: 42,
     measured_at: minutesAgo(10),
     calibration: null,
+    daily_light: null,
     ...overrides,
   };
 }
