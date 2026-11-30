@@ -21,6 +21,8 @@ promise: they change as we learn what matters most. Ideas and feedback are welco
 - **2.0** marks the end of the next theme, [depth when you want it](#towards-20-depth-when-you-want-it),
   as 1.0 did for "mature and beautiful". Its parts ship in 1.x releases, and nothing planned
   for it breaks the API, the plugin interface or upgrades.
+- **2.x** releases share a theme too, [confidence](#after-20-confidence). Like 1.x, they add
+  to the API and the plugin interface without breaking them.
 
 **Release names:** each minor version has a plant name, in alphabetical order, kept by its
 patch releases (0.2.0 and 0.2.1 are both Bougainvillea). The names after the next release are
@@ -45,6 +47,10 @@ proposals until each release starts.
 | 1.5 | Orchid |
 | 1.6 | Peony |
 | 2.0 | Quince |
+| 2.1 | Rose |
+| 2.2 | Sunflower |
+| 2.3 | Tulip |
+| 2.4 | Uvularia |
 
 **Phases** group the work by what it's for ("Smarter care"), not by a version number. A phase
 ships in one release or a few, and when plans change, only the release plan below changes.
@@ -70,6 +76,10 @@ ships in one release or a few, and when plans change, only the release plan belo
 | **1.5 Orchid** | [Fertilizer](#orchid-fertilizer-released) | Released 2026-11-28 |
 | **1.6 Peony** | [Sensors that inform](#peony-sensors-that-inform-released) | Released 2026-11-30 |
 | **2.0 Quince** | [Depth when you want it, complete](#quince-depth-when-you-want-it-complete-planned) | Planned |
+| **2.1 Rose** | [The right place and the right time](#rose-the-right-place-and-the-right-time-planned) | Planned, before late January 2027 |
+| **2.2 Sunflower** | [Looking back](#sunflower-looking-back-planned) | Planned |
+| **2.3 Tulip** | [The next step](#tulip-the-next-step-planned) | Planned |
+| **2.4 Uvularia** | [When things go wrong](#uvularia-when-things-go-wrong-planned) | Planned |
 
 Not yet scheduled: [more integrations](#more-integrations), split from Fuchsia,
 [more gardening](#more-gardening), split from Gardenia, and
@@ -199,10 +209,10 @@ Growing more plants from the ones you have, and finding each one's page quickly.
 Split from Hibiscus (0.8), not yet scheduled.
 
 - A supplies inventory for soil and pots, with optional reminders to restock. (Fertilizers
-  are in [Orchid](#orchid-fertilizer-released).)
-- Statistics for the whole household. (A plant's own watering history is planned in
-  [Lavender](#lavender-trust-released).)
-- A growth time-lapse from photos.
+  are in [Orchid](#orchid-fertilizer-released), and how long a bottle lasts is planned in
+  [Sunflower](#sunflower-looking-back-planned).)
+- Statistics for the whole household, and a growth time-lapse from photos, moved to
+  [Sunflower](#sunflower-looking-back-planned) (2.2).
 
 ### Iris: AI assistant (released)
 
@@ -382,9 +392,84 @@ What's added to 2.0, and the releases after it, are in
 
 - **The same four steps on every card,** for water, light and fertilizer: what to do, why,
   the numbers, your measurements. Each step says what the next one adds.
+- **A glossary behind every term:** DLI, "top half dry", N-P-K, dormancy and the rest, each
+  a tap away where it's used, with an example from the plant and a source. It's what makes
+  "the numbers" step understandable.
+- **Why a schedule changed:** when a plant's interval moves by 2 days or more, its card says
+  why, once: "shorter days, so Monty needs water less often (every 10 days, was 7)".
+- **Care profiles as readable guides:** a page for each profile, with its light, watering,
+  feeding, toxicity, sources, and your plants that use it.
 - **A link for a plant sitter:** what to do each day while you're away, without an account.
   It can only log care, it expires, and an Admin can end it early.
 - **A third usability check,** to compare with the first two.
+
+### After 2.0: confidence
+
+The theme of the 2.x releases. Caring for plants can be intimidating at first, with all the
+variety and the variables. Sunfleck helps people get better at it, not only tells them what to
+do: where a plant will do well, when to start seeds, what happened when something went wrong.
+The rules of [depth when you want it](#towards-20-depth-when-you-want-it) still apply, and
+teaching content is sourced like the care profiles.
+
+### Rose: the right place and the right time (planned)
+
+Where each plant will do well, and when to start seeds, in time for the 2027 sowing season.
+
+- **Finding the best spot:** the household's spots that suit a plant, by estimated light
+  through the year ("Bedroom, east window: about twice the light it gets now"), and for a
+  wish, where it would do well before buying it.
+- **Every room in the app:** when there are too few rooms to compare, Sunfleck asks for the
+  others where a plant could go, with a form to add several at once (a name and which way
+  the windows face). Rooms without a light estimate are marked on the Places page. Not a new
+  step in the setup.
+- **What to start, and when, before you have the seeds:** sowing dates on each crop in the
+  Care guide and on wishes, "What can I start now?", and what's left when it's too late to
+  start indoors.
+- **Reminders to sow and plant out,** in the digest and push notifications.
+- **A bright enough spot for seedlings:** the light where they were sown, in the months
+  they'll be there, and a grow light suggested when it's too weak.
+- **Hardening off:** a step before planting out, 7 to 14 days with a short daily guide, one
+  rule for every crop sown indoors.
+- **Planting out with the forecast:** waiting for a forecast frost to pass, and for warm
+  nights for warm crops, with the weather plugin.
+- **Alongside:** a content review for more crops' timing and how long their seeds take to come
+  up, added as it's approved. A compass to fill in a window's direction is tried on real
+  phones afterwards.
+
+### Sunflower: looking back (planned)
+
+Graphs and reports, which appear once there's care to show.
+
+- **A shared chart,** grown from the sensor chart: no chart library, a summary in words, and a
+  table for screen readers.
+- **A plant's year:** how often it was watered month by month, next to what was predicted,
+  with the soil answers.
+- **A household report:** care on time, late or skipped; which plants Sunfleck predicts best
+  and worst; plants that keep getting "too dry" or "still wet". Plain facts, no streaks or
+  badges.
+- **What you use:** water and fertilizer per month, and how long a fertilizer bottle lasts.
+- **The care log as a spreadsheet** (CSV), for any member.
+- **A growth time-lapse** from a plant's photos.
+
+### Tulip: the next step (planned)
+
+- **Going away:** for the dates you're away, which plants will be fine, which to water well
+  the day before, and which need someone, with the plant sitter link.
+- **The first weeks with a new plant:** one tip at a time, from "dropping a leaf after a move
+  is normal" to checking for pests.
+- **Help with repotting:** when, what logging a repot updates (the pot, a soil sensor's
+  learning), and a pause in fertilizing after it.
+
+### Uvularia: when things go wrong (planned)
+
+- **A symptom guide, without AI:** yellow leaves, crispy tips, leggy growth and more, with
+  likely causes ranked by the plant's own data, and each cause's reasons. Its content is
+  reviewed in `docs/` first, like the care profiles.
+- **A gentle look back when a plant dies:** offered, never shown unasked; the facts from its
+  history next to what was suggested, never a verdict.
+- **Early warnings from patterns:** a plant that keeps drying out, one not cared for in a long
+  time ("Is Fern still with you?"), a heatwave for outdoor pots, the first frost for tender
+  plants still outside.
 
 ### More platform
 
