@@ -958,7 +958,11 @@
       "veryBright": "Muy brillante"
     },
     "throughTheYear": "A lo largo del año",
-    "seasonWords": "Primavera: {{spring}} · Verano: {{summer}} · Otoño: {{autumn}} · Invierno: {{winter}}"
+    "seasonWords": "Primavera: {{spring}} · Verano: {{summer}} · Otoño: {{autumn}} · Invierno: {{winter}}",
+    "measured_one": "Medida por {{sensor}}: {{word}}, unos {{dli}} mol/m²/día, en el último día completo.",
+    "measured_other": "Medida por {{sensor}}: {{word}}, unos {{dli}} mol/m²/día de media en los últimos {{count}} días completos.",
+    "measuredEstimate": "Estimada a partir de las ventanas y lámparas de cultivo: {{word}}, unos {{dli}}.",
+    "measuredNote": "Los sensores de luz miden lux, que Sunfleck convierte como para la luz del día: con lámparas de cultivo LED blancas marca hasta un tercio de más, y un sensor a la sombra de una hoja marca de menos. Para el riego solo se usa la estimación."
   },
   "sensors": {
     "title": "Sensores",
@@ -1009,7 +1013,9 @@
       "relearnTitle": "¿Volver a aprender cuándo regar?",
       "relearnMessage": "Para después de trasplantar {{plant}} o de mover el sensor en la maceta. A partir de ahora solo cuentan las nuevas respuestas a «¿Cómo estaba la tierra?». Las anteriores se quedan en el historial de cuidados.",
       "relearned": "El sensor de humedad de {{plant}} vuelve a aprender cuándo regar."
-    }
+    },
+    "dailyLight_one": "Luz: {{word}}, unos {{dli}} mol/m²/día en el último día completo.",
+    "dailyLight_other": "Luz: {{word}}, unos {{dli}} mol/m²/día de media en los últimos {{count}} días completos."
   },
   "suggest": {
     "button": "Sugerir con IA",

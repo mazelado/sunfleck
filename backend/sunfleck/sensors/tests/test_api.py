@@ -91,6 +91,7 @@ def test_everyone_sees_a_plants_sensors_with_their_latest_readings(
         "name": "Monstera soil moisture",
         "value": None,
         "measured_at": None,
+        "daily_light": None,
     }
     assert (body["items"][1]["kind"], body["items"][1]["value"]) == ("temperature", 42.0)
     assert body["items"][1]["measured_at"] == "2026-05-01T08:45:00Z"
@@ -195,6 +196,7 @@ def test_an_editor_chooses_a_sensor_named_as_the_plugin_names_it(
         "name": "Monstera soil moisture",
         "value": None,
         "measured_at": None,
+        "daily_light": None,
     }
     assert PlantSensor.objects.get(plant=plant).name == "Monstera soil moisture"
 

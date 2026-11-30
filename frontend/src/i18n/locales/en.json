@@ -1359,7 +1359,11 @@
       "veryBright": "Very bright"
     },
     "throughTheYear": "Through the year",
-    "seasonWords": "Spring: {{spring}} · Summer: {{summer}} · Autumn: {{autumn}} · Winter: {{winter}}"
+    "seasonWords": "Spring: {{spring}} · Summer: {{summer}} · Autumn: {{autumn}} · Winter: {{winter}}",
+    "measured_one": "Measured by {{sensor}}: {{word}}, about {{dli}} mol/m²/day, over the last full day.",
+    "measured_other": "Measured by {{sensor}}: {{word}}, about {{dli}} mol/m²/day, on average over the last {{count}} full days.",
+    "measuredEstimate": "Estimated from the windows and grow lights: {{word}}, about {{dli}}.",
+    "measuredNote": "Light sensors measure lux, which Sunfleck converts as for daylight: under white LED grow lights it reads up to a third high, and a sensor in a leaf's shade reads low. Only the estimate is used for watering."
   },
   "sensors": {
     "title": "Sensors",
@@ -1410,7 +1414,9 @@
       "relearnTitle": "Start learning when to water again?",
       "relearnMessage": "For after repotting {{plant}}, or moving the sensor in the pot. From now on, only new “How was the soil?” answers count. The earlier ones stay in the care history.",
       "relearned": "{{plant}}'s soil sensor is learning when to water again."
-    }
+    },
+    "dailyLight_one": "Light: {{word}}, about {{dli}} mol/m²/day over the last full day.",
+    "dailyLight_other": "Light: {{word}}, about {{dli}} mol/m²/day on average over the last {{count}} full days."
   },
   "routine": {
     "suggest": "You've been watering about every {{yours}} days, but the schedule says every {{schedule}}. Match the schedule to your routine?",

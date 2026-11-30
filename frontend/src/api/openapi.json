@@ -1508,6 +1508,26 @@
         "title": "CropStepOut",
         "type": "object"
       },
+      "DailyLightOut": {
+        "properties": {
+          "days": {
+            "description": "How many full days of the last week it's the average of.",
+            "title": "Days",
+            "type": "integer"
+          },
+          "dli": {
+            "description": "The average daily light integral, mol/m²/day, converted from lux as for daylight (under white LED grow lights it reads up to about a third high).",
+            "title": "Dli",
+            "type": "number"
+          }
+        },
+        "required": [
+          "dli",
+          "days"
+        ],
+        "title": "DailyLightOut",
+        "type": "object"
+      },
       "DiagnosisOut": {
         "properties": {
           "attribution": {
@@ -4616,6 +4636,17 @@
             ],
             "description": "For soil moisture: what the answers say about when to water."
           },
+          "daily_light": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DailyLightOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "For illuminance: the light it measured over the last week, from days it was read for at least 20 hours; none with fewer than 3 such days."
+          },
           "kind": {
             "description": "What it measures: soil_moisture (%), illuminance (lx), temperature (°C) or humidity (%); more kinds may be added.",
             "title": "Kind",
@@ -4669,7 +4700,8 @@
           "name",
           "value",
           "measured_at",
-          "calibration"
+          "calibration",
+          "daily_light"
         ],
         "title": "PlantSensorOut",
         "type": "object"

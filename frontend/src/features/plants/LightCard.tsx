@@ -4,25 +4,29 @@ import { useId } from "react";
 import { useTranslation } from "react-i18next";
 
 import { type Plant, usePlantLight } from "../../api/plants";
+import { usePlantSensors } from "../../api/sensors";
+import { measuredLightSensor } from "../sensors/measuredLight";
 import { LightRing } from "./LightRing";
 import { LightSeasons } from "./LightSeasons";
 import { LightSources } from "./LightSources";
+import { MeasuredLight } from "./MeasuredLight";
 import { VERDICT_COLOR, type Verdict } from "./lightVerdict";
 import { MissingLight } from "./MissingLight";
 
 /**
  * A plant's light in one card: first whether it gets enough now and what to do if not, then
  * the windows and lamps that reach it, and the seasons under "Through the year". When its light
- * isn't known, what to add.
+ * isn't known, what to add. With a light sensor, the light it measured, next to the estimate.
  */
 export function LightCard({ plant }: { plant: Plant }) {
   const { t } = useTranslation();
   const { data: report, isSuccess } = usePlantLight(plant.id);
+  const measured = measuredLightSensor(usePlantSensors(plant.id).data?.items);
   const [yearShown, { toggle }] = useDisclosure(false);
   const yearId = useId();
   const indoor = plant.location?.kind === "indoor";
   const missing = isSuccess && !report && Boolean(plant.location && plant.care_profile);
-  if (!report && !missing && !indoor) {
+  if (!report && !missing && !indoor && !measured) {
     return null;
   }
   const seasons = report?.seasons ?? [];
@@ -59,6 +63,7 @@ export function LightCard({ plant }: { plant: Plant }) {
             </Stack>
           </Group>
         )}
+        {measured && <MeasuredLight sensor={measured} estimate={current?.dli ?? null} />}
         {missing && <MissingLight plant={plant} />}
         {indoor && <LightSources plant={plant} report={report} />}
         {report && (

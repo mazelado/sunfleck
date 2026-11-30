@@ -1123,6 +1123,59 @@ describe("plant page", () => {
     expect(screen.getByText("Medium here now (about 8 mol/m²/day)")).toBeVisible();
   });
 
+  it("shows the light a light sensor measured, next to the estimate", async () => {
+    signInAs(viewer);
+    withPlant(plant());
+    server.use(
+      http.get("*/api/v1/plants/7/light", () =>
+        HttpResponse.json({
+          current_season: "spring",
+          seasons: [
+            { season: "spring", dli: 8, ideal: 10, verdict: "good" },
+            { season: "summer", dli: 11, ideal: 13.5, verdict: "good" },
+            { season: "autumn", dli: 8, ideal: 10, verdict: "good" },
+            { season: "winter", dli: 6, ideal: 5.5, verdict: "good" },
+          ],
+          sources: [],
+        }),
+      ),
+      http.get("*/api/v1/plants/7/sensors", () =>
+        HttpResponse.json({
+          items: [
+            {
+              kind: "illuminance",
+              plugin_id: "homeassistant",
+              sensor_id: "sensor.shelf_light",
+              name: "Shelf light",
+              value: 900,
+              measured_at: new Date().toISOString(),
+              calibration: null,
+              daily_light: { dli: 4.2, days: 6 },
+            },
+          ],
+          count: 1,
+          plugin_on: true,
+        }),
+      ),
+      http.get("*/api/v1/plants/7/sensors/:kind/days", () =>
+        HttpResponse.json({ items: [], count: 0 }),
+      ),
+    );
+
+    renderApp("/plants/7");
+
+    expect(
+      await screen.findByText(
+        "Measured by Shelf light: dim, about 4.2 mol/m²/day, on average over the last 6 full " +
+          "days. Estimated from the windows and grow lights: medium, about 8.",
+      ),
+    ).toBeVisible();
+    // And with the sensor's readings.
+    expect(
+      screen.getByText("Light: dim, about 4.2 mol/m²/day on average over the last 6 full days."),
+    ).toBeVisible();
+  });
+
   it("changes the pot from where it's shown, straight to its size", async () => {
     signInAs(gardener);
     withSites([home]);

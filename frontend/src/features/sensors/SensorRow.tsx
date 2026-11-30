@@ -3,7 +3,9 @@ import { useTranslation } from "react-i18next";
 
 import type { PlantSensor } from "../../api/sensors";
 import { relativeTime } from "../../lib/relativeTime";
+import { formatNumber } from "../../lib/units";
 import { useUnits } from "../../lib/useUnits";
+import { lightWord } from "../places/describe";
 import { SensorCalibrationText } from "./SensorCalibrationText";
 import { SensorChart } from "./SensorChart";
 import { formatReading, kindName } from "./sensorKinds";
@@ -28,7 +30,7 @@ export function SensorRow({
   canChoose,
   onChange,
 }: SensorRowProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   return (
     <Stack component="li" gap="xs">
       <Group justify="space-between" align="flex-start" wrap="nowrap" gap="sm">
@@ -37,6 +39,17 @@ export function SensorRow({
           <Reading sensor={sensor} />
           {sensor.calibration && (
             <SensorCalibrationText calibration={sensor.calibration} plantName={plantName} />
+          )}
+          {sensor.daily_light && (
+            <Text size="sm">
+              {t("sensors.dailyLight", {
+                word: t(`light.words.${lightWord(sensor.daily_light.dli)}`).toLocaleLowerCase(
+                  i18n.language,
+                ),
+                dli: formatNumber(sensor.daily_light.dli, i18n.language),
+                count: sensor.daily_light.days,
+              })}
+            </Text>
           )}
           <Text size="sm" c="dimmed">
             {sensor.name}
