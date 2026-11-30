@@ -127,8 +127,8 @@ stays the way to move a household.
 
 ### A6. Growth time-lapse from photos (M)
 
-Already in [more collector features](roadmap.md#more-collector-features). Listed here because
-it's the most visual "look back" there is. It can stay where it is.
+Moved here from [more collector features](roadmap.md#more-collector-features), because it's
+the most visual "look back" there is. It's in 2.2, with the other ways of looking back.
 
 ## Teaching
 
@@ -348,7 +348,7 @@ what's useful.
 
 | | Option | Scope | Risk |
 |---|---|---|---|
-| **A** | **Quince gets the cheap teaching** (B1 glossary, B2 why it changed, B4 profile guides) as well as what's planned. 2.1: the right place and time (C1, the rooms it needs, seeds). 2.2: graphs and reports. 2.3: the next step (C2, B3, C5). 2.4: when things go wrong (B5, C3, C4) | Quince grows by three S–M features | Quince gets bigger and could push 2.1 past January; if so, the sitter link moves to 2.2 |
+| **A** | **Quince gets the cheap teaching** (B1 glossary, B2 why it changed, B4 profile guides) as well as what's planned. 2.1: the right place and time (C1, the rooms it needs, seeds). 2.2: graphs and reports. 2.3: the next step (C2, B3, C5). 2.4: when things go wrong (B5, C3, C4) | Quince grows by three S–M features | Quince gets bigger |
 | B | Quince as planned. Then a release for graphs and reports, then one for teaching, then seeds | No change to 2.0 | Quince's cards ship without the glossary that makes "the numbers" step understandable, and seeds miss the 2027 season |
 | C | C1 and C2 first, right after Quince, because they reuse the most | Medium | Graphs and teaching, which the maintainer asked for, wait longest |
 
@@ -361,13 +361,16 @@ they belong together. Proposed releases (names are proposals, in alphabetical or
 | Release | Theme | Ideas |
 |---|---|---|
 | **2.0 Quince** | Depth when you want it, complete | As planned (four steps, sitter link, third usability check), plus B1, B2, B4 |
-| **2.1 Rose** | The right place and the right time | C1, C1b, D1, D2, D3, D4, D5; by late January |
-| **2.2 Sunflower** | Looking back | A1, A2, A3, A4 (S), A5 |
+| **2.1 Rose** | The right place and the right time | C1, C1b, D1, D2, D3, D4, D5; finished before late January |
+| **2.2 Sunflower** | Looking back | A1, A2, A3, A4 (totals, then bottle size), A5, A6 |
 | **2.3 Tulip** | The next step | C2, B3, C5 |
-| **2.4** (a U name) | When things go wrong | B5 (after its content review), C3, C4 |
+| **2.4 Ube** | When things go wrong | B5 (after its content review), C3, C4 |
 
 D6's content review can run alongside, and its crops added whenever it's approved: new
 dataset entries need no release of their own beyond a patch.
+
+2.2 is the largest after 2.1 (two S and four M ideas). If it grows too big, A4's bottle size and
+A6 can move to 2.3 without changing anything else.
 
 After 2.0, a theme for the 2.x releases, to replace "depth when you want it":
 **confidence**, Sunfleck helping people get better at this, not only telling them what to do.
@@ -435,34 +438,34 @@ helps every window, not only new rooms.
 
 ## What to keep: a checklist
 
-For the maintainer to fill in: **Keep** (in the release proposed), **Later** (in an unscheduled
-list in the roadmap), or **Drop**.
+**Keep** (in the release proposed), **Later** (in an unscheduled list in the roadmap), or
+**Drop**. The maintainer kept every idea, on 2026-11-30.
 
 | | Idea | Size | Proposed for | Keep / Later / Drop |
 |---|---|---|---|---|
-| A1 | A shared chart component | S | 2.2 | |
-| A2 | A plant's year | M | 2.2 | |
-| A3 | A household report | M | 2.2 | |
-| A4 | What you use (totals; bottle size later) | S, then M | 2.2 | |
-| A5 | The care log as CSV | S | 2.2 | |
-| A6 | Growth time-lapse | M | stays in more collector features | |
-| B1 | A glossary behind every term | S | 2.0 | |
-| B2 | Saying why a schedule changed | M | 2.0 | |
-| B3 | The first weeks with a new plant | M | 2.3 | |
-| B4 | Care profiles as readable guides | S–M | 2.0 | |
-| B5 | A symptom guide, without AI | L | review alongside, code in 2.4 | |
-| C1 | Finding the best spot | M | 2.1 | |
-| C1b | Knowing every room | S | 2.1 | |
-| C2 | Going away | M | 2.3 | |
-| C3 | A gentle look back when a plant dies | M | 2.4 | |
-| C4 | Early warnings from patterns | M | 2.4 | |
-| C5 | Help with repotting | M | 2.3 | |
-| D1 | What to start, and when, before you have the seeds | M | 2.1 | |
-| D2 | Reminders to sow | S | 2.1 | |
-| D3 | A bright enough spot for seedlings | M | 2.1 | |
-| D4 | Hardening off | M | 2.1 | |
-| D5 | Planting out with the forecast | S–M | 2.1 | |
-| D6 | More crops, and when to expect sprouts | L | content review alongside | |
+| A1 | A shared chart component | S | 2.2 | Keep |
+| A2 | A plant's year | M | 2.2 | Keep |
+| A3 | A household report | M | 2.2 | Keep |
+| A4 | What you use (totals; bottle size later) | S, then M | 2.2 | Keep |
+| A5 | The care log as CSV | S | 2.2 | Keep |
+| A6 | Growth time-lapse | M | 2.2 (moved from more collector features) | Keep |
+| B1 | A glossary behind every term | S | 2.0 | Keep |
+| B2 | Saying why a schedule changed | M | 2.0 | Keep |
+| B3 | The first weeks with a new plant | M | 2.3 | Keep |
+| B4 | Care profiles as readable guides | S–M | 2.0 | Keep |
+| B5 | A symptom guide, without AI | L | review alongside, code in 2.4 | Keep |
+| C1 | Finding the best spot | M | 2.1 | Keep |
+| C1b | Knowing every room | S | 2.1 | Keep |
+| C2 | Going away | M | 2.3 | Keep |
+| C3 | A gentle look back when a plant dies | M | 2.4 | Keep |
+| C4 | Early warnings from patterns | M | 2.4 | Keep |
+| C5 | Help with repotting | M | 2.3 | Keep |
+| D1 | What to start, and when, before you have the seeds | M | 2.1 | Keep |
+| D2 | Reminders to sow | S | 2.1 | Keep |
+| D3 | A bright enough spot for seedlings | M | 2.1 | Keep |
+| D4 | Hardening off | M | 2.1 | Keep |
+| D5 | Planting out with the forecast | S–M | 2.1 | Keep |
+| D6 | More crops, and when to expect sprouts | L | content review alongside | Keep |
 
 Not in this plan: anything in [more integrations](roadmap.md#more-integrations) or
 [more platform](roadmap.md#more-platform); measured temperature and humidity in the
@@ -470,5 +473,14 @@ predictions; teaching by AI (it stays a suggestion, through the plugins that exi
 
 ## Decided
 
-Not yet: for the maintainer to decide. The decisions, and the checklist above, will be
-recorded here, and the roadmap updated to match, in a follow-up PR.
+On 2026-11-30, by the maintainer:
+
+- **Every idea is kept,** in the release proposed for it (the [checklist](#what-to-keep-a-checklist)).
+  The growth time-lapse (A6) moves from more collector features into 2.2.
+- **Decision 1: A.** Quince takes the glossary, "why it changed" and the profile guides; 2.1
+  Rose follows with the best spot, every room, and starting seeds, and is finished before late
+  January, in time for the 2027 sowing season.
+
+Still to decide: [decisions 2 to 7](#2-charts-build-our-own-or-add-a-library). Then the roadmap
+is updated to match, in a follow-up PR: the release plan, the names, a section for each
+release, and the moves out of the unscheduled lists.
