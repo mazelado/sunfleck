@@ -1,6 +1,6 @@
 # Depth when you want it, complete (2.0 Quince): the plan
 
-This plan is for the maintainer to decide on before any code is written, as the
+This plan was for the maintainer to decide on before any code was written, as the
 [Peony plan](peony-plan-2026-11.md) was for 1.6. Most of Quince is about how things are shown,
 and can be changed later. One part can't: **the plant sitter link** is the first time anyone
 gets into a household without an account, so its decisions are hard to undo once it ships.
@@ -168,12 +168,31 @@ of the Admin who made the link, shown with the amount ("250 ml"). No settings fo
 
 ### 6. The third usability check
 
+The maintainer asked whether 2.0 changes enough to need another round. What changes, for
+someone using Sunfleck:
+
+- **The core tasks don't change:** adding a plant, logging care, finding what's due. The click
+  budgets in the end-to-end tests (0.7) keep checking them.
+- **The care cards change shape:** **Why?** and **History** become steps 2 and 4, with a step 3
+  between them. Round 2 (1.2) tested finding a plant's care history, so that task is affected.
+- **Two new kinds of thing to use:** glossary popovers, and the sitter page.
+- **The sitter page has a different user:** someone who has never seen Sunfleck, has no account,
+  and can't ask the household for help, because the household is away. No test has covered a
+  person like that, and no one in the household would notice a problem with it until they're
+  gone.
+- **Untested since round 2:** 1.3 to 1.6 (the Garden and Collection switches, Spanish, sensors,
+  fertilizer) were never in a usability test. That's not a 2.0 change, but a round would see it.
+
 | | Option | Scope | Risk |
 |---|---|---|---|
-| **A** | **Round 3, before 2.0 is released,** with the [test plan](usability-test.md): 3 people, on phones, the core tasks again for comparison with rounds 1 and 2, plus new tasks: find out *why* watering changed, find what DLI means, and open a sitter link as a sitter. Problems rated major are fixed in 2.0, as before | A round 3 section in the test plan, a results file | The sessions are run by the maintainer, so the release waits for them |
-| B | After 2.0 is released | The same | Problems are found by people using 2.0, not before |
+| A | **A full round 3, before 2.0 is released,** with the [test plan](usability-test.md): 3 people, on phones, the core tasks again and the System Usability Scale for comparison with rounds 1 and 2, plus the new tasks | A round 3 section in the test plan, a results file; about an hour per person | The release waits for the sessions; most of the hour re-checks tasks that haven't changed |
+| **B** | **A short, focused check, before 2.0 is released:** two tasks only. (1) A person who has never used Sunfleck gets a sitter link on their phone and does a day's care. (2) A household member finds out why a plant's watering changed, and what DLI means. 2 or 3 people, about 15 minutes each, no SUS | A short section in the test plan, a results file | No new SUS score to compare with rounds 1 and 2; the 1.3–1.6 features stay untested |
+| C | **No check;** the end-to-end tests and a heuristic review of the new screens instead | A heuristic review in `docs/` | The sitter page's first real user is a real sitter, while the household is away |
 
-**Recommended: A.**
+**Recommended: B.** A full round mostly re-measures what hasn't changed. The sitter page is the
+one part where a problem would surface at the worst time, so it's worth 15 minutes with someone
+who's never seen Sunfleck. The roadmap's "to compare with the first two" would change to "a
+short check of what's new"; a full round can come later, when more has changed.
 
 ## The PRs, in order
 
@@ -188,11 +207,24 @@ of the Admin who made the link, shown with the amount ("250 ml"). No settings fo
 | 7 | Plant sitters: the model, `sitter_name` on care, the note for the sitter, export and import, the Admin's API and isolation tests | M |
 | 8 | Plant sitters: the sitter's API and page | M |
 | 9 | Plant sitters: Settings → Household → Plant sitters | S |
-| 10 | Round 3 of the usability test: the tasks and forms | S |
-| 11 | Fixes from round 3, then the release | – |
+| 10 | The usability check (decision 6): the tasks and forms | S |
+| 11 | Fixes from the check, then the release | – |
 
 PRs 1–6 and 7–9 don't depend on each other, so they can go in any order between them.
 
 ## Decided
 
-Not yet: for the maintainer to decide.
+On 2026-11-30, by the maintainer:
+
+- **Decisions 1 to 5: as recommended.**
+  - [1](#1-the-four-steps-on-a-card): **A,** one step at a time; **History** becomes step 4.
+  - [2](#2-the-glossary): **A,** app text, a `Term` popover opened by tap, and a Glossary page.
+  - [3](#3-why-a-schedule-changed): **A,** worked out by the server, an optional `change` field,
+    for changes of 2 days or more; not in the digest yet.
+  - [4](#4-care-profiles-as-readable-guides): your plants with this profile, and the numbers
+    behind the words.
+  - [5](#5-the-plant-sitter-link): **A** for 5a, 5b and 5c: the token on its own small API;
+    today's and tomorrow's care only, with a note for the sitter; Admins only, up to 60 days.
+    5d and 5e as described.
+- **Decision 6:** the maintainer asked whether a full round is needed. Options widened (a short,
+  focused check is now recommended); still to decide.
