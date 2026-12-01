@@ -19,6 +19,7 @@ import { useCareTypeName } from "./useCareTypeName";
 import { useQuickLog } from "./useQuickLog";
 import { WhyToggle } from "./WhyToggle";
 import { YourRoutine } from "./YourRoutine";
+import { TermText } from "../glossary/TermText";
 
 interface ScheduleRowProps {
   schedule: Schedule;
@@ -111,7 +112,7 @@ export function ScheduleRow({ schedule, plantName, level, canEdit, onEdit }: Sch
             </Text>
             {amount && (
               <Text size="sm" c="dimmed">
-                {amount}
+                <TermText text={amount} />
               </Text>
             )}
           </Stack>

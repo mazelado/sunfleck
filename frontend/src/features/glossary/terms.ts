@@ -87,3 +87,8 @@ export const GLOSSARY_SOURCES: Record<GlossaryTerm, GlossarySource | null> = {
 export function glossaryPath(term: GlossaryTerm): string {
   return `/guide/glossary#${term}`;
 }
+
+/** Whether a word names a glossary term (as the tags in translated text do). */
+export function isGlossaryTerm(word: string): word is GlossaryTerm {
+  return (GLOSSARY_TERMS as readonly string[]).includes(word);
+}

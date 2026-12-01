@@ -5,6 +5,7 @@ import type { PlantLightReport } from "../../api/plants";
 import { formatNumber } from "../../lib/units";
 import { lightWord } from "../places/describe";
 import { VERDICT_COLOR, type Verdict } from "./lightVerdict";
+import { TermText } from "../glossary/TermText";
 
 type Season = "spring" | "summer" | "autumn" | "winter";
 
@@ -63,7 +64,7 @@ export function LightSeasons({ report }: { report: PlantLightReport }) {
         </Table.Tbody>
       </Table>
       <Text size="xs" c="dimmed">
-        {t("light.unit")}
+        <TermText text={t("light.unit")} />
       </Text>
     </Stack>
   );

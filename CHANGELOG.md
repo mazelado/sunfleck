@@ -13,8 +13,9 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 
 - **A glossary** in the Care guide: what DLI, "letting the soil dry", dormancy, N-P-K, the
   watering point and 12 other words mean, in a few sentences each, with the source each was
-  checked against. In English and Spanish. The words will be a tap away on the cards in the
-  next changes (#306).
+  checked against. In English and Spanish. The words are a tap away where they're used: in
+  **Why?**, how much water to give, and the light and sensors cards, a dotted underline opens
+  the word's entry (#306, #307).
 
 ### Changed
 

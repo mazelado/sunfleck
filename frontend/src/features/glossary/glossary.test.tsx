@@ -9,8 +9,9 @@ import en from "../../i18n/locales/en.json";
 import es from "../../i18n/locales/es.json";
 import { renderApp } from "../../test/render";
 import { ada, signInAs } from "../../test/server";
-import { GLOSSARY_TERMS } from "./terms";
+import { GLOSSARY_TERMS, isGlossaryTerm } from "./terms";
 import { Term } from "./Term";
+import { TermText } from "./TermText";
 
 function renderSentence() {
   const router = createMemoryRouter(
@@ -19,6 +20,10 @@ function renderSentence() {
         path: "/",
         element: (
           <p>
+            <TermText text="Light is counted in <dli>mol/m²/day</dli>, <bold>not</bold> lux." />
+            <span>
+              <TermText text="Watch the (<humidity>humidity</humidity>/<drainage>drainage</drainage>), both." />
+            </span>
             Monty gets about 6 <Term term="dli" example="Monty's spot gets about 6 mol/m²/day." />{" "}
             and likes <Term term="indirectLight">bright light</Term>.
           </p>
@@ -74,6 +79,32 @@ describe("glossary terms", () => {
 
     expect(router.state.location.pathname).toBe("/guide/glossary");
     expect(router.state.location.hash).toBe("#indirectLight");
+  });
+
+  it("marks the words a translation tags with a term, and shows other tags as words", async () => {
+    const { user } = renderSentence();
+
+    expect(screen.getByText(/^Light is counted in/)).toHaveTextContent(
+      "Light is counted in mol/m²/day, not lux.",
+    );
+    expect(screen.queryByRole("button", { name: "not" })).not.toBeInTheDocument();
+    expect(screen.getByText(/^Watch the/)).toHaveTextContent(
+      "Watch the (humidity/drainage), both.",
+    );
+    await user.click(screen.getByRole("button", { name: "mol/m²/day" }));
+
+    expect(await screen.findByRole("dialog")).toHaveTextContent(/^Daily light integral \(DLI\)/);
+  });
+
+  it("tags only glossary terms in the English texts", () => {
+    const tagsIn = (tree: unknown): string[] =>
+      typeof tree === "string"
+        ? [...tree.matchAll(/<([A-Za-z]+)>/g)].map((match) => match[1] ?? "")
+        : Object.values(tree as Record<string, unknown>).flatMap(tagsIn);
+    const tags = tagsIn(en);
+
+    expect(tags.length).toBeGreaterThan(20);
+    expect(tags.filter((tag) => !isGlossaryTerm(tag))).toEqual([]);
   });
 
   it("has every term in English and Spanish", () => {

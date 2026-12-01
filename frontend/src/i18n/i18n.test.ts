@@ -24,11 +24,17 @@ describe("translations", () => {
       },
       welcome: "Witaj {{name}}",
     };
-    const english2 = { ...english, welcome: "Welcome {{person}}" };
+    const english2 = {
+      ...english,
+      welcome: "Welcome {{person}}",
+      light: "About {{dli}} <dli>mol/m²/day</dli>",
+    };
+    const translation2 = { ...translation, light: "Około {{dli}} mol/m²/dzień" };
 
-    expect(translationProblems(english2, translation)).toEqual([
+    expect(translationProblems(english2, translation2)).toEqual([
       "plants.name: not in English (a typo, or no longer used?)",
       "welcome: uses {{name}} instead of {{person}}",
+      "light: marks <> instead of <dli>",
     ]);
   });
 });
