@@ -1,6 +1,7 @@
-from datetime import date
+from datetime import UTC, date, datetime
 
 import pytest
+import time_machine
 
 from sunfleck.accounts.models import Household
 from sunfleck.care.glance import CareLevel, LightLevel, care_level, glance
@@ -43,6 +44,9 @@ def test_resting_care_says_when_it_starts_again() -> None:
 
 
 @pytest.mark.django_db
+# Schedules are first calculated for the real date, so the clock is set to TODAY: in winter,
+# this profile rests, and there would be no water level to see.
+@time_machine.travel(datetime(2026, 4, 15, 12, tzinfo=UTC), tick=False)
 def test_a_plant_at_a_glance(household: Household) -> None:
     garden = LocationFactory.create(
         site=SiteFactory.create(household=household, latitude=52.37),
