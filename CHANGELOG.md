@@ -47,6 +47,9 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   night", "Wait for warmer nights: below 10°C until Saturday" for crops planted out after the
   last frost, or "Good to plant out". Without it, the date is shown as typical. **Planted out**
   records the day and moves the plant to a bed or spot outdoors (#328).
+- **Several rooms at once:** **Add several rooms** on a place's page adds up to 12 rooms in one
+  go, each with which way its window faces, with common rooms to tap. Rooms whose light can't
+  be estimated are marked **No light estimate** on the Places page (#329).
 
 ## [2.0.0] - 2026-12-01
 

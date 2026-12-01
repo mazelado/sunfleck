@@ -122,6 +122,49 @@ def create_location(site: Site, data: LocationData) -> Location:
     return location
 
 
+# How many rooms one form adds at once.
+MAX_SEVERAL = 12
+
+
+@dataclass(frozen=True)
+class RoomData:
+    """A room or spot, with the one thing needed to estimate its light: which way its window
+    faces (indoors), or how much sun it gets (outdoors)."""
+
+    name: str
+    kind: LocationKind = LocationKind.INDOOR
+    direction: Direction | None = None
+    exposure: Exposure | None = None
+
+
+@transaction.atomic
+def create_locations(site: Site, rooms: list[RoomData]) -> list[Location]:
+    """Add several rooms or spots at once, each with its window if it has a direction: all of
+    them, or none.
+
+    Raises:
+        PlacesError: If there are none or too many, or a spot outdoors has a window.
+    """
+    if not rooms or len(rooms) > MAX_SEVERAL:
+        raise PlacesError("rooms_count", f"Add between 1 and {MAX_SEVERAL} at once.", "rooms")
+    created = []
+    for index, room in enumerate(rooms):
+        if room.kind == LocationKind.OUTDOOR and room.direction:
+            raise PlacesError(
+                "outdoor_window", "A place outdoors has no window.", f"rooms.{index}.direction"
+            )
+        location = create_location(
+            site,
+            LocationData(name=room.name, kind=room.kind, exposure=room.exposure),
+        )
+        if room.direction:
+            LightSource.objects.create(
+                location=location, kind=LightSourceKind.WINDOW, direction=room.direction
+            )
+        created.append(location)
+    return created
+
+
 def update_location(location: Location, data: LocationData) -> Location:
     """Update a location.
 

@@ -112,3 +112,15 @@ def location_light(location: Location) -> list[SourceLight]:
     latitude = location.site.latitude
     found = (source_light(light, latitude) for light in location.light_sources.all())
     return [light for light in found if light is not None]
+
+
+def has_light_estimate(location: Location) -> bool:
+    """Whether Sunfleck can estimate the light there: an outdoor location with its sun
+    exposure, or an indoor one with a window in use that has a direction, or a grow light in
+    use with its brightness and hours. Reads `location.light_sources`: prefetch it for many."""
+    if location.kind == LocationKind.OUTDOOR:
+        return bool(location.exposure)
+    return any(
+        light.enabled and source_light(light, location.site.latitude) is not None
+        for light in location.light_sources.all()
+    )

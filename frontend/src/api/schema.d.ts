@@ -2031,6 +2031,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/sites/{site_id}/locations/several": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create Locations
+         * @description Add several rooms or spots at once (up to 12), each with the window that lets Sunfleck
+         *     estimate its light: all of them, or none.
+         */
+        post: operations["sunfleck_places_api_create_locations"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/species": {
         parameters: {
             query?: never;
@@ -3587,6 +3608,11 @@ export interface components {
             /** Id */
             id: number;
             kind: components["schemas"]["LocationKind"];
+            /**
+             * Light Estimate
+             * @description Whether its light can be estimated: indoors, a window in use with its direction, or a grow light with its brightness and hours; outdoors, its sun exposure.
+             */
+            light_estimate: boolean;
             /** Light Sources */
             light_sources: components["schemas"]["LightSourceOut"][];
             /** Name */
@@ -4348,6 +4374,22 @@ export interface components {
          * @enum {string}
          */
         Role: "viewer" | "gardener" | "admin";
+        /** RoomIn */
+        RoomIn: {
+            /** @description Indoors: which way its window faces, if it has one. */
+            direction?: components["schemas"]["Direction"] | null;
+            /** @description Outdoors: how much sun. */
+            exposure?: components["schemas"]["Exposure"] | null;
+            /** @default indoor */
+            kind: components["schemas"]["LocationKind"];
+            /** Name */
+            name: string;
+        };
+        /** RoomsIn */
+        RoomsIn: {
+            /** Rooms */
+            rooms: components["schemas"]["RoomIn"][];
+        };
         /** RoutineIn */
         RoutineIn: {
             /** Items */
@@ -8815,6 +8857,32 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LocationOut"];
+                };
+            };
+        };
+    };
+    sunfleck_places_api_create_locations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                site_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RoomsIn"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LocationOut"][];
                 };
             };
         };

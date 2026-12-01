@@ -698,7 +698,29 @@
     "noLightYet": "Aún sin fuente de luz",
     "addAnotherSite": "Añadir otra casa u otro jardín",
     "locationCount_one": "{{count}} habitación o espacio",
-    "locationCount_other": "{{count}} habitaciones y espacios"
+    "locationCount_other": "{{count}} habitaciones y espacios",
+    "noLightEstimate": "Sin estimación de luz"
+  },
+  "rooms": {
+    "open": "Añadir varias habitaciones",
+    "title": "Añadir varias habitaciones",
+    "intro": "Cada habitación donde podría ir una planta, con hacia dónde da su ventana: es todo lo que Sunfleck necesita para estimar su luz y comparar habitaciones al buscar el mejor sitio.",
+    "common": "Habitaciones habituales",
+    "names": {
+      "kitchen": "Cocina",
+      "bedroom": "Dormitorio",
+      "bathroom": "Baño",
+      "office": "Despacho",
+      "hallway": "Pasillo"
+    },
+    "name": "Habitación {{number}}",
+    "window": "Habitación {{number}}: su ventana",
+    "noWindow": "Sin ventana",
+    "facing": "Orientada al {{direction}}",
+    "removeRow": "Quitar la habitación {{number}}",
+    "addRow": "Otra habitación",
+    "save_one": "Añadir {{count}} habitación",
+    "save_other": "Añadir {{count}} habitaciones"
   },
   "directions": {
     "N": "norte",

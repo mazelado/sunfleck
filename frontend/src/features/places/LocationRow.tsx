@@ -1,4 +1,4 @@
-import { ThemeIcon } from "@mantine/core";
+import { Badge, ThemeIcon } from "@mantine/core";
 import { IconHome, IconPlant } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 
@@ -36,6 +36,13 @@ export function LocationRow({ siteId, location }: { siteId: number; location: Lo
       }
       title={location.name}
       description={description}
+      badge={
+        !location.light_estimate && (
+          <Badge variant="light" color="yellow" style={{ flexShrink: 0 }}>
+            {t("places.noLightEstimate")}
+          </Badge>
+        )
+      }
     />
   );
 }
