@@ -9,6 +9,7 @@ import { PageHeader } from "../../components/PageHeader";
 import { ErrorAlert } from "../../components/ErrorAlert";
 import { HouseholdAreas } from "./HouseholdAreas";
 import { MembersList } from "./MembersList";
+import { PlantSitters } from "./PlantSitters";
 import { Invitations } from "./Invitations";
 import { InviteForm } from "./InviteForm";
 
@@ -50,6 +51,7 @@ export function HouseholdPage() {
       )}
       <MembersList me={me} isAdmin={isAdmin} />
       {isAdmin && <Invitations />}
+      {isAdmin && <PlantSitters />}
       {isAdmin && <HouseholdAreas household={me.household} />}
       {isAdmin && <HouseholdNameForm name={me.household.name} />}
     </Stack>

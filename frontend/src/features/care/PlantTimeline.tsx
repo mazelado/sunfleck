@@ -190,6 +190,11 @@ function CareEntry({ event, canEdit, askFeedback, onEdit }: CareEntryProps) {
               </Text>
             </Group>
           )}
+          {event.sitter_name && (
+            <Text size="xs" c="dimmed">
+              · {t("care.bySitter", { name: event.sitter_name })}
+            </Text>
+          )}
         </Group>
         {event.notes && (
           <Text size="sm" style={{ whiteSpace: "pre-wrap" }}>

@@ -439,7 +439,11 @@ picture or **Adjust**. Pictures chosen before 1.1 need to be chosen again first.
 ### Plant sitters
 
 While you're away, someone without an account can look after your plants from a private
-link. Opened on their phone, the link shows what to do today and tomorrow, plant by plant:
+link. An Admin makes one under **Household → Plant sitters**: the sitter's name, and the
+first and last day it works (a week from today to start with, up to 60 days). The link is
+shown once: copy it and send it by message or email, or let them scan its QR code. The list
+below says which links are upcoming, open or ended; **End link** stops one at once, and
+**Remove** clears one that has ended. Several can be open at once, for two sitters. Opened on their phone, the link shows what to do today and tomorrow, plant by plant:
 its photo, name and room, the care, about how much water, when it was last done, and your
 **note for a plant sitter**. They tap the care's button when it's done, or **Skip**; for
 watering, they answer how the soil was first, and "Still wet: don't water" skips it. **Undo**
@@ -447,8 +451,9 @@ takes it back for 10 minutes. Their care shows in the plant's history with their
 
 The link only works from its first day to its last, in your household's time zone, and only
 for that care: it doesn't show your members, other notes, AI conversations, sensors or
-settings. The page is in the sitter's browser's language and your units. Making links in
-the app comes with 2.0.
+settings. The page is in the sitter's browser's language and the units of the Admin who
+made the link. In the plant's history, their care says "by Ana (plant sitter)", even after
+the link has ended.
 
 ### Parts of the app
 

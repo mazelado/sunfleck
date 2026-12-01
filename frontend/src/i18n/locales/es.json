@@ -265,6 +265,7 @@
     "history": "Historial",
     "noHistory": "Aún no hay nada registrado.",
     "by": "por {{name}}",
+    "bySitter": "por {{name}} (cuidando las plantas)",
     "photo": "Foto",
     "editEvent": "Editar",
     "deleteEvent": "Eliminar",
@@ -1840,5 +1841,37 @@
       "ended": "Este enlace ha terminado",
       "endedHelp": "¡Gracias por cuidar las plantas!"
     }
+  },
+  "sitters": {
+    "title": "Cuidadores de plantas",
+    "intro": "¿Te vas de viaje? Crea un enlace para quien cuide tus plantas. Le muestra qué hacer cada día y le deja marcarlo como hecho, sin cuenta. Solo funciona los días que elijas, y puedes terminarlo cuando quieras.",
+    "name": "Nombre de quien las cuida",
+    "nameHelp": "Se muestra con los cuidados que haga, por ejemplo «Regada por Ana (cuidadora de plantas)».",
+    "nameRequired": "Escribe el nombre de quien las cuida.",
+    "startsOn": "Primer día",
+    "endsOn": "Último día",
+    "endsBeforeStart": "El último día no puede ser antes del primero.",
+    "tooLong_one": "Un enlace puede estar abierto hasta {{count}} día.",
+    "tooLong_other": "Un enlace puede estar abierto hasta {{count}} días.",
+    "make": "Crear un enlace",
+    "made": "Un enlace para {{name}}, del {{from}} al {{to}}",
+    "madeHelp": "Cópialo ahora y envíalo por mensaje o correo, o deja que escanee el código: no se puede volver a mostrar. Cualquiera que lo tenga puede ver y anotar los cuidados de las plantas esos días.",
+    "linkFor": "Enlace para {{name}}",
+    "qrFor": "Código QR del enlace para {{name}}",
+    "none": "Aún no hay enlaces.",
+    "status": {
+      "upcoming": "Próximo",
+      "open": "Abierto",
+      "ended": "Terminado"
+    },
+    "days": "Del {{from}} al {{to}}",
+    "end": "Terminar el enlace",
+    "endFor": "Terminar el enlace de {{name}}",
+    "endTitle": "¿Terminar el enlace de {{name}}?",
+    "endMessage": "Deja de funcionar al instante. Los cuidados que anotó {{name}} se quedan en el historial de las plantas.",
+    "remove": "Quitar",
+    "removeFor": "Quitar el enlace de {{name}}",
+    "removeTitle": "¿Quitar el enlace de {{name}}?",
+    "removeMessage": "Ya ha terminado. Los cuidados que anotó {{name}} se quedan en el historial de las plantas."
   }
 }
