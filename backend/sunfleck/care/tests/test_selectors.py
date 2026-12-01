@@ -1,10 +1,11 @@
 import io
 from datetime import UTC, date, datetime, timedelta
+from typing import Any
 
 import pytest
 
 from sunfleck.care import selectors
-from sunfleck.care.models import CareSchedule, CareType, ScheduleAdjustment
+from sunfleck.care.models import CareSchedule, CareType, ScheduleAdjustment, ScheduleMode
 from sunfleck.care.tests.factories import CareEventFactory, builtin
 from sunfleck.places.tests.factories import LocationFactory
 from sunfleck.plants import services as plant_services
@@ -223,3 +224,136 @@ def test_the_soil_summary_counts_skipped_waterings_but_not_estimated_or_other_ca
     recent, _ = selectors.soil_summary(schedule, TODAY)
 
     assert (recent.too_dry, recent.just_right, recent.still_wet) == (0, 0, 1)
+
+
+# --- Why a schedule changed ----------------------------------------------------------------------
+
+
+def _season(season: str, days: int) -> dict[str, Any]:
+    return {"code": "season", "multiplier": 1.0, "details": {"season": season, "days": days}}
+
+
+def _factor(code: str, multiplier: float) -> dict[str, Any]:
+    return {"code": code, "multiplier": multiplier, "details": {}}
+
+
+def _changing(
+    plant: Plant, *predictions: tuple[int, int | None, list[dict[str, Any]]]
+) -> CareSchedule:
+    """A watering schedule whose predictions were made on these April days, with these
+    intervals and factors; its interval is the last one's."""
+    schedule = _watering_schedule(plant)
+    for day, days, factors in predictions:
+        ScheduleAdjustment.objects.create(
+            schedule=schedule, calculated_at=_day(day), interval_days=days, factors=factors
+        )
+    schedule.interval_days = predictions[-1][1]
+    schedule.save(update_fields=["interval_days"])
+    return schedule
+
+
+@pytest.mark.django_db
+def test_a_change_of_interval_says_which_factor_moved_it_most() -> None:
+    plant = PlantFactory.create()
+    spring = [_season("spring", 7), _factor("light", 1.1)]
+    summer = [_season("summer", 5), _factor("light", 1.0)]
+    schedule = _changing(plant, (1, 8, spring), (10, 5, summer), (12, 5, summer))
+
+    change = selectors.interval_change(schedule)
+
+    assert change == selectors.IntervalChange(
+        from_days=8,
+        to_days=5,
+        changed_on=date(2026, 4, 10),
+        # Summer's base days moved it more (7 → 5) than the light did (1.1 → 1).
+        factor=selectors.FactorChange("season", spring[0], summer[0]),
+    )
+
+
+@pytest.mark.django_db
+def test_a_factor_that_no_longer_applies_can_be_what_moved_it() -> None:
+    plant = PlantFactory.create()
+    schedule = _changing(
+        plant,
+        (1, 4, [_season("summer", 6), _factor("hot_spell", 0.7)]),
+        (3, 6, [_season("summer", 6)]),
+    )
+
+    change = selectors.interval_change(schedule)
+
+    assert change is not None
+    assert change.factor == selectors.FactorChange("hot_spell", _factor("hot_spell", 0.7), None)
+
+
+@pytest.mark.django_db
+def test_only_factors_moving_the_way_the_interval_went_count() -> None:
+    plant = PlantFactory.create()
+    schedule = _changing(
+        plant,
+        (1, 10, [_season("autumn", 10), _factor("light", 1.0)]),
+        # The light made it a little longer, but the season much shorter.
+        (2, 7, [_season("summer", 6), _factor("light", 1.2)]),
+    )
+
+    change = selectors.interval_change(schedule)
+
+    assert change is not None
+    assert change.factor is not None
+    assert change.factor.code == "season"
+
+
+@pytest.mark.django_db
+def test_without_a_factor_that_moved_it_there_is_no_factor() -> None:
+    plant = PlantFactory.create()
+    same = [_season("spring", 7)]
+    schedule = _changing(plant, (1, 7, same), (2, 10, same))
+
+    change = selectors.interval_change(schedule)
+
+    assert change is not None
+    assert change.factor is None
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    "intervals",
+    [
+        [7, 8],  # by less than 2 days
+        [7],  # never changed
+        [None, 7],  # from a resting season, which Why? explains
+        [7, 10, 10, 10],  # the same change is still the last one
+    ],
+)
+def test_small_or_no_changes_and_resting_have_nothing_to_explain(
+    intervals: list[int | None],
+) -> None:
+    plant = PlantFactory.create()
+    predictions = [(day, days, [_season("spring", 7)]) for day, days in enumerate(intervals, 1)]
+    schedule = _changing(plant, *predictions)
+
+    change = selectors.interval_change(schedule)
+
+    assert (change is not None) == (intervals == [7, 10, 10, 10])
+
+
+@pytest.mark.django_db
+def test_a_change_is_explained_until_the_care_is_logged() -> None:
+    plant = PlantFactory.create()
+    schedule = _changing(plant, (1, 7, [_season("spring", 7)]), (5, 10, [_season("summer", 10)]))
+    CareEventFactory.create(plant=plant, care_type=builtin("water"), performed_at=_day(4))
+    assert selectors.interval_change(schedule) is not None
+
+    CareEventFactory.create(plant=plant, care_type=builtin("water"), performed_at=_day(6))
+
+    assert selectors.interval_change(schedule) is None
+
+
+@pytest.mark.django_db
+def test_fixed_schedules_have_no_change_to_explain() -> None:
+    plant = PlantFactory.create()
+    schedule = _changing(plant, (1, 7, []), (2, 14, []))
+    schedule.mode = ScheduleMode.FIXED
+    schedule.fixed_interval_days = 14
+    schedule.save(update_fields=["mode", "fixed_interval_days"])
+
+    assert selectors.interval_change(schedule) is None

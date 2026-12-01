@@ -10,6 +10,7 @@ import { formatDate } from "../plants/dates";
 import { CareEventDialog } from "./CareEventDialog";
 import { CareRing } from "./CareRing";
 import { FactorList } from "./FactorList";
+import { IntervalChangeNote } from "./IntervalChangeNote";
 import { PutOffDialog } from "./PutOffDialog";
 import { ScheduleHistory } from "./ScheduleHistory";
 import { ScheduleMenu } from "./ScheduleMenu";
@@ -115,6 +116,7 @@ export function ScheduleRow({ schedule, plantName, level, canEdit, onEdit }: Sch
                 <TermText text={amount} />
               </Text>
             )}
+            {schedule.change && <IntervalChangeNote change={schedule.change} />}
           </Stack>
         </Group>
         {canEdit && (

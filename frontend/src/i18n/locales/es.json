@@ -1491,7 +1491,15 @@
       "bed": "Unos {{depth}} de agua cada vez, como si lloviera eso: {{amount}} para todo el bancal",
       "noPotSize": "Añade el <potVolume>tamaño de la maceta</potVolume> para ver cuánta agua darle"
     },
-    "change": "Cambiar la pauta…"
+    "change": "Cambiar la pauta…",
+    "intervalChange": {
+      "lessOften_one": "Menos a menudo desde el {{date}}: cada día, antes cada {{was}} días.",
+      "lessOften_other": "Menos a menudo desde el {{date}}: cada {{count}} días, antes {{was}}.",
+      "moreOften_one": "Más a menudo desde el {{date}}: cada día, antes cada {{was}} días.",
+      "moreOften_other": "Más a menudo desde el {{date}}: cada {{count}} días, antes {{was}}.",
+      "mostly": "Sobre todo por esto: {{reason}}.",
+      "noLonger": "Sobre todo porque esto ya no ocurre: {{reason}}."
+    }
   },
   "plugins": {
     "title": "Complementos",
