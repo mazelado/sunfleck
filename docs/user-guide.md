@@ -183,6 +183,10 @@ added as a plant, of their species, so you can care for them and see when to pla
 Seeds need their species for the calendar, and the place needs its frost dates (see
 [Places](#places-homes-rooms-and-light)).
 
+The timings for the vegetables, herbs and flowers usually started indoors (tomatoes, peppers,
+petunias and others) have been checked against university extension services' guides; the
+others are still rough estimates, like the dates on a seed packet.
+
 ## Harvests
 
 Harvests are part of [Garden](#parts-of-the-app). Vegetables, herbs and fruit have a **Harvests** card on their page: **Log a harvest** with the

@@ -99,7 +99,7 @@ def test_the_calendar_lists_what_is_still_to_come_this_season_and_next(
 
     assert entries == [
         ("Tomato", "harvest", date(2027, 6, 21)),
-        ("Tomato", "sow_indoors", date(2028, 2, 19)),  # 2028 is a leap year
+        ("Tomato", "sow_indoors", date(2028, 2, 26)),  # 2028 is a leap year
         ("Tomato", "plant_out", date(2028, 4, 22)),
     ]
 
@@ -125,8 +125,8 @@ def test_the_calendar_api_gives_the_dates_at_the_site(client_as: ClientAs, site:
         "seed_id": SeedPacket.objects.get().pk,
         "name": "Tomato 'Gardener's Delight'",
         "action": "sow_indoors",
-        "starts_on": "2027-02-18",
-        "ends_on": "2027-03-04",
+        "starts_on": "2027-02-25",
+        "ends_on": "2027-03-11",
     }
 
 

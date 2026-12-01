@@ -87,7 +87,7 @@ def test_crops_say_when_to_sow_plant_out_and_harvest(client_as: ClientAs) -> Non
 
     assert tomato["crop"] == {
         "steps": [
-            {"action": "sow_indoors", "after": "last_frost", "weeks": [-8, -6]},
+            {"action": "sow_indoors", "after": "last_frost", "weeks": [-7, -5]},
             {"action": "plant_out", "after": "last_frost", "weeks": [1, 3]},
         ],
         "harvest_days": [60, 85],
