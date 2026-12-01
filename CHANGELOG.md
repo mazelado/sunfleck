@@ -26,7 +26,7 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   how its interval is worked out ("12 days for winter × 1.14 for the light × 0.9 for the
   humidity = 12"), or for fertilizing how often, how strong and how much of your fertilizer
   to mix. Then **your measurements**: the history, your soil answers and what a soil sensor
-  has learned. Fertilizing's history now says which fertilizer was given (#PR).
+  has learned. Fertilizing's history now says which fertilizer was given (#310).
 
 ### Changed
 
