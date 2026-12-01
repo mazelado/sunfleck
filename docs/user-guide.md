@@ -91,6 +91,9 @@ right. Every page also has a link back above its title on a wider screen.
   **care profile**, which comes with its species. Choose another care profile if it needs
   different care, or if you don't know the species. The **Care guide** describes each profile;
   **Indoor** or **Outdoor** above the list shows only those.
+- **The glossary,** linked above the profiles in the Care guide, explains the words Sunfleck uses for care:
+  DLI and light levels, letting the soil dry, the resting season and dormancy, N-P-K, the
+  watering point and the rest, each in a few sentences with where it was checked.
 - **Toxic plants:** a plant's page warns when its species is known to be toxic to cats or
   dogs, or harmful to people: how serious it is if eaten (mildly, harmful, or seriously), and
   whether its sap irritates skin, with where that comes from. A species' page in the Care guide

@@ -328,6 +328,19 @@ html:has(.sunfleck-form-actions) {
   }
 }
 
+/*
+ * A glossary term in a sentence (Term): it reads as part of the text, with a dotted underline
+ * to show there's more behind it. Inline in a sentence, it keeps the text's height on touch
+ * screens too (WCAG 2.5.8 makes an exception for targets in a sentence).
+ */
+.sunfleck-term {
+  font: inherit;
+  color: inherit;
+  text-decoration: underline dotted;
+  text-underline-offset: 0.2em;
+  cursor: help;
+}
+
 /* The Plants tab's views (PlantsViews): links that look like a segmented control. */
 .sunfleck-views {
   padding: 4px;

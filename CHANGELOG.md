@@ -9,6 +9,13 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 
 ## [Unreleased]
 
+### Added
+
+- **A glossary** in the Care guide: what DLI, "letting the soil dry", dormancy, N-P-K, the
+  watering point and 12 other words mean, in a few sentences each, with the source each was
+  checked against. In English and Spanish. The words will be a tap away on the cards in the
+  next changes (#PR).
+
 ### Changed
 
 - **Sowing dates checked against sources**: the timings for crops usually started indoors were
