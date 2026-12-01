@@ -197,7 +197,10 @@ timing in the Care guide. It lists what to do now, in the next four weeks, and l
 mentions what to sow or plant out now. When you've sown some, tap **Sown**: the seedlings are
 added as a plant, of their species, so you can care for them and see when to plant them out.
 Change the day if you sowed them a few days before. The plant's page then says when and
-whether indoors or outdoors they were sown, under **Grown from seed**. For a crop you grew from
+whether indoors or outdoors they were sown, under **Grown from seed**, and how long seeds like
+these usually take to come up ("Sprouts usually show in 7 to 14 days"). Tap **They're up**
+when they are. If it's been longer, it asks "Nothing yet?", says if the seeds were past their
+sow-by year, and offers to sow again or change the plant's status. For a crop you grew from
 seed before Sunfleck knew, its page asks "Grown from seed this year?": tap **Add when it was
 sown**.
 Seeds need their species for the calendar, and the place needs its frost dates (see

@@ -1311,6 +1311,11 @@
     },
     "response": {
       "(body)": "object",
+      "coming_up": "null|object",
+      "coming_up.days": "array",
+      "coming_up.expected_by": "string",
+      "coming_up.late": "boolean",
+      "coming_up.sow_by": "integer|null",
       "from_seed": "boolean",
       "sowing": "null|object",
       "sowing.came_up_on": "null|string",
@@ -3935,6 +3940,27 @@
         "indoors",
         "path:plant_id",
         "sown_on"
+      ]
+    },
+    "response": {
+      "(body)": "object",
+      "came_up_on": "null|string",
+      "hardening_from": "null|string",
+      "indoors": "boolean",
+      "planted_out_on": "null|string",
+      "seed_id": "integer|null",
+      "sown_on": "string"
+    }
+  },
+  "PUT /api/v1/plants/{plant_id}/sowing/came-up": {
+    "request": {
+      "fields": {
+        "came_up_on": "null|string",
+        "path:plant_id": "integer"
+      },
+      "required": [
+        "came_up_on",
+        "path:plant_id"
       ]
     },
     "response": {

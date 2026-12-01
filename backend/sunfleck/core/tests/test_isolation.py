@@ -134,6 +134,7 @@ BODIES: dict[tuple[str, str], Any] = {
     ("POST", "/api/v1/plants/{plant_id}/diagnosis"): {"file": FILE},
     ("POST", "/api/v1/plants/{plant_id}/harvests"): {"harvested_on": "2026-04-01"},
     ("PUT", "/api/v1/plants/{plant_id}/sowing"): {"sown_on": "2026-03-01", "indoors": True},
+    ("PUT", "/api/v1/plants/{plant_id}/sowing/came-up"): {"came_up_on": None},
     ("POST", "/api/v1/plants/{plant_id}/photos"): {"file": FILE},
     ("POST", "/api/v1/plants/{plant_id}/propagate"): {"method": "cutting"},
     ("POST", "/api/v1/plants/{plant_id}/routine"): {

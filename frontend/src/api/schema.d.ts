@@ -1602,6 +1602,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/plants/{plant_id}/sowing/came-up": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Sowing Came Up
+         * @description The seedlings came up on that day (or, with none, haven't yet).
+         */
+        put: operations["sunfleck_garden_api_sowing_came_up"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/plants/{plant_id}/timeline": {
         parameters: {
             query?: never;
@@ -2239,6 +2259,14 @@ export interface components {
              */
             watering_point: number | null;
         };
+        /** CameUpIn */
+        CameUpIn: {
+            /**
+             * Came Up On
+             * @description None: it hasn't come up yet, after all.
+             */
+            came_up_on: string | null;
+        };
         /** CandidateOut */
         CandidateOut: {
             /** Common Names */
@@ -2599,6 +2627,30 @@ export interface components {
              * @default 0
              */
             offset: number;
+        };
+        /** ComingUpOut */
+        ComingUpOut: {
+            /**
+             * Days
+             * @description How many days seeds usually take: fewest and most.
+             */
+            days: number[];
+            /**
+             * Expected By
+             * Format: date
+             * @description When they've usually come up: sown on, plus the most.
+             */
+            expected_by: string;
+            /**
+             * Late
+             * @description Whether that day has passed: "Nothing yet?"
+             */
+            late: boolean;
+            /**
+             * Sow By
+             * @description The packet's sow-by year, if it was sown after that year: old seeds may not come up.
+             */
+            sow_by: number | null;
         };
         /**
          * ContainerMaterial
@@ -3923,6 +3975,8 @@ export interface components {
         };
         /** PlantSowingOut */
         PlantSowingOut: {
+            /** @description While it hasn't come up (and isn't hardening off or planted out): how long seeds usually take. */
+            coming_up?: components["schemas"]["ComingUpOut"] | null;
             /**
              * From Seed
              * @description Whether its species is grown from seed (it has sowing times), so a sowing can be added.
@@ -7949,6 +8003,32 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    sunfleck_garden_api_sowing_came_up: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plant_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CameUpIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SowingOut"];
+                };
             };
         };
     };

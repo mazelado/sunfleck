@@ -1156,6 +1156,21 @@
     "indoors": "En interior, para trasplantar después",
     "outdoors": "En exterior, donde va a crecer"
   },
+  "comingUp": {
+    "expected": "Los brotes suelen salir en {{min}} a {{max}} días, hacia el {{date}}.",
+    "theyreUp": "Ya han brotado",
+    "dialogTitle": "Cuándo brotó {{name}}",
+    "cameUpOn": "Brotó el",
+    "cameUp_one": "Brotó el {{date}}, {{count}} día después de sembrarla.",
+    "cameUp_other": "Brotó el {{date}}, {{count}} días después de sembrarla.",
+    "notYet": "Aún no ha brotado",
+    "nothingYet": "¿Todavía nada?",
+    "usually": "Semillas como estas suelen brotar en {{min}} a {{max}} días, antes si hace calor. Algunas tardan un poco más.",
+    "oldSeeds": "Se sembraron después del año límite del sobre ({{year}}), y las semillas tan viejas pueden no brotar.",
+    "waysOn": "Dales unos días más, o:",
+    "sowAgain": "vuelve a sembrar",
+    "changeStatus": "cambia su estado"
+  },
   "seeds": {
     "title": "Semillas",
     "intro": "Las semillas que tienes. Con su especie, el calendario de siembra te dice cuándo sembrarlas y trasplantarlas al exterior, según las fechas de heladas de tu lugar.",

@@ -145,4 +145,80 @@ describe("a plant grown from seed", () => {
     expect(await screen.findByRole("heading", { name: "Harvests" })).toBeVisible();
     expect(screen.queryByText(/Grown from seed/)).not.toBeInTheDocument();
   });
+
+  it("says how long seeds usually take, and records when they're up", async () => {
+    signInAs(gardener);
+    withSowing({
+      sowing: sowing(),
+      from_seed: true,
+      coming_up: { days: [7, 14], expected_by: "2027-02-28", late: false, sow_by: null },
+    });
+    let sent: unknown;
+    server.use(
+      http.put("*/api/v1/plants/7/sowing/came-up", async ({ request }) => {
+        sent = await request.json();
+        return HttpResponse.json(sowing({ came_up_on: "2027-02-22" }));
+      }),
+    );
+    const { user } = renderApp("/plants/7");
+
+    expect(
+      await screen.findByText("Sprouts usually show in 7 to 14 days, by Feb 28, 2027."),
+    ).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "They're up" }));
+    const dialog = await screen.findByRole("dialog", { name: "When Tomato came up" });
+    expect(await accessibilityProblems(dialog)).toEqual([]);
+    const date = within(dialog).getByLabelText(/Came up on/);
+    await user.clear(date);
+    await user.type(date, "2027-02-22");
+    await user.click(within(dialog).getByRole("button", { name: "Save" }));
+
+    await waitFor(() => {
+      expect(sent).toEqual({ came_up_on: "2027-02-22" });
+    });
+  });
+
+  it('asks "Nothing yet?" when it\'s been longer, with what to do', async () => {
+    signInAs(gardener);
+    withSowing({
+      sowing: sowing(),
+      from_seed: true,
+      coming_up: { days: [7, 14], expected_by: "2027-02-28", late: true, sow_by: 2025 },
+    });
+    renderApp("/plants/7");
+
+    expect(await screen.findByText("Nothing yet?")).toBeVisible();
+    expect(
+      screen.getByText(/They were sown after their packet's sow-by year \(2025\)/),
+    ).toBeVisible();
+    expect(screen.getByRole("link", { name: "sow again" })).toHaveAttribute(
+      "href",
+      "/plants/seeds",
+    );
+    expect(screen.getByRole("link", { name: "change its status" })).toHaveAttribute(
+      "href",
+      "/plants/7/edit",
+    );
+    expect(screen.getByRole("button", { name: "They're up" })).toBeVisible();
+  });
+
+  it("says when it came up, and can take it back", async () => {
+    signInAs(gardener);
+    withSowing({ sowing: sowing({ came_up_on: "2027-02-22" }), from_seed: true, coming_up: null });
+    let sent: unknown;
+    server.use(
+      http.put("*/api/v1/plants/7/sowing/came-up", async ({ request }) => {
+        sent = await request.json();
+        return HttpResponse.json(sowing());
+      }),
+    );
+    const { user } = renderApp("/plants/7");
+
+    expect(await screen.findByText("Came up on Feb 22, 2027, 8 days after sowing.")).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Not up yet" }));
+
+    await waitFor(() => {
+      expect(sent).toEqual({ came_up_on: null });
+    });
+  });
 });
