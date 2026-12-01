@@ -30,7 +30,7 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 - **The light card in the same steps**: the answer first, then **Why?** (the windows and
   grow lights that reach the plant), **the numbers** (each season in mol/m²/day, which was
   "Through the year", now with the care profile's DLI range), and what a light sensor
-  **measured** (#PR).
+  **measured** (#311).
 
 ### Changed
 
