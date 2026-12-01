@@ -5,7 +5,7 @@ This plan is for the maintainer to decide on before any code is written, as the
 be changed later. Two parts can't be changed easily once they ship: **what Sunfleck remembers
 about a sowing** (a new model, in every export from then on), and **how the forecast reaches the
 planting-out check** (an addition to the plugin interface, which stays in version 1 for good).
-The decisions will be recorded [at the end](#decided).
+The decisions are recorded [at the end](#decided).
 
 What the [roadmap](roadmap.md#rose-the-right-place-and-the-right-time-planned) promises for
 2.1, from [the plan after Peony](next-releases-plan-2026-11.md):
@@ -260,4 +260,19 @@ sowing reminders matter first.
 
 ## Decided
 
-Not yet: for the maintainer.
+On 2026-12-01, by the maintainer: **decisions 1 to 8 as recommended.**
+
+- [1](#1-what-a-spot-is-when-finding-the-best-one-c1): **A,** each window and grow light is a
+  spot, with the plant at the same distance from it as from its own window now.
+- [2](#2-adding-several-rooms-at-once-c1b): **A,** one endpoint that adds every room or none.
+- [3](#3-what-sunfleck-remembers-about-a-sowing-d3-d4-d5-d6): **A,** a `Sowing` in the garden
+  app, one to one with the plant; seedlings from before 2.1 are offered "Grown from seed this
+  year?", not guessed at.
+- [4](#4-where-roses-rules-live): **A,** `data/care/seedlings.yaml`, with its sources; the words
+  are app text.
+- [5](#5-seedling-light-by-month-with-seasonal-estimates-d3): **A,** months named, their light
+  from the seasonal estimates the light card uses.
+- [6](#6-hardening-off-on-today-d4): **A,** worked out, not scheduled; **Start** stores the day.
+- [7](#7-getting-the-forecast-to-the-planting-out-check-d5): **A,** an optional `days` field in
+  `SiteConditions`, with the rules in Sunfleck.
+- [8](#8-when-to-send-sowing-reminders-d2): **A,** once, on the day a window opens.
