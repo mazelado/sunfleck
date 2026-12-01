@@ -171,7 +171,8 @@ right. Every page also has a link back above its title on a wider screen.
   the new room's windows and grow lights reach it; its schedules adjust.
 - **A note for a plant sitter**, under **More details** when editing a plant: what someone
   looking after your plants while you're away should know about this one ("Water from the
-  bottom", "the one on the left"). It's for the plant sitter links coming in 2.0.
+  bottom", "the one on the left"). A plant sitter sees it with the plant's care (see
+  [Plant sitters](#plant-sitters)).
 
 ## Wishlist
 

@@ -9,6 +9,21 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-01
+
+**Quince.** Depth when you want it, complete: the same steps on every care card, from what to
+do to why, the numbers and your own measurements; a glossary a tap away wherever a word needs
+explaining; why a schedule changed; care profiles as readable guides; and a link for a plant
+sitter, who needs no account.
+
+2.0 marks the end of the "depth when you want it" theme, as 1.0 marked "mature and
+beautiful". **It breaks nothing:** the API is still `/api/v1`, and the plugin interface is
+still version 1 (it only gains two fields, a care event's `sitter_name` and a plant's
+`sitter_note`). Upgrade from any 1.x as before, with a backup
+([how to upgrade](docs/install.md#upgrading)); the database is updated when Sunfleck starts.
+There's no need to upgrade to 1.6 first, as a new major version
+[may ask](docs/stability.md#upgrading): 2.0 removes none of 1.x's database changes.
+
 ### Added
 
 - **A glossary** in the Care guide: what DLI, "letting the soil dry", dormancy, N-P-K, the
@@ -959,7 +974,8 @@ plants between locations, and finding plants without a care routine.
 - **Docker image** for `linux/amd64` and `linux/arm64`, with SQLite by default, PostgreSQL and
   Redis optional, and a background worker.
 
-[Unreleased]: https://github.com/mazelado/sunfleck/compare/v1.6.0...HEAD
+[Unreleased]: https://github.com/mazelado/sunfleck/compare/v2.0.0...HEAD
+[2.0.0]: https://github.com/mazelado/sunfleck/compare/v1.6.0...v2.0.0
 [1.6.0]: https://github.com/mazelado/sunfleck/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/mazelado/sunfleck/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/mazelado/sunfleck/compare/v1.3.0...v1.4.0

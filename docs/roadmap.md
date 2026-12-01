@@ -75,7 +75,7 @@ ships in one release or a few, and when plans change, only the release plan belo
 | **1.4 Nasturtium** | [Sensors, to look at](#nasturtium-sensors-to-look-at-released) | Released 2026-11-27 |
 | **1.5 Orchid** | [Fertilizer](#orchid-fertilizer-released) | Released 2026-11-28 |
 | **1.6 Peony** | [Sensors that inform](#peony-sensors-that-inform-released) | Released 2026-11-30 |
-| **2.0 Quince** | [Depth when you want it, complete](#quince-depth-when-you-want-it-complete-planned) | Planned |
+| **2.0 Quince** | [Depth when you want it, complete](#quince-depth-when-you-want-it-complete-released) | Released 2026-12-01 |
 | **2.1 Rose** | [The right place and the right time](#rose-the-right-place-and-the-right-time-planned) | Planned, before late January 2027 |
 | **2.2 Sunflower** | [Looking back](#sunflower-looking-back-planned) | Planned |
 | **2.3 Tulip** | [The next step](#tulip-the-next-step-planned) | Planned |
@@ -385,7 +385,7 @@ Sensors that change what Sunfleck says, not only show readings. How it's built i
 - **Tested with made-up readings and a fake Home Assistant server only,** not a real plant or
   light sensor.
 
-### Quince: depth when you want it, complete (planned)
+### Quince: depth when you want it, complete (released)
 
 What's added to 2.0, and the releases after it, are in
 [the plan after Peony](next-releases-plan-2026-11.md), as decided. How Quince is built is in
@@ -394,18 +394,20 @@ What's added to 2.0, and the releases after it, are in
 - **The same four steps on every card,** for water, light and fertilizer: what to do, why,
   the numbers, your measurements. Each step says what the next one adds.
 - **A glossary behind every term:** DLI, "top half dry", N-P-K, dormancy and the rest, each
-  a tap away where it's used, with an example from the plant and a source. It's what makes
-  "the numbers" step understandable.
+  a tap away where it's used, with a source. It's what makes "the numbers" step
+  understandable. Examples from the plant itself, in each entry, are still to come.
 - **Why a schedule changed:** when a plant's interval moves by 2 days or more, its card says
   why, once: "shorter days, so Monty needs water less often (every 10 days, was 7)".
 - **Care profiles as readable guides:** a page for each profile, with its light, watering,
   feeding, toxicity, sources, and your plants that use it.
 - **A link for a plant sitter:** what to do each day while you're away, without an account.
   It can only log care, it expires, and an Admin can end it early.
-- **A short usability check** of what's new, before the release: someone who has never seen
-  Sunfleck does a day's care from a sitter link, and a household member finds out why watering
-  changed and what DLI means. Not a full third round: most of what the first two tested
-  doesn't change.
+- **A short usability check** of what's new: someone who has never seen Sunfleck does a day's
+  care from a sitter link, and a household member finds out why watering changed and what DLI
+  means. Not a full third round: most of what the first two tested doesn't change.
+  **Postponed** by the maintainer on 2026-12-01, to after the release: its plan is ready
+  ([round 3](usability-test.md#round-3-20-a-short-check)), and what it finds will be fixed
+  in a 2.0.x release.
 
 ### After 2.0: confidence
 
