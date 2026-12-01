@@ -268,6 +268,23 @@ class RoutineSuggestionOut(Schema):
     your_days: int = Field(description="Days between the person's recent waterings.")
 
 
+class FactorChangeOut(Schema):
+    code: str
+    before: FactorOut | None = Field(description="The factor before the change; none: it's new.")
+    after: FactorOut | None = Field(
+        description="The factor after the change; none: it no longer applies."
+    )
+
+
+class IntervalChangeOut(Schema):
+    from_days: int = Field(description="Days between care before the change.")
+    to_days: int = Field(description="Days between care since the change.")
+    changed_on: date = Field(description="The day it changed, at the plant.")
+    factor: FactorChangeOut | None = Field(
+        description="The factor that moved it most; none if no single factor did."
+    )
+
+
 class ScheduleOut(PredictionFields):
     id: int
     plant_id: int
@@ -284,6 +301,13 @@ class ScheduleOut(PredictionFields):
     )
     routine_since: date | None = Field(
         description="When the person's routine was accepted; none: Sunfleck's own prediction."
+    )
+    change: IntervalChangeOut | None = Field(
+        default=None,
+        description=(
+            "Predicted schedules: the last change of the interval by 2 days or more, until the "
+            "care is next logged."
+        ),
     )
 
 
@@ -453,6 +477,25 @@ def _schedule_out(schedule: CareSchedule) -> ScheduleOut:
         factors=_factors_out(schedule.factors),
         routine_suggestion=_routine_suggestion_out(schedule),
         routine_since=schedule.routine_set_on,
+        change=_change_out(selectors.interval_change(schedule)),
+    )
+
+
+def _change_out(change: selectors.IntervalChange | None) -> IntervalChangeOut | None:
+    if change is None:
+        return None
+    factor = change.factor
+    return IntervalChangeOut(
+        from_days=change.from_days,
+        to_days=change.to_days,
+        changed_on=change.changed_on,
+        factor=FactorChangeOut(
+            code=factor.code,
+            before=FactorOut(**factor.before) if factor.before else None,
+            after=FactorOut(**factor.after) if factor.after else None,
+        )
+        if factor
+        else None,
     )
 
 

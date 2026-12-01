@@ -573,6 +573,68 @@ describe("the care schedule", () => {
     });
   });
 
+  it("says once why the interval changed, and what moved it most", async () => {
+    signInAs({ ...ada, role: "viewer" });
+    withPlant([
+      {
+        ...waterSchedule,
+        change: {
+          from_days: 12,
+          to_days: 6,
+          changed_on: "2026-04-10",
+          factor: {
+            code: "season",
+            before: { code: "season", multiplier: 1, details: { season: "winter", days: 12 } },
+            after: { code: "season", multiplier: 1, details: { season: "spring", days: 7 } },
+          },
+        },
+      },
+    ]);
+    const { user } = renderApp("/plants/7");
+
+    const note = await screen.findByText(/^More often since/);
+    expect(note).toHaveTextContent(
+      "More often since Apr 10, 2026: every 6 days, was 12. Mostly because of this: " +
+        "Spring: about every 7 days for its care profile.",
+    );
+    await user.click(within(note).getByRole("button", { name: "Spring" }));
+    expect(await screen.findByRole("dialog")).toHaveTextContent(/^The season/);
+  });
+
+  it("says when what moved the interval no longer applies", async () => {
+    signInAs({ ...ada, role: "viewer" });
+    const hotSpell = {
+      code: "hot_spell",
+      multiplier: 0.7,
+      details: { max_c: 34, ideal_max_c: 27 },
+    };
+    withPlant([
+      {
+        ...waterSchedule,
+        change: {
+          from_days: 4,
+          to_days: 6,
+          changed_on: "2026-04-10",
+          factor: { code: "hot_spell", before: hotSpell, after: null },
+        },
+      },
+      {
+        ...waterSchedule,
+        id: 2,
+        care_type: fertilize,
+        change: { from_days: 30, to_days: 20, changed_on: "2026-04-12", factor: null },
+      },
+    ]);
+    renderApp("/plants/7");
+
+    expect(await screen.findByText(/^Less often since/)).toHaveTextContent(
+      /^Less often since Apr 10, 2026: every 6 days, was 4\. Mostly because this no longer applies: /,
+    );
+    expect(screen.getByText(/^More often since/)).toHaveTextContent(
+      /^More often since Apr 12, 2026: every 20 days, was 30\.$/,
+    );
+  });
+
   it("says when care is due, and why", async () => {
     signInAs({ ...ada, role: "viewer" });
     withPlant([waterSchedule]);

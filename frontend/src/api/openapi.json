@@ -1619,6 +1619,43 @@
         "title": "Exposure",
         "type": "string"
       },
+      "FactorChangeOut": {
+        "properties": {
+          "after": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FactorOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The factor after the change; none: it no longer applies."
+          },
+          "before": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FactorOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The factor before the change; none: it's new."
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "before",
+          "after"
+        ],
+        "title": "FactorChangeOut",
+        "type": "object"
+      },
       "FactorOut": {
         "properties": {
           "code": {
@@ -2626,6 +2663,45 @@
           "plugins_not_installed"
         ],
         "title": "ImportSummaryOut",
+        "type": "object"
+      },
+      "IntervalChangeOut": {
+        "properties": {
+          "changed_on": {
+            "description": "The day it changed, at the plant.",
+            "format": "date",
+            "title": "Changed On",
+            "type": "string"
+          },
+          "factor": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FactorChangeOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The factor that moved it most; none if no single factor did."
+          },
+          "from_days": {
+            "description": "Days between care before the change.",
+            "title": "From Days",
+            "type": "integer"
+          },
+          "to_days": {
+            "description": "Days between care since the change.",
+            "title": "To Days",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "from_days",
+          "to_days",
+          "changed_on",
+          "factor"
+        ],
+        "title": "IntervalChangeOut",
         "type": "object"
       },
       "InvitationCreatedOut": {
@@ -5354,6 +5430,17 @@
         "properties": {
           "care_type": {
             "$ref": "#/components/schemas/CareTypeOut"
+          },
+          "change": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IntervalChangeOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Predicted schedules: the last change of the interval by 2 days or more, until the care is next logged."
           },
           "due_on": {
             "anyOf": [

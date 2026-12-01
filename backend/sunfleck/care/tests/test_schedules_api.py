@@ -101,11 +101,50 @@ def test_accepting_the_routine_then_listing_schedules(client_as: ClientAs, monty
         "due_on": "2026-04-22",
         "routine_suggestion": None,
         "routine_since": None,
+        "change": None,
         "interval_days": 7,
         "next_due": "2026-04-22",
         "factors": first["factors"],
     }
     assert [s["interval_days"] for s in listed.json()] == [7, 10]
+
+
+def test_a_schedule_says_why_its_interval_changed_until_the_care_is_done(
+    client_as: ClientAs, monty: Plant
+) -> None:
+    gardener = client_as(Role.GARDENER)
+    water = {"care_type_id": builtin("water").pk, "mode": "predicted"}
+    with time_machine.travel(datetime(2026, 2, 20, 10, tzinfo=UTC), tick=False):
+        send(gardener, "POST", f"/api/v1/plants/{monty.pk}/schedules", water)
+    with time_machine.travel(datetime(2026, 3, 2, 10, tzinfo=UTC), tick=False):
+        spring = gardener.get(f"/api/v1/plants/{monty.pk}/schedules").json()[0]
+        send(
+            gardener,
+            "POST",
+            f"/api/v1/plants/{monty.pk}/care-events",
+            {"care_type_id": water["care_type_id"]},
+        )
+        watered = gardener.get(f"/api/v1/plants/{monty.pk}/schedules").json()[0]
+
+    assert spring["change"] == {
+        "from_days": 12,
+        "to_days": 7,
+        "changed_on": "2026-03-02",
+        "factor": {
+            "code": "season",
+            "before": {
+                "code": "season",
+                "multiplier": 1.0,
+                "details": {"season": "winter", "days": 12},
+            },
+            "after": {
+                "code": "season",
+                "multiplier": 1.0,
+                "details": {"season": "spring", "days": 7},
+            },
+        },
+    }
+    assert watered["change"] is None
 
 
 def test_a_refused_schedule_names_the_field(client_as: ClientAs, monty: Plant) -> None:

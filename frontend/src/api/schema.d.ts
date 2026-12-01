@@ -2568,6 +2568,15 @@ export interface components {
          * @enum {string}
          */
         Exposure: "full_sun" | "part_shade" | "shade";
+        /** FactorChangeOut */
+        FactorChangeOut: {
+            /** @description The factor after the change; none: it no longer applies. */
+            after: components["schemas"]["FactorOut"] | null;
+            /** @description The factor before the change; none: it's new. */
+            before: components["schemas"]["FactorOut"] | null;
+            /** Code */
+            code: string;
+        };
         /** FactorOut */
         FactorOut: {
             /**
@@ -2954,6 +2963,27 @@ export interface components {
              * @description Not in this server's care guide; left unset.
              */
             unknown_species: string[];
+        };
+        /** IntervalChangeOut */
+        IntervalChangeOut: {
+            /**
+             * Changed On
+             * Format: date
+             * @description The day it changed, at the plant.
+             */
+            changed_on: string;
+            /** @description The factor that moved it most; none if no single factor did. */
+            factor: components["schemas"]["FactorChangeOut"] | null;
+            /**
+             * From Days
+             * @description Days between care before the change.
+             */
+            from_days: number;
+            /**
+             * To Days
+             * @description Days between care since the change.
+             */
+            to_days: number;
         };
         /** InvitationCreatedOut */
         InvitationCreatedOut: {
@@ -3901,6 +3931,8 @@ export interface components {
         /** ScheduleOut */
         ScheduleOut: {
             care_type: components["schemas"]["CareTypeOut"];
+            /** @description Predicted schedules: the last change of the interval by 2 days or more, until the care is next logged. */
+            change?: components["schemas"]["IntervalChangeOut"] | null;
             /**
              * Due On
              * @description When it's due, after any snooze; none if paused.

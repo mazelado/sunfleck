@@ -1159,7 +1159,15 @@
       "bed": "About {{depth}} of water each time, as if that much rain fell: {{amount}} for the whole bed",
       "noPotSize": "Add the <potVolume>pot's size</potVolume> to see how much water to give"
     },
-    "change": "Change schedule…"
+    "change": "Change schedule…",
+    "intervalChange": {
+      "lessOften_one": "Less often since {{date}}: every day, was every {{was}} days.",
+      "lessOften_other": "Less often since {{date}}: every {{count}} days, was {{was}}.",
+      "moreOften_one": "More often since {{date}}: every day, was every {{was}} days.",
+      "moreOften_other": "More often since {{date}}: every {{count}} days, was {{was}}.",
+      "mostly": "Mostly because of this: {{reason}}.",
+      "noLonger": "Mostly because this no longer applies: {{reason}}."
+    }
   },
   "today": {
     "title": "Today",

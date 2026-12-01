@@ -1,12 +1,19 @@
 """Read queries for care data."""
 
+import math
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
-from typing import Literal
+from typing import Any, Literal
 
-from django.db.models import Count, OuterRef, Q, QuerySet, Subquery
+from django.db.models import Count, Max, OuterRef, Q, QuerySet, Subquery
 
-from sunfleck.care.models import CareEvent, CareSchedule, Feedback, ScheduleAdjustment
+from sunfleck.care.models import (
+    CareEvent,
+    CareSchedule,
+    Feedback,
+    ScheduleAdjustment,
+    ScheduleMode,
+)
 from sunfleck.plants.models import Photo, Plant
 from sunfleck.plants.time import plant_zone
 
@@ -153,6 +160,103 @@ def schedule_history(schedule: CareSchedule, limit: int = 20) -> list[HistoryEnt
         )
         for event in events
     ]
+
+
+# A change of interval worth explaining: smaller ones come and go with the weather.
+MIN_INTERVAL_CHANGE_DAYS = 2
+# How many of a schedule's latest predictions are searched for its last change of interval.
+# Predictions change most days with the weather, so this is about the last month or two; a
+# change older than that has nearly always had the care logged since.
+CHANGE_SEARCH = 60
+
+
+@dataclass(frozen=True)
+class FactorChange:
+    """The factor that moved an interval most, as stored before and after the change (none
+    before: it's new; none after: it no longer applies)."""
+
+    code: str
+    before: dict[str, Any] | None
+    after: dict[str, Any] | None
+
+
+@dataclass(frozen=True)
+class IntervalChange:
+    """A schedule's interval moved: from how many days to how many, on which day (at the
+    plant), and mostly because of what."""
+
+    from_days: int
+    to_days: int
+    changed_on: date
+    factor: FactorChange | None
+
+
+def interval_change(schedule: CareSchedule) -> IntervalChange | None:
+    """The last change of a predicted schedule's interval, to explain on its card once: none
+    if it moved by less than MIN_INTERVAL_CHANGE_DAYS, if the care has been logged since, or
+    if the interval was or is paused (a resting season, which Why? explains already).
+
+    It compares the last two predictions with different intervals (`ScheduleAdjustment`s): a
+    change of the due date alone isn't one.
+    """
+    current = schedule.interval_days
+    if schedule.mode == ScheduleMode.FIXED or current is None:
+        return None
+    predictions = list(
+        ScheduleAdjustment.objects.filter(schedule=schedule)
+        .order_by("-calculated_at", "-pk")
+        .values("calculated_at", "interval_days", "factors")[:CHANGE_SEARCH]
+    )
+    # The newest prediction with another interval: the last one before the change.
+    since = next((i for i, row in enumerate(predictions) if row["interval_days"] != current), None)
+    if not since:  # none differs, or the latest isn't the current interval
+        return None
+    before, after = predictions[since], predictions[since - 1]
+    previous = before["interval_days"]
+    if previous is None or abs(current - previous) < MIN_INTERVAL_CHANGE_DAYS:
+        return None
+    last_done = _care_for(schedule).aggregate(last=Max("performed_at"))["last"]
+    if last_done is not None and last_done >= after["calculated_at"]:
+        return None
+    return IntervalChange(
+        from_days=previous,
+        to_days=current,
+        changed_on=after["calculated_at"].astimezone(plant_zone(schedule.plant)).date(),
+        factor=_moved_most(before["factors"], after["factors"], longer=current > previous),
+    )
+
+
+def _effect(code: str, before: dict[str, Any] | None, after: dict[str, Any] | None) -> float:
+    """How much a factor's change alone changed the interval, as a ratio (2: twice as long).
+    The season's is its base days; the others', their multiplier (1 when missing)."""
+    if code == "season":
+        if before is None or after is None:
+            return 1.0
+        old = before.get("details", {}).get("days")
+        new = after.get("details", {}).get("days")
+        return new / old if isinstance(old, int) and isinstance(new, int) and old > 0 else 1.0
+    old_multiplier = float(before.get("multiplier", 1.0)) if before else 1.0
+    new_multiplier = float(after.get("multiplier", 1.0)) if after else 1.0
+    return new_multiplier / old_multiplier if old_multiplier > 0 else 1.0
+
+
+def _moved_most(
+    before: list[dict[str, Any]], after: list[dict[str, Any]], *, longer: bool
+) -> FactorChange | None:
+    """The factor whose change moved the interval most in the direction it went; none if no
+    factor did (e.g. a limit, or a plugin's factor that's gone)."""
+    old = {factor["code"]: factor for factor in before}
+    new = {factor["code"]: factor for factor in after}
+    best: FactorChange | None = None
+    biggest = 0.0
+    for code in sorted(old.keys() | new.keys()):
+        ratio = _effect(code, old.get(code), new.get(code))
+        if ratio <= 0 or ratio == 1 or (ratio > 1) != longer:
+            continue
+        size = abs(math.log(ratio))
+        if size > biggest:
+            best, biggest = FactorChange(code, old.get(code), new.get(code)), size
+    return best
 
 
 # How far back the soil summary looks, and so how long each of its two periods is.

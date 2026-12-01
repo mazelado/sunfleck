@@ -6,6 +6,7 @@ import type { components } from "./schema";
 export type Schedule = components["schemas"]["ScheduleOut"];
 export type Suggestion = components["schemas"]["SuggestionOut"];
 export type Factor = components["schemas"]["FactorOut"];
+export type IntervalChange = components["schemas"]["IntervalChangeOut"];
 export type ScheduleMode = components["schemas"]["ScheduleMode"];
 export type ScheduleInput = components["schemas"]["ScheduleIn"];
 export type ScheduleChange = components["schemas"]["ScheduleChangeIn"];

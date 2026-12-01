@@ -211,6 +211,12 @@ lists the latest harvests. Exports include them.
   at the end of a row does that care (**Water**, **Fertilize**), and the menu beside it
   (**Later** when the care is due, **⋯** otherwise) puts it off (tomorrow, in 3 days, in a
   week, or another day), changes the schedule, or logs it with details.
+- **When the interval changes** by 2 days or more, for watering or fertilizing that Sunfleck
+  predicts, the row says so until you next do that care: "More often since Mar 2: every 7
+  days, was 12. Mostly because of this: Spring: about every 7 days for its care profile."
+  The reason is the factor that moved it most, as **Why?** says it; the others are in
+  **Why?**. Smaller changes, and changes of the due date alone (rain putting watering off),
+  aren't announced.
 - **Logging care**: tap the care's button on a plant's page, **More care** under the rows for
   other care, or the check mark on Today. Its confirmation offers **Undo**, and **Add details
   or another day…** to add how much water you gave, the soil, notes, or the day it was really
