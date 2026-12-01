@@ -42,7 +42,7 @@ from sunfleck.core.images import (
     clean_webp,
 )
 from sunfleck.dataio import schema
-from sunfleck.garden.models import Harvest, SeedPacket
+from sunfleck.garden.models import Harvest, SeedPacket, Sowing
 from sunfleck.places.models import LightSource, Location, Site
 from sunfleck.plants.models import Photo, Plant, PlantLight, Wish
 from sunfleck.plugins import services as plugin_services
@@ -108,6 +108,7 @@ class _Importer:
         self.lights: dict[int, LightSource] = {}
         self.members: dict[int, User] = {}
         self.plants: dict[int, Plant] = {}
+        self.seeds: dict[int, SeedPacket] = {}
 
     # --- Lookups --------------------------------------------------------------------------
 
@@ -566,6 +567,31 @@ class _Importer:
             )
             _check(packet, f"seeds {item.name!r}")
             packet.save()
+            if item.ref is not None:
+                self.seeds[item.ref] = packet
+
+    def import_sowings(self, items: list[schema.Plant]) -> None:
+        """Each plant's sowing, once the seeds it refers to are imported."""
+        for item in items:
+            if item.sowing is None:
+                continue
+            where = f"sowing of {item.nickname!r}"
+            seed = None
+            if item.sowing.seed is not None:
+                seed = self.seeds.get(item.sowing.seed)
+                if seed is None:
+                    raise _invalid(where, f"unknown seeds {item.sowing.seed}")
+            sowing = Sowing(
+                plant=self.plants[item.ref],
+                seed=seed,
+                sown_on=item.sowing.sown_on,
+                indoors=item.sowing.indoors,
+                came_up_on=item.sowing.came_up_on,
+                hardening_from=item.sowing.hardening_from,
+                planted_out_on=item.sowing.planted_out_on,
+            )
+            _check(sowing, where)
+            sowing.save()
 
     def run(self, data: schema.Export) -> Summary:
         self.household.name = data.household
@@ -581,6 +607,7 @@ class _Importer:
             self.import_plant(plant)
         self.link_parents(data.plants)
         self.import_seeds(data.seeds)
+        self.import_sowings(data.plants)
         self.import_wishlist(data.wishlist)
         self.import_plugins(data.plugins)
         return self.summary

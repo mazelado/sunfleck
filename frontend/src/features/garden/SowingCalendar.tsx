@@ -8,6 +8,7 @@ import {
   Select,
   Stack,
   Text,
+  TextInput,
   Title,
 } from "@mantine/core";
 import { IconInfoCircle, IconSeeding } from "@tabler/icons-react";
@@ -21,7 +22,7 @@ import { ErrorAlert } from "../../components/ErrorAlert";
 import { useCanEdit } from "../../lib/useCanEdit";
 import { locationOptions } from "../plants/locationOptions";
 import { daysBetween, groupEntries } from "./calendarDates";
-import { localDate } from "./dates";
+import { localDate, todayIso } from "./dates";
 
 /** When to sow, plant out and harvest the household's seeds, at one of its places. */
 export function SowingCalendar() {
@@ -150,6 +151,7 @@ function SownDialog({ entry, onClose }: { entry: CalendarEntry; onClose: () => v
   const sites = useSites().data ?? [];
   const sown = useSown();
   const [locationId, setLocationId] = useState<string | null>(null);
+  const [sownOn, setSownOn] = useState(todayIso());
 
   return (
     <Modal opened onClose={onClose} title={t("calendar.sownTitle", { name: entry.name })}>
@@ -164,6 +166,16 @@ function SownDialog({ entry, onClose }: { entry: CalendarEntry; onClose: () => v
           value={locationId}
           onChange={setLocationId}
         />
+        <TextInput
+          type="date"
+          label={t("sowing.sownOn")}
+          required
+          max={todayIso()}
+          value={sownOn}
+          onChange={(event) => {
+            setSownOn(event.currentTarget.value);
+          }}
+        />
         <Group justify="flex-end">
           <Button variant="default" onClick={onClose}>
             {t("common.cancel")}
@@ -172,7 +184,12 @@ function SownDialog({ entry, onClose }: { entry: CalendarEntry; onClose: () => v
             loading={sown.isPending}
             onClick={() => {
               sown.mutate(
-                { seedId: entry.seed_id, locationId: locationId ? Number(locationId) : null },
+                {
+                  seedId: entry.seed_id,
+                  locationId: locationId ? Number(locationId) : null,
+                  sownOn,
+                  indoors: entry.action === "sow_indoors",
+                },
                 {
                   onSuccess: (result) => {
                     void navigate(`/plants/${String(result.plant_id)}`);

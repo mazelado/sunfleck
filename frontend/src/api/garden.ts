@@ -10,6 +10,9 @@ export type Harvest = components["schemas"]["HarvestOut"];
 export type HarvestInput = components["schemas"]["HarvestIn"];
 export type HarvestUnit = NonNullable<HarvestInput["unit"]>;
 export type CalendarEntry = components["schemas"]["SowingEntryOut"];
+export type PlantSowing = components["schemas"]["PlantSowingOut"];
+export type Sowing = components["schemas"]["SowingOut"];
+export type SowingInput = components["schemas"]["SowingIn"];
 
 const SEEDS = ["seeds"] as const;
 
@@ -35,15 +38,25 @@ export function useCalendar(siteId: number | null, enabled = true) {
   });
 }
 
-/** The seeds were sown: they become a plant. */
+/** The seeds were sown: they become a plant, with its sowing. */
 export function useSown() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async ({ seedId, locationId }: { seedId: number; locationId: number | null }) =>
+    mutationFn: async ({
+      seedId,
+      locationId,
+      sownOn,
+      indoors,
+    }: {
+      seedId: number;
+      locationId: number | null;
+      sownOn: string;
+      indoors: boolean;
+    }) =>
       unwrap(
         await api.POST("/api/v1/seeds/{seed_id}/sown", {
           params: { path: { seed_id: seedId } },
-          body: { location_id: locationId },
+          body: { location_id: locationId, sown_on: sownOn, indoors },
         }),
       ),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["plants"] }),
@@ -121,5 +134,52 @@ export function useDeleteHarvest(plantId: number) {
       );
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["harvests", plantId] }),
+  });
+}
+
+/** When and where a plant was sown, if it's known to be grown from seed. */
+export function usePlantSowing(plantId: number) {
+  return useQuery({
+    queryKey: ["plants", plantId, "sowing"],
+    queryFn: async () =>
+      unwrap(
+        await api.GET("/api/v1/plants/{plant_id}/sowing", {
+          params: { path: { plant_id: plantId } },
+        }),
+      ),
+  });
+}
+
+function useInvalidatePlantSowing(plantId: number) {
+  const queryClient = useQueryClient();
+  // The plant too: it's now grown from seed.
+  return () => queryClient.invalidateQueries({ queryKey: ["plants", plantId] });
+}
+
+export function useSaveSowing(plantId: number) {
+  const invalidate = useInvalidatePlantSowing(plantId);
+  return useMutation({
+    mutationFn: async (body: SowingInput) =>
+      unwrap(
+        await api.PUT("/api/v1/plants/{plant_id}/sowing", {
+          params: { path: { plant_id: plantId } },
+          body,
+        }),
+      ),
+    onSuccess: invalidate,
+  });
+}
+
+export function useDeleteSowing(plantId: number) {
+  const invalidate = useInvalidatePlantSowing(plantId);
+  return useMutation({
+    mutationFn: async () => {
+      unwrap(
+        await api.DELETE("/api/v1/plants/{plant_id}/sowing", {
+          params: { path: { plant_id: plantId } },
+        }),
+      );
+    },
+    onSuccess: invalidate,
   });
 }

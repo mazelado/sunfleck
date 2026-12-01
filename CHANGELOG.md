@@ -9,6 +9,15 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 
 ## [Unreleased]
 
+### Added
+
+- **When a plant was sown:** seeds marked **Sown** on the sowing calendar now remember when,
+  and whether indoors or outdoors, and the day can be changed if they were sown a few days
+  before. It shows on the plant's page, as "Grown from seed". For a crop grown from seed before
+  this, its page offers **Add when it was sown**. This is what the next steps of 2.1 build on:
+  how long seeds take to come up, hardening off and planting out. Sowings are in exports
+  (#322).
+
 ## [2.0.0] - 2026-12-01
 
 **Quince.** Depth when you want it, complete: the same steps on every care card, from what to

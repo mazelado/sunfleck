@@ -16,7 +16,7 @@ from sunfleck.accounts.permissions import require_role
 from sunfleck.core.errors import ApiError
 from sunfleck.core.pagination import ListQuery, paginate
 from sunfleck.garden import calendar, services
-from sunfleck.garden.models import Harvest, HarvestUnit, SeedPacket
+from sunfleck.garden.models import Harvest, HarvestUnit, SeedPacket, Sowing
 from sunfleck.places.models import Site
 from sunfleck.places.time import site_today
 from sunfleck.plants.selectors import get_plant
@@ -82,6 +82,14 @@ class SowingCalendarOut(Schema):
 
 class SownIn(Schema):
     location_id: int | None = Field(default=None, description="Where the seedlings are.")
+    sown_on: date | None = Field(
+        default=None, description="When they were sown, if not today: at most a year ago."
+    )
+    indoors: bool | None = Field(
+        default=None,
+        description="Sown indoors, to plant out later. If not given: whether the location is "
+        "indoors, or, without one, whether the crop is usually sown indoors first.",
+    )
 
 
 class SownOut(Schema):
@@ -177,8 +185,84 @@ def seeds_sown(request: HttpRequest, seed_id: int, data: SownIn) -> Status[SownO
     household = require_role(request, Role.GARDENER).household
     packet = _get_seed(household, seed_id)
     site = Site.objects.filter(household=household).order_by("pk").first()
-    plant = services.sown(packet, data.location_id, site_today(site))
+    plant = services.sown(packet, data.location_id, site_today(site), data.sown_on, data.indoors)
     return Status(201, SownOut(plant_id=plant.pk))
+
+
+# --- Sowings ----------------------------------------------------------------------------------
+
+
+class SowingIn(Schema):
+    sown_on: date = Field(description="At most a year ago.")
+    indoors: bool = Field(description="Sown indoors, to plant out later.")
+
+
+class SowingOut(Schema):
+    sown_on: date
+    indoors: bool
+    seed_id: int | None = Field(description="The packet it was sown from, if it's still there.")
+    came_up_on: date | None
+    hardening_from: date | None
+    planted_out_on: date | None
+
+
+class PlantSowingOut(Schema):
+    sowing: SowingOut | None = Field(description="None if it isn't known to be grown from seed.")
+    from_seed: bool = Field(
+        description="Whether its species is grown from seed (it has sowing times), so a sowing "
+        "can be added."
+    )
+
+
+def _sowing_out(sowing: Sowing) -> SowingOut:
+    return SowingOut(
+        sown_on=sowing.sown_on,
+        indoors=sowing.indoors,
+        seed_id=sowing.seed_id,
+        came_up_on=sowing.came_up_on,
+        hardening_from=sowing.hardening_from,
+        planted_out_on=sowing.planted_out_on,
+    )
+
+
+def _from_seed(crop: dict[str, object] | None) -> bool:
+    steps = (crop or {}).get("steps")
+    return isinstance(steps, list) and any(
+        step["action"] in ("sow_indoors", "sow_outdoors") for step in steps
+    )
+
+
+@router.get("/plants/{plant_id}/sowing", response=PlantSowingOut)
+def plant_sowing(request: HttpRequest, plant_id: int) -> PlantSowingOut:
+    """When and where a plant was sown, if it was grown from seed."""
+    household = require_role(request, Role.VIEWER).household
+    plant = get_plant(household, plant_id)
+    sowing = Sowing.objects.filter(plant=plant).first()
+    return PlantSowingOut(
+        sowing=_sowing_out(sowing) if sowing else None,
+        from_seed=_from_seed(plant.taxon.crop if plant.taxon else None),
+    )
+
+
+@router.put("/plants/{plant_id}/sowing", response=SowingOut)
+def set_sowing(request: HttpRequest, plant_id: int, data: SowingIn) -> SowingOut:
+    """Say when and where a plant was sown: for one grown from seed before Sunfleck knew, or to
+    correct it."""
+    household = require_role(request, Role.GARDENER).household
+    plant = get_plant(household, plant_id)
+    sowing = services.set_sowing(
+        plant, services.SowingData(sown_on=data.sown_on, indoors=data.indoors), plant_today(plant)
+    )
+    return _sowing_out(sowing)
+
+
+@router.delete("/plants/{plant_id}/sowing", response={204: None})
+def delete_sowing(request: HttpRequest, plant_id: int) -> Status[None]:
+    """It wasn't grown from seed after all: forget its sowing. The plant stays."""
+    household = require_role(request, Role.GARDENER).household
+    plant = get_plant(household, plant_id)
+    Sowing.objects.filter(plant=plant).delete()
+    return Status(204, None)
 
 
 # --- Harvests ---------------------------------------------------------------------------------

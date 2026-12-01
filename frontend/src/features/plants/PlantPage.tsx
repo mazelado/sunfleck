@@ -10,6 +10,7 @@ import { useAreas } from "../../lib/useAreas";
 import { CareCard } from "../care/CareCard";
 import { PlantTimeline } from "../care/PlantTimeline";
 import { PlantHarvests } from "../garden/PlantHarvests";
+import { PlantSowing } from "../garden/PlantSowing";
 import { SensorsCard } from "../sensors/SensorsCard";
 import { HarmToPeopleNotice } from "../taxonomy/HarmToPeople";
 import { ToxicityNotice } from "../taxonomy/Toxicity";
@@ -73,6 +74,7 @@ export function PlantPage() {
         }}
       />
       <PlantTimeline plantId={data.id} canEdit={canEdit} onOpenPhoto={open} />
+      {areas.garden && <PlantSowing plant={data} />}
       {areas.garden && <PlantHarvests plant={data} />}
     </>
   );
