@@ -203,6 +203,16 @@ sown**.
 Seeds need their species for the calendar, and the place needs its frost dates (see
 [Places](#places-homes-rooms-and-light)).
 
+Wishes with a crop's species are on the calendar too, marked **On your wishlist**, so you know
+when you need to have bought the seeds or young plants. Below it, **What can I start now?**
+lists every crop in the Care guide that can be sown at your place this month, whether or not
+you have the seeds, and says when you have some or it's on your wishlist.
+
+A crop's page in the Care guide gives its dates at each of your places: "At Home: sow indoors
+Feb 25 – Mar 11 · plant out Apr 22 – May 6 · first harvest from Jun 21". When it's too late to
+sow it indoors this year, it says so, and what's left: sowing outdoors from a date, or buying
+young plants and planting them out from a date.
+
 The timings for the vegetables, herbs and flowers usually started indoors (tomatoes, peppers,
 petunias and others) have been checked against university extension services' guides; the
 others are still rough estimates, like the dates on a seed packet.

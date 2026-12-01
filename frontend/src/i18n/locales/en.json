@@ -462,7 +462,15 @@
     "sownHelp": "The seedlings are added as a plant, of the seeds' species, so you can care for them and log the harvest.",
     "addSeedlings": "Add the seedlings",
     "todayNote": "In the garden now: {{tasks, list}}.",
-    "seeCalendar": "See the sowing calendar"
+    "seeCalendar": "See the sowing calendar",
+    "onWishlist": "On your wishlist"
+  },
+  "startNow": {
+    "title": "What can I start now?",
+    "intro": "What can be sown at {{site}} this month, whether or not you have the seeds.",
+    "none": "Nothing is usually sown at {{site}} this month.",
+    "packets_one": "{{count}} packet",
+    "packets_other": "{{count}} packets"
   },
   "harvests": {
     "title": "Harvests",
@@ -870,6 +878,19 @@
     },
     "harvest": "First harvest: {{min}} to {{max}} days after {{step}}",
     "help": "Timed from your place's frost dates (on its page). A guide for temperate climates, like the dates on seed packets."
+  },
+  "cropDates": {
+    "at": "At {{site}}: {{steps}}.",
+    "steps": {
+      "sow_indoors": "sow indoors {{dates}}",
+      "sow_outdoors": "sow outdoors {{dates}}",
+      "plant_out": "plant out {{dates}}"
+    },
+    "harvest": "first harvest from {{date}}",
+    "tooLate": "It's too late to sow indoors this year at {{site}}.",
+    "sowOutdoors": "Sow outdoors from {{date}}.",
+    "youngPlants": "Buy young plants instead, and plant them out from {{date}}.",
+    "nothingLeft": "Nothing more to sow this year."
   },
   "guide": {
     "title": "Care guide",

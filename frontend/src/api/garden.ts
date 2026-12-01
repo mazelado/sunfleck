@@ -183,3 +183,28 @@ export function useDeleteSowing(plantId: number) {
     onSuccess: invalidate,
   });
 }
+
+export type WishCalendarEntry = components["schemas"]["WishSowingEntryOut"];
+export type SowingDates = components["schemas"]["PlaceSowingDatesOut"];
+
+/** When to sow, plant out and harvest a crop at each of the household's places. */
+export function useSowingDates(taxonId: number) {
+  return useQuery({
+    queryKey: ["sowing-dates", taxonId],
+    queryFn: async () =>
+      unwrap(
+        await api.GET("/api/v1/species/{taxon_id}/sowing-dates", {
+          params: { path: { taxon_id: taxonId } },
+        }),
+      ).items,
+  });
+}
+
+/** The crops that can be sown now at the calendar's place, with or without their seeds. */
+export function useStartNow(enabled = true) {
+  return useQuery({
+    queryKey: ["calendar", "start-now"],
+    queryFn: async () => unwrap(await api.GET("/api/v1/calendar/start-now")),
+    enabled,
+  });
+}

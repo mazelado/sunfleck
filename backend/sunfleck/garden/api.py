@@ -22,6 +22,7 @@ from sunfleck.places.time import site_today
 from sunfleck.plants.selectors import get_plant
 from sunfleck.plants.time import plant_today
 from sunfleck.taxonomy.api import SpeciesOut, language, species_out
+from sunfleck.taxonomy.models import Taxon, translated_names
 
 router = Router(tags=["garden"], auth=django_auth)
 
@@ -69,6 +70,14 @@ class SowingEntryOut(Schema):
     ends_on: date
 
 
+class WishSowingEntryOut(Schema):
+    wish_id: int
+    name: str = Field(description="The wish's name.")
+    action: calendar.Action
+    starts_on: date
+    ends_on: date
+
+
 class SowingCalendarOut(Schema):
     site_id: int
     site_name: str
@@ -78,6 +87,26 @@ class SowingCalendarOut(Schema):
     )
     today: date = Field(description="Today at the site.")
     entries: list[SowingEntryOut]
+    wishes: list[WishSowingEntryOut] = Field(
+        description="When to sow or plant out the crops on the wishlist, so they can be bought "
+        "in time. No harvests.",
+    )
+
+
+def _site(household: Household, site_id: int | None) -> Site:
+    """The site asked for, or by default the first with frost dates, or the first.
+
+    Raises:
+        ApiError: If there's no such site, or none at all.
+    """
+    sites = Site.objects.filter(household=household).order_by("pk")
+    if site_id is not None:
+        site = sites.filter(pk=site_id).first()
+    else:
+        site = sites.exclude(frost_source="").first() or sites.first()
+    if site is None:
+        raise ApiError(404, "site_not_found", "There's no place yet to grow them.")
+    return site
 
 
 class SownIn(Schema):
@@ -153,13 +182,7 @@ def sowing_calendar(request: HttpRequest, site_id: int | None = None) -> SowingC
     """When to sow, plant out and harvest the household's seeds, from today to a year ahead,
     at a site (by default the first with frost dates, or the first)."""
     household = require_role(request, Role.VIEWER).household
-    sites = Site.objects.filter(household=household).order_by("pk")
-    if site_id is not None:
-        site = sites.filter(pk=site_id).first()
-    else:
-        site = sites.exclude(frost_source="").first() or sites.first()
-    if site is None:
-        raise ApiError(404, "site_not_found", "There's no place yet to grow them.")
+    site = _site(household, site_id)
     today = site_today(site)
     return SowingCalendarOut(
         site_id=site.pk,
@@ -176,6 +199,148 @@ def sowing_calendar(request: HttpRequest, site_id: int | None = None) -> SowingC
             )
             for entry in calendar.calendar(site, today)
         ],
+        wishes=[
+            WishSowingEntryOut(
+                wish_id=entry.wish.pk,
+                name=entry.wish.name,
+                action=entry.action,
+                starts_on=entry.starts_on,
+                ends_on=entry.ends_on,
+            )
+            for entry in calendar.wish_calendar(site, today)
+        ],
+    )
+
+
+class StepDatesOut(Schema):
+    action: calendar.Action
+    starts_on: date
+    ends_on: date
+
+
+class TooLateOut(Schema):
+    sow_outdoors_from: date | None = Field(description="Sow outdoors from this day, if it can be.")
+    plant_out_from: date | None = Field(
+        description="Buy young plants, and plant them out from this day."
+    )
+
+
+class PlaceSowingDatesOut(Schema):
+    site_id: int
+    site_name: str
+    frost: calendar.FrostState
+    today: date = Field(description="Today at the site.")
+    steps: list[StepDatesOut] = Field(
+        description="Its next season there, from its frost dates: the season with a step still "
+        "to come, and its harvest. Empty unless `frost` is `known`."
+    )
+    too_late: TooLateOut | None = Field(
+        description="When it's too late to sow it indoors this season: what's left instead."
+    )
+
+
+class SowingDatesOut(Schema):
+    items: list[PlaceSowingDatesOut] = Field(description="Each of the household's places.")
+    count: int
+
+
+@router.get("/species/{taxon_id}/sowing-dates", response=SowingDatesOut)
+def sowing_dates(request: HttpRequest, taxon_id: int, query: Query[ListQuery]) -> SowingDatesOut:
+    """When to sow, plant out and harvest a crop at each of the household's places. Empty for
+    a species without sowing times."""
+    household = require_role(request, Role.VIEWER).household
+    taxon = Taxon.objects.filter(pk=taxon_id).first()
+    if taxon is None:
+        raise ApiError(404, "species_not_found", "This species isn't in the list.")
+    if not taxon.crop:
+        return SowingDatesOut(items=[], count=0)
+    sites, count = paginate(Site.objects.filter(household=household).order_by("pk"), query)
+    items = []
+    for site in sites:
+        today = site_today(site)
+        season = calendar.next_season(taxon.crop, site, today)
+        late = calendar.too_late(season, today)
+        items.append(
+            PlaceSowingDatesOut(
+                site_id=site.pk,
+                site_name=site.name,
+                frost=calendar.frost_state(site),
+                today=today,
+                steps=[
+                    StepDatesOut(action=action, starts_on=starts_on, ends_on=ends_on)
+                    for action, starts_on, ends_on in season
+                ],
+                too_late=TooLateOut(
+                    sow_outdoors_from=late.sow_outdoors_from, plant_out_from=late.plant_out_from
+                )
+                if late
+                else None,
+            )
+        )
+    return SowingDatesOut(items=items, count=count)
+
+
+class StartNowOut(Schema):
+    taxon_id: int
+    scientific_name: str
+    common_name: str | None = Field(description="The most common name in your language.")
+    action: calendar.Sowing
+    starts_on: date
+    ends_on: date
+    seeds: int = Field(description="How many of the household's seed packets are of it.")
+    on_wishlist: bool
+
+
+class StartNowListOut(Schema):
+    site_id: int
+    site_name: str
+    frost: calendar.FrostState
+    today: date = Field(description="Today at the site.")
+    items: list[StartNowOut] = Field(description="Soonest first, then by name.")
+    count: int
+
+
+@router.get("/calendar/start-now", response=StartNowListOut)
+def start_now(
+    request: HttpRequest, query: Query[ListQuery], site_id: int | None = None
+) -> StartNowListOut:
+    """The crops that can be sown now at a site (by default as for the calendar), whether or
+    not the household has their seeds: their sowing window is open, or opens this month."""
+    household = require_role(request, Role.VIEWER).household
+    site = _site(household, site_id)
+    today = site_today(site)
+    found = calendar.startable(site, today)
+    page = found[query.offset : query.offset + query.limit]
+    seeds: dict[int, int] = {}
+    for taxon_id in SeedPacket.objects.filter(household=household).values_list(
+        "taxon_id", flat=True
+    ):
+        if taxon_id is not None:
+            seeds[taxon_id] = seeds.get(taxon_id, 0) + 1
+    wished = set(household.wishlist.values_list("taxon_id", flat=True))
+    lang = language(request)
+    items = []
+    for item in page:
+        names = translated_names(item.taxon.common_names, lang)
+        items.append(
+            StartNowOut(
+                taxon_id=item.taxon.pk,
+                scientific_name=item.taxon.scientific_name,
+                common_name=names[0] if names else None,
+                action=item.action,
+                starts_on=item.starts_on,
+                ends_on=item.ends_on,
+                seeds=seeds.get(item.taxon.pk, 0),
+                on_wishlist=item.taxon.pk in wished,
+            )
+        )
+    return StartNowListOut(
+        site_id=site.pk,
+        site_name=site.name,
+        frost=calendar.frost_state(site),
+        today=today,
+        items=items,
+        count=len(found),
     )
 
 

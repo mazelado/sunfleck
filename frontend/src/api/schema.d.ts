@@ -45,6 +45,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/calendar/start-now": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Start Now
+         * @description The crops that can be sown now at a site (by default as for the calendar), whether or
+         *     not the household has their seeds: their sowing window is open, or opens this month.
+         */
+        get: operations["sunfleck_garden_api_start_now"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/care-events/bulk": {
         parameters: {
             query?: never;
@@ -1966,6 +1987,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/species/{taxon_id}/sowing-dates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Sowing Dates
+         * @description When to sow, plant out and harvest a crop at each of the household's places. Empty for
+         *     a species without sowing times.
+         */
+        get: operations["sunfleck_garden_api_sowing_dates"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/today": {
         parameters: {
             query?: never;
@@ -3560,6 +3602,31 @@ export interface components {
             /** Items */
             items: components["schemas"]["PhotoOut"][];
         };
+        /** PlaceSowingDatesOut */
+        PlaceSowingDatesOut: {
+            /**
+             * Frost
+             * @enum {string}
+             */
+            frost: "known" | "none" | "unknown";
+            /** Site Id */
+            site_id: number;
+            /** Site Name */
+            site_name: string;
+            /**
+             * Steps
+             * @description Its next season there, from its frost dates: the season with a step still to come, and its harvest. Empty unless `frost` is `known`.
+             */
+            steps: components["schemas"]["StepDatesOut"][];
+            /**
+             * Today
+             * Format: date
+             * @description Today at the site.
+             */
+            today: string;
+            /** @description When it's too late to sow it indoors this season: what's left instead. */
+            too_late: components["schemas"]["TooLateOut"] | null;
+        };
         /** PlantCareProfileOut */
         PlantCareProfileOut: {
             /**
@@ -4765,6 +4832,21 @@ export interface components {
              * @description Today at the site.
              */
             today: string;
+            /**
+             * Wishes
+             * @description When to sow or plant out the crops on the wishlist, so they can be bought in time. No harvests.
+             */
+            wishes: components["schemas"]["WishSowingEntryOut"][];
+        };
+        /** SowingDatesOut */
+        SowingDatesOut: {
+            /** Count */
+            count: number;
+            /**
+             * Items
+             * @description Each of the household's places.
+             */
+            items: components["schemas"]["PlaceSowingDatesOut"][];
         };
         /** SowingEntryOut */
         SowingEntryOut: {
@@ -4909,6 +4991,83 @@ export interface components {
              */
             synonyms: string[];
             toxicity?: components["schemas"]["ToxicityOut"] | null;
+        };
+        /** StartNowListOut */
+        StartNowListOut: {
+            /** Count */
+            count: number;
+            /**
+             * Frost
+             * @enum {string}
+             */
+            frost: "known" | "none" | "unknown";
+            /**
+             * Items
+             * @description Soonest first, then by name.
+             */
+            items: components["schemas"]["StartNowOut"][];
+            /** Site Id */
+            site_id: number;
+            /** Site Name */
+            site_name: string;
+            /**
+             * Today
+             * Format: date
+             * @description Today at the site.
+             */
+            today: string;
+        };
+        /** StartNowOut */
+        StartNowOut: {
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "sow_indoors" | "sow_outdoors";
+            /**
+             * Common Name
+             * @description The most common name in your language.
+             */
+            common_name: string | null;
+            /**
+             * Ends On
+             * Format: date
+             */
+            ends_on: string;
+            /** On Wishlist */
+            on_wishlist: boolean;
+            /** Scientific Name */
+            scientific_name: string;
+            /**
+             * Seeds
+             * @description How many of the household's seed packets are of it.
+             */
+            seeds: number;
+            /**
+             * Starts On
+             * Format: date
+             */
+            starts_on: string;
+            /** Taxon Id */
+            taxon_id: number;
+        };
+        /** StepDatesOut */
+        StepDatesOut: {
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "sow_indoors" | "sow_outdoors" | "plant_out" | "harvest";
+            /**
+             * Ends On
+             * Format: date
+             */
+            ends_on: string;
+            /**
+             * Starts On
+             * Format: date
+             */
+            starts_on: string;
         };
         /**
          * Strength
@@ -5055,6 +5214,19 @@ export interface components {
              */
             days_ahead: number;
         };
+        /** TooLateOut */
+        TooLateOut: {
+            /**
+             * Plant Out From
+             * @description Buy young plants, and plant them out from this day.
+             */
+            plant_out_from: string | null;
+            /**
+             * Sow Outdoors From
+             * @description Sow outdoors from this day, if it can be.
+             */
+            sow_outdoors_from: string | null;
+        };
         /**
          * ToxicityOut
          * @description Known toxicity to pets, as a source states it. None means unknown, never "safe".
@@ -5141,6 +5313,31 @@ export interface components {
             /** Items */
             items: components["schemas"]["WishOut"][];
         };
+        /** WishSowingEntryOut */
+        WishSowingEntryOut: {
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "sow_indoors" | "sow_outdoors" | "plant_out" | "harvest";
+            /**
+             * Ends On
+             * Format: date
+             */
+            ends_on: string;
+            /**
+             * Name
+             * @description The wish's name.
+             */
+            name: string;
+            /**
+             * Starts On
+             * Format: date
+             */
+            starts_on: string;
+            /** Wish Id */
+            wish_id: number;
+        };
     };
     responses: never;
     parameters: never;
@@ -5188,6 +5385,32 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SowingCalendarOut"];
+                };
+            };
+        };
+    };
+    sunfleck_garden_api_start_now: {
+        parameters: {
+            query?: {
+                /** @description How many to return; everything up to 500 by default. */
+                limit?: number;
+                /** @description How many to skip. */
+                offset?: number;
+                site_id?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StartNowListOut"];
                 };
             };
         };
@@ -8313,6 +8536,33 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SpeciesOut"];
+                };
+            };
+        };
+    };
+    sunfleck_garden_api_sowing_dates: {
+        parameters: {
+            query?: {
+                /** @description How many to return; everything up to 500 by default. */
+                limit?: number;
+                /** @description How many to skip. */
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                taxon_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SowingDatesOut"];
                 };
             };
         };
