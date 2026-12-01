@@ -8,11 +8,12 @@ import {
   Stack,
   Text,
   TextInput,
+  ThemeIcon,
   Title,
   UnstyledButton,
 } from "@mantine/core";
 import { useDebouncedValue } from "@mantine/hooks";
-import { IconSearch } from "@tabler/icons-react";
+import { IconBook, IconSearch } from "@tabler/icons-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
@@ -25,6 +26,7 @@ import {
 } from "../../api/taxonomy";
 import { PageHeader } from "../../components/PageHeader";
 import { ErrorAlert } from "../../components/ErrorAlert";
+import { RowLink } from "../../components/RowLink";
 import { SpeciesName } from "./SpeciesName";
 
 // Profiles for "either" setting show under both Indoor and Outdoor.
@@ -97,6 +99,19 @@ export function GuidePage() {
           </Paper>
         )}
       </Stack>
+
+      <Paper withBorder radius="lg" p="xs">
+        <RowLink
+          to="/guide/glossary"
+          leading={
+            <ThemeIcon variant="light" radius="xl" aria-hidden>
+              <IconBook size={16} />
+            </ThemeIcon>
+          }
+          title={t("guide.glossary")}
+          description={t("guide.glossaryHelp")}
+        />
+      </Paper>
 
       <Stack gap="sm">
         <Group justify="space-between" gap="sm">

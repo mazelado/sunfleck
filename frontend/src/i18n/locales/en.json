@@ -942,7 +942,87 @@
       "indoor": "Indoor",
       "outdoor": "Outdoor"
     },
-    "fertilizeStrength": "{{when}}, at {{strength}}"
+    "fertilizeStrength": "{{when}}, at {{strength}}",
+    "glossary": "Glossary",
+    "glossaryHelp": "What DLI, N-P-K and the other words mean"
+  },
+  "glossary": {
+    "title": "Glossary",
+    "intro": "What the words Sunfleck uses for care mean. Where a word has a dotted underline, tap it to see its entry.",
+    "source": "Source: {{name}}",
+    "howSunfleckWorks": "How Sunfleck works, explained in its user guide.",
+    "example": "For this plant: {{example}}",
+    "more": "Open the glossary",
+    "terms": {
+      "dli": {
+        "name": "Daily light integral (DLI)",
+        "text": "All the light a spot gets in one day that plants can use, added up. It's counted in moles of light per square metre per day (mol/m²/day), so both how bright the light is and how long it lasts count."
+      },
+      "lightLevels": {
+        "name": "Light levels",
+        "text": "Sunfleck puts DLI into words: about 5 is dim, 10 medium, 20 bright, and more is very bright. Growers sort plants in a similar way: plants that need 3 to 6 mol/m²/day are low-light plants, 6 to 12 medium, 12 to 18 high, and more than 18 very high."
+      },
+      "indirectLight": {
+        "name": "Bright indirect light",
+        "text": "Plenty of light, but not the sun's rays on the leaves: the light casts a soft shadow, not a sharp one. Strong sun through a window can scorch leaves that aren't used to it."
+      },
+      "letDry": {
+        "name": "Letting the soil dry",
+        "text": "How dry the soil should get before you water again: the top quarter, third or half, mostly, or completely. To check, push a finger into the soil up to the second knuckle: if it still feels moist, wait. A pot that feels light is usually dry."
+      },
+      "restingSeason": {
+        "name": "Resting season",
+        "text": "The months when a plant grows slowly, often winter indoors. It needs less water and less fertilizer then, and many care profiles stop fertilizing until spring. Sunfleck waters less often in these months, or not at all if the profile says so."
+      },
+      "dormancy": {
+        "name": "Dormancy",
+        "text": "A deeper rest: the plant stops growing, and its leaves may yellow or die back completely. Keep the soil barely moist and don't fertilize. When new growth appears, go back to its usual care."
+      },
+      "humidity": {
+        "name": "Humidity",
+        "text": "How much water vapour is in the air, as a percentage of the most it could hold at that temperature. Most houseplants come from the tropics and like more than a home has in winter, which can be as low as 10–20%. A tray of wet gravel under the pot, grouping plants together, or a humidifier raises it around them."
+      },
+      "potVolume": {
+        "name": "Pot volume",
+        "text": "How much soil a pot holds. In the same place, a larger pot needs watering less often than a small one, and more water each time. Sunfleck uses the pot's size to suggest how much water to give."
+      },
+      "drainage": {
+        "name": "Drainage",
+        "text": "Holes in the bottom of a pot that let extra water run out. Water until a little drips out of them, so all the soil is moist. Without them the soil stays waterlogged, and the roots lack air, which can kill the plant."
+      },
+      "npk": {
+        "name": "N-P-K",
+        "text": "The three numbers on a fertilizer's label: the proportions of nitrogen (N), phosphorus (P) and potassium (K), in that order. Nitrogen supports leaves and stems, phosphorus roots and shoots, and potassium flowers, fruit and hardiness to cold."
+      },
+      "strength": {
+        "name": "Strength and dilution",
+        "text": "How much fertilizer goes into the water. Full strength is the dose on the label, for the amount of water it says; half strength is half that dose in the same water, and quarter strength a quarter."
+      },
+      "slowRelease": {
+        "name": "Slow-release fertilizer",
+        "text": "Fertilizer in a coating that lets a little out each time the soil is watered. One feed lasts weeks or months, depending on the product, how moist the soil is and how warm it is; many last 3 to 4 months."
+      },
+      "seasonFactor": {
+        "name": "The season",
+        "text": "Where a watering interval starts: the care profile's days between waterings for this season, such as 7 in summer and 12 in winter. The light, the pot, the weather and your answers then make it shorter or longer."
+      },
+      "estimated": {
+        "name": "Estimated and measured",
+        "text": "An estimate is worked out by Sunfleck: the light from your windows, grow lights and the sun's path, or the humidity from the weather. A measurement comes from a sensor by the plant. For light, watering still uses the estimate: a sensor in a leaf's shade reads low."
+      },
+      "soilMoisture": {
+        "name": "Soil moisture",
+        "text": "How much of the soil is water, measured by a sensor in the pot, as a percentage of its volume: 25% means a quarter of it is water. Salt, clay and temperature change what a sensor reads, so 30% can be dry in one pot and wet in another."
+      },
+      "wateringPoint": {
+        "name": "The watering point",
+        "text": "The soil moisture reading at which a plant is ready for water, learned from your answers to “How was the soil?”. Once Sunfleck has learned it, the soil sensor moves the watering day: still moist puts it off, drier brings it forward."
+      },
+      "calibration": {
+        "name": "Calibration",
+        "text": "Matching what a sensor reads to what it means. Soil sensors are only accurate once calibrated for the soil they're in, so Sunfleck learns each sensor's watering point from your answers, and starts again after repotting or moving the sensor."
+      }
+    }
   },
   "schedules": {
     "none": "No care schedule yet.",

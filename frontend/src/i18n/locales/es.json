@@ -1274,7 +1274,87 @@
       "indoor": "Interior",
       "outdoor": "Exterior"
     },
-    "fertilizeStrength": "{{when}}, a {{strength}}"
+    "fertilizeStrength": "{{when}}, a {{strength}}",
+    "glossary": "Glosario",
+    "glossaryHelp": "Qué significan DLI, N-P-K y las demás palabras"
+  },
+  "glossary": {
+    "title": "Glosario",
+    "intro": "Qué significan las palabras que usa Sunfleck para los cuidados. Si una palabra está subrayada con puntos, tócala para ver su explicación.",
+    "source": "Fuente: {{name}}",
+    "howSunfleckWorks": "Cómo funciona Sunfleck, explicado en su guía de uso.",
+    "example": "Para esta planta: {{example}}",
+    "more": "Abrir el glosario",
+    "terms": {
+      "dli": {
+        "name": "Integral de luz diaria (DLI)",
+        "text": "Toda la luz útil para las plantas que recibe un sitio en un día, sumada. Se cuenta en moles de luz por metro cuadrado y día (mol/m²/día), así que cuentan tanto la intensidad de la luz como las horas que dura."
+      },
+      "lightLevels": {
+        "name": "Niveles de luz",
+        "text": "Sunfleck pone la DLI en palabras: unos 5 es tenue, 10 media, 20 brillante, y más, muy brillante. Los cultivadores clasifican las plantas de forma parecida: las que necesitan de 3 a 6 mol/m²/día son de poca luz, de 6 a 12 de luz media, de 12 a 18 de mucha luz, y más de 18 de muchísima."
+      },
+      "indirectLight": {
+        "name": "Luz brillante indirecta",
+        "text": "Mucha luz, pero sin que los rayos del sol den en las hojas: la luz proyecta una sombra suave, no nítida. El sol fuerte a través de una ventana puede quemar las hojas que no están acostumbradas."
+      },
+      "letDry": {
+        "name": "Dejar secar la tierra",
+        "text": "Lo seca que debe estar la tierra antes de volver a regar: la cuarta parte de arriba, el tercio o la mitad, casi toda o toda. Para comprobarlo, mete un dedo en la tierra hasta el segundo nudillo: si aún está húmeda, espera. Una maceta que pesa poco suele estar seca."
+      },
+      "restingSeason": {
+        "name": "Época de reposo",
+        "text": "Los meses en que una planta crece despacio, a menudo el invierno en interior. Entonces necesita menos agua y menos abono, y muchos perfiles de cuidados dejan de abonar hasta la primavera. Sunfleck riega menos a menudo esos meses, o nada si el perfil lo indica."
+      },
+      "dormancy": {
+        "name": "Latencia",
+        "text": "Un reposo más profundo: la planta deja de crecer, y sus hojas pueden amarillear o secarse del todo. Mantén la tierra apenas húmeda y no abones. Cuando salgan brotes nuevos, vuelve a sus cuidados de siempre."
+      },
+      "humidity": {
+        "name": "Humedad",
+        "text": "Cuánto vapor de agua hay en el aire, como porcentaje del máximo que podría tener a esa temperatura. La mayoría de las plantas de interior vienen de los trópicos y prefieren más de la que hay en casa en invierno, que puede bajar al 10–20%. Una bandeja con grava mojada bajo la maceta, agrupar las plantas o un humidificador la suben a su alrededor."
+      },
+      "potVolume": {
+        "name": "Volumen de la maceta",
+        "text": "Cuánta tierra cabe en una maceta. En el mismo sitio, una maceta más grande necesita riego con menos frecuencia que una pequeña, y más agua cada vez. Sunfleck usa el tamaño de la maceta para sugerir cuánta agua dar."
+      },
+      "drainage": {
+        "name": "Drenaje",
+        "text": "Agujeros en el fondo de la maceta por los que sale el agua sobrante. Riega hasta que salga un poco por ellos, para que toda la tierra quede húmeda. Sin ellos la tierra se encharca y a las raíces les falta aire, lo que puede matar la planta."
+      },
+      "npk": {
+        "name": "N-P-K",
+        "text": "Los tres números de la etiqueta de un abono: las proporciones de nitrógeno (N), fósforo (P) y potasio (K), en ese orden. El nitrógeno ayuda a las hojas y los tallos, el fósforo a las raíces y los brotes, y el potasio a las flores, los frutos y la resistencia al frío."
+      },
+      "strength": {
+        "name": "Dosis y dilución",
+        "text": "Cuánto abono se pone en el agua. La dosis completa es la de la etiqueta, para la cantidad de agua que indica; media dosis es la mitad en la misma agua, y un cuarto de dosis, la cuarta parte."
+      },
+      "slowRelease": {
+        "name": "Abono de liberación lenta",
+        "text": "Abono con un recubrimiento que suelta un poco cada vez que se riega la tierra. Una aplicación dura semanas o meses, según el producto, lo húmeda que esté la tierra y el calor; muchos duran de 3 a 4 meses."
+      },
+      "seasonFactor": {
+        "name": "La estación",
+        "text": "De donde parte el intervalo de riego: los días entre riegos del perfil de cuidados para esta estación, por ejemplo 7 en verano y 12 en invierno. Luego la luz, la maceta, el tiempo y tus respuestas lo acortan o lo alargan."
+      },
+      "estimated": {
+        "name": "Estimado y medido",
+        "text": "Una estimación la calcula Sunfleck: la luz de tus ventanas, luces de cultivo y el recorrido del sol, o la humedad a partir del tiempo. Una medición viene de un sensor junto a la planta. Para la luz, el riego sigue usando la estimación: un sensor a la sombra de una hoja mide de menos."
+      },
+      "soilMoisture": {
+        "name": "Humedad del suelo",
+        "text": "Qué parte de la tierra es agua, medida por un sensor en la maceta, como porcentaje de su volumen: un 25% significa que una cuarta parte es agua. La sal, la arcilla y la temperatura cambian lo que mide un sensor, así que un 30% puede ser seco en una maceta y húmedo en otra."
+      },
+      "wateringPoint": {
+        "name": "El punto de riego",
+        "text": "La lectura de humedad del suelo a la que una planta está lista para regar, aprendida de tus respuestas a «¿Cómo estaba la tierra?». Cuando Sunfleck la ha aprendido, el sensor de suelo mueve el día de riego: si sigue húmeda lo retrasa, y si está más seca lo adelanta."
+      },
+      "calibration": {
+        "name": "Calibración",
+        "text": "Hacer corresponder lo que mide un sensor con lo que significa. Los sensores de suelo solo son precisos calibrados para la tierra en la que están, así que Sunfleck aprende el punto de riego de cada sensor de tus respuestas, y vuelve a empezar al trasplantar o mover el sensor."
+      }
+    }
   },
   "schedules": {
     "none": "Aún no tiene pauta de cuidados.",

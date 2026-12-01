@@ -83,6 +83,10 @@ export const routes: RouteObject[] = [
                 ...page(() => import("./features/taxonomy/GuidePage"), "GuidePage"),
               },
               {
+                path: "/guide/glossary",
+                ...page(() => import("./features/glossary/GlossaryPage"), "GlossaryPage"),
+              },
+              {
                 path: "/guide/profiles/:key",
                 ...page(() => import("./features/taxonomy/CareProfilePage"), "CareProfilePage"),
               },
