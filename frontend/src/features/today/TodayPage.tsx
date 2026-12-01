@@ -12,6 +12,7 @@ import { PageHeader } from "../../components/PageHeader";
 import { useCanEdit } from "../../lib/useCanEdit";
 import { useAreas } from "../../lib/useAreas";
 import { GardenNote } from "../garden/GardenNote";
+import { HardeningOffCard } from "../garden/HardeningOffCard";
 import { GettingStarted } from "../home/GettingStarted";
 import { DueCount } from "./DueCount";
 import { groupBy } from "./grouping";
@@ -101,6 +102,7 @@ export function TodayPage() {
         )}
 
         {areas.garden && <GardenNote />}
+        {areas.garden && <HardeningOffCard />}
 
         {!isNew && (
           <>

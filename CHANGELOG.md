@@ -34,6 +34,10 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   you tap **They're up**. When it's been longer, "Nothing yet?" says what's usual, whether the
   seeds were past their sow-by year, and offers to sow again or change the plant's status
   (#325).
+- **Hardening off:** from 14 days before seedlings sown indoors are typically planted out,
+  Today says it's time to start hardening them off, with **Start**. Then Today and the plant's
+  page give each day's step: about how many hours outside, how much sun, and to bring them in
+  at night until nights stay at 10°C (50°F) or warmer (#326).
 
 ## [2.0.0] - 2026-12-01
 

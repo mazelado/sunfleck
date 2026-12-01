@@ -583,6 +583,29 @@
       "items[].potassium": "null|number"
     }
   },
+  "GET /api/v1/hardening-off": {
+    "request": {
+      "fields": {
+        "query:limit": "integer",
+        "query:offset": "integer"
+      },
+      "required": []
+    },
+    "response": {
+      "(body)": "object",
+      "count": "integer",
+      "items": "array",
+      "items[].day": "integer|null",
+      "items[].days": "integer",
+      "items[].hours": "array|null",
+      "items[].nickname": "string",
+      "items[].nights_min_c": "number",
+      "items[].plant_id": "integer",
+      "items[].plant_out_from": "string",
+      "items[].plant_out_until": "string",
+      "items[].state": "string"
+    }
+  },
   "GET /api/v1/health": {
     "request": {
       "fields": {},
@@ -1317,6 +1340,16 @@
       "coming_up.late": "boolean",
       "coming_up.sow_by": "integer|null",
       "from_seed": "boolean",
+      "hardening_off": "null|object",
+      "hardening_off.day": "integer|null",
+      "hardening_off.days": "integer",
+      "hardening_off.hours": "array|null",
+      "hardening_off.nickname": "string",
+      "hardening_off.nights_min_c": "number",
+      "hardening_off.plant_id": "integer",
+      "hardening_off.plant_out_from": "string",
+      "hardening_off.plant_out_until": "string",
+      "hardening_off.state": "string",
       "sowing": "null|object",
       "sowing.came_up_on": "null|string",
       "sowing.hardening_from": "null|string",
@@ -3960,6 +3993,27 @@
       },
       "required": [
         "came_up_on",
+        "path:plant_id"
+      ]
+    },
+    "response": {
+      "(body)": "object",
+      "came_up_on": "null|string",
+      "hardening_from": "null|string",
+      "indoors": "boolean",
+      "planted_out_on": "null|string",
+      "seed_id": "integer|null",
+      "sown_on": "string"
+    }
+  },
+  "PUT /api/v1/plants/{plant_id}/sowing/hardening-off": {
+    "request": {
+      "fields": {
+        "hardening_from": "null|string",
+        "path:plant_id": "integer"
+      },
+      "required": [
+        "hardening_from",
         "path:plant_id"
       ]
     },

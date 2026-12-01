@@ -238,3 +238,32 @@ def set_came_up(plant: Plant, came_up_on: date | None, today: date) -> Sowing:
     sowing.came_up_on = came_up_on
     sowing.save(update_fields=["came_up_on", "updated_at"])
     return sowing
+
+
+def set_hardening_from(plant: Plant, hardening_from: date | None, today: date) -> Sowing:
+    """Hardening off started on that day, or (None) hasn't yet.
+
+    Raises:
+        GardenError: If the plant has no sowing, was sown outdoors, or the day is in the
+            future, before it was sown or came up, or after it was planted out.
+    """
+    sowing = Sowing.objects.filter(plant=plant).first()
+    if sowing is None:
+        raise GardenError("sowing_not_found", "It isn't known to be grown from seed.")
+    if not sowing.indoors:
+        raise GardenError("sown_outdoors", "It was sown outdoors: there's nothing to harden off.")
+    if hardening_from is not None:
+        if hardening_from > today:
+            raise GardenError("hardening_in_future", "That day hasn't come yet.", "hardening_from")
+        earlier = (sowing.sown_on, sowing.came_up_on)
+        if any(day is not None and hardening_from < day for day in earlier):
+            raise GardenError(
+                "hardening_too_early", "That's before it was sown or came up.", "hardening_from"
+            )
+        if sowing.planted_out_on and hardening_from > sowing.planted_out_on:
+            raise GardenError(
+                "hardening_after_planting_out", "It was planted out before that.", "hardening_from"
+            )
+    sowing.hardening_from = hardening_from
+    sowing.save(update_fields=["hardening_from", "updated_at"])
+    return sowing

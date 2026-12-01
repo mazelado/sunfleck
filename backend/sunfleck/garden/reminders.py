@@ -13,7 +13,7 @@ from datetime import date, timedelta
 from typing import Literal
 
 from sunfleck.accounts.models import Household
-from sunfleck.garden import calendar
+from sunfleck.garden import calendar, seedlings
 from sunfleck.garden.models import SeedPacket, Sowing
 from sunfleck.places.models import Site
 from sunfleck.places.time import site_today
@@ -78,21 +78,16 @@ def _seedling_reminders(household: Household, default: Site) -> list[Reminder]:
         planted_out_on__isnull=True,
     ).select_related("plant__taxon", "plant__location__site")
     for sowing in sowings:
-        plant = sowing.plant
-        crop = plant.taxon.crop if plant.taxon else None
-        if not crop:
+        timing = seedlings.plant_out(sowing, default)
+        if timing is None:
             continue
-        site = plant.location.site if plant.location else default
-        today = site_today(site)
-        season = calendar.next_season(crop, site, sowing.sown_on)
-        plant_out = next((step for step in season if step[0] == "plant_out"), None)
-        if plant_out is None:
-            continue
-        hardening_from = plant_out[1] - timedelta(days=rules.hardening_days)
-        if today == hardening_from and sowing.hardening_from is None:
-            reminders.append(Reminder("harden_off", plant.nickname, count=rules.hardening_days))
-        elif today == plant_out[1]:
-            reminders.append(Reminder("plant_out", plant.nickname, plant_out[2]))
+        hardening_from = timing.starts_on - timedelta(days=rules.hardening_days)
+        if timing.today == hardening_from and sowing.hardening_from is None:
+            reminders.append(
+                Reminder("harden_off", sowing.plant.nickname, count=rules.hardening_days)
+            )
+        elif timing.today == timing.starts_on:
+            reminders.append(Reminder("plant_out", sowing.plant.nickname, timing.ends_on))
     return reminders
 
 

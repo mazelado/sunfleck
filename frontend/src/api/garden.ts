@@ -225,3 +225,32 @@ export function useCameUp(plantId: number) {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["plants", plantId, "sowing"] }),
   });
 }
+
+export type HardeningOff = components["schemas"]["HardeningOut"];
+
+/** For Today: the seedlings to start hardening off, or hardening off, today. */
+export function useHardeningOff(enabled = true) {
+  return useQuery({
+    queryKey: ["hardening-off"],
+    queryFn: async () => unwrap(await api.GET("/api/v1/hardening-off")).items,
+    enabled,
+  });
+}
+
+/** Hardening off started on that day, or (null) hasn't yet. */
+export function useStartHardening(plantId: number) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (hardeningFrom: string | null) =>
+      unwrap(
+        await api.PUT("/api/v1/plants/{plant_id}/sowing/hardening-off", {
+          params: { path: { plant_id: plantId } },
+          body: { hardening_from: hardeningFrom },
+        }),
+      ),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ["hardening-off"] });
+      await queryClient.invalidateQueries({ queryKey: ["plants", plantId, "sowing"] });
+    },
+  });
+}

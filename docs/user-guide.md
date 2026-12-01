@@ -216,6 +216,14 @@ starts: time to sow your seeds, indoors or outdoors; time to buy the seeds for a
 wishlist; and for seedlings sown indoors, time to start hardening them off (14 days before
 planting out) and time to plant them out. Each is said once, on that day.
 
+**Hardening off** gets seedlings sown indoors used to the sun, wind and cold before they go
+out. From 14 days before their typical planting out, Today shows "Time to start hardening off",
+with **Start**. Once started, Today and the plant's page give each day's step: about 2 to 3
+hours outside at first, in shade and out of the wind, a little longer and with more sun each
+day, up to 10 to 12 hours, then all day and night on the last day. Until nights stay at 10°C
+(50°F) or warmer, bring them in at night. These steps come from university extension services'
+guides.
+
 A crop's page in the Care guide gives its dates at each of your places: "At Home: sow indoors
 Feb 25 – Mar 11 · plant out Apr 22 – May 6 · first harvest from Jun 21". When it's too late to
 sow it indoors this year, it says so, and what's left: sowing outdoors from a date, or buying

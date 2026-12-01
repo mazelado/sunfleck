@@ -436,6 +436,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/hardening-off": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Hardening Off
+         * @description For Today: the seedlings to start hardening off, or hardening off, today. Empty unless
+         *     the household uses the Garden area.
+         */
+        get: operations["sunfleck_garden_api_hardening_off"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/harvests/{harvest_id}": {
         parameters: {
             query?: never;
@@ -1615,6 +1636,26 @@ export interface paths {
          * @description The seedlings came up on that day (or, with none, haven't yet).
          */
         put: operations["sunfleck_garden_api_sowing_came_up"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/plants/{plant_id}/sowing/hardening-off": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Sowing Hardening Off
+         * @description Hardening off started on that day (or, with none, hasn't yet).
+         */
+        put: operations["sunfleck_garden_api_sowing_hardening_off"];
         post?: never;
         delete?: never;
         options?: never;
@@ -2985,6 +3026,68 @@ export interface components {
             light: components["schemas"]["LightLevelOut"] | null;
             water: components["schemas"]["CareLevelOut"] | null;
         };
+        /** HardeningIn */
+        HardeningIn: {
+            /**
+             * Hardening From
+             * @description None: it hasn't started yet, after all.
+             */
+            hardening_from: string | null;
+        };
+        /** HardeningOut */
+        HardeningOut: {
+            /**
+             * Day
+             * @description Once started: which day it is (1 is the first). Past `days`, it's ready to plant out.
+             */
+            day: number | null;
+            /**
+             * Days
+             * @description How long hardening off takes.
+             */
+            days: number;
+            /**
+             * Hours
+             * @description Once started: about how many hours outside today, fewest and most. None from the last day on: all day and night.
+             */
+            hours: number[] | null;
+            /** Nickname */
+            nickname: string;
+            /**
+             * Nights Min C
+             * @description Bring it in at night until nights stay at least this warm (°C).
+             */
+            nights_min_c: number;
+            /** Plant Id */
+            plant_id: number;
+            /**
+             * Plant Out From
+             * Format: date
+             * @description Its crop's typical planting out, at its place.
+             */
+            plant_out_from: string;
+            /**
+             * Plant Out Until
+             * Format: date
+             */
+            plant_out_until: string;
+            /**
+             * State
+             * @description `start`: time to start hardening it off. `hardening`: it has started.
+             * @enum {string}
+             */
+            state: "start" | "hardening";
+        };
+        /** HardeningPageOut */
+        HardeningPageOut: {
+            /** Count */
+            count: number;
+            /**
+             * Items
+             * @description By name.
+             */
+            items: components["schemas"]["HardeningOut"][];
+        };
         /**
          * HarmToPeopleOut
          * @description Known harm to people, as a source states it. None means unknown, never "safe".
@@ -3982,6 +4085,8 @@ export interface components {
              * @description Whether its species is grown from seed (it has sowing times), so a sowing can be added.
              */
             from_seed: boolean;
+            /** @description Sown indoors and not planted out: time to start hardening it off, or the day of it. */
+            hardening_off?: components["schemas"]["HardeningOut"] | null;
             /** @description None if it isn't known to be grown from seed. */
             sowing: components["schemas"]["SowingOut"] | null;
         };
@@ -6080,6 +6185,31 @@ export interface operations {
             };
         };
     };
+    sunfleck_garden_api_hardening_off: {
+        parameters: {
+            query?: {
+                /** @description How many to return; everything up to 500 by default. */
+                limit?: number;
+                /** @description How many to skip. */
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HardeningPageOut"];
+                };
+            };
+        };
+    };
     sunfleck_garden_api_delete_harvest: {
         parameters: {
             query?: never;
@@ -8018,6 +8148,32 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["CameUpIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SowingOut"];
+                };
+            };
+        };
+    };
+    sunfleck_garden_api_sowing_hardening_off: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plant_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HardeningIn"];
             };
         };
         responses: {

@@ -529,6 +529,18 @@
     "sowAgain": "sow again",
     "changeStatus": "change its status"
   },
+  "hardening": {
+    "title": "Hardening off",
+    "intro": "Getting seedlings used to the sun, wind and cold, a little longer outside each day, before planting them out.",
+    "timeToStart": "Time to start hardening off: {{days}} days before planting out, typically from {{date}}.",
+    "start": "Start",
+    "startLabel": "Start hardening off {{name}}",
+    "firstDays": "Day {{day}} of {{days}}: about {{min}} to {{max}} hours outside, in the warmest part of the day, in shade and out of the wind.",
+    "nextDays": "Day {{day}} of {{days}}: about {{min}} to {{max}} hours outside, with a little more direct sun than yesterday.",
+    "lastDay": "Day {{day}} of {{days}}: outside all day and night, unless frost is forecast.",
+    "done": "Hardened off: ready to plant out, typically from {{date}}.",
+    "always": "Bring them in at night until nights stay at {{temperature}} or warmer. Water a little less often, but don't let them wilt. A few yellow or brown leaves are normal."
+  },
   "seeds": {
     "title": "Seeds",
     "intro": "The seeds you have. With their species, the sowing calendar says when to sow and plant them out, from your place's frost dates.",

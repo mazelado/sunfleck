@@ -2172,6 +2172,132 @@
         "title": "GlanceOut",
         "type": "object"
       },
+      "HardeningIn": {
+        "properties": {
+          "hardening_from": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "None: it hasn't started yet, after all.",
+            "title": "Hardening From"
+          }
+        },
+        "required": [
+          "hardening_from"
+        ],
+        "title": "HardeningIn",
+        "type": "object"
+      },
+      "HardeningOut": {
+        "properties": {
+          "day": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Once started: which day it is (1 is the first). Past `days`, it's ready to plant out.",
+            "title": "Day"
+          },
+          "days": {
+            "description": "How long hardening off takes.",
+            "title": "Days",
+            "type": "integer"
+          },
+          "hours": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Once started: about how many hours outside today, fewest and most. None from the last day on: all day and night.",
+            "title": "Hours"
+          },
+          "nickname": {
+            "title": "Nickname",
+            "type": "string"
+          },
+          "nights_min_c": {
+            "description": "Bring it in at night until nights stay at least this warm (°C).",
+            "title": "Nights Min C",
+            "type": "number"
+          },
+          "plant_id": {
+            "title": "Plant Id",
+            "type": "integer"
+          },
+          "plant_out_from": {
+            "description": "Its crop's typical planting out, at its place.",
+            "format": "date",
+            "title": "Plant Out From",
+            "type": "string"
+          },
+          "plant_out_until": {
+            "format": "date",
+            "title": "Plant Out Until",
+            "type": "string"
+          },
+          "state": {
+            "description": "`start`: time to start hardening it off. `hardening`: it has started.",
+            "enum": [
+              "start",
+              "hardening"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "plant_id",
+          "nickname",
+          "state",
+          "days",
+          "day",
+          "hours",
+          "plant_out_from",
+          "plant_out_until",
+          "nights_min_c"
+        ],
+        "title": "HardeningOut",
+        "type": "object"
+      },
+      "HardeningPageOut": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "items": {
+            "description": "By name.",
+            "items": {
+              "$ref": "#/components/schemas/HardeningOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items",
+          "count"
+        ],
+        "title": "HardeningPageOut",
+        "type": "object"
+      },
       "HarmToPeopleOut": {
         "description": "Known harm to people, as a source states it. None means unknown, never \"safe\".",
         "properties": {
@@ -5000,6 +5126,17 @@
             "description": "Whether its species is grown from seed (it has sowing times), so a sowing can be added.",
             "title": "From Seed",
             "type": "boolean"
+          },
+          "hardening_off": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HardeningOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Sown indoors and not planted out: time to start hardening it off, or the day of it."
           },
           "sowing": {
             "anyOf": [
@@ -9531,6 +9668,62 @@
         ]
       }
     },
+    "/api/v1/hardening-off": {
+      "get": {
+        "description": "For Today: the seedlings to start hardening off, or hardening off, today. Empty unless\nthe household uses the Garden area.",
+        "operationId": "sunfleck_garden_api_hardening_off",
+        "parameters": [
+          {
+            "description": "How many to return; everything up to 500 by default.",
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 500,
+              "description": "How many to return; everything up to 500 by default.",
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "How many to skip.",
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "description": "How many to skip.",
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HardeningPageOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Hardening Off",
+        "tags": [
+          "garden"
+        ]
+      }
+    },
     "/api/v1/harvests/{harvest_id}": {
       "delete": {
         "operationId": "sunfleck_garden_api_delete_harvest",
@@ -12955,6 +13148,54 @@
           }
         ],
         "summary": "Sowing Came Up",
+        "tags": [
+          "garden"
+        ]
+      }
+    },
+    "/api/v1/plants/{plant_id}/sowing/hardening-off": {
+      "put": {
+        "description": "Hardening off started on that day (or, with none, hasn't yet).",
+        "operationId": "sunfleck_garden_api_sowing_hardening_off",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "title": "Plant Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HardeningIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SowingOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Sowing Hardening Off",
         "tags": [
           "garden"
         ]
