@@ -18,7 +18,7 @@ from sunfleck.core.errors import ApiError
 from sunfleck.core.pagination import ListQuery, paginate
 from sunfleck.garden import calendar, seedlings, services
 from sunfleck.garden.models import Harvest, HarvestUnit, SeedPacket, Sowing
-from sunfleck.places.models import Site
+from sunfleck.places.models import Direction, Site
 from sunfleck.places.time import site_today
 from sunfleck.plants.models import Plant
 from sunfleck.plants.selectors import get_plant
@@ -447,6 +447,60 @@ def _hardening_out(item: seedlings.Hardening, rules: SeedlingRules) -> Hardening
     )
 
 
+class MonthLightOut(Schema):
+    year: int
+    month: int
+    dli: float = Field(description="Estimated light at its spot that month, mol/m²/day.")
+
+
+class BrightestSpotOut(Schema):
+    location_id: int
+    location_name: str
+    site_id: int
+    kind: Literal["window", "grow_light"]
+    light_name: str
+    direction: Direction | None
+    dli: float = Field(description="Its light in the darkest of those months, mol/m²/day.")
+
+
+class SeedlingLightOut(Schema):
+    needs: float = Field(description="About how much light seedlings need, mol/m²/day.")
+    months: list[MonthLightOut] = Field(
+        description="From now until its typical planting out. Empty when the light where it is "
+        "can't be estimated (no window or grow light known to reach it)."
+    )
+    brightest: BrightestSpotOut | None = Field(
+        description="When it's too weak: the brightest window or grow light Sunfleck knows."
+    )
+    rooms: int = Field(description="How many rooms have a light estimate, to compare.")
+    grow_light_hours: list[int] = Field(description="A grow light's hours a day: fewest, most.")
+    grow_light_distance_cm: list[int] = Field(
+        description="How far above the seedlings: nearest, furthest."
+    )
+
+
+def _seedling_light_out(item: seedlings.SeedlingLight, rules: SeedlingRules) -> SeedlingLightOut:
+    best = item.brightest
+    return SeedlingLightOut(
+        needs=rules.dli,
+        months=[MonthLightOut(year=m.year, month=m.month, dli=m.dli) for m in item.months],
+        brightest=BrightestSpotOut(
+            location_id=best.light.location_id,
+            location_name=best.light.location.name,
+            site_id=best.light.location.site_id,
+            kind="window" if best.light.kind == "window" else "grow_light",
+            light_name=best.light.name,
+            direction=Direction(best.light.direction) if best.light.direction else None,
+            dli=best.dli,
+        )
+        if best
+        else None,
+        rooms=item.rooms,
+        grow_light_hours=list(rules.grow_light_hours),
+        grow_light_distance_cm=list(rules.grow_light_distance_cm),
+    )
+
+
 class PlantSowingOut(Schema):
     sowing: SowingOut | None = Field(description="None if it isn't known to be grown from seed.")
     from_seed: bool = Field(
@@ -462,6 +516,11 @@ class PlantSowingOut(Schema):
         default=None,
         description="Sown indoors and not planted out: time to start hardening it off, or the "
         "day of it.",
+    )
+    seedling_light: SeedlingLightOut | None = Field(
+        default=None,
+        description="Indoors, until its typical planting out: the light where it is, month by "
+        "month, compared with what seedlings need.",
     )
 
 
@@ -539,7 +598,17 @@ def plant_sowing(request: HttpRequest, plant_id: int) -> PlantSowingOut:
         from_seed=_from_seed(plant.taxon.crop if plant.taxon else None),
         coming_up=_coming_up(plant, sowing) if sowing else None,
         hardening_off=_plant_hardening(household, sowing) if sowing else None,
+        seedling_light=_plant_seedling_light(household, sowing) if sowing else None,
     )
+
+
+def _plant_seedling_light(household: Household, sowing: Sowing) -> SeedlingLightOut | None:
+    rules = seedling_rules()
+    default = calendar.default_site(household)
+    if rules is None or default is None:
+        return None
+    item = seedlings.seedling_light(sowing, default, rules)
+    return _seedling_light_out(item, rules) if item else None
 
 
 def _plant_hardening(household: Household, sowing: Sowing) -> HardeningOut | None:

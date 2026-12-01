@@ -198,6 +198,60 @@
         "title": "BedType",
         "type": "string"
       },
+      "BrightestSpotOut": {
+        "properties": {
+          "direction": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Direction"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "dli": {
+            "description": "Its light in the darkest of those months, mol/m²/day.",
+            "title": "Dli",
+            "type": "number"
+          },
+          "kind": {
+            "enum": [
+              "window",
+              "grow_light"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "light_name": {
+            "title": "Light Name",
+            "type": "string"
+          },
+          "location_id": {
+            "title": "Location Id",
+            "type": "integer"
+          },
+          "location_name": {
+            "title": "Location Name",
+            "type": "string"
+          },
+          "site_id": {
+            "title": "Site Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "location_id",
+          "location_name",
+          "site_id",
+          "kind",
+          "light_name",
+          "direction",
+          "dli"
+        ],
+        "title": "BrightestSpotOut",
+        "type": "object"
+      },
       "BulkCareIn": {
         "properties": {
           "amount_ml": {
@@ -3906,6 +3960,30 @@
         "title": "MessageRole",
         "type": "string"
       },
+      "MonthLightOut": {
+        "properties": {
+          "dli": {
+            "description": "Estimated light at its spot that month, mol/m²/day.",
+            "title": "Dli",
+            "type": "number"
+          },
+          "month": {
+            "title": "Month",
+            "type": "integer"
+          },
+          "year": {
+            "title": "Year",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "year",
+          "month",
+          "dli"
+        ],
+        "title": "MonthLightOut",
+        "type": "object"
+      },
       "MovePlantsIn": {
         "properties": {
           "location_id": {
@@ -5181,6 +5259,17 @@
             ],
             "description": "Sown indoors and not planted out: time to start hardening it off, or the day of it."
           },
+          "seedling_light": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SeedlingLightOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Indoors, until its typical planting out: the light where it is, month by month, compared with what seedlings need."
+          },
           "sowing": {
             "anyOf": [
               {
@@ -6405,6 +6494,65 @@
           "count"
         ],
         "title": "SeedPage",
+        "type": "object"
+      },
+      "SeedlingLightOut": {
+        "properties": {
+          "brightest": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BrightestSpotOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When it's too weak: the brightest window or grow light Sunfleck knows."
+          },
+          "grow_light_distance_cm": {
+            "description": "How far above the seedlings: nearest, furthest.",
+            "items": {
+              "type": "integer"
+            },
+            "title": "Grow Light Distance Cm",
+            "type": "array"
+          },
+          "grow_light_hours": {
+            "description": "A grow light's hours a day: fewest, most.",
+            "items": {
+              "type": "integer"
+            },
+            "title": "Grow Light Hours",
+            "type": "array"
+          },
+          "months": {
+            "description": "From now until its typical planting out. Empty when the light where it is can't be estimated (no window or grow light known to reach it).",
+            "items": {
+              "$ref": "#/components/schemas/MonthLightOut"
+            },
+            "title": "Months",
+            "type": "array"
+          },
+          "needs": {
+            "description": "About how much light seedlings need, mol/m²/day.",
+            "title": "Needs",
+            "type": "number"
+          },
+          "rooms": {
+            "description": "How many rooms have a light estimate, to compare.",
+            "title": "Rooms",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "needs",
+          "months",
+          "brightest",
+          "rooms",
+          "grow_light_hours",
+          "grow_light_distance_cm"
+        ],
+        "title": "SeedlingLightOut",
         "type": "object"
       },
       "SensorChoiceOut": {

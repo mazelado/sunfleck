@@ -15,10 +15,13 @@ from sunfleck.accounts.models import Household
 from sunfleck.garden import calendar
 from sunfleck.garden.models import Sowing
 from sunfleck.places.forecast import forecast_days
-from sunfleck.places.models import Site
+from sunfleck.places.light_report import source_light
+from sunfleck.places.models import LightSource, LocationKind, Site
 from sunfleck.places.time import site_today
 from sunfleck.plants.models import CARED_FOR
 from sunfleck.plugins.types import DayForecast
+from sunfleck.prediction.light import MAX_INDOOR_DLI
+from sunfleck.prediction.seasons import Season, season_of
 from sunfleck.taxonomy.selectors import SeedlingRules, seedling_rules
 
 # A night at or below this is frost, for the planting-out check (the Rose plan, decision 7).
@@ -190,3 +193,105 @@ def hardening_off(household: Household) -> list[Hardening]:
 
     found = [item for sowing in sowings if (item := hardening(sowing, default, rules, forecasts))]
     return sorted(found, key=lambda item: (item.sowing.plant.nickname, item.sowing.plant.pk))
+
+
+# --- A bright enough spot (the Rose plan, decision 5) -----------------------------------------
+
+# How many months ahead the light check looks, at most.
+LIGHT_MONTHS = 6
+
+
+@dataclass(frozen=True)
+class MonthLight:
+    year: int
+    month: int
+    # Estimated light at the spot that month (mol/m²/day), from its season's estimate.
+    dli: float
+
+
+@dataclass(frozen=True)
+class BrightestSpot:
+    """The brightest window or grow light in the household's rooms, in the darkest of the
+    months the seedlings are indoors."""
+
+    light: LightSource
+    dli: float
+
+
+@dataclass(frozen=True)
+class SeedlingLight:
+    """Whether a seedling's spot indoors is bright enough, month by month until it goes out.
+    `months` is empty when its light can't be estimated there."""
+
+    months: list[MonthLight]
+    brightest: BrightestSpot | None
+    rooms: int
+
+
+def _months(first: date, last: date) -> list[tuple[int, int]]:
+    found: list[tuple[int, int]] = []
+    year, month = first.year, first.month
+    while (year, month) <= (last.year, last.month) and len(found) < LIGHT_MONTHS:
+        found.append((year, month))
+        year, month = (year + 1, 1) if month == 12 else (year, month + 1)
+    return found
+
+
+def seedling_light(sowing: Sowing, default: Site, rules: SeedlingRules) -> SeedlingLight | None:
+    """The light where seedlings sown indoors are, in each month from now until their typical
+    planting out, with the brightest spot in the house when it's too weak. None once they're
+    out, or if they aren't indoors (or have no planting out)."""
+    plant = sowing.plant
+    location = plant.location
+    if not sowing.indoors or sowing.planted_out_on or location is None:
+        return None
+    if location.kind != LocationKind.INDOOR:
+        return None
+    timing = plant_out(sowing, default)
+    if timing is None or timing.today >= timing.starts_on:
+        return None
+    latitude = location.site.latitude
+    sources = [
+        found
+        for link in plant.light_links.select_related("light_source")
+        if link.light_source.enabled
+        and (found := source_light(link.light_source, latitude, link.distance_cm))
+    ]
+    months = _months(max(timing.today, sowing.sown_on), timing.starts_on - timedelta(days=1))
+    seasons = {(year, month): season_of(date(year, month, 15), latitude) for year, month in months}
+    light = (
+        [
+            MonthLight(
+                year,
+                month,
+                round(min(sum(s.dli[seasons[year, month]] for s in sources), MAX_INDOOR_DLI), 1),
+            )
+            for year, month in months
+        ]
+        if sources
+        else []
+    )
+    brightest, rooms = _brightest(plant.household_id, set(seasons.values()))
+    weak = not light or any(item.dli < rules.dli for item in light)
+    return SeedlingLight(light, brightest if weak else None, rooms)
+
+
+def _brightest(household_id: int, seasons: set[Season]) -> tuple[BrightestSpot | None, int]:
+    """The window (at a typical distance) or grow light with the most light in the darkest of
+    those seasons, and how many rooms have a light estimate."""
+    best: BrightestSpot | None = None
+    rooms: set[int] = set()
+    lights = LightSource.objects.filter(
+        location__site__household_id=household_id,
+        location__kind=LocationKind.INDOOR,
+        enabled=True,
+    ).select_related("location__site")
+    for light in lights.order_by("location__name", "pk"):
+        found = source_light(light, light.location.site.latitude)
+        if found is None:
+            continue
+        rooms.add(light.location_id)
+        darkest = min(found.dli[season] for season in seasons) if seasons else 0.0
+        if best is None or darkest > best.dli:
+            best = BrightestSpot(light, round(darkest, 1))
+    return best, len(rooms)

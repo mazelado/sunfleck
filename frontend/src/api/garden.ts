@@ -276,3 +276,5 @@ export function usePlantedOut(plantId: number) {
     },
   });
 }
+
+export type SeedlingLightInfo = components["schemas"]["SeedlingLightOut"];

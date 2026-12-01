@@ -2,7 +2,7 @@
 
 import json
 from collections.abc import Callable, Iterator
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, date, datetime, time, timedelta
 from typing import Any
 
 import pytest
@@ -12,9 +12,9 @@ from django.test import Client
 from sunfleck.accounts.models import Household, Role
 from sunfleck.garden import seedlings
 from sunfleck.garden.models import Sowing
-from sunfleck.places.models import FrostSource, Location, LocationKind, Site
+from sunfleck.places.models import FrostSource, LightSource, Location, LocationKind, Site
 from sunfleck.places.tests.factories import LocationFactory, SiteFactory
-from sunfleck.plants.models import Plant
+from sunfleck.plants.models import Plant, PlantLight
 from sunfleck.plants.tests.factories import PlantFactory
 from sunfleck.plugins import DayForecast, PluginInfo, SiteConditions, hookimpl
 from sunfleck.plugins import services as plugin_services
@@ -392,3 +392,95 @@ def test_planting_out_is_refused(
     assert answer.json()["error"]["code"] == code
     plant.refresh_from_db()
     assert plant.location == windowsill
+
+
+# --- A bright enough spot ---------------------------------------------------------------------
+
+SOWN = date(2027, 2, 1)
+
+
+def _east_windowsill(site: Site) -> tuple[Location, LightSource]:
+    room = LocationFactory.create(site=site, name="Kitchen")
+    return room, LightSource.objects.create(location=room, kind="window", direction="E")
+
+
+def test_the_light_each_month_until_planting_out(client_as: ClientAs, site: Site) -> None:
+    kitchen, window = _east_windowsill(site)
+    plant = _tomatoes(kitchen, sown_on=SOWN)
+    PlantLight.objects.create(plant=plant, light_source=window, distance_cm=30)
+    bedroom = LocationFactory.create(site=site, name="Bedroom")
+    LightSource.objects.create(location=bedroom, kind="window", direction="S")
+
+    with on(date(2027, 2, 10)):
+        light = (
+            client_as(Role.VIEWER).get(f"/api/v1/plants/{plant.pk}/sowing").json()["seedling_light"]
+        )
+
+    # February (winter), then March and April (spring), until planting out on 22 April. An east
+    # window in Amsterdam is far below the 12 seedlings need.
+    assert [(m["year"], m["month"]) for m in light["months"]] == [(2027, 2), (2027, 3), (2027, 4)]
+    february, march, april = (m["dli"] for m in light["months"])
+    assert february < march == april < 12
+    assert light["needs"] == 12.0
+    # The brightest Sunfleck knows: the bedroom's south window, still too weak.
+    assert (light["brightest"]["location_name"], light["brightest"]["direction"]) == (
+        "Bedroom",
+        "S",
+    )
+    assert light["brightest"]["dli"] < 12
+    assert (light["rooms"], light["grow_light_hours"], light["grow_light_distance_cm"]) == (
+        2,
+        [14, 16],
+        [5, 10],
+    )
+
+
+def test_a_grow_light_close_above_is_bright_enough(client_as: ClientAs, site: Site) -> None:
+    shelf = LocationFactory.create(site=site, name="Shelf")
+    lamp = LightSource.objects.create(
+        location=shelf, kind="grow_light", ppfd=200, on_time=time(6), off_time=time(22)
+    )
+    plant = _tomatoes(shelf, sown_on=SOWN)
+    # 10 cm below a lamp measured at 30 cm: brighter than where it was measured.
+    PlantLight.objects.create(plant=plant, light_source=lamp, distance_cm=10)
+
+    with on(date(2027, 2, 10)):
+        light = (
+            client_as(Role.VIEWER).get(f"/api/v1/plants/{plant.pk}/sowing").json()["seedling_light"]
+        )
+
+    assert all(month["dli"] >= 12 for month in light["months"])
+    # Enough: nothing else to suggest.
+    assert light["brightest"] is None
+
+
+def test_without_a_known_light_there_are_no_months(client_as: ClientAs, site: Site) -> None:
+    plant = _tomatoes(LocationFactory.create(site=site, name="Box room"), sown_on=SOWN)
+
+    with on(date(2027, 2, 10)):
+        light = (
+            client_as(Role.VIEWER).get(f"/api/v1/plants/{plant.pk}/sowing").json()["seedling_light"]
+        )
+
+    assert (light["months"], light["brightest"], light["rooms"]) == ([], None, 0)
+
+
+@pytest.mark.parametrize(
+    ("sowing", "today"),
+    [
+        ({"indoors": False}, date(2027, 2, 10)),
+        ({"planted_out_on": date(2027, 4, 1)}, date(2027, 4, 2)),
+        ({}, date(2027, 4, 22)),  # time to go out
+    ],
+)
+def test_no_light_check_outdoors_or_once_its_time_to_go_out(
+    client_as: ClientAs, site: Site, sowing: dict[str, Any], today: date
+) -> None:
+    kitchen, window = _east_windowsill(site)
+    plant = _tomatoes(kitchen, sown_on=SOWN, **sowing)
+    PlantLight.objects.create(plant=plant, light_source=window, distance_cm=30)
+
+    with on(today):
+        answer = client_as(Role.VIEWER).get(f"/api/v1/plants/{plant.pk}/sowing").json()
+
+    assert answer["seedling_light"] is None

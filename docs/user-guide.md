@@ -237,6 +237,14 @@ day, up to 10 to 12 hours, then all day and night on the last day. Until nights 
 (50°F) or warmer, bring them in at night. These steps come from university extension services'
 guides.
 
+**Light for seedlings:** seedlings by a window in late winter often grow long and pale,
+reaching for light. For seedlings sown indoors, the plant's page gives the estimated light where
+they are in each month until they're typically planted out ("February: about 3.8 · March: about
+7.9"), compared with the about 12 mol/m²/day seedlings need. When it's too weak, it names the
+brightest spot Sunfleck knows, and suggests a grow light: 14 to 16 hours a day, 5 to 10 cm above
+the seedlings, raised as they grow. The figure of 12 comes from one source (Purdue Extension);
+the advice on grow lights from six.
+
 **Planting out with the forecast:** from a week before the typical planting out, with a weather
 plugin on, Sunfleck checks the next days: "Wait: frost likely on Thursday night", or for
 crops planted out after the last frost (tomatoes, peppers, courgettes, the flowers sown indoors
