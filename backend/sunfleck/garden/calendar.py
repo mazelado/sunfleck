@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from datetime import date, timedelta
 from typing import Any, Literal
 
+from sunfleck.accounts.models import Household
 from sunfleck.garden.models import SeedPacket
 from sunfleck.places.models import Site
 from sunfleck.plants.models import Wish
@@ -29,6 +30,13 @@ class Entry:
     action: Action
     starts_on: date
     ends_on: date
+
+
+def default_site(household: Household) -> Site | None:
+    """The place the calendar is for unless one is chosen: the first with frost dates, or the
+    first."""
+    sites = Site.objects.filter(household=household).order_by("pk")
+    return sites.exclude(frost_source="").first() or sites.first()
 
 
 def frost_state(site: Site) -> FrostState:
@@ -73,7 +81,7 @@ def windows(crop: dict[str, Any], site: Site, year: int) -> list[tuple[Action, d
     return found
 
 
-def _ahead(crop: dict[str, Any], site: Site, today: date) -> list[tuple[Action, date, date]]:
+def ahead(crop: dict[str, Any], site: Site, today: date) -> list[tuple[Action, date, date]]:
     """The crop's steps from today to a year ahead: this season's not yet over, and next
     season's."""
     found = []
@@ -93,7 +101,7 @@ def calendar(site: Site, today: date) -> list[Entry]:
         Entry(seed, action, starts_on, ends_on)
         for seed in seeds
         if seed.taxon and seed.taxon.crop
-        for action, starts_on, ends_on in _ahead(seed.taxon.crop, site, today)
+        for action, starts_on, ends_on in ahead(seed.taxon.crop, site, today)
     ]
     return sorted(entries, key=lambda entry: (entry.starts_on, entry.seed.name, entry.action))
 
@@ -114,7 +122,7 @@ def wish_calendar(site: Site, today: date) -> list[WishEntry]:
         WishEntry(wish, action, starts_on, ends_on)
         for wish in wishes
         if wish.taxon and wish.taxon.crop
-        for action, starts_on, ends_on in _ahead(wish.taxon.crop, site, today)
+        for action, starts_on, ends_on in ahead(wish.taxon.crop, site, today)
         if action != "harvest"
     ]
     return sorted(
@@ -170,7 +178,7 @@ def startable(site: Site, today: date) -> list[Startable]:
     month_end = date(today.year + today.month // 12, today.month % 12 + 1, 1) - timedelta(days=1)
     found = []
     for taxon in Taxon.objects.filter(crop__has_key="steps").order_by("scientific_name"):
-        for action, starts_on, ends_on in _ahead(taxon.crop, site, today):
+        for action, starts_on, ends_on in ahead(taxon.crop, site, today):
             if (action == "sow_indoors" or action == "sow_outdoors") and starts_on <= month_end:
                 found.append(Startable(taxon, action, starts_on, ends_on))
     return sorted(found, key=lambda item: (item.starts_on, item.taxon.scientific_name))

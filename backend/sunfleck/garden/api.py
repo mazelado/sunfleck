@@ -99,11 +99,10 @@ def _site(household: Household, site_id: int | None) -> Site:
     Raises:
         ApiError: If there's no such site, or none at all.
     """
-    sites = Site.objects.filter(household=household).order_by("pk")
     if site_id is not None:
-        site = sites.filter(pk=site_id).first()
+        site = Site.objects.filter(household=household, pk=site_id).first()
     else:
-        site = sites.exclude(frost_source="").first() or sites.first()
+        site = calendar.default_site(household)
     if site is None:
         raise ApiError(404, "site_not_found", "There's no place yet to grow them.")
     return site

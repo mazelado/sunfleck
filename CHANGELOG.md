@@ -24,6 +24,11 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   are on the sowing calendar, marked **On your wishlist**. And **What can I start now?** on the
   Seeds page lists every crop that can be sown at your place this month, with or without the
   seeds (#323).
+- **Reminders to sow and plant out,** in the morning digest and push notifications, once, on
+  the day each step's time starts: "Time to sow Pepper indoors, until March 11 (2 packets)", time
+  to buy the seeds for a crop on your wishlist, and for seedlings sown indoors, when to start
+  hardening them off (14 days before planting out) and when to plant them out. A day with only
+  these is worth a digest, titled "In the garden today" (#324).
 
 ## [2.0.0] - 2026-12-01
 
