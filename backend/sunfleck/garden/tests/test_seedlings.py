@@ -1,8 +1,8 @@
 """Hardening off seedlings sown indoors: when to start, and each day's step."""
 
 import json
-from collections.abc import Callable
-from datetime import UTC, date, datetime
+from collections.abc import Callable, Iterator
+from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
 import pytest
@@ -12,12 +12,15 @@ from django.test import Client
 from sunfleck.accounts.models import Household, Role
 from sunfleck.garden import seedlings
 from sunfleck.garden.models import Sowing
-from sunfleck.places.models import FrostSource, Location, Site
+from sunfleck.places.models import FrostSource, Location, LocationKind, Site
 from sunfleck.places.tests.factories import LocationFactory, SiteFactory
 from sunfleck.plants.models import Plant
 from sunfleck.plants.tests.factories import PlantFactory
+from sunfleck.plugins import DayForecast, PluginInfo, SiteConditions, hookimpl
+from sunfleck.plugins import services as plugin_services
+from sunfleck.plugins.registry import registry
 from sunfleck.taxonomy.models import Taxon
-from sunfleck.taxonomy.selectors import seedling_rules
+from sunfleck.taxonomy.selectors import SeedlingRules, seedling_rules
 
 ClientAs = Callable[[Role], Client]
 
@@ -166,6 +169,8 @@ def test_today_lists_seedlings_to_harden_off(client_as: ClientAs, windowsill: Lo
         "plant_out_from": "2027-04-22",
         "plant_out_until": "2027-05-06",
         "nights_min_c": 10.0,
+        # Two weeks before planting out: too early to check the forecast.
+        "planting_out": None,
     }
 
 
@@ -213,3 +218,177 @@ def test_seedlings_sown_outdoors_arent_hardened_off(
         )
 
     assert answer.json()["error"]["code"] == "sown_outdoors"
+
+
+# --- Planting out with the forecast -----------------------------------------------------------
+
+CHECK = date(2027, 4, 16)  # 6 days before the typical planting out
+
+
+def _days(*lows: float) -> tuple[DayForecast, ...]:
+    return tuple(
+        DayForecast(CHECK + timedelta(days=n), min_c=low, max_c=low + 10)
+        for n, low in enumerate(lows)
+    )
+
+
+def _rules() -> SeedlingRules:
+    rules = seedling_rules()
+    assert rules is not None
+    return rules
+
+
+def test_crops_planted_out_after_the_frost_wait_for_warm_nights() -> None:
+    def crop(name: str) -> dict[str, Any]:
+        crop: dict[str, Any] = Taxon.objects.get(scientific_name=name).crop
+        return crop
+
+    assert seedlings.waits_for_warm_nights(crop("Solanum lycopersicum"))
+    assert seedlings.waits_for_warm_nights(crop("Cosmos"))  # flowers too (decision 5 A)
+    # Cabbages go out before the frost date.
+    assert not seedlings.waits_for_warm_nights(crop("Brassica oleracea"))
+
+
+@pytest.mark.parametrize(
+    ("lows", "warm_nights", "expected"),
+    [
+        # Frost first, whatever the crop.
+        ((12, 11, -1, 12), True, seedlings.PlantingOut("frost", True, 4, CHECK + timedelta(2), -1)),
+        ((12, 0.0, 12), False, seedlings.PlantingOut("frost", False, 3, CHECK + timedelta(1), 0.0)),
+        # Nights below 10 °C: until the last of them, with the coldest.
+        (
+            (6, 8, 12, 9, 12, 13),
+            True,
+            seedlings.PlantingOut("cold_nights", True, 6, CHECK + timedelta(3), 6),
+        ),
+        # Cabbages don't wait for them.
+        ((6, 8, 12), False, seedlings.PlantingOut("good", False, 3)),
+        ((10, 11, 12), True, seedlings.PlantingOut("good", True, 3)),
+        # No forecast.
+        ((), True, seedlings.PlantingOut("typical", True)),
+    ],
+)
+def test_whether_to_plant_out_now(
+    lows: tuple[float, ...], warm_nights: bool, expected: seedlings.PlantingOut
+) -> None:
+    assert seedlings.planting_out(_days(*lows), warm_nights, _rules()) == expected
+
+
+class Weather:
+    @hookimpl
+    def site_conditions(self, site: Any) -> SiteConditions:
+        return SiteConditions(
+            attribution="Test weather",
+            updated_at=datetime(2027, 4, 16, tzinfo=UTC),
+            days=_days(7, 9, 11, 12),
+        )
+
+
+@pytest.fixture
+def weather(site: Site) -> Iterator[None]:
+    registry.add(PluginInfo("test_weather", "Test weather", "1", "1"), Weather())
+    plugin_services.update(site.household, "test_weather", True, {})
+    yield
+    registry.remove("test_weather")
+
+
+def test_a_week_before_planting_out_the_forecast_is_checked(
+    client_as: ClientAs, windowsill: Location, weather: None, django_assert_max_num_queries: Any
+) -> None:
+    for _ in range(3):
+        _tomatoes(windowsill, hardening_from=date(2027, 4, 8))
+
+    with on(CHECK):
+        client = client_as(Role.VIEWER)
+        # The same however many seedlings: the forecast is read once per place.
+        with django_assert_max_num_queries(15):
+            items = client.get("/api/v1/hardening-off").json()["items"]
+
+    assert {json.dumps(item["planting_out"]) for item in items} == {
+        json.dumps(
+            {
+                "verdict": "cold_nights",
+                "warm_nights": True,
+                "days": 4,
+                "on": "2027-04-17",
+                "min_c": 7.0,
+            }
+        )
+    }
+
+
+def test_without_a_weather_plugin_the_dates_are_typical(
+    client_as: ClientAs, windowsill: Location
+) -> None:
+    plant = _tomatoes(windowsill, hardening_from=date(2027, 4, 8))
+
+    with on(CHECK):
+        answer = client_as(Role.VIEWER).get(f"/api/v1/plants/{plant.pk}/sowing").json()
+
+    assert answer["hardening_off"]["planting_out"]["verdict"] == "typical"
+
+
+@pytest.fixture
+def bed(site: Site) -> Location:
+    return LocationFactory.create(site=site, name="Bed", kind=LocationKind.OUTDOOR)
+
+
+def test_a_gardener_plants_out_seedlings_into_a_bed(
+    client_as: ClientAs, windowsill: Location, bed: Location
+) -> None:
+    plant = _tomatoes(windowsill, hardening_from=date(2027, 4, 8))
+    url = f"/api/v1/plants/{plant.pk}/sowing/planted-out"
+
+    with on(date(2027, 4, 23)):
+        client = client_as(Role.GARDENER)
+        planted = send(client, "PUT", url, {"planted_out_on": "2027-04-23", "location_id": bed.pk})
+        listed = client.get("/api/v1/hardening-off").json()
+
+    plant.refresh_from_db()
+    assert planted.json()["planted_out_on"] == "2027-04-23"
+    assert plant.location == bed
+    # Done: nothing left to harden off.
+    assert listed["count"] == 0
+
+
+def test_planting_out_can_be_taken_back_and_keeps_the_location(
+    client_as: ClientAs, windowsill: Location
+) -> None:
+    plant = _tomatoes(windowsill, planted_out_on=date(2027, 4, 20))
+
+    with on(date(2027, 4, 23)):
+        undone = send(
+            client_as(Role.GARDENER),
+            "PUT",
+            f"/api/v1/plants/{plant.pk}/sowing/planted-out",
+            {"planted_out_on": None, "location_id": None},
+        )
+
+    assert undone.json()["planted_out_on"] is None
+
+
+@pytest.mark.parametrize(
+    ("body", "code"),
+    [
+        ({"planted_out_on": "2027-04-24"}, "planted_out_in_future"),
+        ({"planted_out_on": "2027-04-07"}, "planted_out_too_early"),  # before hardening off
+        ({"planted_out_on": "2027-04-23", "location_id": "indoors"}, "location_indoors"),
+        ({"planted_out_on": "2027-04-23", "location_id": "elsewhere"}, "location_not_found"),
+    ],
+)
+def test_planting_out_is_refused(
+    client_as: ClientAs, windowsill: Location, body: dict[str, Any], code: str
+) -> None:
+    plant = _tomatoes(windowsill, hardening_from=date(2027, 4, 8))
+    elsewhere = LocationFactory.create(site=SiteFactory.create(), kind=LocationKind.OUTDOOR)
+    ids = {"indoors": windowsill.pk, "elsewhere": elsewhere.pk}
+    body = {**body, "location_id": ids.get(body.get("location_id", ""))}
+
+    with on(date(2027, 4, 23)):
+        answer = send(
+            client_as(Role.GARDENER), "PUT", f"/api/v1/plants/{plant.pk}/sowing/planted-out", body
+        )
+
+    assert answer.json()["error"]["code"] == code
+    plant.refresh_from_db()
+    assert plant.location == windowsill

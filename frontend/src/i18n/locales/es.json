@@ -1183,6 +1183,26 @@
     "done": "Aclimatadas: listas para trasplantar al exterior, normalmente desde el {{date}}.",
     "always": "Mételas por la noche hasta que las noches se mantengan a {{temperature}} o más. Riégalas algo menos a menudo, sin dejar que se mustien. Es normal que alguna hoja amarillee o se ponga marrón."
   },
+  "plantingOut": {
+    "frost": "Espera: probable helada la noche del {{day}} (mínima de {{low}}).",
+    "coldNights": "Espera a noches más templadas: por debajo de {{temperature}} hasta el {{day}}.",
+    "goodWarm_one": "Buen momento para trasplantar: sin heladas y con noches de {{temperature}} o más en el próximo {{count}} día.",
+    "goodWarm_other": "Buen momento para trasplantar: sin heladas y con noches de {{temperature}} o más en los próximos {{count}} días.",
+    "good_one": "Buen momento para trasplantar: sin heladas en el próximo {{count}} día.",
+    "good_other": "Buen momento para trasplantar: sin heladas en los próximos {{count}} días.",
+    "typicalWarm": "Desde el {{date}}, normalmente. Mira el pronóstico por si hay heladas o noches frías.",
+    "typical": "Desde el {{date}}, normalmente. Mira el pronóstico por si hay heladas.",
+    "plantedOut": "Trasplantada",
+    "plantedOutLabel": "Trasplantada: {{name}}",
+    "dialogTitle": "{{name}}, trasplantada al exterior",
+    "plantedOutOn": "Trasplantada el",
+    "where": "Dónde, en el exterior",
+    "stays": "Déjala donde está",
+    "whereHelp": "Su nuevo bancal o sitio, si cambia de lugar.",
+    "noOutdoor": "Aún no hay sitios exteriores: añade un bancal o un balcón en Lugares para moverla allí.",
+    "done": "Trasplantada al exterior el {{date}}.",
+    "notYet": "Aún no está trasplantada"
+  },
   "seeds": {
     "title": "Semillas",
     "intro": "Las semillas que tienes. Con su especie, el calendario de siembra te dice cuándo sembrarlas y trasplantarlas al exterior, según las fechas de heladas de tu lugar.",

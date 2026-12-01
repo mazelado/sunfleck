@@ -383,6 +383,20 @@ class ComingUpOut(Schema):
     )
 
 
+class PlantingOutOut(Schema):
+    verdict: Literal["frost", "cold_nights", "good", "typical"] = Field(
+        description="`frost`: frost is forecast on `on`. `cold_nights`: a crop that waits for "
+        "warm nights has colder ones until `on`. `good`: neither in the `days` checked. "
+        "`typical`: no forecast (no weather plugin), so only the typical dates are known."
+    )
+    warm_nights: bool = Field(
+        description="Whether this crop waits for warm nights too, not only for frost to pass."
+    )
+    days: int = Field(description="How many days ahead were checked.")
+    on: date | None
+    min_c: float | None = Field(description="The frost's low, or the coldest night (°C).")
+
+
 class HardeningOut(Schema):
     plant_id: int
     nickname: str
@@ -403,6 +417,11 @@ class HardeningOut(Schema):
     nights_min_c: float = Field(
         description="Bring it in at night until nights stay at least this warm (°C)."
     )
+    planting_out: PlantingOutOut | None = Field(
+        default=None,
+        description="From a week before its typical planting out: whether to plant out now, "
+        "from the forecast.",
+    )
 
 
 def _hardening_out(item: seedlings.Hardening, rules: SeedlingRules) -> HardeningOut:
@@ -416,6 +435,15 @@ def _hardening_out(item: seedlings.Hardening, rules: SeedlingRules) -> Hardening
         plant_out_from=item.plant_out.starts_on,
         plant_out_until=item.plant_out.ends_on,
         nights_min_c=rules.warm_night_min_c,
+        planting_out=PlantingOutOut(
+            verdict=item.planting_out.verdict,
+            warm_nights=item.planting_out.warm_nights,
+            days=item.planting_out.days,
+            on=item.planting_out.on,
+            min_c=item.planting_out.min_c,
+        )
+        if item.planting_out
+        else None,
     )
 
 
@@ -434,6 +462,13 @@ class PlantSowingOut(Schema):
         default=None,
         description="Sown indoors and not planted out: time to start hardening it off, or the "
         "day of it.",
+    )
+
+
+class PlantedOutIn(Schema):
+    planted_out_on: date | None = Field(description="None: it hasn't been planted out, after all.")
+    location_id: int | None = Field(
+        default=None, description="An outdoor location to move it to, if it's moving."
     )
 
 
@@ -528,6 +563,18 @@ def hardening_off(request: HttpRequest, query: Query[ListQuery]) -> HardeningPag
         items=[_hardening_out(item, rules) for item in page] if rules else [],
         count=len(found),
     )
+
+
+@router.put("/plants/{plant_id}/sowing/planted-out", response=SowingOut)
+def sowing_planted_out(request: HttpRequest, plant_id: int, data: PlantedOutIn) -> SowingOut:
+    """It was planted out on that day, moving to an outdoor location if one is given (or, with
+    no day, it hasn't been yet)."""
+    household = require_role(request, Role.GARDENER).household
+    plant = get_plant(household, plant_id)
+    sowing = services.set_planted_out(
+        plant, data.planted_out_on, data.location_id, plant_today(plant)
+    )
+    return _sowing_out(sowing)
 
 
 @router.put("/plants/{plant_id}/sowing/hardening-off", response=SowingOut)

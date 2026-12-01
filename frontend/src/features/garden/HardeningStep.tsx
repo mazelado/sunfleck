@@ -9,6 +9,7 @@ import { formatTemperature } from "../../lib/units";
 import { useUnits } from "../../lib/useUnits";
 import { formatDate } from "../plants/dates";
 import { todayIso } from "./dates";
+import { PlantingOutCheck } from "./PlantingOutCheck";
 
 /** One seedling's hardening off: time to start it (with **Start**), or today's step of it. On
  * Today, its name links to the plant. */
@@ -59,6 +60,9 @@ export function HardeningStep({
             </Button>
           )}
         </Group>
+        {item.planting_out && (
+          <PlantingOutCheck item={item} check={item.planting_out} canEdit={canEdit} />
+        )}
       </Stack>
     );
   }
@@ -85,6 +89,9 @@ export function HardeningStep({
             temperature: formatTemperature(item.nights_min_c, units, i18n.language),
           })}
         </Text>
+      )}
+      {item.planting_out && (
+        <PlantingOutCheck item={item} check={item.planting_out} canEdit={canEdit} />
       )}
     </Stack>
   );

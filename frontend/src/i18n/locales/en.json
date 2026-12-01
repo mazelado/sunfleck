@@ -541,6 +541,26 @@
     "done": "Hardened off: ready to plant out, typically from {{date}}.",
     "always": "Bring them in at night until nights stay at {{temperature}} or warmer. Water a little less often, but don't let them wilt. A few yellow or brown leaves are normal."
   },
+  "plantingOut": {
+    "frost": "Wait: frost likely on {{day}} night (low of {{low}}).",
+    "coldNights": "Wait for warmer nights: below {{temperature}} until {{day}}.",
+    "goodWarm_one": "Good to plant out: no frost, and nights of {{temperature}} or more, in the next {{count}} day.",
+    "goodWarm_other": "Good to plant out: no frost, and nights of {{temperature}} or more, in the next {{count}} days.",
+    "good_one": "Good to plant out: no frost in the next {{count}} day.",
+    "good_other": "Good to plant out: no frost in the next {{count}} days.",
+    "typicalWarm": "From {{date}}, typically. Check the forecast for frost and cold nights.",
+    "typical": "From {{date}}, typically. Check the forecast for frost.",
+    "plantedOut": "Planted out",
+    "plantedOutLabel": "Planted out: {{name}}",
+    "dialogTitle": "{{name}}, planted out",
+    "plantedOutOn": "Planted out on",
+    "where": "Where outdoors",
+    "stays": "Leave it where it is",
+    "whereHelp": "Its new bed or spot, if it's moving.",
+    "noOutdoor": "No outdoor places yet: add a bed or balcony under Places to move it there.",
+    "done": "Planted out on {{date}}.",
+    "notYet": "Not planted out yet"
+  },
   "seeds": {
     "title": "Seeds",
     "intro": "The seeds you have. With their species, the sowing calendar says when to sow and plant them out, from your place's frost dates.",

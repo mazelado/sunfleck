@@ -224,6 +224,13 @@ day, up to 10 to 12 hours, then all day and night on the last day. Until nights 
 (50°F) or warmer, bring them in at night. These steps come from university extension services'
 guides.
 
+**Planting out with the forecast:** from a week before the typical planting out, with a weather
+plugin on, Sunfleck checks the next days: "Wait: frost likely on Thursday night", or for
+crops planted out after the last frost (tomatoes, peppers, courgettes, the flowers sown indoors
+and others), "Wait for warmer nights: below 10°C until Saturday", or "Good to plant out".
+Without a weather plugin, it gives the typical date and asks you to check the forecast. Tap
+**Planted out** when they're in, and choose the bed or spot outdoors they moved to.
+
 A crop's page in the Care guide gives its dates at each of your places: "At Home: sow indoors
 Feb 25 – Mar 11 · plant out Apr 22 – May 6 · first harvest from Jun 21". When it's too late to
 sow it indoors this year, it says so, and what's left: sowing outdoors from a date, or buying
