@@ -16,6 +16,7 @@ from django.utils.translation import gettext, ngettext
 
 from sunfleck.accounts.models import Household, UnitSystem, User
 from sunfleck.care.schedules import Task, due_tasks
+from sunfleck.garden.reminders import Reminder, reminders
 from sunfleck.notifications.models import NotificationKind
 from sunfleck.places.models import Site
 from sunfleck.places.time import site_today
@@ -33,19 +34,21 @@ def compose(user: User, household: Household, kind: NotificationKind) -> Message
     """The person's digest or reminder, or None if there's nothing to tell them."""
     with translation.override(user.locale or settings.LANGUAGE_CODE):
         tasks = due_tasks(household, days_ahead=0)
-        frost = _frost_lines(user, household) if kind == NotificationKind.DIGEST else []
-        if not tasks and not frost:
+        digest = kind == NotificationKind.DIGEST
+        frost = _frost_lines(user, household) if digest else []
+        garden = [_garden_line(item) for item in reminders(household)] if digest else []
+        if not tasks and not frost and not garden:
             return None
-        lines = [*_task_lines(tasks), *frost]
+        lines = [*_task_lines(tasks), *garden, *frost]
         if settings.PUBLIC_URL:
             lines.append(gettext("Open Sunfleck: %(url)s/") % {"url": settings.PUBLIC_URL})
-        return Message(_title(tasks, kind), "\n".join(lines))
+        return Message(_title(tasks, kind, bool(frost)), "\n".join(lines))
 
 
-def _title(tasks: list[Task], kind: NotificationKind) -> str:
+def _title(tasks: list[Task], kind: NotificationKind, frost: bool) -> str:
     plants = len({task.schedule.plant_id for task in tasks})
     if not plants:
-        return gettext("Frost warning")
+        return gettext("Frost warning") if frost else gettext("In the garden today")
     if kind == NotificationKind.REMINDER:
         return ngettext(
             "Still to do today: %(count)d plant",
@@ -71,6 +74,42 @@ def _task_lines(tasks: list[Task]) -> list[str]:
             )
         by_location.setdefault(where, []).append(item)
     return [f"{where}: {', '.join(items)}" for where, items in by_location.items()]
+
+
+def _garden_line(item: Reminder) -> str:
+    """Once, on the day its time starts: "Time to sow Pepper indoors, until Mar 11 (2 packets)." """
+    until = formats.date_format(item.until, "MONTH_DAY_FORMAT") if item.until else ""
+    if item.kind == "sow_indoors" or item.kind == "sow_outdoors":
+        if item.kind == "sow_indoors":
+            line = gettext("Time to sow %(name)s indoors, until %(until)s.")
+        else:
+            line = gettext("Time to sow %(name)s outdoors, until %(until)s.")
+        line = line % {"name": item.name, "until": until}
+        if item.count > 1:
+            packets = ngettext("%(count)d packet", "%(count)d packets", item.count)
+            line = f"{line[:-1]} ({packets % {'count': item.count}})."
+        return line
+    if item.kind == "buy":
+        if item.step == "plant_out":
+            line = gettext("On your wishlist: %(name)s is planted out from today. Time to buy it.")
+        elif item.step == "sow_outdoors":
+            line = gettext(
+                "On your wishlist: %(name)s is sown outdoors from today. Time to buy the seeds."
+            )
+        else:
+            line = gettext(
+                "On your wishlist: %(name)s is sown indoors from today. Time to buy the seeds."
+            )
+        return line % {"name": item.name}
+    if item.kind == "harden_off":
+        return gettext(
+            "Start hardening off %(name)s: a little longer outside each day, for %(days)d days "
+            "before planting out."
+        ) % {"name": item.name, "days": item.count}
+    return gettext("Time to plant out %(name)s, typically from today until %(until)s.") % {
+        "name": item.name,
+        "until": until,
+    }
 
 
 def _frost_lines(user: User, household: Household) -> list[str]:

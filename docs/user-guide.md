@@ -208,6 +208,11 @@ when you need to have bought the seeds or young plants. Below it, **What can I s
 lists every crop in the Care guide that can be sown at your place this month, whether or not
 you have the seeds, and says when you have some or it's on your wishlist.
 
+The daily digest (see [Notifications](#notifications)) tells you on the day each step's time
+starts: time to sow your seeds, indoors or outdoors; time to buy the seeds for a crop on your
+wishlist; and for seedlings sown indoors, time to start hardening them off (14 days before
+planting out) and time to plant them out. Each is said once, on that day.
+
 A crop's page in the Care guide gives its dates at each of your places: "At Home: sow indoors
 Feb 25 – Mar 11 · plant out Apr 22 – May 6 · first harvest from Jun 21". When it's too late to
 sow it indoors this year, it says so, and what's left: sowing outdoors from a date, or buying
@@ -420,7 +425,8 @@ Settings. Under **Notifications**, each person chooses where theirs go and when:
   `ntfys://tk_yourtoken@ntfy.example.com/that-topic` (`ntfys://` sends it over HTTPS; ntfy.sh
   always is). A token that doesn't start with `tk_` goes at the end instead:
   `ntfys://ntfy.example.com/that-topic?token=yourtoken`.
-- **When**: a **daily digest** of what needs care (and frost warnings), at the time you choose,
+- **When**: a **daily digest** of what needs care (and frost warnings, and with
+  [Garden](#parts-of-the-app) on, [what to sow](#seeds)), at the time you choose,
   in your time zone, and optionally an **evening reminder** of what's still not done. Nothing
   is sent on days with nothing to do, nor until this device or another way is added above.
 - **Calendar**: **Get a calendar address** to see the next two weeks of care in Google

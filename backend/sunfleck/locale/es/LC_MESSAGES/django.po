@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Sunfleck\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 20:44+0000\n"
+"POT-Creation-Date: 2026-12-01 21:37+0000\n"
 "PO-Revision-Date: 2026-11-28 19:45+0000\n"
 "Last-Translator: Sunfleck contributors\n"
 "Language-Team: Spanish\n"
@@ -536,16 +536,20 @@ msgstr "cosechas"
 msgid "Plant care"
 msgstr "Cuidado de las plantas"
 
-#: sunfleck/notifications/digest.py:41
+#: sunfleck/notifications/digest.py:44
 #, python-format
 msgid "Open Sunfleck: %(url)s/"
 msgstr "Abre Sunfleck: %(url)s/"
 
-#: sunfleck/notifications/digest.py:48
+#: sunfleck/notifications/digest.py:51
 msgid "Frost warning"
 msgstr "Aviso de helada"
 
 #: sunfleck/notifications/digest.py:51
+msgid "In the garden today"
+msgstr "Hoy en el huerto"
+
+#: sunfleck/notifications/digest.py:54
 #, python-format
 msgid "Still to do today: %(count)d plant"
 msgid_plural "Still to do today: %(count)d plants"
@@ -553,7 +557,7 @@ msgstr[0] "Aún pendiente hoy: %(count)d planta"
 msgstr[1] "Aún pendiente hoy: %(count)d plantas"
 msgstr[2] "Aún pendiente hoy: %(count)d plantas"
 
-#: sunfleck/notifications/digest.py:56
+#: sunfleck/notifications/digest.py:59
 #, python-format
 msgid "%(count)d plant needs care today"
 msgid_plural "%(count)d plants need care today"
@@ -561,11 +565,11 @@ msgstr[0] "%(count)d planta necesita cuidados hoy"
 msgstr[1] "%(count)d plantas necesitan cuidados hoy"
 msgstr[2] "%(count)d plantas necesitan cuidados hoy"
 
-#: sunfleck/notifications/digest.py:64
+#: sunfleck/notifications/digest.py:67
 msgid "No location"
 msgstr "Sin habitación"
 
-#: sunfleck/notifications/digest.py:69
+#: sunfleck/notifications/digest.py:72
 #, python-format
 msgid "%(days)d day overdue"
 msgid_plural "%(days)d days overdue"
@@ -573,20 +577,74 @@ msgstr[0] "%(days)d día de retraso"
 msgstr[1] "%(days)d días de retraso"
 msgstr[2] "%(days)d días de retraso"
 
+#: sunfleck/notifications/digest.py:84
+#, python-format
+msgid "Time to sow %(name)s indoors, until %(until)s."
+msgstr "Es hora de sembrar %(name)s en interior, hasta el %(until)s."
+
+#: sunfleck/notifications/digest.py:86
+#, python-format
+msgid "Time to sow %(name)s outdoors, until %(until)s."
+msgstr "Es hora de sembrar %(name)s en exterior, hasta el %(until)s."
+
 #: sunfleck/notifications/digest.py:89
+#, python-format
+msgid "%(count)d packet"
+msgid_plural "%(count)d packets"
+msgstr[0] "%(count)d sobre"
+msgstr[1] "%(count)d sobres"
+msgstr[2] "%(count)d sobres"
+
+#: sunfleck/notifications/digest.py:94
+#, python-format
+msgid "On your wishlist: %(name)s is planted out from today. Time to buy it."
+msgstr "En tu lista de deseos: %(name)s se trasplanta al exterior desde hoy. Es hora de comprarla."
+
+#: sunfleck/notifications/digest.py:97
+#, python-format
+msgid ""
+"On your wishlist: %(name)s is sown outdoors from today. Time to buy the "
+"seeds."
+msgstr ""
+"En tu lista de deseos: %(name)s se siembra en exterior desde hoy. Es hora de "
+"comprar las semillas."
+
+#: sunfleck/notifications/digest.py:101
+#, python-format
+msgid ""
+"On your wishlist: %(name)s is sown indoors from today. Time to buy the seeds."
+msgstr ""
+"En tu lista de deseos: %(name)s se siembra en interior desde hoy. Es hora de "
+"comprar las semillas."
+
+#: sunfleck/notifications/digest.py:106
+#, python-format
+msgid ""
+"Start hardening off %(name)s: a little longer outside each day, for %(days)d "
+"days before planting out."
+msgstr ""
+"Empieza a aclimatar %(name)s: un poco más de tiempo fuera cada día, durante "
+"%(days)d días antes de trasplantar al exterior."
+
+#: sunfleck/notifications/digest.py:109
+#, python-format
+msgid "Time to plant out %(name)s, typically from today until %(until)s."
+msgstr "Es hora de trasplantar %(name)s al exterior, normalmente desde hoy hasta el %(until)s."
+
+#: sunfleck/notifications/digest.py:128
 msgid "tonight"
 msgstr "esta noche"
 
-#: sunfleck/notifications/digest.py:91
+#: sunfleck/notifications/digest.py:130
 msgid "tomorrow night"
 msgstr "mañana por la noche"
 
-#: sunfleck/notifications/digest.py:93
+#: sunfleck/notifications/digest.py:132
 #, python-format
 msgid "on %(day)s night"
 msgstr "el %(day)s por la noche"
 
-#: sunfleck/notifications/digest.py:94
+#: sunfleck/notifications/digest.py:133
 #, python-format
 msgid "Frost likely %(when)s at %(site)s (low of %(low)s)."
 msgstr "Probable helada %(when)s en %(site)s (mínima de %(low)s)."
