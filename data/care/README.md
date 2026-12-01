@@ -16,6 +16,7 @@ under the same license. Why we write our own data rather than copy it is explain
 | `dataset.yaml` | The dataset's version. **Bump it with every change**: Sunfleck reloads the data when the version changes |
 | `archetypes/*.yaml` | One care profile per file, named after its `key` |
 | `genera.yaml` | Genera and common species, each linked to a care profile, with common names and older names (synonyms) |
+| `seedlings.yaml` | Rules for raising seedlings indoors and planting them out, the same for every crop sown indoors |
 | `schema/*.json` | [JSON Schema](https://json-schema.org/) that the files must match. The test suite checks them on every pull request |
 
 ## Care profiles (`archetypes/*.yaml`)
@@ -157,6 +158,24 @@ place, for the sowing calendar.
   the RHS's and university extension services' growing guides). Corrections with a source are
   welcome.
 - Perennials planted once (herbs such as rosemary, strawberries, fruit trees) have none.
+
+## Seedlings (`seedlings.yaml`)
+
+The rules for every crop sown indoors, between sowing and planting out. Each section has its
+`sources`; they were checked in the
+[seed-starting review](../../docs/care-review-2026-11-seed-starting.md).
+
+| Field | Meaning |
+|---|---|
+| `light.dli` | The light seedlings need, in mol/m²/day. Below it, Sunfleck suggests a grow light |
+| `light.grow_light_hours`, `grow_light_distance_cm` | The grow light it suggests: hours a day, and how far above the seedlings, fewest and most |
+| `hardening_off.days` | How many days before planting out hardening off starts |
+| `hardening_off.first_hours_outside`, `last_hours_outside` | Hours outside on the first and the last days, fewest and most; a little longer each day between |
+| `warm_nights.min_c` | Crops planted out after the last frost also wait for nights at least this warm, in °C |
+| `germination.days` | How long seeds usually take to come up, for crops without their own `germination_days` |
+
+The words people read (the hardening-off guide, the advice on grow lights) are the app's own
+text, translated with the app: only the values are here.
 
 ## Contributing
 

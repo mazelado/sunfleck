@@ -33,6 +33,8 @@ class Dataset:
     archetypes: dict[str, dict[str, Any]]
     # The entries of genera.yaml, each with its species.
     genera: list[dict[str, Any]]
+    # Rules for raising seedlings, as in seedlings.yaml.
+    seedlings: dict[str, Any]
 
 
 def load_dataset(path: Path) -> Dataset:
@@ -71,10 +73,21 @@ def load_dataset(path: Path) -> Dataset:
         known = {file.stem for file in archetype_files}
         problems += [f"genera.yaml: {problem}" for problem in _check_genera(genera, known)]
 
+    seedlings_data = _read_yaml(path / "seedlings.yaml", path, problems)
+    seedlings: dict[str, Any] = {}
+    if _matches_schema(
+        _validator(path / "schema" / "seedlings.schema.json"),
+        seedlings_data,
+        "seedlings.yaml",
+        problems,
+    ):
+        seedlings = seedlings_data
+        problems += [f"seedlings.yaml: {problem}" for problem in _check_seedlings(seedlings)]
+
     problems += _check_examples(archetypes, genera)
     if problems:
         raise DatasetError(problems)
-    return Dataset(version=version, archetypes=archetypes, genera=genera)
+    return Dataset(version=version, archetypes=archetypes, genera=genera, seedlings=seedlings)
 
 
 def _name(file: Path, root: Path) -> str:
@@ -161,6 +174,26 @@ def _check_crop(name: str, crop: dict[str, Any] | None) -> list[str]:
     germination = crop.get("germination_days")
     if germination and germination[0] > germination[1]:
         problems.append(f"{name}: crop germination_days must be in order")
+    return problems
+
+
+def _check_seedlings(seedlings: dict[str, Any]) -> list[str]:
+    """Each range in order, and the hours outside growing."""
+    ranges = [
+        ("light", "grow_light_hours"),
+        ("light", "grow_light_distance_cm"),
+        ("hardening_off", "first_hours_outside"),
+        ("hardening_off", "last_hours_outside"),
+        ("germination", "days"),
+    ]
+    problems = [
+        f"{section}: {field} must be in order"
+        for section, field in ranges
+        if seedlings[section][field][0] > seedlings[section][field][1]
+    ]
+    hardening = seedlings["hardening_off"]
+    if hardening["first_hours_outside"][1] > hardening["last_hours_outside"][0]:
+        problems.append("hardening_off: first_hours_outside must be fewer than last_hours_outside")
     return problems
 
 

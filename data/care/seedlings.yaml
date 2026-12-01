@@ -1,0 +1,54 @@
+# Rules for raising seedlings indoors and planting them out, the same for every crop sown
+# indoors. From the seed-starting review, November 2026
+# (docs/care-review-2026-11-seed-starting.md), where each value's sources are discussed.
+# The words people read (the hardening-off guide, the advice on grow lights) are app text,
+# translated with the app; only the values are here.
+
+# How much light seedlings need, for the seedling light check, and the grow light suggested
+# when a spot has less. One source gives a number (PURDUE: seedlings were better as their
+# light rose to 12 mol/m²/day); six agree that a windowsill usually isn't enough, and on the
+# hours and distance of a grow light, where they overlap.
+light:
+  dli: 12
+  grow_light_hours: [14, 16]
+  grow_light_distance_cm: [5, 10]
+  sources:
+  - https://www.extension.purdue.edu/extmedia/ho/ho-238-w.pdf
+  - https://extension.umn.edu/planting-and-growing-guides/starting-seeds-indoors
+  - https://hgic.clemson.edu/faqs-about-starting-vegetable-seeds-indoors/
+  - https://hgic.clemson.edu/factsheet/how-to-build-a-grow-light-setup-to-grow-plants-from-seeds/
+  - https://extension.umd.edu/resource/started-seed-indoors
+  - https://extension.usu.edu/yardandgarden/research/starting-vegetable-seeds-indoors-seeding-culture-and-transplanting
+  - https://extension.usu.edu/vegetableguide/tomato-pepper-eggplant/transplant-production
+  - https://extension.illinois.edu/blogs/good-growing/2020-03-25-starting-garden-supplemental-lighting-indoor-seed-starting
+
+# Getting seedlings used to the outdoors before planting out: how many days before, and how
+# long they're outside on the first and the last days (a little longer each day between).
+# Nights: they come in until nights are as warm as `warm_nights` below.
+hardening_off:
+  days: 14
+  first_hours_outside: [2, 3]
+  last_hours_outside: [10, 12]
+  sources:
+  - https://extension.illinois.edu/blogs/good-growing/2020-04-06-starting-garden-hardening-indoor-seedlings
+  - https://extension.umn.edu/planting-and-growing-guides/starting-seeds-indoors
+  - https://hgic.clemson.edu/faqs-about-starting-vegetable-seeds-indoors/
+  - https://hgic.clemson.edu/factsheet/starting-seeds-indoors/
+  - https://extension.usu.edu/yardandgarden/research/starting-vegetable-seeds-indoors-seeding-culture-and-transplanting
+  - https://www.rhs.org.uk/prevention-protection/hardening-off-tender-plants
+
+# Crops planted out after the last frost also wait for nights at least this warm.
+warm_nights:
+  min_c: 10
+  sources:
+  - https://extension.umn.edu/vegetables/growing-peppers
+  - https://hgic.clemson.edu/faqs-about-starting-vegetable-seeds-indoors/
+  - https://extension.colostate.edu/resource/growing-annual-plants-from-seed/
+  - https://extension.usu.edu/yardandgarden/research/starting-vegetable-seeds-indoors-seeding-culture-and-transplanting
+
+# How long seeds usually take to come up, for crops without their own `germination_days`.
+germination:
+  days: [7, 14]
+  sources:
+  - https://extension.psu.edu/sowing-annual-seeds
+  - https://extension.illinois.edu/news-releases/start-herb-seeds-indoors
