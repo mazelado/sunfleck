@@ -1579,6 +1579,32 @@
         "title": "CropStepOut",
         "type": "object"
       },
+      "CurrentSpotOut": {
+        "properties": {
+          "good_seasons": {
+            "title": "Good Seasons",
+            "type": "integer"
+          },
+          "location_name": {
+            "title": "Location Name",
+            "type": "string"
+          },
+          "seasons": {
+            "items": {
+              "$ref": "#/components/schemas/SpotSeasonOut"
+            },
+            "title": "Seasons",
+            "type": "array"
+          }
+        },
+        "required": [
+          "location_name",
+          "seasons",
+          "good_seasons"
+        ],
+        "title": "CurrentSpotOut",
+        "type": "object"
+      },
       "DailyLightOut": {
         "properties": {
           "days": {
@@ -6118,6 +6144,16 @@
         "title": "SearchQuery",
         "type": "object"
       },
+      "Season": {
+        "enum": [
+          "spring",
+          "summer",
+          "autumn",
+          "winter"
+        ],
+        "title": "Season",
+        "type": "string"
+      },
       "SeasonDli": {
         "properties": {
           "autumn": {
@@ -7875,6 +7911,197 @@
           "care_profile"
         ],
         "title": "SpeciesOut",
+        "type": "object"
+      },
+      "SpotOut": {
+        "properties": {
+          "compared_to_now": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "For a plant: the year's light there, as a multiple of what it gets now.",
+            "title": "Compared To Now"
+          },
+          "direction": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Direction"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A window's direction."
+          },
+          "good_seasons": {
+            "description": "In how many seasons the light suits it.",
+            "title": "Good Seasons",
+            "type": "integer"
+          },
+          "kind": {
+            "enum": [
+              "window",
+              "grow_light",
+              "outdoor"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "light_name": {
+            "description": "The window's or grow light's own name, if it has one.",
+            "title": "Light Name",
+            "type": "string"
+          },
+          "light_source_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Light Source Id"
+          },
+          "location_id": {
+            "title": "Location Id",
+            "type": "integer"
+          },
+          "location_name": {
+            "title": "Location Name",
+            "type": "string"
+          },
+          "seasons": {
+            "items": {
+              "$ref": "#/components/schemas/SpotSeasonOut"
+            },
+            "title": "Seasons",
+            "type": "array"
+          },
+          "site_id": {
+            "title": "Site Id",
+            "type": "integer"
+          },
+          "site_name": {
+            "title": "Site Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "location_id",
+          "location_name",
+          "site_id",
+          "site_name",
+          "kind",
+          "light_source_id",
+          "light_name",
+          "direction",
+          "seasons",
+          "good_seasons",
+          "compared_to_now"
+        ],
+        "title": "SpotOut",
+        "type": "object"
+      },
+      "SpotSeasonOut": {
+        "properties": {
+          "dli": {
+            "description": "Estimated light there, mol/m²/day.",
+            "title": "Dli",
+            "type": "number"
+          },
+          "ideal": {
+            "description": "What the care profile likes then.",
+            "title": "Ideal",
+            "type": "number"
+          },
+          "season": {
+            "$ref": "#/components/schemas/Season"
+          },
+          "verdict": {
+            "description": "`low`, `a_bit_low`, `good` or `bright`.",
+            "title": "Verdict",
+            "type": "string"
+          }
+        },
+        "required": [
+          "season",
+          "dli",
+          "ideal",
+          "verdict"
+        ],
+        "title": "SpotSeasonOut",
+        "type": "object"
+      },
+      "SpotsOut": {
+        "properties": {
+          "care_profile": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The care profile compared with, in your language. None: it has none, so there's nothing to compare with.",
+            "title": "Care Profile"
+          },
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "current": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CurrentSpotOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "For a plant: its spot now."
+          },
+          "items": {
+            "description": "Best first. Always estimates.",
+            "items": {
+              "$ref": "#/components/schemas/SpotOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "rooms": {
+            "description": "How many rooms (or spots outdoors) have a light estimate to compare.",
+            "title": "Rooms",
+            "type": "integer"
+          },
+          "site_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Where to add more rooms: its place, or the first.",
+            "title": "Site Id"
+          }
+        },
+        "required": [
+          "care_profile",
+          "current",
+          "rooms",
+          "site_id",
+          "items",
+          "count"
+        ],
+        "title": "SpotsOut",
         "type": "object"
       },
       "StartNowListOut": {
@@ -13421,6 +13648,71 @@
         ]
       }
     },
+    "/api/v1/plants/{plant_id}/spots": {
+      "get": {
+        "description": "\"Would it do better somewhere else?\": the household's spots that suit the plant's care\nprofile, best first, by estimated light through the year, compared with its spot now.",
+        "operationId": "sunfleck_places_api_plant_spots",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "title": "Plant Id",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "How many to return; everything up to 500 by default.",
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 500,
+              "description": "How many to return; everything up to 500 by default.",
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "How many to skip.",
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "description": "How many to skip.",
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SpotsOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Plant Spots",
+        "tags": [
+          "places"
+        ]
+      }
+    },
     "/api/v1/plants/{plant_id}/timeline": {
       "get": {
         "description": "The plant's care and photos, newest first, a page at a time.",
@@ -14786,6 +15078,71 @@
         "summary": "Update Wish",
         "tags": [
           "plants"
+        ]
+      }
+    },
+    "/api/v1/wishlist/{wish_id}/spots": {
+      "get": {
+        "description": "\"Where it would do well\": the household's spots that suit a wish's species, best first,\nbefore buying it.",
+        "operationId": "sunfleck_places_api_wish_spots",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "wish_id",
+            "required": true,
+            "schema": {
+              "title": "Wish Id",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "How many to return; everything up to 500 by default.",
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 500,
+              "description": "How many to return; everything up to 500 by default.",
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "How many to skip.",
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "description": "How many to skip.",
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SpotsOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Wish Spots",
+        "tags": [
+          "places"
         ]
       }
     }

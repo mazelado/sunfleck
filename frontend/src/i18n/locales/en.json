@@ -447,6 +447,36 @@
     "save_one": "Add {{count}} room",
     "save_other": "Add {{count}} rooms"
   },
+  "spots": {
+    "title": "Would it do better somewhere else?",
+    "intro": "Compare the light in your rooms with what it likes, through the year.",
+    "find": "Find the best spot",
+    "now_one": "Now, in {{location}}, the light suits it in {{count}} of {{seasons}} seasons.",
+    "now_other": "Now, in {{location}}, the light suits it in {{count}} of {{seasons}} seasons.",
+    "name": "{{location}}, {{light}}",
+    "window": "{{direction}} window",
+    "moreLight": "About {{times}} times the light it gets now",
+    "sameLight": "About as much light as it gets now",
+    "lessLight": "Less light than it gets now",
+    "goodAllYear": "Good all year",
+    "goodIn": "Good in {{seasons}}",
+    "brightAllYear": "More light than it likes, all year",
+    "aBitLowAllYear": "A little less light than it likes, all year",
+    "lowSometimes": "Not quite right in any season",
+    "seasons": {
+      "spring": "spring",
+      "summer": "summer",
+      "autumn": "autumn",
+      "winter": "winter"
+    },
+    "none": "No other spot suits it: the light everywhere else is too low for it.",
+    "noProfile": "It needs its species or a care profile to compare with.",
+    "fewRooms_one": "Sunfleck knows {{count}} room with its light. Add the others where a plant could go, with their windows, to compare them all.",
+    "fewRooms_other": "Sunfleck knows {{count}} rooms with their light. Add the others where a plant could go, with their windows, to compare them all.",
+    "estimated": "Estimated from the windows' directions and grow lights, and compared with its care profile ({{profile}}). Windows are taken at the same distance as now, or about a metre.",
+    "wishLink": "Where it would do well",
+    "wishTitle": "Where {{name}} would do well"
+  },
   "directions": {
     "N": "north",
     "NE": "north-east",

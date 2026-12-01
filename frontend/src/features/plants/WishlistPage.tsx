@@ -26,6 +26,7 @@ import { useCanEdit } from "../../lib/useCanEdit";
 import { EmptyState } from "../../components/EmptyState";
 import { useApplyFieldErrors } from "../auth/serverErrors";
 import { type ChosenSpecies, SpeciesPicker } from "../taxonomy/SpeciesPicker";
+import { WishSpotsButton } from "../places/WishSpotsButton";
 
 /** The plants the household would like to have. "Got it" adds one as a plant. */
 export function WishlistPage() {
@@ -103,6 +104,7 @@ function WishCard({ wish, canEdit, onEdit }: { wish: Wish; canEdit: boolean; onE
                 </Text>
               </Anchor>
             )}
+            {species && <WishSpotsButton wishId={wish.id} name={wish.name} />}
             {wish.notes && (
               <Text size="sm" style={{ whiteSpace: "pre-wrap" }}>
                 {wish.notes}

@@ -50,6 +50,11 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 - **Several rooms at once:** **Add several rooms** on a place's page adds up to 12 rooms in one
   go, each with which way its window faces, with common rooms to tap. Rooms whose light can't
   be estimated are marked **No light estimate** on the Places page (#329).
+- **Finding the best spot:** "Would it do better somewhere else?" on a plant's page lists your
+  windows and grow lights that suit it best, by estimated light through the year: "Bedroom,
+  south window: about 4.5 times the light it gets now · Good all year". On the wishlist,
+  "Where it would do well" does the same before buying. With too few rooms to compare, it asks
+  for the others (#330).
 
 ## [2.0.0] - 2026-12-01
 

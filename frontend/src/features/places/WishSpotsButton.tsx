@@ -1,0 +1,41 @@
+import { Anchor, Modal } from "@mantine/core";
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+
+import { useWishSpots } from "../../api/places";
+import { ErrorAlert } from "../../components/ErrorAlert";
+import { SpotList } from "./SpotList";
+
+/** "Where it would do well", for a wish with a species: the spots that suit it, before buying
+ * it. */
+export function WishSpotsButton({ wishId, name }: { wishId: number; name: string }) {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const spots = useWishSpots(wishId, open);
+  return (
+    <>
+      <Anchor
+        component="button"
+        type="button"
+        size="sm"
+        onClick={() => {
+          setOpen(true);
+        }}
+      >
+        {t("spots.wishLink")}
+      </Anchor>
+      {open && (
+        <Modal
+          opened
+          onClose={() => {
+            setOpen(false);
+          }}
+          title={t("spots.wishTitle", { name })}
+        >
+          <ErrorAlert error={spots.error} />
+          {spots.data && <SpotList data={spots.data} />}
+        </Modal>
+      )}
+    </>
+  );
+}

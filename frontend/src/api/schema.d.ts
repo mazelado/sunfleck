@@ -1684,6 +1684,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/plants/{plant_id}/spots": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Plant Spots
+         * @description "Would it do better somewhere else?": the household's spots that suit the plant's care
+         *     profile, best first, by estimated light through the year, compared with its spot now.
+         */
+        get: operations["sunfleck_places_api_plant_spots"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/plants/{plant_id}/timeline": {
         parameters: {
             query?: never;
@@ -2165,6 +2186,27 @@ export interface paths {
         post?: never;
         /** Delete Wish */
         delete: operations["sunfleck_plants_api_delete_wish"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/wishlist/{wish_id}/spots": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Wish Spots
+         * @description "Where it would do well": the household's spots that suit a wish's species, best first,
+         *     before buying it.
+         */
+        get: operations["sunfleck_places_api_wish_spots"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -2848,6 +2890,15 @@ export interface components {
              * @description The first and last week, from the frost date (negative is before it).
              */
             weeks: number[];
+        };
+        /** CurrentSpotOut */
+        CurrentSpotOut: {
+            /** Good Seasons */
+            good_seasons: number;
+            /** Location Name */
+            location_name: string;
+            /** Seasons */
+            seasons: components["schemas"]["SpotSeasonOut"][];
         };
         /** DailyLightOut */
         DailyLightOut: {
@@ -4505,6 +4556,11 @@ export interface components {
             /** Q */
             q: string;
         };
+        /**
+         * Season
+         * @enum {string}
+         */
+        Season: "spring" | "summer" | "autumn" | "winter";
         /** SeasonDli */
         SeasonDli: {
             /** Autumn */
@@ -5254,6 +5310,89 @@ export interface components {
              */
             synonyms: string[];
             toxicity?: components["schemas"]["ToxicityOut"] | null;
+        };
+        /** SpotOut */
+        SpotOut: {
+            /**
+             * Compared To Now
+             * @description For a plant: the year's light there, as a multiple of what it gets now.
+             */
+            compared_to_now: number | null;
+            /** @description A window's direction. */
+            direction: components["schemas"]["Direction"] | null;
+            /**
+             * Good Seasons
+             * @description In how many seasons the light suits it.
+             */
+            good_seasons: number;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "window" | "grow_light" | "outdoor";
+            /**
+             * Light Name
+             * @description The window's or grow light's own name, if it has one.
+             */
+            light_name: string;
+            /** Light Source Id */
+            light_source_id: number | null;
+            /** Location Id */
+            location_id: number;
+            /** Location Name */
+            location_name: string;
+            /** Seasons */
+            seasons: components["schemas"]["SpotSeasonOut"][];
+            /** Site Id */
+            site_id: number;
+            /** Site Name */
+            site_name: string;
+        };
+        /** SpotSeasonOut */
+        SpotSeasonOut: {
+            /**
+             * Dli
+             * @description Estimated light there, mol/m²/day.
+             */
+            dli: number;
+            /**
+             * Ideal
+             * @description What the care profile likes then.
+             */
+            ideal: number;
+            season: components["schemas"]["Season"];
+            /**
+             * Verdict
+             * @description `low`, `a_bit_low`, `good` or `bright`.
+             */
+            verdict: string;
+        };
+        /** SpotsOut */
+        SpotsOut: {
+            /**
+             * Care Profile
+             * @description The care profile compared with, in your language. None: it has none, so there's nothing to compare with.
+             */
+            care_profile: string | null;
+            /** Count */
+            count: number;
+            /** @description For a plant: its spot now. */
+            current: components["schemas"]["CurrentSpotOut"] | null;
+            /**
+             * Items
+             * @description Best first. Always estimates.
+             */
+            items: components["schemas"]["SpotOut"][];
+            /**
+             * Rooms
+             * @description How many rooms (or spots outdoors) have a light estimate to compare.
+             */
+            rooms: number;
+            /**
+             * Site Id
+             * @description Where to add more rooms: its place, or the first.
+             */
+            site_id: number | null;
         };
         /** StartNowListOut */
         StartNowListOut: {
@@ -8318,6 +8457,33 @@ export interface operations {
             };
         };
     };
+    sunfleck_places_api_plant_spots: {
+        parameters: {
+            query?: {
+                /** @description How many to return; everything up to 500 by default. */
+                limit?: number;
+                /** @description How many to skip. */
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                plant_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SpotsOut"];
+                };
+            };
+        };
+    };
     sunfleck_care_api_plant_timeline: {
         parameters: {
             query?: {
@@ -9073,6 +9239,33 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    sunfleck_places_api_wish_spots: {
+        parameters: {
+            query?: {
+                /** @description How many to return; everything up to 500 by default. */
+                limit?: number;
+                /** @description How many to skip. */
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                wish_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SpotsOut"];
+                };
             };
         };
     };
