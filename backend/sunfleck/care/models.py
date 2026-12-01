@@ -199,6 +199,9 @@ class CareEvent(models.Model):
         blank=True,
         related_name="care_events",
     )
+    # Care logged by a plant sitter, through their link: their name, kept after the link has
+    # ended. Empty for care logged by a member.
+    sitter_name = models.CharField(_("plant sitter"), max_length=100, blank=True)
     notes = models.TextField(_("notes"), blank=True)
     feedback = models.CharField(
         _("how was the soil?"), max_length=16, choices=Feedback.choices, blank=True

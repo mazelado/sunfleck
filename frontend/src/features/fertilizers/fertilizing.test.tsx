@@ -48,6 +48,7 @@ function fertilized(overrides: Partial<CareEvent> = {}): CareEvent {
     care_type: fertilize,
     performed_at: "2026-04-15T10:00:00Z",
     performed_by: null,
+    sitter_name: "",
     notes: "",
     feedback: null,
     amount_ml: null,

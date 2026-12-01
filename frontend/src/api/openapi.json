@@ -607,6 +607,12 @@
             "title": "Plant Id",
             "type": "integer"
           },
+          "sitter_name": {
+            "default": "",
+            "description": "Logged by a plant sitter, through their link: their name.",
+            "title": "Sitter Name",
+            "type": "string"
+          },
           "skipped": {
             "title": "Skipped",
             "type": "boolean"
@@ -4152,6 +4158,19 @@
             "title": "Notes",
             "type": "string"
           },
+          "sitter_note": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "For a plant sitter: what to know about this plant. Leave out to keep it.",
+            "title": "Sitter Note"
+          },
           "soil_type": {
             "anyOf": [
               {
@@ -4356,6 +4375,19 @@
             "maxLength": 5000,
             "title": "Notes",
             "type": "string"
+          },
+          "sitter_note": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "For a plant sitter: what to know about this plant. Leave out to keep it.",
+            "title": "Sitter Note"
           },
           "soil_type": {
             "anyOf": [
@@ -4623,6 +4655,12 @@
           },
           "notes": {
             "title": "Notes",
+            "type": "string"
+          },
+          "sitter_note": {
+            "default": "",
+            "description": "For a plant sitter, on their page.",
+            "title": "Sitter Note",
             "type": "string"
           },
           "soil_type": {
@@ -6327,6 +6365,183 @@
           "locations"
         ],
         "title": "SiteOut",
+        "type": "object"
+      },
+      "SitterLinkCreatedOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Who made it, if they're still a member.",
+            "title": "Created By"
+          },
+          "ends_on": {
+            "format": "date",
+            "title": "Ends On",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "sitter_name": {
+            "title": "Sitter Name",
+            "type": "string"
+          },
+          "starts_on": {
+            "format": "date",
+            "title": "Starts On",
+            "type": "string"
+          },
+          "status": {
+            "description": "Whether it works yet, now, or no longer.",
+            "enum": [
+              "upcoming",
+              "open",
+              "ended"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "url": {
+            "description": "The sitter's private address. It can't be shown again.",
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "sitter_name",
+          "starts_on",
+          "ends_on",
+          "status",
+          "created_by",
+          "created_at",
+          "url"
+        ],
+        "title": "SitterLinkCreatedOut",
+        "type": "object"
+      },
+      "SitterLinkIn": {
+        "properties": {
+          "ends_on": {
+            "description": "The last day it works; at most 60 days in all.",
+            "format": "date",
+            "title": "Ends On",
+            "type": "string"
+          },
+          "sitter_name": {
+            "description": "Shown with their care.",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Sitter Name",
+            "type": "string"
+          },
+          "starts_on": {
+            "description": "The first day it works, in the household's time zone.",
+            "format": "date",
+            "title": "Starts On",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sitter_name",
+          "starts_on",
+          "ends_on"
+        ],
+        "title": "SitterLinkIn",
+        "type": "object"
+      },
+      "SitterLinkOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Who made it, if they're still a member.",
+            "title": "Created By"
+          },
+          "ends_on": {
+            "format": "date",
+            "title": "Ends On",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "sitter_name": {
+            "title": "Sitter Name",
+            "type": "string"
+          },
+          "starts_on": {
+            "format": "date",
+            "title": "Starts On",
+            "type": "string"
+          },
+          "status": {
+            "description": "Whether it works yet, now, or no longer.",
+            "enum": [
+              "upcoming",
+              "open",
+              "ended"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "sitter_name",
+          "starts_on",
+          "ends_on",
+          "status",
+          "created_by",
+          "created_at"
+        ],
+        "title": "SitterLinkOut",
+        "type": "object"
+      },
+      "SitterLinkPage": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/SitterLinkOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items",
+          "count"
+        ],
+        "title": "SitterLinkPage",
         "type": "object"
       },
       "SnoozeIn": {
@@ -8836,6 +9051,129 @@
         "summary": "Create Password Reset Link",
         "tags": [
           "accounts"
+        ]
+      }
+    },
+    "/api/v1/household/sitter-links": {
+      "get": {
+        "description": "The household's plant sitter links, by first day, including those that have ended.",
+        "operationId": "sunfleck_sitters_api_list_links",
+        "parameters": [
+          {
+            "description": "How many to return; everything up to 500 by default.",
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 500,
+              "description": "How many to return; everything up to 500 by default.",
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "How many to skip.",
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "description": "How many to skip.",
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SitterLinkPage"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "List Links",
+        "tags": [
+          "sitters"
+        ]
+      },
+      "post": {
+        "description": "Make a link for a plant sitter, open from its first day to its last.",
+        "operationId": "sunfleck_sitters_api_create_link",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SitterLinkIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SitterLinkCreatedOut"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Create Link",
+        "tags": [
+          "sitters"
+        ]
+      }
+    },
+    "/api/v1/household/sitter-links/{link_id}": {
+      "delete": {
+        "description": "End a link at once. Care already logged through it stays, with the sitter's name.",
+        "operationId": "sunfleck_sitters_api_end_link",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "link_id",
+            "required": true,
+            "schema": {
+              "title": "Link Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "End Link",
+        "tags": [
+          "sitters"
         ]
       }
     },

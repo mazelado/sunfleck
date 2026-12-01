@@ -107,6 +107,7 @@ function event(id: number, plantId: number): CareEvent {
     care_type: water as CareType,
     performed_at: "2026-04-15T10:00:00Z",
     performed_by: null,
+    sitter_name: "",
     notes: "",
     feedback: null,
     amount_ml: null,

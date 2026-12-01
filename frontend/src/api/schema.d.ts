@@ -563,6 +563,50 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/household/sitter-links": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Links
+         * @description The household's plant sitter links, by first day, including those that have ended.
+         */
+        get: operations["sunfleck_sitters_api_list_links"];
+        put?: never;
+        /**
+         * Create Link
+         * @description Make a link for a plant sitter, open from its first day to its last.
+         */
+        post: operations["sunfleck_sitters_api_create_link"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/household/sitter-links/{link_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * End Link
+         * @description End a link at once. Care already logged through it stays, with the sitter's name.
+         */
+        delete: operations["sunfleck_sitters_api_end_link"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/identify": {
         parameters: {
             query?: never;
@@ -2128,6 +2172,12 @@ export interface components {
             performed_by: components["schemas"]["PersonOut"] | null;
             /** Plant Id */
             plant_id: number;
+            /**
+             * Sitter Name
+             * @description Logged by a plant sitter, through their link: their name.
+             * @default
+             */
+            sitter_name: string;
             /** Skipped */
             skipped: boolean;
             /** @description Fertilizing only: how strong it was mixed, compared with the label's dose. */
@@ -3457,6 +3507,11 @@ export interface components {
              * @default
              */
             notes: string;
+            /**
+             * Sitter Note
+             * @description For a plant sitter: what to know about this plant. Leave out to keep it.
+             */
+            sitter_note?: string | null;
             soil_type?: components["schemas"]["SoilType"] | null;
             /** @default active */
             status: components["schemas"]["PlantStatus"];
@@ -3527,6 +3582,11 @@ export interface components {
              * @default
              */
             notes: string;
+            /**
+             * Sitter Note
+             * @description For a plant sitter: what to know about this plant. Leave out to keep it.
+             */
+            sitter_note?: string | null;
             soil_type?: components["schemas"]["SoilType"] | null;
             /** @default active */
             status: components["schemas"]["PlantStatus"];
@@ -3603,6 +3663,12 @@ export interface components {
             nickname: string;
             /** Notes */
             notes: string;
+            /**
+             * Sitter Note
+             * @description For a plant sitter, on their page.
+             * @default
+             */
+            sitter_note: string;
             soil_type: components["schemas"]["SoilType"] | null;
             species: components["schemas"]["PlantSpeciesOut"] | null;
             status: components["schemas"]["PlantStatus"];
@@ -4296,6 +4362,104 @@ export interface components {
             name: string;
             /** Timezone */
             timezone: string;
+        };
+        /** SitterLinkCreatedOut */
+        SitterLinkCreatedOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Created By
+             * @description Who made it, if they're still a member.
+             */
+            created_by: string | null;
+            /**
+             * Ends On
+             * Format: date
+             */
+            ends_on: string;
+            /** Id */
+            id: number;
+            /** Sitter Name */
+            sitter_name: string;
+            /**
+             * Starts On
+             * Format: date
+             */
+            starts_on: string;
+            /**
+             * Status
+             * @description Whether it works yet, now, or no longer.
+             * @enum {string}
+             */
+            status: "upcoming" | "open" | "ended";
+            /**
+             * Url
+             * @description The sitter's private address. It can't be shown again.
+             */
+            url: string;
+        };
+        /** SitterLinkIn */
+        SitterLinkIn: {
+            /**
+             * Ends On
+             * Format: date
+             * @description The last day it works; at most 60 days in all.
+             */
+            ends_on: string;
+            /**
+             * Sitter Name
+             * @description Shown with their care.
+             */
+            sitter_name: string;
+            /**
+             * Starts On
+             * Format: date
+             * @description The first day it works, in the household's time zone.
+             */
+            starts_on: string;
+        };
+        /** SitterLinkOut */
+        SitterLinkOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Created By
+             * @description Who made it, if they're still a member.
+             */
+            created_by: string | null;
+            /**
+             * Ends On
+             * Format: date
+             */
+            ends_on: string;
+            /** Id */
+            id: number;
+            /** Sitter Name */
+            sitter_name: string;
+            /**
+             * Starts On
+             * Format: date
+             */
+            starts_on: string;
+            /**
+             * Status
+             * @description Whether it works yet, now, or no longer.
+             * @enum {string}
+             */
+            status: "upcoming" | "open" | "ended";
+        };
+        /** SitterLinkPage */
+        SitterLinkPage: {
+            /** Count */
+            count: number;
+            /** Items */
+            items: components["schemas"]["SitterLinkOut"][];
         };
         /** SnoozeIn */
         SnoozeIn: {
@@ -5610,6 +5774,75 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["LinkOut"];
                 };
+            };
+        };
+    };
+    sunfleck_sitters_api_list_links: {
+        parameters: {
+            query?: {
+                /** @description How many to return; everything up to 500 by default. */
+                limit?: number;
+                /** @description How many to skip. */
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SitterLinkPage"];
+                };
+            };
+        };
+    };
+    sunfleck_sitters_api_create_link: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SitterLinkIn"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SitterLinkCreatedOut"];
+                };
+            };
+        };
+    };
+    sunfleck_sitters_api_end_link: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                link_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

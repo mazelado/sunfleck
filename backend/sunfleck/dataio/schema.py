@@ -148,6 +148,8 @@ class CareEvent(Model):
     # Fertilizing only (added in 1.5): a fertilizer's `ref`, and how strong it was mixed.
     fertilizer: int | None = None
     strength: str = ""
+    # Added in 2.0: a plant sitter's name, for care logged through their link.
+    sitter_name: str = ""
 
 
 class Harvest(Model):
@@ -257,6 +259,8 @@ class Plant(Model):
     conversations: list[Conversation] = Field(default_factory=list)
     # Added in 1.4: the sensors chosen for it, with their daily summaries.
     sensors: list[PlantSensor] = Field(default_factory=list)
+    # Added in 2.0: a note for a plant sitter.
+    sitter_note: str = ""
 
 
 class PluginSettings(Model):

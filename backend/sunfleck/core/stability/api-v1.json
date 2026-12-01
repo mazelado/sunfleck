@@ -135,6 +135,17 @@
     },
     "response": {}
   },
+  "DELETE /api/v1/household/sitter-links/{link_id}": {
+    "request": {
+      "fields": {
+        "path:link_id": "integer"
+      },
+      "required": [
+        "path:link_id"
+      ]
+    },
+    "response": {}
+  },
   "DELETE /api/v1/light-sources/{light_id}": {
     "request": {
       "fields": {
@@ -410,6 +421,7 @@
       "[].care_event.performed_by.display_name": "string",
       "[].care_event.performed_by.id": "integer",
       "[].care_event.plant_id": "integer",
+      "[].care_event.sitter_name": "string",
       "[].care_event.skipped": "boolean",
       "[].care_event.strength": "null|string",
       "[].days_from_due": "integer|null",
@@ -567,6 +579,27 @@
       "[].id": "integer",
       "[].role": "string",
       "[].user_id": "integer"
+    }
+  },
+  "GET /api/v1/household/sitter-links": {
+    "request": {
+      "fields": {
+        "query:limit": "integer",
+        "query:offset": "integer"
+      },
+      "required": []
+    },
+    "response": {
+      "(body)": "object",
+      "count": "integer",
+      "items": "array",
+      "items[].created_at": "string",
+      "items[].created_by": "null|string",
+      "items[].ends_on": "string",
+      "items[].id": "integer",
+      "items[].sitter_name": "string",
+      "items[].starts_on": "string",
+      "items[].status": "string"
     }
   },
   "GET /api/v1/identify": {
@@ -918,6 +951,7 @@
       "location.site_name": "string",
       "nickname": "string",
       "notes": "string",
+      "sitter_note": "string",
       "soil_type": "null|string",
       "species": "null|object",
       "species.common_name": "null|string",
@@ -1247,6 +1281,7 @@
       "items[].care_event.performed_by.display_name": "string",
       "items[].care_event.performed_by.id": "integer",
       "items[].care_event.plant_id": "integer",
+      "items[].care_event.sitter_name": "string",
       "items[].care_event.skipped": "boolean",
       "items[].care_event.strength": "null|string",
       "items[].kind": "string",
@@ -1742,6 +1777,7 @@
       "[].performed_by.display_name": "string",
       "[].performed_by.id": "integer",
       "[].plant_id": "integer",
+      "[].sitter_name": "string",
       "[].skipped": "boolean",
       "[].strength": "null|string"
     }
@@ -1980,6 +2016,31 @@
     },
     "response": {
       "(body)": "object",
+      "url": "string"
+    }
+  },
+  "POST /api/v1/household/sitter-links": {
+    "request": {
+      "fields": {
+        "ends_on": "string",
+        "sitter_name": "string",
+        "starts_on": "string"
+      },
+      "required": [
+        "ends_on",
+        "sitter_name",
+        "starts_on"
+      ]
+    },
+    "response": {
+      "(body)": "object",
+      "created_at": "string",
+      "created_by": "null|string",
+      "ends_on": "string",
+      "id": "integer",
+      "sitter_name": "string",
+      "starts_on": "string",
+      "status": "string",
       "url": "string"
     }
   },
@@ -2246,6 +2307,7 @@
         "location_id": "integer|null",
         "nickname": "string",
         "notes": "string",
+        "sitter_note": "null|string",
         "soil_type": "null|string",
         "status": "object",
         "taxon_id": "integer|null"
@@ -2323,6 +2385,7 @@
       "location.site_name": "string",
       "nickname": "string",
       "notes": "string",
+      "sitter_note": "string",
       "soil_type": "null|string",
       "species": "null|object",
       "species.common_name": "null|string",
@@ -2433,6 +2496,7 @@
       "performed_by.display_name": "string",
       "performed_by.id": "integer",
       "plant_id": "integer",
+      "sitter_name": "string",
       "skipped": "boolean",
       "strength": "null|string"
     }
@@ -3053,6 +3117,7 @@
       "performed_by.display_name": "string",
       "performed_by.id": "integer",
       "plant_id": "integer",
+      "sitter_name": "string",
       "skipped": "boolean",
       "strength": "null|string"
     }
@@ -3452,6 +3517,7 @@
         "nickname": "string",
         "notes": "string",
         "path:plant_id": "integer",
+        "sitter_note": "null|string",
         "soil_type": "null|string",
         "status": "object",
         "taxon_id": "integer|null"
@@ -3530,6 +3596,7 @@
       "location.site_name": "string",
       "nickname": "string",
       "notes": "string",
+      "sitter_note": "string",
       "soil_type": "null|string",
       "species": "null|object",
       "species.common_name": "null|string",
@@ -3628,6 +3695,7 @@
       "location.site_name": "string",
       "nickname": "string",
       "notes": "string",
+      "sitter_note": "string",
       "soil_type": "null|string",
       "species": "null|object",
       "species.common_name": "null|string",

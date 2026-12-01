@@ -803,6 +803,8 @@
     "acquiredOn": "La conseguiste el",
     "startedOn": "Empezó el",
     "notes": "Notas",
+    "sitterNote": "Nota para quien cuide las plantas",
+    "sitterNoteHelp": "Opcional. Se muestra con los cuidados de esta planta a quien cuide tus plantas mientras no estás, por ejemplo «Riega por abajo».",
     "whichLights": "¿Qué luces le llegan a esta planta?",
     "whichLightsHelp": "Marca las ventanas y las lámparas de cultivo de las que recibe luz.",
     "noLightsInLocation": "Esta habitación aún no tiene ventanas ni lámparas de cultivo.",

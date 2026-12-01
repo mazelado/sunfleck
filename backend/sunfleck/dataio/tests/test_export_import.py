@@ -118,6 +118,7 @@ def filled(household: Household, ada: Membership) -> Household:
         container_material="terracotta",
         acquired_on=date(2025, 3, 1),
         notes="From the market",
+        sitter_note="Water from the bottom",
     )
     PlantLight.objects.create(plant=monty, light_source=window, distance_cm=80)
     leaf = plant_services.add_photo(monty, io.BytesIO(image_bytes()), 1000, caption="New leaf")
@@ -142,11 +143,13 @@ def filled(household: Household, ada: Membership) -> Household:
         ),
         ada.user,
     )
-    care_services.log_care(
+    by_sitter = care_services.log_care(
         monty,
         care_services.CareEventData(harvest.pk, performed_at=datetime(2026, 5, 2, 9, tzinfo=UTC)),
         None,
     )
+    # Logged by a plant sitter, through their link.
+    CareEvent.objects.filter(pk=by_sitter.pk).update(sitter_name="Ana")
     water = schedules.create_schedule(
         monty, schedules.ScheduleData(builtin("water").pk, ScheduleMode.PREDICTED)
     )
@@ -550,6 +553,35 @@ def test_exports_from_before_fertilizers_import(filled: Household) -> None:
     assert not Fertilizer.objects.filter(household=target).exists()
     fertilized = CareEvent.objects.get(plant__household=target, care_type=builtin("fertilize"))
     assert (fertilized.fertilizer, fertilized.strength) == (None, "")
+
+
+def test_a_sitters_care_and_note_are_kept(filled: Household) -> None:
+    target = new_household()
+
+    importer.import_into(target, io.BytesIO(export_bytes(filled)))
+
+    monty = Plant.objects.get(household=target, nickname="Monty")
+    assert monty.sitter_note == "Water from the bottom"
+    by_sitter = CareEvent.objects.get(plant=monty, sitter_name="Ana")
+    assert by_sitter.performed_by is None
+
+
+def test_exports_from_before_plant_sitters_import(filled: Household) -> None:
+    target = new_household()
+
+    def drop_sitters(exported: dict[str, Any]) -> None:
+        for plant in exported["plants"]:
+            plant.pop("sitter_note")
+            for event in plant["care_events"]:
+                del event["sitter_name"]
+
+    data = rewrite(export_bytes(filled), drop_sitters)
+
+    importer.import_into(target, io.BytesIO(data))
+
+    monty = Plant.objects.get(household=target, nickname="Monty")
+    assert monty.sitter_note == ""
+    assert not CareEvent.objects.filter(plant=monty).exclude(sitter_name="").exists()
 
 
 def test_exports_from_before_the_wishlist_import(filled: Household) -> None:

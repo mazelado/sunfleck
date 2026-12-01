@@ -8,7 +8,7 @@ import { CONTAINER_MATERIALS, PLANT_STATUSES, SOIL_TYPES } from "../../api/plant
 import type { PlantFormValues } from "./plantForm";
 
 // The fields under "More details".
-const DETAIL_FIELDS = ["status", "potMaterial", "soil", "acquiredOn", "notes"];
+const DETAIL_FIELDS = ["status", "potMaterial", "soil", "acquiredOn", "notes", "sitterNote"];
 
 interface PlantMoreDetailsProps {
   form: UseFormReturnType<PlantFormValues>;
@@ -86,6 +86,14 @@ export function PlantMoreDetails({ form, editing }: PlantMoreDetailsProps) {
             minRows={2}
             maxLength={5000}
             {...form.getInputProps("notes")}
+          />
+          <Textarea
+            label={t("plants.sitterNote")}
+            description={t("plants.sitterNoteHelp")}
+            autosize
+            minRows={1}
+            maxLength={500}
+            {...form.getInputProps("sitterNote")}
           />
         </Stack>
       </Collapse>
