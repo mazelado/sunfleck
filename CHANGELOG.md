@@ -35,8 +35,10 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   **More details**), and, for Admins, plant sitter links in the API, open from a first to a
   last day of up to 60 days. Through a link, with no account, the sitter's own small API
   shows the care due today and tomorrow with each plant's note and cover photo, logs it in
-  the sitter's name (in exports too), and takes it back within 10 minutes. The sitter's page
-  and the settings to make links come in the next changes (#315, #316).
+  the sitter's name (in exports too), and takes it back within 10 minutes. The sitter's page,
+  at the link's address, shows it plant by plant in their browser's language, with **Done**,
+  **Skip**, "How was the soil?" and **Undo**. The settings to make links come next (#315,
+  #316, #PR).
 
 ### Changed
 

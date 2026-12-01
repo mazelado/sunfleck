@@ -23,8 +23,10 @@ export function useCareTypeName() {
   const { t } = useTranslation();
   return {
     /** "Water", "Harvest", ... */
-    name: (type: CareType) => (isBuiltinKey(type.key) ? t(`care.types.${type.key}`) : type.name),
+    name: (type: Pick<CareType, "key" | "name">) =>
+      isBuiltinKey(type.key) ? t(`care.types.${type.key}`) : type.name,
     /** "Watered", "Harvest", ... (for "Watered 3 days ago" and the timeline). */
-    done: (type: CareType) => (isBuiltinKey(type.key) ? t(`care.done.${type.key}`) : type.name),
+    done: (type: Pick<CareType, "key" | "name">) =>
+      isBuiltinKey(type.key) ? t(`care.done.${type.key}`) : type.name,
   };
 }

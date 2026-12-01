@@ -1806,5 +1806,39 @@
       "half": "half strength",
       "quarter": "quarter strength"
     }
+  },
+  "sitter": {
+    "hello": "Hi {{name}}!",
+    "intro": "Thank you for looking after {{household}}'s plants. Here's what they need, until {{until}}.",
+    "days": {
+      "today": "Today",
+      "tomorrow": "Tomorrow"
+    },
+    "nothing": {
+      "today": "Nothing to do today.",
+      "tomorrow": "Nothing to do tomorrow."
+    },
+    "careWithAmount": "{{care}}: about {{amount}}",
+    "lastDone": "{{care}} {{when}}",
+    "neverDone": "Not done yet",
+    "skip": "Skip",
+    "done": "Done",
+    "skipped": "Skipped",
+    "undo": "Undo",
+    "notSure": "Not sure",
+    "soil": {
+      "too_dry": "Dry",
+      "just_right": "A little damp",
+      "still_wet": "Still wet: don't water"
+    },
+    "footer": "This page works until {{until}}. Keep its address to yourself: anyone with it can log the plants' care.",
+    "problem": {
+      "title": "This link doesn't work",
+      "help": "Ask whoever sent it to you for a new one.",
+      "notYet": "This link opens on {{date}}",
+      "notYetHelp": "Come back then: the plants' care will be here.",
+      "ended": "This link has ended",
+      "endedHelp": "Thank you for looking after the plants!"
+    }
   }
 }

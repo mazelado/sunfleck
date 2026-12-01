@@ -34,6 +34,11 @@ export const routes: RouteObject[] = [
       { path: "/forgot-password", element: <ForgotPasswordPage /> },
       { path: "/reset-password/:key", element: <ResetPasswordPage /> },
       { path: "/invite/:token", element: <AcceptInvitationPage /> },
+      // A plant sitter's link: no account, so outside RequireAuth.
+      {
+        path: "/sit/:token",
+        ...page(() => import("./features/sitters/SitterPage"), "SitterPage"),
+      },
       {
         element: <RequireAuth />,
         children: [
