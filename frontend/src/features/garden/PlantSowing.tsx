@@ -11,6 +11,7 @@ import { formatDate } from "../plants/dates";
 import { ComingUp } from "./ComingUp";
 import { HardeningStep } from "./HardeningStep";
 import { PlantedOutLine } from "./PlantedOutLine";
+import { SeedlingLight } from "./SeedlingLight";
 import { SowingDialog } from "./SowingDialog";
 
 /** When and where a plant grown from seed was sown; for a crop that isn't known to be, an
@@ -94,6 +95,13 @@ export function PlantSowing({ plant }: { plant: Plant }) {
           comingUp={data.coming_up}
           canEdit={canEdit}
         />
+        {data.seedling_light && (
+          <SeedlingLight
+            plantId={plant.id}
+            siteId={plant.location?.site_id ?? null}
+            light={data.seedling_light}
+          />
+        )}
         {data.hardening_off && <HardeningStep item={data.hardening_off} canEdit={canEdit} />}
         {sowing.planted_out_on && (
           <PlantedOutLine plantId={plant.id} on={sowing.planted_out_on} canEdit={canEdit} />

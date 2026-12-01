@@ -2290,6 +2290,28 @@ export interface components {
          * @enum {string}
          */
         BedType: "raised" | "in_ground";
+        /** BrightestSpotOut */
+        BrightestSpotOut: {
+            direction: components["schemas"]["Direction"] | null;
+            /**
+             * Dli
+             * @description Its light in the darkest of those months, mol/m²/day.
+             */
+            dli: number;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "window" | "grow_light";
+            /** Light Name */
+            light_name: string;
+            /** Location Id */
+            location_id: number;
+            /** Location Name */
+            location_name: string;
+            /** Site Id */
+            site_id: number;
+        };
         /** BulkCareIn */
         BulkCareIn: {
             /**
@@ -3739,6 +3761,18 @@ export interface components {
          * @enum {string}
          */
         MessageRole: "question" | "answer";
+        /** MonthLightOut */
+        MonthLightOut: {
+            /**
+             * Dli
+             * @description Estimated light at its spot that month, mol/m²/day.
+             */
+            dli: number;
+            /** Month */
+            month: number;
+            /** Year */
+            year: number;
+        };
         /** MovePlantsIn */
         MovePlantsIn: {
             /** Location Id */
@@ -4187,6 +4221,8 @@ export interface components {
             from_seed: boolean;
             /** @description Sown indoors and not planted out: time to start hardening it off, or the day of it. */
             hardening_off?: components["schemas"]["HardeningOut"] | null;
+            /** @description Indoors, until its typical planting out: the light where it is, month by month, compared with what seedlings need. */
+            seedling_light?: components["schemas"]["SeedlingLightOut"] | null;
             /** @description None if it isn't known to be grown from seed. */
             sowing: components["schemas"]["SowingOut"] | null;
         };
@@ -4659,6 +4695,36 @@ export interface components {
             count: number;
             /** Items */
             items: components["schemas"]["SeedOut"][];
+        };
+        /** SeedlingLightOut */
+        SeedlingLightOut: {
+            /** @description When it's too weak: the brightest window or grow light Sunfleck knows. */
+            brightest: components["schemas"]["BrightestSpotOut"] | null;
+            /**
+             * Grow Light Distance Cm
+             * @description How far above the seedlings: nearest, furthest.
+             */
+            grow_light_distance_cm: number[];
+            /**
+             * Grow Light Hours
+             * @description A grow light's hours a day: fewest, most.
+             */
+            grow_light_hours: number[];
+            /**
+             * Months
+             * @description From now until its typical planting out. Empty when the light where it is can't be estimated (no window or grow light known to reach it).
+             */
+            months: components["schemas"]["MonthLightOut"][];
+            /**
+             * Needs
+             * @description About how much light seedlings need, mol/m²/day.
+             */
+            needs: number;
+            /**
+             * Rooms
+             * @description How many rooms have a light estimate, to compare.
+             */
+            rooms: number;
         };
         /** SensorChoiceOut */
         SensorChoiceOut: {

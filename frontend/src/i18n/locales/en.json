@@ -613,6 +613,18 @@
     "done": "Planted out on {{date}}.",
     "notYet": "Not planted out yet"
   },
+  "seedlingLight": {
+    "title": "Light for seedlings",
+    "month": "{{month}}: about {{dli}}",
+    "enough": "Bright enough: seedlings need about {{needs}} mol/m²/day.",
+    "tooWeak": "Seedlings need about {{needs}} mol/m²/day. With less, they grow long and pale, reaching for the light.",
+    "brightestEnough": "The brightest spot Sunfleck knows would be enough: {{name}}, about {{dli}}.",
+    "brightestWeak": "The brightest spot Sunfleck knows, {{name}}, gives about {{dli}}: not enough either.",
+    "growLight": "A grow light would give enough: {{hoursMin}} to {{hoursMax}} hours a day, {{cmMin}} to {{cmMax}} cm above the seedlings, raised as they grow.",
+    "unknown": "Sunfleck can't estimate the light where they are yet.",
+    "addLight": "Add the window or grow light that reaches them.",
+    "estimated": "Estimated, in mol/m²/day, from the windows' directions and grow lights, for each month until they're typically planted out."
+  },
   "seeds": {
     "title": "Seeds",
     "intro": "The seeds you have. With their species, the sowing calendar says when to sow and plant them out, from your place's frost dates.",

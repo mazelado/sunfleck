@@ -1255,6 +1255,18 @@
     "done": "Trasplantada al exterior el {{date}}.",
     "notYet": "Aún no está trasplantada"
   },
+  "seedlingLight": {
+    "title": "Luz para las plántulas",
+    "month": "{{month}}: unos {{dli}}",
+    "enough": "Hay luz suficiente: las plántulas necesitan unos {{needs}} mol/m²/día.",
+    "tooWeak": "Las plántulas necesitan unos {{needs}} mol/m²/día. Con menos, crecen largas y pálidas, estirándose hacia la luz.",
+    "brightestEnough": "El sitio con más luz que conoce Sunfleck bastaría: {{name}}, unos {{dli}}.",
+    "brightestWeak": "El sitio con más luz que conoce Sunfleck, {{name}}, da unos {{dli}}: tampoco basta.",
+    "growLight": "Una lámpara de cultivo daría suficiente: de {{hoursMin}} a {{hoursMax}} horas al día, a {{cmMin}}–{{cmMax}} cm por encima de las plántulas, subiéndola a medida que crecen.",
+    "unknown": "Sunfleck aún no puede estimar la luz donde están.",
+    "addLight": "Añade la ventana o la lámpara de cultivo que les llega.",
+    "estimated": "Estimado, en mol/m²/día, a partir de la orientación de las ventanas y las lámparas de cultivo, para cada mes hasta que normalmente se trasplantan al exterior."
+  },
   "seeds": {
     "title": "Semillas",
     "intro": "Las semillas que tienes. Con su especie, el calendario de siembra te dice cuándo sembrarlas y trasplantarlas al exterior, según las fechas de heladas de tu lugar.",

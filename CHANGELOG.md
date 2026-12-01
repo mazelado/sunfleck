@@ -55,6 +55,10 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   south window: about 4.5 times the light it gets now · Good all year". On the wishlist,
   "Where it would do well" does the same before buying. With too few rooms to compare, it asks
   for the others (#330).
+- **A bright enough spot for seedlings:** for seedlings sown indoors, the plant's page gives
+  the estimated light where they are in each month until planting out, compared with the
+  about 12 mol/m²/day they need. When it's too weak, it names the brightest spot Sunfleck
+  knows, and suggests a grow light: 14 to 16 hours a day, 5 to 10 cm above them (#331).
 
 ## [2.0.0] - 2026-12-01
 
