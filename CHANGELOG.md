@@ -36,7 +36,7 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   last day of up to 60 days. Through a link, with no account, the sitter's own small API
   shows the care due today and tomorrow with each plant's note and cover photo, logs it in
   the sitter's name (in exports too), and takes it back within 10 minutes. The sitter's page
-  and the settings to make links come in the next changes (#315, #PR).
+  and the settings to make links come in the next changes (#315, #316).
 
 ### Changed
 
