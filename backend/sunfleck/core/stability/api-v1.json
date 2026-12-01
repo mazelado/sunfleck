@@ -248,6 +248,17 @@
     },
     "response": {}
   },
+  "DELETE /api/v1/plants/{plant_id}/sowing": {
+    "request": {
+      "fields": {
+        "path:plant_id": "integer"
+      },
+      "required": [
+        "path:plant_id"
+      ]
+    },
+    "response": {}
+  },
   "DELETE /api/v1/seeds/{seed_id}": {
     "request": {
       "fields": {
@@ -1254,6 +1265,27 @@
       "items[].last": "number",
       "items[].low": "number",
       "items[].mean": "number"
+    }
+  },
+  "GET /api/v1/plants/{plant_id}/sowing": {
+    "request": {
+      "fields": {
+        "path:plant_id": "integer"
+      },
+      "required": [
+        "path:plant_id"
+      ]
+    },
+    "response": {
+      "(body)": "object",
+      "from_seed": "boolean",
+      "sowing": "null|object",
+      "sowing.came_up_on": "null|string",
+      "sowing.hardening_from": "null|string",
+      "sowing.indoors": "boolean",
+      "sowing.planted_out_on": "null|string",
+      "sowing.seed_id": "integer|null",
+      "sowing.sown_on": "string"
     }
   },
   "GET /api/v1/plants/{plant_id}/timeline": {
@@ -2951,8 +2983,10 @@
   "POST /api/v1/seeds/{seed_id}/sown": {
     "request": {
       "fields": {
+        "indoors": "boolean|null",
         "location_id": "integer|null",
-        "path:seed_id": "integer"
+        "path:seed_id": "integer",
+        "sown_on": "null|string"
       },
       "required": [
         "path:seed_id"
@@ -3827,6 +3861,29 @@
       "plugin_id": "string",
       "sensor_id": "string",
       "value": "null|number"
+    }
+  },
+  "PUT /api/v1/plants/{plant_id}/sowing": {
+    "request": {
+      "fields": {
+        "indoors": "boolean",
+        "path:plant_id": "integer",
+        "sown_on": "string"
+      },
+      "required": [
+        "indoors",
+        "path:plant_id",
+        "sown_on"
+      ]
+    },
+    "response": {
+      "(body)": "object",
+      "came_up_on": "null|string",
+      "hardening_from": "null|string",
+      "indoors": "boolean",
+      "planted_out_on": "null|string",
+      "seed_id": "integer|null",
+      "sown_on": "string"
     }
   },
   "PUT /api/v1/plugins/{plugin_id}": {

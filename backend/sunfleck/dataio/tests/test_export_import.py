@@ -32,7 +32,7 @@ from sunfleck.care.models import (
 from sunfleck.care.tests.factories import builtin
 from sunfleck.core import images
 from sunfleck.dataio import exporter, importer, schema
-from sunfleck.garden.models import Harvest, SeedPacket
+from sunfleck.garden.models import Harvest, SeedPacket, Sowing
 from sunfleck.notifications import services as notification_services
 from sunfleck.places.models import LightSource, Location, LocationKind, Site
 from sunfleck.plants import services as plant_services
@@ -212,7 +212,7 @@ def filled(household: Household, ada: Membership) -> Household:
         fertilizer=tomato_feed,
         strength=Strength.HALF,
     )
-    SeedPacket.objects.create(
+    tomato_seeds = SeedPacket.objects.create(
         household=household,
         taxon=Taxon.objects.get(scientific_name="Solanum lycopersicum"),
         name="Tomato",
@@ -220,6 +220,22 @@ def filled(household: Household, ada: Membership) -> Household:
         quantity="about 20",
         sow_by=2028,
         notes="From Ana",
+    )
+    seedlings = Plant.objects.create(
+        household=household,
+        nickname="Tomato 'Gardener's Delight'",
+        taxon=tomato_seeds.taxon,
+        acquired_on=date(2026, 3, 1),
+        propagation_method="seed",
+    )
+    Sowing.objects.create(
+        plant=seedlings,
+        seed=tomato_seeds,
+        sown_on=date(2026, 3, 1),
+        indoors=True,
+        came_up_on=date(2026, 3, 9),
+        hardening_from=date(2026, 4, 20),
+        planted_out_on=date(2026, 5, 4),
     )
     Wish.objects.create(
         household=household,
@@ -274,6 +290,7 @@ def comparable(household: Household) -> dict[str, Any]:
         "performed_by": "members",
         "parent": "plants",
         "fertilizer": "fertilizers",
+        "seed": "seeds",
     }
 
     def number(kind: str, value: int) -> int:
@@ -326,7 +343,7 @@ def test_an_export_imports_into_a_new_household_unchanged(
     target.refresh_from_db()
     assert (target.name, target.garden, target.collection) == ("Fern Gully", True, False)
     assert comparable(target) == before
-    assert (summary.sites, summary.plants, summary.photos, summary.care_events) == (1, 2, 2, 3)
+    assert (summary.sites, summary.plants, summary.photos, summary.care_events) == (1, 3, 2, 3)
     fertilized = CareEvent.objects.get(plant__household=target, care_type=builtin("fertilize"))
     assert fertilized.fertilizer is not None
     assert (fertilized.fertilizer.name, fertilized.strength) == ("Tomato feed", "half")
@@ -529,11 +546,63 @@ def test_exports_from_before_the_area_switches_turn_every_area_on(filled: Househ
 
 def test_exports_from_before_seeds_import(filled: Household) -> None:
     target = new_household()
-    data = rewrite(export_bytes(filled), lambda exported: exported.pop("seeds"))
 
-    importer.import_into(target, io.BytesIO(data))
+    def drop_seeds(exported: dict[str, Any]) -> None:
+        del exported["seeds"]
+        # Sowings came later (2.1).
+        for plant in exported["plants"]:
+            del plant["sowing"]
+
+    importer.import_into(target, io.BytesIO(rewrite(export_bytes(filled), drop_seeds)))
 
     assert not SeedPacket.objects.filter(household=target).exists()
+
+
+def _sowings(household: Household) -> list[tuple[Any, ...]]:
+    return list(
+        Sowing.objects.filter(plant__household=household).values_list(
+            "plant__nickname",
+            "seed__name",
+            "sown_on",
+            "indoors",
+            "came_up_on",
+            "hardening_from",
+            "planted_out_on",
+        )
+    )
+
+
+def test_sowings_are_kept_with_their_seeds(filled: Household) -> None:
+    target = new_household()
+
+    importer.import_into(target, io.BytesIO(export_bytes(filled)))
+
+    assert _sowings(target) == _sowings(filled)
+    assert Sowing.objects.get(plant__household=target).seed.household == target  # type: ignore[union-attr]
+
+
+def test_exports_from_before_sowings_import(filled: Household) -> None:
+    target = new_household()
+
+    def drop_sowings(exported: dict[str, Any]) -> None:
+        for plant in exported["plants"]:
+            plant.pop("sowing")
+        for seed in exported["seeds"]:
+            seed.pop("ref")
+
+    importer.import_into(target, io.BytesIO(rewrite(export_bytes(filled), drop_sowings)))
+
+    assert not Sowing.objects.filter(plant__household=target).exists()
+    assert SeedPacket.objects.filter(household=target).count() == 1
+
+
+def test_a_sowing_whose_seeds_were_deleted_is_kept(filled: Household) -> None:
+    target = new_household()
+    SeedPacket.objects.filter(household=filled).delete()
+
+    importer.import_into(target, io.BytesIO(export_bytes(filled)))
+
+    assert Sowing.objects.get(plant__household=target).seed is None
 
 
 def test_exports_from_before_fertilizers_import(filled: Household) -> None:
@@ -713,6 +782,10 @@ def first_plant(exported: dict[str, Any]) -> dict[str, Any]:
     return next(p for p in exported["plants"] if p["nickname"] == "Monty")
 
 
+def seedlings(exported: dict[str, Any]) -> dict[str, Any]:
+    return next(p for p in exported["plants"] if p["sowing"] is not None)
+
+
 @pytest.mark.parametrize(
     ("change", "expected"),
     [
@@ -758,6 +831,9 @@ def first_plant(exported: dict[str, Any]) -> dict[str, Any]:
             lambda e: first_plant(e)["care_events"][0]["readings"][0].update(kind="k" * 33),
             "reading kept with care of 'Monty'",
         ),
+        (lambda e: seedlings(e)["sowing"].update(seed=999), "unknown seeds 999"),
+        # Up before it was sown: refused by the database.
+        (lambda e: seedlings(e)["sowing"].update(came_up_on="2026-02-01"), "export: "),
     ],
 )
 def test_invalid_exports_import_nothing(
@@ -853,7 +929,7 @@ def test_admins_import_an_export(filled: Household) -> None:
 
     assert before == {"allowed": True}
     assert response.status_code == 200
-    assert response.json()["plants"] == 2
+    assert response.json()["plants"] == 3
     assert response.json()["plugins_needing_keys"] == ["Plant identification (Pl@ntNet)"]
     assert after == {"allowed": False}
     again = client.post(
@@ -884,8 +960,8 @@ def test_the_commands_export_and_import(
     call_command("import_household", str(path), household=target.pk)
 
     output = capsys.readouterr().out
-    assert "Exported Fern Gully: 2 plants, 2 photos" in output
-    assert "Imported 1 sites, 2 plants, 2 photos and 3 care events" in output
+    assert "Exported Fern Gully: 3 plants, 2 photos" in output
+    assert "Imported 1 sites, 3 plants, 2 photos and 3 care events" in output
     assert "Enter the API keys again for: Plant identification (Pl@ntNet)" in output
     target.refresh_from_db()
     assert comparable(target) == before

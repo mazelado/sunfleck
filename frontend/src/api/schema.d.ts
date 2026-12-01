@@ -1552,6 +1552,35 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/plants/{plant_id}/sowing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Plant Sowing
+         * @description When and where a plant was sown, if it was grown from seed.
+         */
+        get: operations["sunfleck_garden_api_plant_sowing"];
+        /**
+         * Set Sowing
+         * @description Say when and where a plant was sown: for one grown from seed before Sunfleck knew, or to
+         *     correct it.
+         */
+        put: operations["sunfleck_garden_api_set_sowing"];
+        post?: never;
+        /**
+         * Delete Sowing
+         * @description It wasn't grown from seed after all: forget its sowing. The plant stays.
+         */
+        delete: operations["sunfleck_garden_api_delete_sowing"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/plants/{plant_id}/timeline": {
         parameters: {
             query?: never;
@@ -3825,6 +3854,16 @@ export interface components {
              */
             plugin_on: boolean;
         };
+        /** PlantSowingOut */
+        PlantSowingOut: {
+            /**
+             * From Seed
+             * @description Whether its species is grown from seed (it has sowing times), so a sowing can be added.
+             */
+            from_seed: boolean;
+            /** @description None if it isn't known to be grown from seed. */
+            sowing: components["schemas"]["SowingOut"] | null;
+        };
         /** PlantSpeciesOut */
         PlantSpeciesOut: {
             /** Common Name */
@@ -4752,13 +4791,58 @@ export interface components {
              */
             starts_on: string;
         };
+        /** SowingIn */
+        SowingIn: {
+            /**
+             * Indoors
+             * @description Sown indoors, to plant out later.
+             */
+            indoors: boolean;
+            /**
+             * Sown On
+             * Format: date
+             * @description At most a year ago.
+             */
+            sown_on: string;
+        };
+        /** SowingOut */
+        SowingOut: {
+            /** Came Up On */
+            came_up_on: string | null;
+            /** Hardening From */
+            hardening_from: string | null;
+            /** Indoors */
+            indoors: boolean;
+            /** Planted Out On */
+            planted_out_on: string | null;
+            /**
+             * Seed Id
+             * @description The packet it was sown from, if it's still there.
+             */
+            seed_id: number | null;
+            /**
+             * Sown On
+             * Format: date
+             */
+            sown_on: string;
+        };
         /** SownIn */
         SownIn: {
+            /**
+             * Indoors
+             * @description Sown indoors, to plant out later. If not given: whether the location is indoors, or, without one, whether the crop is usually sown indoors first.
+             */
+            indoors?: boolean | null;
             /**
              * Location Id
              * @description Where the seedlings are.
              */
             location_id?: number | null;
+            /**
+             * Sown On
+             * @description When they were sown, if not today: at most a year ago.
+             */
+            sown_on?: string | null;
         };
         /** SownOut */
         SownOut: {
@@ -7574,6 +7658,74 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["PlantSensorOut"];
                 };
+            };
+        };
+    };
+    sunfleck_garden_api_plant_sowing: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plant_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlantSowingOut"];
+                };
+            };
+        };
+    };
+    sunfleck_garden_api_set_sowing: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plant_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SowingIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SowingOut"];
+                };
+            };
+        };
+    };
+    sunfleck_garden_api_delete_sowing: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plant_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

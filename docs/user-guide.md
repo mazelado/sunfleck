@@ -196,6 +196,10 @@ outdoors), plant out and harvest each one, from the place's frost dates and the 
 timing in the Care guide. It lists what to do now, in the next four weeks, and later; Today
 mentions what to sow or plant out now. When you've sown some, tap **Sown**: the seedlings are
 added as a plant, of their species, so you can care for them and see when to plant them out.
+Change the day if you sowed them a few days before. The plant's page then says when and
+whether indoors or outdoors they were sown, under **Grown from seed**. For a crop you grew from
+seed before Sunfleck knew, its page asks "Grown from seed this year?": tap **Add when it was
+sown**.
 Seeds need their species for the calendar, and the place needs its frost dates (see
 [Places](#places-homes-rooms-and-light)).
 

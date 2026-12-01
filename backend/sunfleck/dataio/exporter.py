@@ -90,6 +90,20 @@ def _sites(household: Household) -> list[schema.Site]:
     ]
 
 
+def _sowing(plant: Plant) -> schema.Sowing | None:
+    sowing = getattr(plant, "sowing", None)  # None when it has none
+    if sowing is None:
+        return None
+    return schema.Sowing(
+        seed=sowing.seed_id,
+        sown_on=sowing.sown_on,
+        indoors=sowing.indoors,
+        came_up_on=sowing.came_up_on,
+        hardening_from=sowing.hardening_from,
+        planted_out_on=sowing.planted_out_on,
+    )
+
+
 def _plant(plant: Plant) -> schema.Plant:
     return schema.Plant(
         ref=plant.pk,
@@ -105,6 +119,7 @@ def _plant(plant: Plant) -> schema.Plant:
         acquired_on=plant.acquired_on,
         notes=plant.notes,
         sitter_note=plant.sitter_note,
+        sowing=_sowing(plant),
         created_at=plant.created_at,
         parent=plant.parent_id,
         propagation_method=plant.propagation_method,
@@ -235,7 +250,7 @@ def build(household: Household) -> schema.Export:
     dataset = CareDataset.objects.first()
     plants = (
         Plant.objects.filter(household=household)
-        .select_related("taxon", "care_profile")
+        .select_related("taxon", "care_profile", "sowing")
         # Oldest first, so that importing creates them in the same order.
         # Everything of each plant in one query per kind, not per plant.
         .prefetch_related(
@@ -323,6 +338,7 @@ def build(household: Household) -> schema.Export:
         plants=[_plant(plant) for plant in plants],
         seeds=[
             schema.Seed(
+                ref=packet.pk,
                 name=packet.name,
                 species=packet.taxon.scientific_name if packet.taxon else None,
                 variety=packet.variety,
@@ -330,7 +346,9 @@ def build(household: Household) -> schema.Export:
                 sow_by=packet.sow_by,
                 notes=packet.notes,
             )
-            for packet in SeedPacket.objects.filter(household=household).select_related("taxon")
+            for packet in SeedPacket.objects.filter(household=household)
+            .select_related("taxon")
+            .order_by("pk")
         ],
         wishlist=[
             schema.Wish(

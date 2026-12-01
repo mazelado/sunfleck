@@ -31,6 +31,7 @@ import { useCanEdit } from "../../lib/useCanEdit";
 import { useUnits } from "../../lib/useUnits";
 import { useApplyFieldErrors } from "../auth/serverErrors";
 import { formatDate } from "../plants/dates";
+import { todayIso } from "./dates";
 
 /** Care profiles of plants grown for food, whose page offers to log harvests. */
 const EDIBLE = new Set([
@@ -152,12 +153,6 @@ interface HarvestFormValues {
   notes: string;
 }
 
-function today(): string {
-  const now = new Date();
-  const pad = (value: number) => String(value).padStart(2, "0");
-  return `${String(now.getFullYear())}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
-}
-
 function LogHarvestDialog({ plant, onClose }: { plant: Plant; onClose: () => void }) {
   const { t } = useTranslation();
   const units = useUnits();
@@ -165,7 +160,7 @@ function LogHarvestDialog({ plant, onClose }: { plant: Plant; onClose: () => voi
   const log = useLogHarvest(plant.id);
   const form = useForm<HarvestFormValues>({
     initialValues: {
-      harvested_on: today(),
+      harvested_on: todayIso(),
       amount: "",
       unit: units === "imperial" ? "oz" : "g",
       notes: "",
@@ -195,7 +190,7 @@ function LogHarvestDialog({ plant, onClose }: { plant: Plant; onClose: () => voi
             type="date"
             label={t("harvests.date")}
             required
-            max={today()}
+            max={todayIso()}
             {...form.getInputProps("harvested_on")}
           />
           <Group grow align="flex-start">

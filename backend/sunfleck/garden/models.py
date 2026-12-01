@@ -46,6 +46,46 @@ class SeedPacket(models.Model):
         return f"{self.name} '{self.variety}'" if self.variety else self.name
 
 
+class Sowing(models.Model):
+    """A plant grown from seed: when it was sown, and where it's got to on the way to planting
+    out. Only for plants sown since 2.1, or marked by hand: Sunfleck doesn't guess."""
+
+    plant = models.OneToOneField(Plant, on_delete=models.CASCADE, related_name="sowing")
+    # The packet it was sown from, if it's still there.
+    seed = models.ForeignKey(
+        SeedPacket,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="sowings",
+        verbose_name=_("seeds"),
+    )
+    sown_on = models.DateField(_("sown on"))
+    # Sown indoors (to plant out later), or straight where it grows.
+    indoors = models.BooleanField(_("sown indoors"))
+    came_up_on = models.DateField(_("came up on"), null=True, blank=True)
+    hardening_from = models.DateField(_("hardening off from"), null=True, blank=True)
+    planted_out_on = models.DateField(_("planted out on"), null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = _("sowing")
+        verbose_name_plural = _("sowings")
+        ordering = ["-sown_on", "pk"]
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(**{f"{field}__isnull": True})
+                | Q(**{f"{field}__gte": models.F("sown_on")}),
+                name=f"sowing_{field}_after_sowing",
+            )
+            for field in ("came_up_on", "hardening_from", "planted_out_on")
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.plant} · {self.sown_on}"
+
+
 class HarvestUnit(models.TextChoices):
     GRAMS = "g", _("grams")
     KILOGRAMS = "kg", _("kilograms")

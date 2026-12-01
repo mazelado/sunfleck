@@ -231,6 +231,19 @@ class PlantSensor(Model):
     days: list[SensorDay] = Field(default_factory=list)
 
 
+class Sowing(Model):
+    """A plant grown from seed: when and where it was sown, and the steps since (added in
+    2.1)."""
+
+    # The `ref` of the seeds it was sown from, if they're still there.
+    seed: int | None
+    sown_on: date
+    indoors: bool
+    came_up_on: date | None
+    hardening_from: date | None
+    planted_out_on: date | None
+
+
 class Plant(Model):
     ref: int
     nickname: str
@@ -261,6 +274,8 @@ class Plant(Model):
     sensors: list[PlantSensor] = Field(default_factory=list)
     # Added in 2.0: a note for a plant sitter.
     sitter_note: str = ""
+    # Added in 2.1.
+    sowing: Sowing | None = None
 
 
 class PluginSettings(Model):
@@ -271,6 +286,8 @@ class PluginSettings(Model):
 
 
 class Seed(Model):
+    # Added in 2.1, for sowings to refer to; older exports have none.
+    ref: int | None = None
     name: str
     species: str | None = Field(description="Scientific name")
     variety: str

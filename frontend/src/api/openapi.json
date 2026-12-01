@@ -4862,6 +4862,32 @@
         "title": "PlantSensorsOut",
         "type": "object"
       },
+      "PlantSowingOut": {
+        "properties": {
+          "from_seed": {
+            "description": "Whether its species is grown from seed (it has sowing times), so a sowing can be added.",
+            "title": "From Seed",
+            "type": "boolean"
+          },
+          "sowing": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SowingOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "None if it isn't known to be grown from seed."
+          }
+        },
+        "required": [
+          "sowing",
+          "from_seed"
+        ],
+        "title": "PlantSowingOut",
+        "type": "object"
+      },
       "PlantSpeciesOut": {
         "properties": {
           "common_name": {
@@ -6998,8 +7024,112 @@
         "title": "SowingEntryOut",
         "type": "object"
       },
+      "SowingIn": {
+        "properties": {
+          "indoors": {
+            "description": "Sown indoors, to plant out later.",
+            "title": "Indoors",
+            "type": "boolean"
+          },
+          "sown_on": {
+            "description": "At most a year ago.",
+            "format": "date",
+            "title": "Sown On",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sown_on",
+          "indoors"
+        ],
+        "title": "SowingIn",
+        "type": "object"
+      },
+      "SowingOut": {
+        "properties": {
+          "came_up_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Came Up On"
+          },
+          "hardening_from": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hardening From"
+          },
+          "indoors": {
+            "title": "Indoors",
+            "type": "boolean"
+          },
+          "planted_out_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Planted Out On"
+          },
+          "seed_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The packet it was sown from, if it's still there.",
+            "title": "Seed Id"
+          },
+          "sown_on": {
+            "format": "date",
+            "title": "Sown On",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sown_on",
+          "indoors",
+          "seed_id",
+          "came_up_on",
+          "hardening_from",
+          "planted_out_on"
+        ],
+        "title": "SowingOut",
+        "type": "object"
+      },
       "SownIn": {
         "properties": {
+          "indoors": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Sown indoors, to plant out later. If not given: whether the location is indoors, or, without one, whether the crop is usually sown indoors first.",
+            "title": "Indoors"
+          },
           "location_id": {
             "anyOf": [
               {
@@ -7011,6 +7141,19 @@
             ],
             "description": "Where the seedlings are.",
             "title": "Location Id"
+          },
+          "sown_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When they were sown, if not today: at most a year ago.",
+            "title": "Sown On"
           }
         },
         "title": "SownIn",
@@ -12197,6 +12340,119 @@
         "summary": "Recalibrate Plant Sensor",
         "tags": [
           "sensors"
+        ]
+      }
+    },
+    "/api/v1/plants/{plant_id}/sowing": {
+      "delete": {
+        "description": "It wasn't grown from seed after all: forget its sowing. The plant stays.",
+        "operationId": "sunfleck_garden_api_delete_sowing",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "title": "Plant Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Delete Sowing",
+        "tags": [
+          "garden"
+        ]
+      },
+      "get": {
+        "description": "When and where a plant was sown, if it was grown from seed.",
+        "operationId": "sunfleck_garden_api_plant_sowing",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "title": "Plant Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlantSowingOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Plant Sowing",
+        "tags": [
+          "garden"
+        ]
+      },
+      "put": {
+        "description": "Say when and where a plant was sown: for one grown from seed before Sunfleck knew, or to\ncorrect it.",
+        "operationId": "sunfleck_garden_api_set_sowing",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "title": "Plant Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SowingIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SowingOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Set Sowing",
+        "tags": [
+          "garden"
         ]
       }
     },

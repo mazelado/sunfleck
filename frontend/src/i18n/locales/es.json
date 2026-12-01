@@ -1118,6 +1118,23 @@
       "bunches": "manojos"
     }
   },
+  "sowing": {
+    "title": "Cultivada de semilla",
+    "sownIndoors": "Sembrada en interior el {{date}}.",
+    "sownOutdoors": "Sembrada en exterior el {{date}}.",
+    "offer": "¿La cultivaste de semilla este año? Di cuándo la sembraste y Sunfleck te ayudará con lo que viene después.",
+    "add": "Añadir cuándo se sembró",
+    "change": "Cambiar",
+    "remove": "No es de semilla: quitar cuándo se sembró",
+    "removeConfirm": "Quitar",
+    "removeTitle": "¿Quitar cuándo se sembró?",
+    "removeMessage": "{{name}} se queda, con sus cuidados y fotos. Solo se quita la siembra.",
+    "dialogTitle": "Cuándo se sembró {{name}}",
+    "sownOn": "Fecha de siembra",
+    "where": "Dónde",
+    "indoors": "En interior, para trasplantar después",
+    "outdoors": "En exterior, donde va a crecer"
+  },
   "seeds": {
     "title": "Semillas",
     "intro": "Las semillas que tienes. Con su especie, el calendario de siembra te dice cuándo sembrarlas y trasplantarlas al exterior, según las fechas de heladas de tu lugar.",

@@ -9,6 +9,7 @@ import type { SpeciesHit } from "../../api/taxonomy";
 import { accessibilityProblems } from "../../test/axe";
 import { renderApp } from "../../test/render";
 import { ada, listOf, server, signInAs } from "../../test/server";
+import { todayIso } from "./dates";
 
 const gardener: Me = { ...ada, role: "gardener" };
 const viewer: Me = { ...ada, role: "viewer" };
@@ -227,7 +228,8 @@ describe("sowing calendar", () => {
     await waitFor(() => {
       expect(router.state.location.pathname).toBe("/plants/7");
     });
-    expect(sent).toEqual({ location_id: 10 });
+    // Sown today, indoors as the calendar said.
+    expect(sent).toEqual({ location_id: 10, sown_on: todayIso(), indoors: true });
     // Let the plant's page finish loading (here, to "not found"): a request still on its way
     // when the test ends would reach the next test, after these handlers are gone.
     expect(await screen.findByRole("alert")).toBeVisible();

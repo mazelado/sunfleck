@@ -42,6 +42,10 @@ export const server = setupServer(
       this_year: { year: 2026, grams: null, pieces: null, bunches: null },
     }),
   ),
+  // Not known to be grown from seed, unless a test says so.
+  http.get("*/api/v1/plants/:plantId/sowing", () =>
+    HttpResponse.json({ sowing: null, from_seed: false }),
+  ),
   // Only its humidity estimate is read from here; the rest comes with the sites.
   http.get("*/api/v1/locations/:id", () => HttpResponse.json({ humidity_estimate: null })),
   // The plant page's label asks for the public address: none set, unless a test says so.

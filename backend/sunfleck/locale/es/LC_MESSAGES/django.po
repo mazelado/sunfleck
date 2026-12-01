@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Sunfleck\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 12:18+0000\n"
+"POT-Creation-Date: 2026-12-01 20:44+0000\n"
 "PO-Revision-Date: 2026-11-28 19:45+0000\n"
 "Last-Translator: Sunfleck contributors\n"
 "Language-Team: Spanish\n"
@@ -309,7 +309,7 @@ msgid "lasts (weeks)"
 msgstr "dura (semanas)"
 
 #: sunfleck/care/models.py:155 sunfleck/care/models.py:205
-#: sunfleck/garden/models.py:31 sunfleck/garden/models.py:77
+#: sunfleck/garden/models.py:31 sunfleck/garden/models.py:117
 #: sunfleck/plants/models.py:124 sunfleck/plants/models.py:242
 msgid "notes"
 msgstr "notas"
@@ -456,47 +456,79 @@ msgstr "sobre de semillas"
 msgid "seed packets"
 msgstr "sobres de semillas"
 
-#: sunfleck/garden/models.py:50
+#: sunfleck/garden/models.py:61
+msgid "seeds"
+msgstr "semillas"
+
+#: sunfleck/garden/models.py:63
+msgid "sown on"
+msgstr "sembrado el"
+
+#: sunfleck/garden/models.py:65
+msgid "sown indoors"
+msgstr "sembrado en interior"
+
+#: sunfleck/garden/models.py:66
+msgid "came up on"
+msgstr "brotó el"
+
+#: sunfleck/garden/models.py:67
+msgid "hardening off from"
+msgstr "aclimatación desde"
+
+#: sunfleck/garden/models.py:68
+msgid "planted out on"
+msgstr "trasplantado al exterior el"
+
+#: sunfleck/garden/models.py:73
+msgid "sowing"
+msgstr "siembra"
+
+#: sunfleck/garden/models.py:74
+msgid "sowings"
+msgstr "siembras"
+
+#: sunfleck/garden/models.py:90
 msgid "grams"
 msgstr "gramos"
 
-#: sunfleck/garden/models.py:51
+#: sunfleck/garden/models.py:91
 msgid "kilograms"
 msgstr "kilos"
 
-#: sunfleck/garden/models.py:52
+#: sunfleck/garden/models.py:92
 msgid "ounces"
 msgstr "onzas"
 
-#: sunfleck/garden/models.py:53
+#: sunfleck/garden/models.py:93
 msgid "pounds"
 msgstr "libras"
 
-#: sunfleck/garden/models.py:54
+#: sunfleck/garden/models.py:94
 msgid "pieces"
 msgstr "piezas"
 
-#: sunfleck/garden/models.py:55
+#: sunfleck/garden/models.py:95
 msgid "bunches"
 msgstr "manojos"
 
-#: sunfleck/garden/models.py:66
+#: sunfleck/garden/models.py:106
 msgid "harvested on"
 msgstr "cosechado el"
 
-#: sunfleck/garden/models.py:69
+#: sunfleck/garden/models.py:109
 msgid "amount"
 msgstr "cantidad"
 
-#: sunfleck/garden/models.py:76
+#: sunfleck/garden/models.py:116
 msgid "unit"
 msgstr "unidad"
 
-#: sunfleck/garden/models.py:84
+#: sunfleck/garden/models.py:124
 msgid "harvest"
 msgstr "cosecha"
 
-#: sunfleck/garden/models.py:85
+#: sunfleck/garden/models.py:125
 msgid "harvests"
 msgstr "cosechas"
 

@@ -1,14 +1,17 @@
 """Seeds the household has, and harvests."""
 
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal
+
+from django.db import transaction
 
 from sunfleck.accounts.models import Household, User
 from sunfleck.core.errors import ServiceError
-from sunfleck.garden.models import GRAMS_PER_UNIT, Harvest, HarvestUnit, SeedPacket
+from sunfleck.garden.models import GRAMS_PER_UNIT, Harvest, HarvestUnit, SeedPacket, Sowing
+from sunfleck.places.models import LocationKind
 from sunfleck.plants import services as plants
-from sunfleck.plants.models import Plant
+from sunfleck.plants.models import Plant, PropagationMethod
 from sunfleck.taxonomy.models import Taxon
 
 
@@ -52,21 +55,91 @@ def create_seed(household: Household, data: SeedData) -> SeedPacket:
     return packet
 
 
-def sown(packet: SeedPacket, location_id: int | None, today: date) -> Plant:
-    """The seeds were sown: add the seedlings as a plant, of their species, sown today.
+# How long ago seeds can have been sown, when added by hand: the sowing calendar's year.
+SOWN_WITHIN = timedelta(days=365)
+
+
+@dataclass(frozen=True)
+class SowingData:
+    sown_on: date
+    indoors: bool
+
+
+def _check_sown_on(sown_on: date, today: date) -> None:
+    if sown_on > today:
+        raise GardenError("sown_in_future", "That day hasn't come yet.", "sown_on")
+    if sown_on < today - SOWN_WITHIN:
+        raise GardenError("sown_too_long_ago", "That's more than a year ago.", "sown_on")
+
+
+def _sown_indoors(packet: SeedPacket, plant: Plant) -> bool:
+    """Where seeds were sown, when it isn't said: in the seedlings' location, or else as their
+    crop is usually sown first."""
+    if plant.location is not None:
+        return plant.location.kind == LocationKind.INDOOR
+    crop = packet.taxon.crop if packet.taxon else {}
+    steps = crop.get("steps", [])
+    return bool(steps) and steps[0]["action"] == "sow_indoors"
+
+
+@transaction.atomic
+def sown(
+    packet: SeedPacket,
+    location_id: int | None,
+    today: date,
+    sown_on: date | None = None,
+    indoors: bool | None = None,
+) -> Plant:
+    """The seeds were sown (today, unless said): add the seedlings as a plant of their
+    species, grown from seed, with its sowing.
 
     Raises:
         PlantsError: If the location isn't the household's.
+        GardenError: If the day is in the future, or more than a year ago.
     """
-    return plants.create_plant(
+    sown_on = sown_on or today
+    _check_sown_on(sown_on, today)
+    plant = plants.create_plant(
         packet.household,
         plants.PlantData(
             nickname=packet.display_name[:100],
             location_id=location_id,
             taxon_id=packet.taxon_id,
-            acquired_on=today,
+            acquired_on=sown_on,
         ),
     )
+    plant.propagation_method = PropagationMethod.SEED
+    plant.save(update_fields=["propagation_method"])
+    Sowing.objects.create(
+        plant=plant,
+        seed=packet,
+        sown_on=sown_on,
+        indoors=_sown_indoors(packet, plant) if indoors is None else indoors,
+    )
+    return plant
+
+
+def set_sowing(plant: Plant, data: SowingData, today: date) -> Sowing:
+    """Say when and where a plant was sown, for one grown from seed before Sunfleck knew.
+
+    Raises:
+        GardenError: If the day is in the future, or more than a year ago, or after a step
+            already logged (coming up, hardening off, planting out).
+    """
+    _check_sown_on(data.sown_on, today)
+    sowing = Sowing.objects.filter(plant=plant).first() or Sowing(plant=plant)
+    later = (sowing.came_up_on, sowing.hardening_from, sowing.planted_out_on)
+    if any(day is not None and day < data.sown_on for day in later):
+        raise GardenError(
+            "sown_after_next_step", "It came up or went out before that day.", "sown_on"
+        )
+    sowing.sown_on = data.sown_on
+    sowing.indoors = data.indoors
+    sowing.save()
+    if not plant.propagation_method:
+        plant.propagation_method = PropagationMethod.SEED
+        plant.save(update_fields=["propagation_method"])
+    return sowing
 
 
 def update_seed(packet: SeedPacket, data: SeedData) -> SeedPacket:

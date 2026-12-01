@@ -489,6 +489,23 @@
       "bunches": "bunches"
     }
   },
+  "sowing": {
+    "title": "Grown from seed",
+    "sownIndoors": "Sown indoors on {{date}}.",
+    "sownOutdoors": "Sown outdoors on {{date}}.",
+    "offer": "Grown from seed this year? Say when it was sown, and Sunfleck can help with what comes next.",
+    "add": "Add when it was sown",
+    "change": "Change",
+    "remove": "Not grown from seed: remove when it was sown",
+    "removeConfirm": "Remove",
+    "removeTitle": "Remove when it was sown?",
+    "removeMessage": "{{name}} stays, with its care and photos. Only the sowing is removed.",
+    "dialogTitle": "When {{name}} was sown",
+    "sownOn": "Sown on",
+    "where": "Where",
+    "indoors": "Indoors, to plant out later",
+    "outdoors": "Outdoors, where it grows"
+  },
   "seeds": {
     "title": "Seeds",
     "intro": "The seeds you have. With their species, the sowing calendar says when to sow and plant them out, from your place's frost dates.",
