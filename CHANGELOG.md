@@ -22,6 +22,11 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 - **Your plants on a care profile's page**, each linked, and the profile's words with their
   glossary terms: what "bright indirect light", DLI or "the top third of the soil is dry"
   mean, a tap away (#309).
+- **The numbers behind watering and fertilizing**: after **Why?**, a plant's care row shows
+  how its interval is worked out ("12 days for winter × 1.14 for the light × 0.9 for the
+  humidity = 12"), or for fertilizing how often, how strong and how much of your fertilizer
+  to mix. Then **your measurements**: the history, your soil answers and what a soil sensor
+  has learned. Fertilizing's history now says which fertilizer was given (#310).
 
 ### Changed
 
