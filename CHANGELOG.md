@@ -21,7 +21,7 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   since Mar 2: every 7 days, was 12", and the main reason, such as the season (#308).
 - **Your plants on a care profile's page**, each linked, and the profile's words with their
   glossary terms: what "bright indirect light", DLI or "the top third of the soil is dry"
-  mean, a tap away (#PR).
+  mean, a tap away (#309).
 
 ### Changed
 
