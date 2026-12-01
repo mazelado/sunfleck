@@ -138,18 +138,24 @@ place, for the sowing calendar.
     steps:                        # in order
     - action: sow_indoors         # sow_indoors, sow_outdoors or plant_out
       after: last_frost           # last_frost (spring) or first_frost (autumn)
-      weeks: [-8, -6]             # from 8 to 6 weeks before it (negative is before)
+      weeks: [-7, -5]             # from 7 to 5 weeks before it (negative is before)
     - action: plant_out
       after: last_frost
       weeks: [1, 3]
     harvest_days: [60, 85]        # from the last step to the first harvest; none for flowers
+    germination_days: [7, 14]     # optional: days until seedlings usually come up
+    sources:                      # the pages the timing was checked against
+    - https://extension.umn.edu/planting-and-growing-guides/starting-seeds-indoors
 ```
 
 - A species without its own takes its genus's.
-- **Draft:** these were written from general gardening knowledge for temperate climates, like
-  the timings printed on seed packets, and haven't yet been checked against the sources
-  (e.g. the RHS's and university extension services' growing guides). Corrections with a
-  source are welcome.
+- **Checked or draft:** a timing with `sources` has been checked against them. The crops
+  sown indoors were checked in the
+  [seed-starting review](../../docs/care-review-2026-11-seed-starting.md), apart from chives.
+  The others were written from general gardening knowledge for temperate climates, like the
+  timings printed on seed packets, and are drafts until they're checked against sources (e.g.
+  the RHS's and university extension services' growing guides). Corrections with a source are
+  welcome.
 - Perennials planted once (herbs such as rosemary, strawberries, fruit trees) have none.
 
 ## Contributing

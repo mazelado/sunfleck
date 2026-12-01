@@ -72,6 +72,26 @@ def test_every_profile_is_reviewed() -> None:
     assert drafts == set()
 
 
+def test_crops_sown_indoors_are_checked_against_sources() -> None:
+    dataset = load_dataset(settings.CARE_DATA_DIR)
+    entries = [
+        (entry.get("name") or entry["genus"], entry.get("crop"))
+        for genus in dataset.genera
+        for entry in [genus, *genus.get("species", [])]
+    ]
+
+    drafts = {
+        name
+        for name, crop in entries
+        if crop
+        and any(step["action"] == "sow_indoors" for step in crop["steps"])
+        and not crop.get("sources")
+    }
+
+    # Chives had no source of their own in the seed-starting review (November 2026).
+    assert drafts == {"Allium schoenoprasum"}
+
+
 def test_border_perennials_are_not_fed() -> None:
     dataset = load_dataset(settings.CARE_DATA_DIR)
 
@@ -210,6 +230,34 @@ def _set(path: list[str], value: Any) -> Callable[[Any], None]:
                 ),
             ),
             "'prune' is not one of",
+        ),
+        (
+            lambda root: _edit_yaml(
+                root / "genera.yaml",
+                lambda data: _genus(data, "Monstera").update(
+                    crop={
+                        "steps": [
+                            {"action": "sow_indoors", "after": "last_frost", "weeks": [-6, -4]}
+                        ],
+                        "germination_days": [14, 7],
+                    }
+                ),
+            ),
+            "Monstera: crop germination_days must be in order",
+        ),
+        (
+            lambda root: _edit_yaml(
+                root / "genera.yaml",
+                lambda data: _genus(data, "Monstera").update(
+                    crop={
+                        "steps": [
+                            {"action": "sow_indoors", "after": "last_frost", "weeks": [-6, -4]}
+                        ],
+                        "sources": ["a seed packet"],
+                    }
+                ),
+            ),
+            "does not match '^https://'",
         ),
         (
             lambda root: _edit_yaml(root / "dataset.yaml", _set(["version"], "latest")),
