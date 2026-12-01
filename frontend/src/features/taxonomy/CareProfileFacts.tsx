@@ -12,6 +12,7 @@ import { useTranslation } from "react-i18next";
 
 import type { CareProfile } from "../../api/taxonomy";
 import { formatNumber, formatTemperature } from "../../lib/units";
+import { TermText } from "../glossary/TermText";
 import { useUnits } from "../../lib/useUnits";
 import { forHemisphere, formatMonths } from "./months";
 
@@ -113,12 +114,14 @@ export function CareProfileFacts({ profile, southern = false }: CareProfileFacts
           </ThemeIcon>
           <Stack gap={0} style={{ minWidth: 0 }}>
             <Text size="xs" c="dimmed">
-              {label}
+              <TermText text={label} />
             </Text>
-            <Text size="sm">{value}</Text>
+            <Text size="sm">
+              <TermText text={value} />
+            </Text>
             {detail && (
               <Text size="xs" c="dimmed">
-                {detail}
+                <TermText text={detail} />
               </Text>
             )}
           </Stack>

@@ -7,6 +7,7 @@ import { PageHeader } from "../../components/PageHeader";
 import { ErrorAlert } from "../../components/ErrorAlert";
 import { FullPageLoader } from "../../components/FullPageLoader";
 import { CareProfileFacts } from "./CareProfileFacts";
+import { ProfilePlants } from "./ProfilePlants";
 
 const SEASONS = ["spring", "summer", "autumn", "winter"] as const;
 
@@ -42,6 +43,7 @@ export function CareProfilePage() {
       <Paper withBorder radius="lg" p="lg">
         <CareProfileFacts profile={data} />
       </Paper>
+      <ProfilePlants profile={data.key} />
       <ProfileDetails profile={data} />
     </Stack>
   );

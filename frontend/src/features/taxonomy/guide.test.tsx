@@ -4,12 +4,18 @@ import { describe, expect, it } from "vitest";
 
 import type { Me } from "../../api/accounts";
 import type { Site } from "../../api/places";
-import type { Plant } from "../../api/plants";
+import type { Plant, PlantSummary } from "../../api/plants";
 import type { CareProfile, CareProfileSummary, SpeciesHit } from "../../api/taxonomy";
 import { renderApp } from "../../test/render";
 import { ada, server, signInAs } from "../../test/server";
 
 const gardener: Me = { ...ada, role: "gardener" };
+
+/** Finds a line by all of its text, which glossary terms split into several elements. */
+function wholeLine(text: string) {
+  return (_: string, element: Element | null) =>
+    element?.tagName === "P" && element.textContent === text;
+}
 
 const aroid: CareProfile = {
   key: "tropical_aroid",
@@ -132,7 +138,9 @@ describe("care guide", () => {
     expect(screen.getByText("when the top third of the soil is dry")).toBeVisible();
     expect(screen.getByText("Bright indirect light")).toBeVisible();
     expect(screen.getByText("Best at 64°F–81°F; survives 55°F to 90°F")).toBeVisible();
-    expect(screen.getByText("Every 30 days, but not in Nov–Feb, at half strength")).toBeVisible();
+    expect(
+      screen.getByText(wholeLine("Every 30 days, but not in Nov–Feb, at half strength")),
+    ).toBeVisible();
   });
 
   it("adds a species to the wishlist", async () => {
@@ -297,6 +305,54 @@ describe("care guide", () => {
     expect(screen.getByText("Monstera, Philodendron")).toBeVisible();
     expect(screen.getByText("Starting values")).toBeVisible();
   });
+
+  it("lists your plants that use a care profile, and none on one they don't", async () => {
+    signInAs(gardener);
+    withReferenceData();
+    const monty: PlantSummary = {
+      id: 7,
+      nickname: "Monty",
+      status: "active",
+      location: null,
+      cover_thumbnail_url: null,
+      last_watered_at: null,
+      species: { id: 3, scientific_name: "Monstera deliciosa", common_name: null },
+      needs_routine: false,
+      glance: { water: null, fertilizer: null, light: null },
+    };
+    server.use(
+      http.get("*/api/v1/plants", ({ request }) => {
+        const profile = new URL(request.url).searchParams.get("care_profile");
+        const items = profile === "tropical_aroid" ? [monty] : [];
+        return HttpResponse.json({ items, count: items.length });
+      }),
+      http.get("*/api/v1/care-profiles/spring_bulb", () =>
+        HttpResponse.json({ ...aroid, key: "spring_bulb", name: "Spring bulb" }),
+      ),
+    );
+    const { router } = renderApp("/guide/profiles/tropical_aroid");
+
+    const yours = await screen.findByRole("heading", { name: "Your plants with this profile" });
+    const card = yours.closest("div.mantine-Paper-root") as HTMLElement;
+    expect(within(card).getByRole("link", { name: /^Monty/ })).toHaveAttribute("href", "/plants/7");
+
+    await router.navigate("/guide/profiles/spring_bulb");
+    expect(await screen.findByRole("heading", { name: "Spring bulb" })).toBeVisible();
+    expect(screen.queryByRole("heading", { name: "Your plants with this profile" })).toBeNull();
+  });
+
+  it("explains a profile's numbers with the glossary", async () => {
+    signInAs(gardener);
+    withReferenceData();
+    const { user } = renderApp("/guide/profiles/tropical_aroid");
+
+    await user.click(await screen.findByRole("button", { name: "DLI" }));
+
+    expect(await screen.findByRole("dialog")).toHaveTextContent(/^Daily light integral \(DLI\)/);
+    expect(
+      screen.getByRole("button", { name: "when the top third of the soil is dry" }),
+    ).toBeVisible();
+  });
 });
 
 describe("species and care profile of a plant", () => {
@@ -378,7 +434,7 @@ describe("species and care profile of a plant", () => {
     expect(screen.getByText("From its species")).toBeVisible();
     // November–February in the north is May–August in the south.
     expect(
-      await screen.findByText("Every 30 days, but not in May–Aug, at half strength"),
+      await screen.findByText(wholeLine("Every 30 days, but not in May–Aug, at half strength")),
     ).toBeVisible();
   });
 });

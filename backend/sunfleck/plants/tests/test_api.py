@@ -276,6 +276,30 @@ def test_plants_are_found_by_their_species_names_without_accents(
 
 
 @pytest.mark.django_db
+def test_plants_are_filtered_by_the_care_profile_they_use(
+    client_as: ClientAs, household: Household
+) -> None:
+    rubber = Taxon.objects.get(scientific_name="Ficus elastica")
+    assert rubber.archetype is not None
+    aroid = CareArchetype.objects.get(key="tropical_aroid")
+    assert rubber.archetype != aroid
+    PlantFactory.create(household=household, nickname="Big one", taxon=rubber)
+    PlantFactory.create(household=household, nickname="Chosen", taxon=rubber, care_profile=aroid)
+    PlantFactory.create(household=household, nickname="Monty", care_profile=aroid)
+    PlantFactory.create(household=household, nickname="Unknown")
+    PlantFactory.create(nickname="Someone else's", care_profile=aroid)
+    client = client_as(Role.VIEWER)
+
+    from_species = client.get("/api/v1/plants", {"care_profile": rubber.archetype.key}).json()
+    aroids = client.get("/api/v1/plants", {"care_profile": "tropical_aroid"}).json()
+
+    # A care profile chosen for the plant counts, not its species'.
+    assert [p["nickname"] for p in from_species["items"]] == ["Big one"]
+    assert [p["nickname"] for p in aroids["items"]] == ["Chosen", "Monty"]
+    assert aroids["count"] == 2
+
+
+@pytest.mark.django_db
 def test_plants_without_a_care_schedule_are_marked_and_filterable(
     client_as: ClientAs, household: Household
 ) -> None:

@@ -67,6 +67,8 @@ export interface PlantFilters {
   status?: PlantStatus | null;
   /** Only plants that are looked after but have no care schedule. */
   needsRoutine?: boolean;
+  /** Only plants with this care profile (its key), chosen or from their species. */
+  careProfile?: string;
 }
 
 function useInvalidatePlants() {
@@ -90,6 +92,7 @@ export function usePlants(filters: PlantFilters = {}) {
               location_id: filters.locationId ?? undefined,
               status: filters.status ?? undefined,
               needs_routine: filters.needsRoutine || undefined,
+              care_profile: filters.careProfile || undefined,
             },
           },
         }),

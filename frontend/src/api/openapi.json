@@ -4191,6 +4191,19 @@
       },
       "PlantFilters": {
         "properties": {
+          "care_profile": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only plants with this care profile (its key): chosen, or from the species.",
+            "title": "Care Profile"
+          },
           "limit": {
             "default": 50,
             "maximum": 100,
@@ -10254,6 +10267,25 @@
               ],
               "description": "Only plants that do (or don't) need a care schedule.",
               "title": "Needs Routine"
+            }
+          },
+          {
+            "description": "Only plants with this care profile (its key): chosen, or from the species.",
+            "in": "query",
+            "name": "care_profile",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only plants with this care profile (its key): chosen, or from the species.",
+              "title": "Care Profile"
             }
           }
         ],

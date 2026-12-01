@@ -325,6 +325,11 @@ class PlantFilters(PageQuery):
     needs_routine: bool | None = Field(
         default=None, description="Only plants that do (or don't) need a care schedule."
     )
+    care_profile: str | None = Field(
+        default=None,
+        max_length=64,
+        description="Only plants with this care profile (its key): chosen, or from the species.",
+    )
 
 
 # --- Conversions ------------------------------------------------------------------------------
@@ -565,6 +570,12 @@ def list_plants(request: HttpRequest, filters: Query[PlantFilters]) -> PlantPage
         plants = plants.filter(location_id=filters.location_id)
     if filters.status is not None:
         plants = plants.filter(status=filters.status)
+    if filters.care_profile is not None:
+        # As Plant.effective_care_profile: the one chosen for it, else its species'.
+        plants = plants.filter(
+            Q(care_profile__key=filters.care_profile)
+            | Q(care_profile__isnull=True, taxon__archetype__key=filters.care_profile)
+        )
     if filters.needs_routine is not None:
         needing = Q(status__in=CARED_FOR, schedule_count=0)
         plants = plants.filter(needing if filters.needs_routine else ~needing)
