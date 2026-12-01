@@ -7,7 +7,7 @@ about a sowing** (a new model, in every export from then on), and **how the fore
 planting-out check** (an addition to the plugin interface, which stays in version 1 for good).
 The decisions are recorded [at the end](#decided).
 
-What the [roadmap](roadmap.md#rose-the-right-place-and-the-right-time-planned) promises for
+What the [roadmap](roadmap.md#rose-the-right-place-and-the-right-time-released) promises for
 2.1, from [the plan after Peony](next-releases-plan-2026-11.md):
 
 - **Finding the best spot** (C1): the household's spots that suit a plant, or a wish, by
@@ -276,3 +276,18 @@ On 2026-12-01, by the maintainer: **decisions 1 to 8 as recommended.**
 - [7](#7-getting-the-forecast-to-the-planting-out-check-d5): **A,** an optional `days` field in
   `SiteConditions`, with the rules in Sunfleck.
 - [8](#8-when-to-send-sowing-reminders-d2): **A,** once, on the day a window opens.
+
+## Released
+
+2.1 Rose was released on 2026-12-01, with PRs 1 to 11 (#321 to #331). What differs from the
+plan, for later releases:
+
+- **The Wishlist page** doesn't show a wish's dates: they're on the sowing calendar and the
+  species' page.
+- **"Nothing yet?"** links to the plant's edit page to mark it as died, rather than a one-tap
+  button, as there's no endpoint for a status alone.
+- **The planting-out reminder** in the digest gives the typical date; the forecast check is on
+  Today and the plant's page, to avoid a weather request for each household every morning.
+- **Today's hardening-off card** has no **Undo**; the plant's page and the API can take back
+  **Planted out**, and the API can take back **Start**.
+- **The several-rooms form** adds rooms indoors only; its endpoint also takes spots outdoors.

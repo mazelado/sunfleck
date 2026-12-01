@@ -76,7 +76,7 @@ ships in one release or a few, and when plans change, only the release plan belo
 | **1.5 Orchid** | [Fertilizer](#orchid-fertilizer-released) | Released 2026-11-28 |
 | **1.6 Peony** | [Sensors that inform](#peony-sensors-that-inform-released) | Released 2026-11-30 |
 | **2.0 Quince** | [Depth when you want it, complete](#quince-depth-when-you-want-it-complete-released) | Released 2026-12-01 |
-| **2.1 Rose** | [The right place and the right time](#rose-the-right-place-and-the-right-time-planned) | Planned, before late January 2027 |
+| **2.1 Rose** | [The right place and the right time](#rose-the-right-place-and-the-right-time-released) | Released 2026-12-01 |
 | **2.2 Sunflower** | [Looking back](#sunflower-looking-back-planned) | Planned |
 | **2.3 Tulip** | [The next step](#tulip-the-next-step-planned) | Planned |
 | **2.4 Uvularia** | [When things go wrong](#uvularia-when-things-go-wrong-planned) | Planned |
@@ -417,31 +417,40 @@ do: where a plant will do well, when to start seeds, what happened when somethin
 The rules of [depth when you want it](#towards-20-depth-when-you-want-it) still apply, and
 teaching content is sourced like the care profiles.
 
-### Rose: the right place and the right time (planned)
+### Rose: the right place and the right time (released)
 
 Where each plant will do well, and when to start seeds, in time for the 2027 sowing season.
 The values for starting seeds were checked against sources in
-[a review](care-review-2026-11-seed-starting.md), as decided.
+[a review](care-review-2026-11-seed-starting.md), as decided. How Rose is built is in
+[its plan](rose-plan-2026-12.md), as decided.
 
 - **Finding the best spot:** the household's spots that suit a plant, by estimated light
-  through the year ("Bedroom, east window: about twice the light it gets now"), and for a
+  through the year ("Bedroom, south window: about 4.5 times the light it gets now"), and for a
   wish, where it would do well before buying it.
 - **Every room in the app:** when there are too few rooms to compare, Sunfleck asks for the
   others where a plant could go, with a form to add several at once (a name and which way
   the windows face). Rooms without a light estimate are marked on the Places page. Not a new
   step in the setup.
 - **What to start, and when, before you have the seeds:** sowing dates on each crop in the
-  Care guide and on wishes, "What can I start now?", and what's left when it's too late to
-  start indoors.
-- **Reminders to sow and plant out,** in the digest and push notifications.
+  Care guide, wishes on the sowing calendar, "What can I start now?", and what's left when
+  it's too late to start indoors. The Wishlist page itself doesn't show dates yet: a wish's
+  are on the calendar and its species' page.
+- **Reminders to sow and plant out,** in the digest and push notifications. The planting-out
+  reminder gives the typical date; the forecast is checked on Today and the plant's page.
 - **A bright enough spot for seedlings:** the light where they were sown, in the months
   they'll be there, and a grow light suggested when it's too weak.
 - **Hardening off:** a step before planting out, 14 days with a short daily guide, one rule
   for every crop sown indoors.
 - **Planting out with the forecast:** waiting for a forecast frost to pass, and for warm
-  nights for warm crops, with the weather plugin.
+  nights for warm crops, with the weather plugin; then **Planted out**, which can move the
+  plant to a bed outdoors.
 - **How long seeds take to come up,** for each crop sown indoors, and "Nothing yet?" when
-  it's been longer.
+  it's been longer. Marking seedlings that never came up as died is done on the plant's edit
+  page, not in one tap.
+- **What Sunfleck remembers about a sowing:** when and where seeds were sown, and each step
+  since, in exports. Seedlings sown before 2.1 can be given their sowing by hand.
+- **Not checked with people yet:** no usability check was planned for 2.1, and the new
+  screens weren't tried on phones before the release.
 - **Alongside:** part 2 of the review, for crops sown outdoors and more crops, added as it's
   approved. A compass to fill in a window's direction is tried on real
   phones afterwards.
