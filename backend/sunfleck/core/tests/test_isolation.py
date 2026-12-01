@@ -100,6 +100,9 @@ BODIES: dict[tuple[str, str], Any] = {
     ("POST", "/api/v1/identify"): {"photos": FILE},
     ("POST", "/api/v1/import"): {"file": FILE},
     ("PUT", "/api/v1/light-sources/{light_id}"): {"kind": "window", "direction": "E"},
+    ("POST", "/api/v1/sites/{site_id}/locations/several"): {
+        "rooms": [{"name": "Hall", "direction": "S"}]
+    },
     ("PUT", "/api/v1/locations/{location_id}"): {"name": "Hall", "kind": "indoor"},
     ("POST", "/api/v1/locations/{location_id}/light-sources"): {"kind": "window", "direction": "S"},
     ("PATCH", "/api/v1/me"): {},

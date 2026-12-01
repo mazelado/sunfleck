@@ -135,6 +135,7 @@ const location = {
   bed_width_cm: null,
   bed_length_cm: null,
   light_sources: [],
+  light_estimate: false,
 };
 const home: Site = {
   id: 1,

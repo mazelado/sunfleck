@@ -39,6 +39,7 @@ function location(overrides: Partial<Location> = {}): Location {
     bed_width_cm: null,
     bed_length_cm: null,
     light_sources: [],
+    light_estimate: false,
     ...overrides,
   };
 }
@@ -79,9 +80,16 @@ describe("places list", () => {
       site({
         locations: [
           location({
-            light_sources: [{ id: 1, kind: "window" } as LightSource],
+            light_sources: [{ id: 1, kind: "window", direction: "N" } as LightSource],
+            light_estimate: true,
           }),
-          location({ id: 11, name: "Balcony", kind: "outdoor", exposure: "part_shade" }),
+          location({
+            id: 11,
+            name: "Balcony",
+            kind: "outdoor",
+            exposure: "part_shade",
+            light_estimate: true,
+          }),
         ],
       }),
     ]);
@@ -98,6 +106,53 @@ describe("places list", () => {
     );
     expect(screen.queryByRole("link", { name: "Add a room or spot" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "More actions" })).not.toBeInTheDocument();
+  });
+
+  it("marks rooms without a light estimate", async () => {
+    signInAs(viewer);
+    withSites([site({ locations: [location({ name: "Hallway" })] })]);
+
+    renderApp("/places");
+
+    expect(await screen.findByRole("link", { name: /^Hallway/ })).toHaveTextContent(
+      "No light estimate",
+    );
+  });
+
+  it("adds several rooms at once, with their windows", async () => {
+    signInAs(gardener);
+    withSites([site()]);
+    let sent: unknown;
+    server.use(
+      http.post("*/api/v1/sites/1/locations/several", async ({ request }) => {
+        sent = await request.json();
+        return HttpResponse.json([], { status: 201 });
+      }),
+    );
+    const { user } = renderApp("/places");
+
+    await user.click(await screen.findByRole("button", { name: "Add several rooms" }));
+    const dialog = await screen.findByRole("dialog", { name: "Add several rooms" });
+    expect(await accessibilityProblems(dialog)).toEqual([]);
+    // A common room, tapped: it fills the first empty row.
+    await user.click(within(dialog).getByRole("checkbox", { name: "Kitchen" }));
+    expect(within(dialog).getByLabelText("Room 1")).toHaveValue("Kitchen");
+    const window = within(dialog).getByRole("combobox", { name: "Room 1: its window" });
+    await user.click(window);
+    const listbox = document.getElementById(window.getAttribute("aria-controls") ?? "");
+    if (!listbox) throw new Error("The window dropdown didn't open");
+    await user.click(within(listbox).getByRole("option", { name: "Facing east", hidden: true }));
+    await user.type(within(dialog).getByLabelText("Room 2"), "Spare room");
+    await user.click(within(dialog).getByRole("button", { name: "Add 2 rooms" }));
+
+    await waitFor(() => {
+      expect(sent).toEqual({
+        rooms: [
+          { name: "Kitchen", kind: "indoor", direction: "E" },
+          { name: "Spare room", kind: "indoor", direction: null },
+        ],
+      });
+    });
   });
 
   it("sends viewers who open a form back to the page", async () => {

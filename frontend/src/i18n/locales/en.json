@@ -423,7 +423,29 @@
     "noLightYet": "No light source yet",
     "addAnotherSite": "Add another home or garden",
     "locationCount_one": "{{count}} room or spot",
-    "locationCount_other": "{{count}} rooms and spots"
+    "locationCount_other": "{{count}} rooms and spots",
+    "noLightEstimate": "No light estimate"
+  },
+  "rooms": {
+    "open": "Add several rooms",
+    "title": "Add several rooms",
+    "intro": "Every room where a plant could go, with which way its window faces: that's all Sunfleck needs to estimate its light, and to compare rooms when finding the best spot.",
+    "common": "Common rooms",
+    "names": {
+      "kitchen": "Kitchen",
+      "bedroom": "Bedroom",
+      "bathroom": "Bathroom",
+      "office": "Office",
+      "hallway": "Hallway"
+    },
+    "name": "Room {{number}}",
+    "window": "Room {{number}}: its window",
+    "noWindow": "No window",
+    "facing": "Facing {{direction}}",
+    "removeRow": "Remove room {{number}}",
+    "addRow": "Another room",
+    "save_one": "Add {{count}} room",
+    "save_other": "Add {{count}} rooms"
   },
   "directions": {
     "N": "north",

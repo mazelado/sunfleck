@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, unwrap } from "./client";
 import type { components } from "./schema";
 
+export type RoomInput = components["schemas"]["RoomIn"];
 export type Site = components["schemas"]["SiteOut"];
 export type SiteInput = components["schemas"]["SiteIn"];
 export type Location = components["schemas"]["LocationOut"];
@@ -145,6 +146,21 @@ export function useAddLocation() {
         await api.POST("/api/v1/sites/{site_id}/locations", {
           params: { path: { site_id: siteId } },
           body,
+        }),
+      ),
+    onSuccess: invalidate,
+  });
+}
+
+/** Add several rooms or spots at once, each with its window: all of them, or none. */
+export function useAddRooms(siteId: number) {
+  const invalidate = useInvalidateSites();
+  return useMutation({
+    mutationFn: async (rooms: RoomInput[]) =>
+      unwrap(
+        await api.POST("/api/v1/sites/{site_id}/locations/several", {
+          params: { path: { site_id: siteId } },
+          body: { rooms },
         }),
       ),
     onSuccess: invalidate,

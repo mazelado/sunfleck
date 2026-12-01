@@ -152,6 +152,7 @@ const home: Site = {
       bed_width_cm: null,
       bed_length_cm: null,
       light_sources: [],
+      light_estimate: false,
     },
   ],
 };

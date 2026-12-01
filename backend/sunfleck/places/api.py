@@ -23,6 +23,7 @@ from sunfleck.places.light import (
     grow_light_dli,
     hours_on,
 )
+from sunfleck.places.light_report import has_light_estimate
 from sunfleck.places.models import (
     BedType,
     Direction,
@@ -102,6 +103,23 @@ class LocationOut(Schema):
         description="Indoors, on a single location: today's humidity in % estimated from the "
         "weather (a plugin). None when there's no weather, or it's warm outside.",
     )
+    light_estimate: bool = Field(
+        description="Whether its light can be estimated: indoors, a window in use with its "
+        "direction, or a grow light with its brightness and hours; outdoors, its sun exposure."
+    )
+
+
+class RoomIn(Schema):
+    name: str = Field(min_length=1, max_length=100)
+    kind: LocationKind = LocationKind.INDOOR
+    direction: Direction | None = Field(
+        default=None, description="Indoors: which way its window faces, if it has one."
+    )
+    exposure: Exposure | None = Field(default=None, description="Outdoors: how much sun.")
+
+
+class RoomsIn(Schema):
+    rooms: list[RoomIn] = Field(min_length=1, max_length=12)
 
 
 class SeasonDli(Schema):
@@ -227,6 +245,7 @@ def _location_out(location: Location, *, with_estimate: bool = False) -> Locatio
         bed_length_cm=location.bed_length_cm,
         light_sources=[light_source_out(light) for light in location.light_sources.all()],
         humidity_estimate=round(estimate) if estimate is not None else None,
+        light_estimate=has_light_estimate(location),
     )
 
 
@@ -348,6 +367,20 @@ def create_location(request: HttpRequest, site_id: int, data: LocationIn) -> Sta
     site = _get_site(household, site_id)
     location = services.create_location(site, services.LocationData(**data.model_dump()))
     return Status(201, _location_out(location))
+
+
+@router.post("/sites/{site_id}/locations/several", response={201: list[LocationOut]})
+def create_locations(
+    request: HttpRequest, site_id: int, data: RoomsIn
+) -> Status[list[LocationOut]]:
+    """Add several rooms or spots at once (up to 12), each with the window that lets Sunfleck
+    estimate its light: all of them, or none."""
+    household = require_role(request, Role.GARDENER).household
+    site = _get_site(household, site_id)
+    created = services.create_locations(
+        site, [services.RoomData(**room.model_dump()) for room in data.rooms]
+    )
+    return Status(201, [_location_out(location) for location in created])
 
 
 @router.get("/locations/{location_id}", response=LocationOut)
