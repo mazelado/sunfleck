@@ -132,9 +132,9 @@ def test_a_plant_says_whether_it_was_grown_from_seed(
 
     # Not known to be grown from seed, but a tomato can be: a sowing can be added.
     assert answers == [
-        {"sowing": None, "from_seed": True, "coming_up": None},
-        {"sowing": None, "from_seed": False, "coming_up": None},
-        {"sowing": None, "from_seed": False, "coming_up": None},
+        {"sowing": None, "from_seed": True, "coming_up": None, "hardening_off": None},
+        {"sowing": None, "from_seed": False, "coming_up": None, "hardening_off": None},
+        {"sowing": None, "from_seed": False, "coming_up": None, "hardening_off": None},
     ]
 
 

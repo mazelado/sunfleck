@@ -1171,6 +1171,18 @@
     "sowAgain": "vuelve a sembrar",
     "changeStatus": "cambia su estado"
   },
+  "hardening": {
+    "title": "Aclimatación",
+    "intro": "Acostumbrar las plántulas al sol, el viento y el frío, un poco más de tiempo fuera cada día, antes de trasplantarlas al exterior.",
+    "timeToStart": "Es hora de empezar a aclimatarlas: {{days}} días antes de trasplantar al exterior, normalmente desde el {{date}}.",
+    "start": "Empezar",
+    "startLabel": "Empezar a aclimatar {{name}}",
+    "firstDays": "Día {{day}} de {{days}}: unas {{min}} a {{max}} horas fuera, en las horas más cálidas, a la sombra y sin viento.",
+    "nextDays": "Día {{day}} de {{days}}: unas {{min}} a {{max}} horas fuera, con un poco más de sol directo que ayer.",
+    "lastDay": "Día {{day}} de {{days}}: fuera todo el día y la noche, salvo que se prevean heladas.",
+    "done": "Aclimatadas: listas para trasplantar al exterior, normalmente desde el {{date}}.",
+    "always": "Mételas por la noche hasta que las noches se mantengan a {{temperature}} o más. Riégalas algo menos a menudo, sin dejar que se mustien. Es normal que alguna hoja amarillee o se ponga marrón."
+  },
   "seeds": {
     "title": "Semillas",
     "intro": "Las semillas que tienes. Con su especie, el calendario de siembra te dice cuándo sembrarlas y trasplantarlas al exterior, según las fechas de heladas de tu lugar.",

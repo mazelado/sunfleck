@@ -57,6 +57,8 @@ export const server = setupServer(
   http.get("*/api/v1/species/:taxonId/sowing-dates", () =>
     HttpResponse.json({ items: [], count: 0 }),
   ),
+  // No seedlings to harden off, unless a test says so.
+  http.get("*/api/v1/hardening-off", () => HttpResponse.json({ items: [], count: 0 })),
   // Not known to be grown from seed, unless a test says so.
   http.get("*/api/v1/plants/:plantId/sowing", () =>
     HttpResponse.json({ sowing: null, from_seed: false }),

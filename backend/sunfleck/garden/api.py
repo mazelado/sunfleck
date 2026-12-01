@@ -5,6 +5,7 @@ Everyone in the household can see them; Gardeners and Admins can change them.
 
 from datetime import date, timedelta
 from decimal import Decimal
+from typing import Literal
 
 from django.http import HttpRequest
 from ninja import Query, Router, Schema, Status
@@ -15,7 +16,7 @@ from sunfleck.accounts.models import Household, Role
 from sunfleck.accounts.permissions import require_role
 from sunfleck.core.errors import ApiError
 from sunfleck.core.pagination import ListQuery, paginate
-from sunfleck.garden import calendar, services
+from sunfleck.garden import calendar, seedlings, services
 from sunfleck.garden.models import Harvest, HarvestUnit, SeedPacket, Sowing
 from sunfleck.places.models import Site
 from sunfleck.places.time import site_today
@@ -24,7 +25,7 @@ from sunfleck.plants.selectors import get_plant
 from sunfleck.plants.time import plant_today
 from sunfleck.taxonomy.api import SpeciesOut, language, species_out
 from sunfleck.taxonomy.models import Taxon, translated_names
-from sunfleck.taxonomy.selectors import seedling_rules
+from sunfleck.taxonomy.selectors import SeedlingRules, seedling_rules
 
 router = Router(tags=["garden"], auth=django_auth)
 
@@ -382,6 +383,42 @@ class ComingUpOut(Schema):
     )
 
 
+class HardeningOut(Schema):
+    plant_id: int
+    nickname: str
+    state: Literal["start", "hardening"] = Field(
+        description="`start`: time to start hardening it off. `hardening`: it has started."
+    )
+    days: int = Field(description="How long hardening off takes.")
+    day: int | None = Field(
+        description="Once started: which day it is (1 is the first). Past `days`, it's ready to "
+        "plant out."
+    )
+    hours: list[int] | None = Field(
+        description="Once started: about how many hours outside today, fewest and most. None "
+        "from the last day on: all day and night."
+    )
+    plant_out_from: date = Field(description="Its crop's typical planting out, at its place.")
+    plant_out_until: date
+    nights_min_c: float = Field(
+        description="Bring it in at night until nights stay at least this warm (°C)."
+    )
+
+
+def _hardening_out(item: seedlings.Hardening, rules: SeedlingRules) -> HardeningOut:
+    return HardeningOut(
+        plant_id=item.sowing.plant_id,
+        nickname=item.sowing.plant.nickname,
+        state=item.state,
+        days=item.days,
+        day=item.day,
+        hours=list(item.hours) if item.hours else None,
+        plant_out_from=item.plant_out.starts_on,
+        plant_out_until=item.plant_out.ends_on,
+        nights_min_c=rules.warm_night_min_c,
+    )
+
+
 class PlantSowingOut(Schema):
     sowing: SowingOut | None = Field(description="None if it isn't known to be grown from seed.")
     from_seed: bool = Field(
@@ -393,6 +430,20 @@ class PlantSowingOut(Schema):
         description="While it hasn't come up (and isn't hardening off or planted out): how long "
         "seeds usually take.",
     )
+    hardening_off: HardeningOut | None = Field(
+        default=None,
+        description="Sown indoors and not planted out: time to start hardening it off, or the "
+        "day of it.",
+    )
+
+
+class HardeningIn(Schema):
+    hardening_from: date | None = Field(description="None: it hasn't started yet, after all.")
+
+
+class HardeningPageOut(Schema):
+    items: list[HardeningOut] = Field(description="By name.")
+    count: int
 
 
 class CameUpIn(Schema):
@@ -443,12 +494,49 @@ def plant_sowing(request: HttpRequest, plant_id: int) -> PlantSowingOut:
     """When and where a plant was sown, if it was grown from seed."""
     household = require_role(request, Role.VIEWER).household
     plant = get_plant(household, plant_id)
-    sowing = Sowing.objects.filter(plant=plant).select_related("seed").first()
+    sowing = (
+        Sowing.objects.filter(plant=plant)
+        .select_related("seed", "plant__taxon", "plant__location__site")
+        .first()
+    )
     return PlantSowingOut(
         sowing=_sowing_out(sowing) if sowing else None,
         from_seed=_from_seed(plant.taxon.crop if plant.taxon else None),
         coming_up=_coming_up(plant, sowing) if sowing else None,
+        hardening_off=_plant_hardening(household, sowing) if sowing else None,
     )
+
+
+def _plant_hardening(household: Household, sowing: Sowing) -> HardeningOut | None:
+    rules = seedling_rules()
+    default = calendar.default_site(household)
+    if rules is None or default is None:
+        return None
+    item = seedlings.hardening(sowing, default, rules)
+    return _hardening_out(item, rules) if item else None
+
+
+@router.get("/hardening-off", response=HardeningPageOut)
+def hardening_off(request: HttpRequest, query: Query[ListQuery]) -> HardeningPageOut:
+    """For Today: the seedlings to start hardening off, or hardening off, today. Empty unless
+    the household uses the Garden area."""
+    household = require_role(request, Role.VIEWER).household
+    found = seedlings.hardening_off(household)
+    rules = seedling_rules()
+    page = found[query.offset : query.offset + query.limit]
+    return HardeningPageOut(
+        items=[_hardening_out(item, rules) for item in page] if rules else [],
+        count=len(found),
+    )
+
+
+@router.put("/plants/{plant_id}/sowing/hardening-off", response=SowingOut)
+def sowing_hardening_off(request: HttpRequest, plant_id: int, data: HardeningIn) -> SowingOut:
+    """Hardening off started on that day (or, with none, hasn't yet)."""
+    household = require_role(request, Role.GARDENER).household
+    plant = get_plant(household, plant_id)
+    sowing = services.set_hardening_from(plant, data.hardening_from, plant_today(plant))
+    return _sowing_out(sowing)
 
 
 @router.put("/plants/{plant_id}/sowing", response=SowingOut)
