@@ -9,6 +9,20 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-01
+
+**Rose.** The right place and the right time, in time for the 2027 sowing season: what to sow,
+and when, before you have the seeds; reminders to sow and plant out; how long seeds take to come
+up; hardening off a step a day; planting out with the forecast; a bright enough spot for
+seedlings; every room in the app, and the best spot for each plant. The first release of the
+"confidence" theme, Sunfleck helping people get better at caring for plants.
+
+**It breaks nothing:** the API is still `/api/v1`, and the plugin interface is still version 1
+(it only gains `DayForecast` and `SiteConditions.days`). Upgrade from 2.0 as before, with a
+backup ([how to upgrade](docs/install.md#upgrading)); the database is updated when Sunfleck
+starts. Seedlings sown before 2.1 aren't known to be sowings: their page offers to add when
+they were sown.
+
 ### Added
 
 - **When a plant was sown:** seeds marked **Sown** on the sowing calendar now remember when,
@@ -1025,7 +1039,8 @@ plants between locations, and finding plants without a care routine.
 - **Docker image** for `linux/amd64` and `linux/arm64`, with SQLite by default, PostgreSQL and
   Redis optional, and a background worker.
 
-[Unreleased]: https://github.com/mazelado/sunfleck/compare/v2.0.0...HEAD
+[Unreleased]: https://github.com/mazelado/sunfleck/compare/v2.1.0...HEAD
+[2.1.0]: https://github.com/mazelado/sunfleck/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/mazelado/sunfleck/compare/v1.6.0...v2.0.0
 [1.6.0]: https://github.com/mazelado/sunfleck/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/mazelado/sunfleck/compare/v1.4.0...v1.5.0

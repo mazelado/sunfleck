@@ -18,7 +18,7 @@ from [the plan after Peony](next-releases-plan-2026-11.md):
   It can only log care, it expires, and an Admin can end it early.
 - **A third usability check,** to compare with the first two.
 
-What is **not** in 2.0: anything from [Rose](roadmap.md#rose-the-right-place-and-the-right-time-planned)
+What is **not** in 2.0: anything from [Rose](roadmap.md#rose-the-right-place-and-the-right-time-released)
 onwards; the going-away planner (Tulip), which will use the sitter link; notifications for
 the sitter.
 
