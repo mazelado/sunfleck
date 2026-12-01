@@ -1,10 +1,10 @@
-import { Anchor } from "@mantine/core";
 import { useTranslation } from "react-i18next";
 
 import type { Schedule } from "../../api/schedules";
 import type { CareSteps as Steps } from "./careSteps";
 import { FactorList } from "./FactorList";
 import { ScheduleNumbers } from "./ScheduleNumbers";
+import { StepLink } from "./StepLink";
 import { YourMeasurements } from "./YourMeasurements";
 
 interface CareStepsProps {
@@ -24,21 +24,15 @@ export function CareSteps({ schedule, careName, plantName, steps, logged }: Care
   const { t } = useTranslation();
   // The numbers are for predictions with an interval: not a fixed schedule, nor a resting one.
   const numbers = schedule.mode === "predicted" && schedule.interval_days !== null;
-  // A link to the next step: a sentence, so unlike Why? it wraps on a phone.
   const next = (step: 3 | 4, label: string) => (
-    <Anchor
-      component="button"
-      type="button"
-      size="sm"
-      ta="left"
-      pl={34}
-      aria-expanded={steps.isOpen(step)}
-      onClick={() => {
+    <StepLink
+      label={label}
+      open={steps.isOpen(step)}
+      onToggle={() => {
         steps.toggle(step);
       }}
-    >
-      {label}
-    </Anchor>
+      indent
+    />
   );
   return (
     <>

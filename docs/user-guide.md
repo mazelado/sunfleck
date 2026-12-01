@@ -78,12 +78,15 @@ right. Every page also has a link back above its title on a wider screen.
   more, and one further away less. Without a distance, a plant is taken to be where the
   brightness was measured.
 - **Is it bright enough?** A plant's **Light** card says whether it gets enough light now,
-  and suggests moving it or adding a grow light when it's too dim. **Through the year**
-  compares the light at its spot with what it likes in each season, in words (dim, medium,
-  bright, very bright) with the numbers beside them. A room's page shows each window's light
-  through the year the same way. Light is the day's total (DLI, in mol/m²/day), estimated for
-  a typical day: about 5 is dim, 10 medium, 20 bright. With a light sensor chosen for the
-  plant, the card also shows the light it measured, next to the estimate ([Sensors](#sensors)).
+  and suggests moving it or adding a grow light when it's too dim. Then the same steps as the
+  care cards: **Why?** shows the windows and grow lights that reach it and what each gives it
+  now (for a plant outdoors, that it comes from its spot's sun); **The numbers** compares the
+  light at its spot with what it likes in each season, in words (dim, medium, bright, very
+  bright) with the numbers beside them, and gives its care profile's range in DLI. A room's
+  page shows each window's light through the year the same way. Light is the day's total
+  (DLI, in mol/m²/day), estimated for a typical day: about 5 is dim, 10 medium, 20 bright.
+  With a light sensor chosen for the plant, **Measured** (also at the end of the numbers)
+  shows the light it measured, next to the estimate ([Sensors](#sensors)).
 
 ## Plants
 
@@ -154,8 +157,8 @@ right. Every page also has a link back above its title on a wider screen.
   it's set, else to the address you're using: print them from an address your phone can
   reach. Labels are part of [Collection](#parts-of-the-app).
 - **A plant's page**: its photo, name and room at the top, then its **Care**, its **Light**
-  (whether it gets enough now and what would help, the windows and lamps that reach it, and
-  **Through the year** for each season, in words: dim, medium, bright, very bright), photos
+  (whether it gets enough now and what would help, then **Why?**: the windows and lamps that
+  reach it, and **The numbers** for each season, in words: dim, medium, bright, very bright), photos
   and history. **About** comes last: its care profile, pot, soil, notes and where it was grown
   from. On a computer, the photo and About stay on the left beside the rest.
 - **Finding a plant**: the Plants page shows every plant as a card that says in words what it
@@ -356,7 +359,7 @@ day, so a plant that turns dry after today's reminder is in tomorrow's.
 
 **A light sensor measures the light the plant gets**, as the same daily total the estimates
 use: "Light: dim, about 4.2 mol/m²/day on average over the last 6 full days", on the
-**Sensors** card and next to the estimate on the **Light** card. It's the average of the
+**Sensors** card and next to the estimate under **Measured** on the **Light** card. It's the average of the
 last week's days on which the sensor was read for at least 20 hours, since the dark night
 hours belong in it too; it shows once there are 3 such days. A sensor that only reports when
 its reading changes may never have enough: then nothing is shown. Sensors measure lux,

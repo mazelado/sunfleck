@@ -27,6 +27,10 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   humidity = 12"), or for fertilizing how often, how strong and how much of your fertilizer
   to mix. Then **your measurements**: the history, your soil answers and what a soil sensor
   has learned. Fertilizing's history now says which fertilizer was given (#310).
+- **The light card in the same steps**: the answer first, then **Why?** (the windows and
+  grow lights that reach the plant), **the numbers** (each season in mol/m²/day, which was
+  "Through the year", now with the care profile's DLI range), and what a light sensor
+  **measured** (#PR).
 
 ### Changed
 

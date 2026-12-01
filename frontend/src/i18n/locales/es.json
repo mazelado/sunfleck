@@ -957,12 +957,18 @@
       "bright": "Brillante",
       "veryBright": "Muy brillante"
     },
-    "throughTheYear": "A lo largo del año",
     "seasonWords": "Primavera: {{spring}} · Verano: {{summer}} · Otoño: {{autumn}} · Invierno: {{winter}}",
     "measured_one": "Medida por {{sensor}}: {{word}}, unos {{dli}} mol/m²/día, en el último día completo.",
     "measured_other": "Medida por {{sensor}}: {{word}}, unos {{dli}} mol/m²/día de media en los últimos {{count}} días completos.",
     "measuredEstimate": "Estimada a partir de las ventanas y lámparas de cultivo: {{word}}, unos {{dli}}.",
-    "measuredNote": "Los sensores de luz miden lux, que Sunfleck convierte como para la luz del día: con lámparas de cultivo LED blancas marca hasta un tercio de más, y un sensor a la sombra de una hoja marca de menos. Para el riego solo se usa la <estimated>estimación</estimated>."
+    "measuredNote": "Los sensores de luz miden lux, que Sunfleck convierte como para la luz del día: con lámparas de cultivo LED blancas marca hasta un tercio de más, y un sensor a la sombra de una hoja marca de menos. Para el riego solo se usa la <estimated>estimación</estimated>.",
+    "whyOutdoor": "Calculado según el sol que recibe su sitio, como se indica en la página del sitio.",
+    "steps": {
+      "numbers": "Los números: cuánta luz, en mol/m²/día",
+      "measured": "Tus mediciones: lo que midió el sensor de luz"
+    },
+    "measuredLink": "Medida",
+    "profileRange": "A {{profile}} le gusta una <dli>DLI</dli> de {{min}}–{{max}}, idealmente {{ideal}} mol/m²/día."
   },
   "sensors": {
     "title": "Sensores",

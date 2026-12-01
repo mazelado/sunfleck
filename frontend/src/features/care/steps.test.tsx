@@ -100,12 +100,18 @@ function careCard(): HTMLElement {
   return heading.closest("div.mantine-Paper-root") as HTMLElement;
 }
 
+/** The Care card, once the plant's page has loaded. */
+async function careCardLoaded(): Promise<HTMLElement> {
+  await screen.findByRole("heading", { name: "Care" });
+  return careCard();
+}
+
 describe("a care card's steps", () => {
   it("goes from why, to the numbers, to your measurements, each saying what it adds", async () => {
     withSchedules([watering]);
     const { user } = renderApp("/plants/7");
 
-    await user.click(await screen.findByRole("button", { name: "Why?" }));
+    await user.click(await within(await careCardLoaded()).findByRole("button", { name: "Why?" }));
     expect(screen.getByRole("list", { name: "Why Water is due then" })).toBeVisible();
     await user.click(
       screen.getByRole("button", { name: "The numbers: how the days are worked out" }),
@@ -134,11 +140,11 @@ describe("a care card's steps", () => {
   it("closes the steps after one that's closed", async () => {
     withSchedules([watering]);
     const { user } = renderApp("/plants/7");
-    await user.click(await screen.findByRole("button", { name: "Why?" }));
+    await user.click(await within(await careCardLoaded()).findByRole("button", { name: "Why?" }));
     await user.click(screen.getByRole("button", { name: /^The numbers/ }));
     await user.click(screen.getByRole("button", { name: /^Your measurements/ }));
 
-    await user.click(screen.getByRole("button", { name: "Why?" }));
+    await user.click(within(careCard()).getByRole("button", { name: "Why?" }));
 
     expect(screen.queryByRole("list", { name: "The numbers for Water" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /^Your measurements/ })).not.toBeInTheDocument();
@@ -159,7 +165,7 @@ describe("a care card's steps", () => {
       },
     ]);
     const { user } = renderApp("/plants/7");
-    await user.click(await screen.findByRole("button", { name: "Why?" }));
+    await user.click(await within(await careCardLoaded()).findByRole("button", { name: "Why?" }));
 
     await user.click(screen.getByRole("button", { name: /^The numbers/ }));
 
@@ -173,7 +179,7 @@ describe("a care card's steps", () => {
   it("gives fertilizing's numbers: how often, how strong, and how much to mix", async () => {
     withSchedules([feeding]);
     const { user } = renderApp("/plants/7");
-    await user.click(await screen.findByRole("button", { name: "Why?" }));
+    await user.click(await within(await careCardLoaded()).findByRole("button", { name: "Why?" }));
 
     await user.click(
       screen.getByRole("button", { name: "The numbers: how often, how strong, how much" }),
@@ -238,7 +244,7 @@ describe("a care card's steps", () => {
     ]);
     const { user } = renderApp("/plants/7");
 
-    await user.click(await screen.findByRole("button", { name: "Why?" }));
+    await user.click(await within(await careCardLoaded()).findByRole("button", { name: "Why?" }));
 
     expect(screen.queryByRole("button", { name: /^The numbers/ })).not.toBeInTheDocument();
   });
