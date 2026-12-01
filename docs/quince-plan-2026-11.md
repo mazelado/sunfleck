@@ -6,7 +6,7 @@ and can be changed later. One part can't: **the plant sitter link** is the first
 gets into a household without an account, so its decisions are hard to undo once it ships.
 The decisions will be recorded [at the end](#decided).
 
-What the [roadmap](roadmap.md#quince-depth-when-you-want-it-complete-planned) promises for 2.0,
+What the [roadmap](roadmap.md#quince-depth-when-you-want-it-complete-released) promises for 2.0,
 from [the plan after Peony](next-releases-plan-2026-11.md):
 
 - **The same four steps on every card,** for water, light and fertilizer: what to do, why,
@@ -230,3 +230,9 @@ On 2026-11-30, by the maintainer:
   released: a sitter link used by someone who has never seen Sunfleck, and finding why watering
   changed and what DLI means. No full round, and no new SUS score. The roadmap's "a third
   usability check, to compare with the first two" is reworded to match.
+
+On 2026-12-01, by the maintainer:
+
+- **The check in decision 6 is postponed** to after the release: 2.0 is released without it.
+  Its plan, forms and results file are ready ([round 3](usability-test.md#round-3-20-a-short-check));
+  problems it finds rated 3 or 4 will be fixed in a 2.0.x release rather than before 2.0.
