@@ -1206,7 +1206,7 @@
     "seeProfile": "Ver el perfil de cuidados",
     "water": "Riego",
     "light": "Luz",
-    "humidity": "Humedad",
+    "humidity": "<humidity>Humedad</humidity>",
     "temperature": "Temperatura",
     "fertilize": "Abono",
     "dormancy": "Reposo",
@@ -1214,21 +1214,21 @@
     "waterEveryOne": "Más o menos cada {{days}} días",
     "waterOnlyDry": "Solo en épocas largas de sequía",
     "letDry": {
-      "keep_moist": "mantén la tierra ligeramente húmeda",
-      "top_quarter": "cuando el cuarto superior de la tierra esté seco",
-      "top_third": "cuando el tercio superior de la tierra esté seco",
-      "top_half": "cuando la mitad superior de la tierra esté seca",
-      "mostly": "cuando la tierra esté casi seca",
-      "completely": "cuando la tierra esté completamente seca"
+      "keep_moist": "<letDry>mantén la tierra ligeramente húmeda</letDry>",
+      "top_quarter": "<letDry>cuando el cuarto superior de la tierra esté seco</letDry>",
+      "top_third": "<letDry>cuando el tercio superior de la tierra esté seco</letDry>",
+      "top_half": "<letDry>cuando la mitad superior de la tierra esté seca</letDry>",
+      "mostly": "<letDry>cuando la tierra esté casi seca</letDry>",
+      "completely": "<letDry>cuando la tierra esté completamente seca</letDry>"
     },
     "lightLevel": {
-      "low": "Le basta con poca luz",
-      "medium": "Luz indirecta de media a brillante",
-      "bright": "Luz indirecta brillante",
-      "someSun": "Luz brillante con algo de sol directo",
-      "fullSun": "Pleno sol"
+      "low": "<lightLevels>Le basta con poca luz</lightLevels>",
+      "medium": "<indirectLight>Luz indirecta de media a brillante</indirectLight>",
+      "bright": "<indirectLight>Luz indirecta brillante</indirectLight>",
+      "someSun": "<lightLevels>Luz brillante con algo de sol directo</lightLevels>",
+      "fullSun": "<lightLevels>Pleno sol</lightLevels>"
     },
-    "dli": "DLI {{min}}–{{max}}, idealmente {{ideal}} mol/m²/día",
+    "dli": "<dli>DLI</dli> {{min}}–{{max}}, idealmente {{ideal}} mol/m²/día",
     "humidityLevel": {
       "low": "Baja (le va bien el aire seco)",
       "medium": "Media",
@@ -1237,9 +1237,9 @@
     },
     "temperatureRange": "Mejor entre {{idealMin}} y {{idealMax}}; aguanta de {{min}} a {{max}}",
     "fertilizeEvery": "Cada {{days}} días",
-    "fertilizePause": "Cada {{days}} días, pero no en {{months}}",
+    "fertilizePause": "Cada {{days}} días, pero <restingSeason>no en {{months}}</restingSeason>",
     "neverFertilize": "No abonar",
-    "restMonths": "Reposa en {{months}}",
+    "restMonths": "<dormancy>Reposa</dormancy> en {{months}}",
     "seasons": {
       "spring": "Primavera",
       "summer": "Verano",
@@ -1254,7 +1254,8 @@
       "part_shade": "semisombra",
       "shade": "sombra"
     },
-    "genera": "Plantas con este perfil",
+    "genera": "Tipos de plantas con este perfil",
+    "yourPlants": "Tus plantas con este perfil",
     "sources": "Fuentes",
     "draft": "Valores iniciales",
     "draftHelp": "Son valores iniciales razonables, aún sin comprobar con fuentes citadas. Sunfleck los ajusta para cada planta a medida que aprende.",
@@ -1274,7 +1275,7 @@
       "indoor": "Interior",
       "outdoor": "Exterior"
     },
-    "fertilizeStrength": "{{when}}, a {{strength}}",
+    "fertilizeStrength": "{{when}}, a <strength>{{strength}}</strength>",
     "glossary": "Glosario",
     "glossaryHelp": "Qué significan DLI, N-P-K y las demás palabras"
   },

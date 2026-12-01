@@ -90,7 +90,10 @@ right. Every page also has a link back above its title on a wider screen.
 - A plant has a **name**, a **species** (search by common, scientific or older names) and a
   **care profile**, which comes with its species. Choose another care profile if it needs
   different care, or if you don't know the species. The **Care guide** describes each profile;
-  **Indoor** or **Outdoor** above the list shows only those.
+  **Indoor** or **Outdoor** above the list shows only those. A profile's page lists **your
+  plants with this profile** (chosen for them, or from their species), and its words have
+  their numbers and glossary terms: "Bright indirect light" with its DLI range, and "when the
+  top third of the soil is dry" with how to check.
 - **The glossary,** linked above the profiles in the Care guide, explains the words Sunfleck uses for care:
   DLI and light levels, letting the soil dry, the resting season and dormancy, N-P-K, the
   watering point and the rest, each in a few sentences with where it was checked. Where

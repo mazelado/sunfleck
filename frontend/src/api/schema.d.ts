@@ -3469,6 +3469,11 @@ export interface components {
         /** PlantFilters */
         PlantFilters: {
             /**
+             * Care Profile
+             * @description Only plants with this care profile (its key): chosen, or from the species.
+             */
+            care_profile?: string | null;
+            /**
              * Limit
              * @default 50
              */
@@ -6460,6 +6465,8 @@ export interface operations {
                 status?: components["schemas"]["PlantStatus"] | null;
                 /** @description Only plants that do (or don't) need a care schedule. */
                 needs_routine?: boolean | null;
+                /** @description Only plants with this care profile (its key): chosen, or from the species. */
+                care_profile?: string | null;
             };
             header?: never;
             path?: never;

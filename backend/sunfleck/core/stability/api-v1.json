@@ -789,6 +789,7 @@
   "GET /api/v1/plants": {
     "request": {
       "fields": {
+        "query:care_profile": "null|string",
         "query:limit": "integer",
         "query:location_id": "integer|null",
         "query:needs_routine": "boolean|null",
