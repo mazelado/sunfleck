@@ -9,10 +9,10 @@ import type { CareLevel } from "../plants/glanceText";
 import { formatDate } from "../plants/dates";
 import { CareEventDialog } from "./CareEventDialog";
 import { CareRing } from "./CareRing";
-import { FactorList } from "./FactorList";
+import { CareSteps } from "./CareSteps";
+import { useCareSteps } from "./careSteps";
 import { IntervalChangeNote } from "./IntervalChangeNote";
 import { PutOffDialog } from "./PutOffDialog";
-import { ScheduleHistory } from "./ScheduleHistory";
 import { ScheduleMenu } from "./ScheduleMenu";
 import { daysUntil, describeDue, describeInterval, describeWaterAmount } from "./scheduleText";
 import { urgency, URGENCY_TEXT } from "./urgency";
@@ -39,8 +39,7 @@ export function ScheduleRow({ schedule, plantName, level, canEdit, onEdit }: Sch
   const { name } = useCareTypeName();
   const units = useUnits();
   const quick = useQuickLog(schedule.plant_id, plantName);
-  const [showWhy, setShowWhy] = useState(false);
-  const [showHistory, setShowHistory] = useState(false);
+  const steps = useCareSteps();
   const [dialog, setDialog] = useState<"putOff" | "details" | null>(null);
   const careName = name(schedule.care_type);
   const due = schedule.enabled && schedule.due_on !== null ? daysUntil(schedule.due_on) : null;
@@ -98,15 +97,23 @@ export function ScheduleRow({ schedule, plantName, level, canEdit, onEdit }: Sch
                   · {t("schedules.next", { date: formatDate(schedule.next_due, i18n.language) })}
                 </>
               )}{" "}
-              · <WhyToggle shown={showWhy} onToggle={setShowWhy} />
+              ·{" "}
+              <WhyToggle
+                shown={steps.isOpen(2)}
+                onToggle={() => {
+                  steps.toggle(2);
+                }}
+              />
               {logged && (
                 <>
                   {" "}
                   ·{" "}
                   <WhyToggle
                     label={t("schedules.history")}
-                    shown={showHistory}
-                    onToggle={setShowHistory}
+                    shown={steps.isOpen(4)}
+                    onToggle={() => {
+                      steps.toggle(4);
+                    }}
                   />
                 </>
               )}
@@ -148,18 +155,13 @@ export function ScheduleRow({ schedule, plantName, level, canEdit, onEdit }: Sch
         )}
       </Group>
       {canEdit && <YourRoutine schedule={schedule} />}
-      {showWhy && (
-        <FactorList
-          factors={schedule.factors}
-          label={t("schedules.whyTitle", { name: careName })}
-        />
-      )}
-      {showHistory && (
-        <ScheduleHistory
-          schedule={schedule}
-          label={t("schedules.historyTitle", { name: careName })}
-        />
-      )}
+      <CareSteps
+        schedule={schedule}
+        careName={careName}
+        plantName={plantName}
+        steps={steps}
+        logged={logged}
+      />
       {dialog === "putOff" && (
         <PutOffDialog
           plantName={plantName}

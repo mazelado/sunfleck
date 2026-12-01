@@ -1500,6 +1500,43 @@
       "moreOften_other": "Más a menudo desde el {{date}}: cada {{count}} días, antes {{was}}.",
       "mostly": "Sobre todo por esto: {{reason}}.",
       "noLonger": "Sobre todo porque esto ya no ocurre: {{reason}}."
+    },
+    "steps": {
+      "numbersWater": "Los números: cómo se calculan los días",
+      "numbersFertilize": "Los números: cada cuánto, qué dosis, cuánto",
+      "measurements": "Tus mediciones: lo que hiciste y lo que se midió"
+    },
+    "numbersTitle": "Los números de {{name}}",
+    "numbers": {
+      "base_one": "{{count}} día en <seasonFactor>{{season}}</seasonFactor>, según su perfil de cuidados",
+      "base_other": "{{count}} días en <seasonFactor>{{season}}</seasonFactor>, según su perfil de cuidados",
+      "times": "× {{multiplier}} por {{what}}",
+      "total_one": "= {{total}}: más o menos cada día",
+      "total_other": "= {{total}}: más o menos cada {{count}} días",
+      "limited_one": "= {{total}}, dentro de {{min}} a {{max}} días: más o menos cada día",
+      "limited_other": "= {{total}}, dentro de {{min}} a {{max}} días: más o menos cada {{count}} días",
+      "howToRead": "Menos de 1 significa antes; más de 1, después.",
+      "factors": {
+        "light": "la luz",
+        "temperature": "la temperatura",
+        "humidity": "la humedad",
+        "potSize": "el tamaño de la maceta",
+        "potMaterial": "el material de la maceta",
+        "raisedBed": "un bancal elevado",
+        "dormant": "estar en reposo",
+        "feedback": "tus respuestas sobre la tierra",
+        "yourRoutine": "tu rutina",
+        "weather": "el tiempo",
+        "other": "otra cosa"
+      },
+      "fertilizeEvery_one": "Cada día mientras crece, según su perfil de cuidados",
+      "fertilizeEvery_other": "Cada {{count}} días mientras crece, según su perfil de cuidados",
+      "strength": "<strength>{{strength}}</strength>, según su perfil de cuidados",
+      "fertilizerNpk": "El último: {{name}}, <npk>N-P-K</npk> {{npk}}",
+      "fertilizer": "El último: {{name}}",
+      "doseAt": "A {{strength}}: {{dose}} (la etiqueta dice {{label}})",
+      "dose": "Su dosis: {{dose}}",
+      "noFertilizer": "Indica qué abono usas al anotarlo, y aquí se verán su N-P-K y su dosis."
     }
   },
   "plugins": {

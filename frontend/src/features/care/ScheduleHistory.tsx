@@ -90,6 +90,16 @@ function HistoryRow({ entry }: { entry: HistoryEntry }) {
           {t("care.soil", { feedback: t(`care.feedback.${event.feedback}`) })}
         </Badge>
       )}
+      {event.fertilizer && (
+        <Badge size="sm" variant="light" color="gray" tt="none">
+          {event.strength
+            ? t("fertilizers.withStrength", {
+                name: event.fertilizer.name,
+                strength: t(`fertilizers.strengthsAfterName.${event.strength}`),
+              })
+            : event.fertilizer.name}
+        </Badge>
+      )}
       {given && (
         <Badge size="sm" variant="light" color="blue" tt="none">
           {t("care.gave", {

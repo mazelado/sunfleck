@@ -1168,6 +1168,43 @@
       "moreOften_other": "More often since {{date}}: every {{count}} days, was {{was}}.",
       "mostly": "Mostly because of this: {{reason}}.",
       "noLonger": "Mostly because this no longer applies: {{reason}}."
+    },
+    "steps": {
+      "numbersWater": "The numbers: how the days are worked out",
+      "numbersFertilize": "The numbers: how often, how strong, how much",
+      "measurements": "Your measurements: what you did and what was measured"
+    },
+    "numbersTitle": "The numbers for {{name}}",
+    "numbers": {
+      "base_one": "{{count}} day for <seasonFactor>{{season}}</seasonFactor>, from its care profile",
+      "base_other": "{{count}} days for <seasonFactor>{{season}}</seasonFactor>, from its care profile",
+      "times": "× {{multiplier}} for {{what}}",
+      "total_one": "= {{total}}: about every day",
+      "total_other": "= {{total}}: about every {{count}} days",
+      "limited_one": "= {{total}}, kept between {{min}} and {{max}} days: about every day",
+      "limited_other": "= {{total}}, kept between {{min}} and {{max}} days: about every {{count}} days",
+      "howToRead": "Under 1 means sooner, over 1 later.",
+      "factors": {
+        "light": "the light",
+        "temperature": "the temperature",
+        "humidity": "the humidity",
+        "potSize": "the pot's size",
+        "potMaterial": "the pot's material",
+        "raisedBed": "a raised bed",
+        "dormant": "being dormant",
+        "feedback": "your soil answers",
+        "yourRoutine": "your routine",
+        "weather": "the weather",
+        "other": "something else"
+      },
+      "fertilizeEvery_one": "Every day while growing, from its care profile",
+      "fertilizeEvery_other": "Every {{count}} days while growing, from its care profile",
+      "strength": "<strength>{{strength}}</strength>, from its care profile",
+      "fertilizerNpk": "Last given: {{name}}, <npk>N-P-K</npk> {{npk}}",
+      "fertilizer": "Last given: {{name}}",
+      "doseAt": "At {{strength}}: {{dose}} (the label says {{label}})",
+      "dose": "Its dose: {{dose}}",
+      "noFertilizer": "Say which fertilizer you give when you log it, and its N-P-K and dose show here."
     }
   },
   "today": {

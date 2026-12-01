@@ -214,6 +214,14 @@ lists the latest harvests. Exports include them.
   at the end of a row does that care (**Water**, **Fertilize**), and the menu beside it
   (**Later** when the care is due, **⋯** otherwise) puts it off (tomorrow, in 3 days, in a
   week, or another day), changes the schedule, or logs it with details.
+- **Four steps, each a tap further:** the row says what to do (step 1). **Why?** shows what
+  the prediction took into account (step 2), and ends with **The numbers**: for watering, the
+  care profile's days for the season and what each factor multiplies them by ("12 days for
+  winter × 1.14 for the light × 0.9 for the humidity = 12: about every 12 days"); for
+  fertilizing, how often and how strong, and the fertilizer you last gave with its N-P-K and
+  how much to mix (step 3). That ends with **Your measurements**: what you did next to what
+  was predicted, your soil answers, and what a soil sensor has learned (step 4), which
+  **History** on the row also opens. Closing a step closes the ones after it.
 - **When the interval changes** by 2 days or more, for watering or fertilizing that Sunfleck
   predicts, the row says so until you next do that care: "More often since Mar 2: every 7
   days, was 12. Mostly because of this: Spring: about every 7 days for its care profile."
