@@ -10,7 +10,8 @@ from sunfleck.accounts.models import Household
 from sunfleck.plants.tests.factories import PlantFactory
 from sunfleck.taxonomy.dataset import DatasetError
 from sunfleck.taxonomy.loader import load_care_data, loaded_version
-from sunfleck.taxonomy.models import CareArchetype, Taxon
+from sunfleck.taxonomy.models import CareArchetype, CareDataset, Taxon
+from sunfleck.taxonomy.selectors import SeedlingRules, seedling_rules
 from sunfleck.taxonomy.signals import load_care_data_after_migrate
 
 
@@ -36,6 +37,42 @@ def test_the_dataset_is_loaded_by_migrate() -> None:
     assert snake.synonyms == ["Sansevieria trifasciata"]
     assert "snake plant" in snake.search_text
     assert Taxon.objects.get(scientific_name="Dracaena").archetype.key == "dracaena"  # type: ignore[union-attr]
+
+
+@pytest.mark.django_db
+def test_the_rules_for_seedlings_are_loaded() -> None:
+    assert seedling_rules() == SeedlingRules(
+        dli=12.0,
+        grow_light_hours=(14, 16),
+        grow_light_distance_cm=(5, 10),
+        hardening_days=14,
+        first_hours_outside=(2, 3),
+        last_hours_outside=(10, 12),
+        warm_night_min_c=10.0,
+        germination_days=(7, 14),
+    )
+
+
+@pytest.mark.django_db
+def test_without_a_dataset_there_are_no_rules_for_seedlings() -> None:
+    CareDataset.objects.all().delete()
+
+    assert seedling_rules() is None
+
+
+@pytest.mark.django_db
+def test_a_new_version_of_the_rules_for_seedlings_is_loaded(dataset_copy: Path) -> None:
+    file = dataset_copy / "seedlings.yaml"
+    data = yaml.safe_load(file.read_text(encoding="utf-8"))
+    data["hardening_off"]["days"] = 10
+    file.write_text(yaml.safe_dump(data, allow_unicode=True), encoding="utf-8")
+    _set_version(dataset_copy, "2099.1.0")
+
+    load_care_data(dataset_copy)
+
+    rules = seedling_rules()
+    assert rules is not None
+    assert rules.hardening_days == 10
 
 
 @pytest.mark.django_db

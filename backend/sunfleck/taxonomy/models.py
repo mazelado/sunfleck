@@ -111,9 +111,12 @@ class Taxon(models.Model):
 
 
 class CareDataset(models.Model):
-    """Which version of the care dataset is loaded. There's at most one row."""
+    """Which version of the care dataset is loaded, and its rules that aren't about one plant.
+    There's at most one row."""
 
     version = models.CharField(max_length=32)
+    # The rules for raising seedlings (seedlings.yaml), as they are in the dataset.
+    seedlings = models.JSONField(default=dict)
     loaded_at = models.DateTimeField(auto_now=True)
 
     def __str__(self) -> str:

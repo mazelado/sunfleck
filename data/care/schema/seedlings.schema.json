@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/mazelado/sunfleck/data/care/schema/seedlings.schema.json",
+  "title": "Seedlings",
+  "description": "Rules for raising seedlings indoors and planting them out, the same for every crop sown indoors. See ../README.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["light", "hardening_off", "warm_nights", "germination"],
+  "properties": {
+    "light": {
+      "description": "The light seedlings need, and the grow light suggested when a spot has less.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["dli", "grow_light_hours", "grow_light_distance_cm", "sources"],
+      "properties": {
+        "dli": {
+          "description": "Daily light integral seedlings need, in mol/m²/day.",
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 45
+        },
+        "grow_light_hours": {
+          "description": "Hours a day a grow light is on: fewest and most.",
+          "$ref": "#/$defs/range",
+          "items": { "type": "integer", "minimum": 1, "maximum": 23 }
+        },
+        "grow_light_distance_cm": {
+          "description": "How far above the seedlings a grow light hangs, in cm: nearest and furthest.",
+          "$ref": "#/$defs/range",
+          "items": { "type": "integer", "minimum": 1, "maximum": 100 }
+        },
+        "sources": { "$ref": "#/$defs/sources" }
+      }
+    },
+    "hardening_off": {
+      "description": "Getting seedlings used to the outdoors before planting out.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["days", "first_hours_outside", "last_hours_outside", "sources"],
+      "properties": {
+        "days": {
+          "description": "How many days before planting out it starts.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 42
+        },
+        "first_hours_outside": {
+          "description": "Hours outside on the first days: fewest and most.",
+          "$ref": "#/$defs/range",
+          "items": { "type": "integer", "minimum": 1, "maximum": 24 }
+        },
+        "last_hours_outside": {
+          "description": "Hours outside on the last days, before a whole day and night: fewest and most.",
+          "$ref": "#/$defs/range",
+          "items": { "type": "integer", "minimum": 1, "maximum": 24 }
+        },
+        "sources": { "$ref": "#/$defs/sources" }
+      }
+    },
+    "warm_nights": {
+      "description": "How warm nights must be before crops planted out after the last frost go out.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["min_c", "sources"],
+      "properties": {
+        "min_c": {
+          "description": "The lowest night temperature, in °C.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 25
+        },
+        "sources": { "$ref": "#/$defs/sources" }
+      }
+    },
+    "germination": {
+      "description": "How long seeds usually take to come up, for crops without their own germination_days.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["days", "sources"],
+      "properties": {
+        "days": {
+          "description": "Days from sowing: fewest and most.",
+          "$ref": "#/$defs/range",
+          "items": { "type": "integer", "minimum": 1, "maximum": 60 }
+        },
+        "sources": { "$ref": "#/$defs/sources" }
+      }
+    }
+  },
+  "$defs": {
+    "range": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "sources": {
+      "description": "The page of each source the values were checked against.",
+      "type": "array",
+      "items": { "type": "string", "pattern": "^https://" },
+      "minItems": 1,
+      "uniqueItems": true
+    }
+  }
+}

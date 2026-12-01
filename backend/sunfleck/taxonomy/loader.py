@@ -43,7 +43,7 @@ def load_care_data(path: Path, *, force: bool = False) -> LoadResult:
         archetypes = _load_archetypes(dataset)
         taxa = _load_taxa(dataset, archetypes)
         CareDataset.objects.all().delete()
-        CareDataset.objects.create(version=dataset.version)
+        CareDataset.objects.create(version=dataset.version, seedlings=dataset.seedlings)
     logger.info(
         "Loaded care dataset %s: %d care profiles, %d genera and species",
         dataset.version,

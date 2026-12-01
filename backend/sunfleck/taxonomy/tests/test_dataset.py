@@ -92,6 +92,16 @@ def test_crops_sown_indoors_are_checked_against_sources() -> None:
     assert drafts == {"Allium schoenoprasum"}
 
 
+def test_seedling_rules_are_as_the_review_decided() -> None:
+    seedlings = load_dataset(settings.CARE_DATA_DIR).seedlings
+
+    # docs/care-review-2026-11-seed-starting.md, decisions 3 and 5, and its hardening off.
+    assert seedlings["light"]["dli"] == 12
+    assert seedlings["hardening_off"]["days"] == 14
+    assert seedlings["warm_nights"]["min_c"] == 10
+    assert seedlings["germination"]["days"] == [7, 14]
+
+
 def test_border_perennials_are_not_fed() -> None:
     dataset = load_dataset(settings.CARE_DATA_DIR)
 
@@ -258,6 +268,27 @@ def _set(path: list[str], value: Any) -> Callable[[Any], None]:
                 ),
             ),
             "does not match '^https://'",
+        ),
+        (
+            lambda root: _edit_yaml(
+                root / "seedlings.yaml", _set(["light", "grow_light_hours"], [16, 14])
+            ),
+            "seedlings.yaml: light: grow_light_hours must be in order",
+        ),
+        (
+            lambda root: _edit_yaml(
+                root / "seedlings.yaml", _set(["hardening_off", "last_hours_outside"], [2, 3])
+            ),
+            "seedlings.yaml: hardening_off: first_hours_outside must be fewer than "
+            "last_hours_outside",
+        ),
+        (
+            lambda root: _edit_yaml(root / "seedlings.yaml", _set(["warm_nights"], {"min_c": 10})),
+            "seedlings.yaml: warm_nights: 'sources' is a required property",
+        ),
+        (
+            lambda root: (root / "seedlings.yaml").unlink(),
+            "seedlings.yaml: can't be read",
         ),
         (
             lambda root: _edit_yaml(root / "dataset.yaml", _set(["version"], "latest")),
