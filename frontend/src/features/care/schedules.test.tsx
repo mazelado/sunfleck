@@ -24,6 +24,17 @@ const [water, fertilize, , , mist, rotate, , pestCheck] = builtinCareTypes;
 if (!water || !fertilize || !mist || !rotate || !pestCheck) throw new Error("care types");
 
 /** A date `days` from today, as the API sends it ("YYYY-MM-DD"). */
+/** The words as shown, without the tags that mark glossary terms (see TermText). */
+function withoutTerms<Text extends string | null>(text: Text): Text {
+  return (text?.replace(/<\/?[A-Za-z]+>/g, "") ?? null) as Text;
+}
+
+/** Finds a list item by all of its text, which glossary terms split into several elements. */
+function listItem(text: RegExp) {
+  return (_: string, element: Element | null) =>
+    element?.tagName === "LI" && text.test(element.textContent);
+}
+
 function inDays(days: number): string {
   const date = new Date();
   date.setDate(date.getDate() + days);
@@ -155,8 +166,10 @@ describe("wording", () => {
   });
 
   it("explains factors in plain words, in the person's units", () => {
-    const explain = (factor: Factor) =>
-      explainFactor(factor, { t, locale: "en", units: "imperial" });
+    const explain = (factor: Factor) => {
+      const { text, effect } = explainFactor(factor, { t, locale: "en", units: "imperial" });
+      return { text: withoutTerms(text), effect };
+    };
 
     expect(explain(light)).toEqual({
       text: "Light: about 20 mol/m²/day here, where its care profile likes about 10 at this time of year",
@@ -307,7 +320,9 @@ describe("the suggested routine", () => {
     expect(rotateChoice).not.toBeChecked();
     expect(screen.getByText(/About every 7 days · Next: Apr 22, 2026/)).toBeVisible();
     await user.click(screen.getByRole("button", { name: "Why?" }));
-    expect(screen.getByText("Spring: about every 7 days for its care profile")).toBeVisible();
+    expect(
+      screen.getByText(listItem(/^Spring: about every 7 days for its care profile$/)),
+    ).toBeVisible();
 
     await user.click(rotateChoice);
     const days = screen.getByRole("textbox", { name: "Every how many days: Rotate" });
@@ -340,11 +355,13 @@ describe("the suggested routine", () => {
 
 describe("how much water", () => {
   const amount = (details: Record<string, unknown>, units: "metric" | "imperial" = "metric") =>
-    describeWaterAmount([season, { code: "water_amount", multiplier: 1, details }], {
-      t,
-      locale: "en",
-      units,
-    });
+    withoutTerms(
+      describeWaterAmount([season, { code: "water_amount", multiplier: 1, details }], {
+        t,
+        locale: "en",
+        units,
+      }),
+    );
 
   it("says how much water a pot needs, in the person's units", () => {
     expect(amount({ litres: 0.43, pot_litres: 2.2, height_known: false })).toBe(
@@ -376,9 +393,9 @@ describe("how much water", () => {
 
   it("asks for the pot's size, or says nothing without an amount", () => {
     const noPot = { code: "no_pot_size", multiplier: 1, details: {} };
-    expect(describeWaterAmount([season, noPot], { t, locale: "en", units: "metric" })).toBe(
-      "Add the pot's size to see how much water to give",
-    );
+    expect(
+      withoutTerms(describeWaterAmount([season, noPot], { t, locale: "en", units: "metric" })),
+    ).toBe("Add the pot's size to see how much water to give");
     expect(describeWaterAmount([season], { t, locale: "en", units: "metric" })).toBeNull();
   });
 });
@@ -569,9 +586,12 @@ describe("the care schedule", () => {
     await user.click(screen.getByRole("button", { name: "Why?" }));
 
     const why = screen.getByRole("list", { name: "Why Water is due then" });
-    expect(within(why).getByText(/Spring: about every 7 days/)).toBeVisible();
-    expect(within(why).getByText(/Light: about 20 mol/)).toBeVisible();
+    expect(within(why).getByText(listItem(/^Spring: about every 7 days/))).toBeVisible();
+    expect(within(why).getByText(listItem(/^Light: about 20 mol/))).toBeVisible();
     expect(within(why).getByText("(16% sooner)")).toBeVisible();
+    await user.click(within(why).getByRole("button", { name: "mol/m²/day" }));
+    expect(await screen.findByRole("dialog")).toHaveTextContent(/^Daily light integral \(DLI\)/);
+    await user.keyboard("{Escape}");
     // How much to give is shown with the schedule, not as a reason for when.
     expect(within(why).queryByText(/450 ml/)).not.toBeInTheDocument();
   });

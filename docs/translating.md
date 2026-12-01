@@ -20,6 +20,9 @@ Use the language's code: `de` for German, `nl` for Dutch, `pt-BR` for Brazilian 
    the texts (the parts after the colons). Keep:
    - the keys (before the colons) exactly as they are;
    - placeholders like `{{name}}` and `{{count}}`, which are replaced with names and numbers;
+   - glossary tags like `<dli>mol/m²/day</dli>`: keep the tag's name, and put it around the
+     words in your translation that mean the same, which then open the glossary entry. The
+     tag names are the entries' keys under `glossary.terms`;
    - plural forms: English has `_one` and `_other` (e.g. `count_one`, `count_other`); use the
      forms your language needs, e.g. `_one`, `_few`, `_many` and `_other` in Polish. See
      [i18next's plural rules](https://www.i18next.com/translation-function/plurals).
@@ -32,8 +35,8 @@ Use the language's code: `de` for German, `nl` for Dutch, `pt-BR` for Brazilian 
 3. **Tell Sunfleck about it.** Add the language to `LANGUAGES` in
    `backend/sunfleck/config/settings.py`, e.g. `("de", "Deutsch")`. (A test checks that the
    app's translation files and this list match.)
-4. **Check it.** `make test` checks that the app's translation uses only keys and placeholders
-   that exist in English, and `make lint` checks the server's (with
+4. **Check it.** `make test` checks that the app's translation uses only keys, placeholders
+   and glossary tags that exist in English, and `make lint` checks the server's (with
    [gettext](https://www.gnu.org/software/gettext/) installed; CI always does). Then run
    `make compile-messages` for the server's texts, run the app (`make dev`), choose your
    language under **Profile → Language**, and look around. Emails and notifications are sent

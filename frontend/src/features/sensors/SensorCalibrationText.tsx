@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import type { SensorCalibration } from "../../api/sensors";
 import { useUnits } from "../../lib/useUnits";
 import { formatReading } from "./sensorKinds";
+import { TermText } from "../glossary/TermText";
 
 interface SensorCalibrationTextProps {
   calibration: SensorCalibration;
@@ -27,16 +28,18 @@ export function SensorCalibrationText({ calibration, plantName }: SensorCalibrat
     }
     return (
       <Text size="sm" c="dimmed">
-        {message}
+        <TermText text={message} />
       </Text>
     );
   }
   return (
     <Text size="sm">
-      {t("sensors.calibration.ready", {
-        point: formatReading("soil_moisture", point, units, i18n.language),
-        count: answers,
-      })}
+      <TermText
+        text={t("sensors.calibration.ready", {
+          point: formatReading("soil_moisture", point, units, i18n.language),
+          count: answers,
+        })}
+      />
       {!calibration.agrees && (
         <Text span size="sm" c="dimmed">
           {` ${t("sensors.calibration.disagree")}`}

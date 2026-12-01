@@ -1,7 +1,8 @@
 /**
  * Checking a translation file against the English one (see docs/translating.md). Keys may be
  * missing, since English is shown instead, but there must be no others (usually a typo or a
- * leftover), and each text must use the same {{placeholders}}.
+ * leftover), and each text must use the same {{placeholders}} and mark the same glossary terms
+ * (`<dli>…</dli>`, see features/glossary/TermText.tsx).
  */
 
 type Messages = { [key: string]: string | Messages };
@@ -30,12 +31,21 @@ function placeholders(text: string): string[] {
     .sort();
 }
 
+function terms(text: string): string[] {
+  return [...text.matchAll(/<([A-Za-z]+)>/g)].map((match) => match[1] ?? "").sort();
+}
+
+interface Expected {
+  placeholders: string[];
+  terms: string[];
+}
+
 /** The problems with a translation, compared with English; none if it's fine. */
 export function translationProblems(english: Messages, translation: Messages): string[] {
   const base = (key: string) => key.replace(PLURAL, "");
-  const englishTexts = new Map<string, string[]>();
+  const englishTexts = new Map<string, Expected>();
   for (const [key, text] of flatten(english)) {
-    englishTexts.set(base(key), placeholders(text));
+    englishTexts.set(base(key), { placeholders: placeholders(text), terms: terms(text) });
   }
   const problems: string[] = [];
   for (const [key, text] of flatten(translation)) {
@@ -45,10 +55,14 @@ export function translationProblems(english: Messages, translation: Messages): s
       continue;
     }
     const found = placeholders(text);
-    if (found.join() !== expected.join()) {
-      problems.push(
-        `${key}: uses {{${found.join("}}, {{")}}} instead of {{${expected.join("}}, {{")}}}`,
-      );
+    if (found.join() !== expected.placeholders.join()) {
+      const instead = expected.placeholders.join("}}, {{");
+      problems.push(`${key}: uses {{${found.join("}}, {{")}}} instead of {{${instead}}}`);
+    }
+    const marked = terms(text);
+    if (marked.join() !== expected.terms.join()) {
+      const instead = expected.terms.join(">, <");
+      problems.push(`${key}: marks <${marked.join(">, <")}> instead of <${instead}>`);
     }
   }
   return problems;

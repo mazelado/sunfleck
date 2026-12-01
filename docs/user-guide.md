@@ -93,7 +93,10 @@ right. Every page also has a link back above its title on a wider screen.
   **Indoor** or **Outdoor** above the list shows only those.
 - **The glossary,** linked above the profiles in the Care guide, explains the words Sunfleck uses for care:
   DLI and light levels, letting the soil dry, the resting season and dormancy, N-P-K, the
-  watering point and the rest, each in a few sentences with where it was checked.
+  watering point and the rest, each in a few sentences with where it was checked. Where
+  these words are used, in **Why?**, how much water to give, and the light and sensors cards,
+  they have a dotted underline: tap one to read its entry, then **Open the glossary** for the
+  rest.
 - **Toxic plants:** a plant's page warns when its species is known to be toxic to cats or
   dogs, or harmful to people: how serious it is if eaten (mildly, harmful, or seriously), and
   whether its sap irritates skin, with where that comes from. A species' page in the Care guide

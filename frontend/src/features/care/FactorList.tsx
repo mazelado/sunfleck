@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import type { Factor } from "../../api/schedules";
 import { useUnits } from "../../lib/useUnits";
 import { AMOUNT_CODES, explainFactor } from "./scheduleText";
+import { TermText } from "../glossary/TermText";
 
 /** What a schedule's interval took into account, in plain words. */
 export function FactorList({ factors, label }: { factors: Factor[]; label: string }) {
@@ -17,7 +18,7 @@ export function FactorList({ factors, label }: { factors: Factor[]; label: strin
           const { text, effect } = explainFactor(factor, { t, locale: i18n.language, units });
           return (
             <List.Item key={factor.code}>
-              {text}
+              <TermText text={text} />
               {effect && (
                 <Text span size="sm" c="dimmed">
                   {" "}

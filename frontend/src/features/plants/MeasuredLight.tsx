@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import type { PlantSensor } from "../../api/sensors";
 import { formatNumber } from "../../lib/units";
 import { lightWord } from "../places/describe";
+import { TermText } from "../glossary/TermText";
 
 interface MeasuredLightProps {
   sensor: PlantSensor & { daily_light: NonNullable<PlantSensor["daily_light"]> };
@@ -29,7 +30,7 @@ export function MeasuredLight({ sensor, estimate }: MeasuredLightProps) {
         {estimate !== null && ` ${t("light.measuredEstimate", amount(estimate))}`}
       </Text>
       <Text size="xs" c="dimmed">
-        {t("light.measuredNote")}
+        <TermText text={t("light.measuredNote")} />
       </Text>
     </Stack>
   );

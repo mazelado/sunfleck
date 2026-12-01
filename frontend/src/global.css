@@ -339,6 +339,12 @@ html:has(.sunfleck-form-actions) {
   text-decoration: underline dotted;
   text-underline-offset: 0.2em;
   cursor: help;
+  white-space: normal;
+}
+
+/* A term with the punctuation touching it, kept on one line (TermText). */
+.sunfleck-term-line {
+  white-space: nowrap;
 }
 
 /* The Plants tab's views (PlantsViews): links that look like a segmented control. */
