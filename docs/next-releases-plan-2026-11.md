@@ -436,6 +436,9 @@ helps every window, not only new rooms.
 
 **Recommended: A.** B can follow for a crop where the sources clearly differ.
 
+Corrected by the [seed-starting review](care-review-2026-11-seed-starting.md#hardening-off-d4):
+most sources say two weeks or more, so the rule is **14 days**, not 7 to 14.
+
 ## What to keep: a checklist
 
 **Keep** (in the release proposed), **Later** (in an unscheduled list in the roadmap), or
