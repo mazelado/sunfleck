@@ -71,6 +71,15 @@ class FrostDates:
 
 
 @dataclass(frozen=True)
+class DayForecast:
+    """One day of a site's forecast: its lowest and highest temperature, in °C (added in 2.1)."""
+
+    date: date
+    min_c: float | None
+    max_c: float | None
+
+
+@dataclass(frozen=True)
 class SiteConditions:
     """Current conditions and today's forecast at a site, for the Today page and for
     estimating indoor humidity.
@@ -89,6 +98,10 @@ class SiteConditions:
     # Today's average outdoor dew point, used to estimate the humidity indoors.
     dew_point_c: float | None = None
     alerts: tuple[Alert, ...] = ()
+    # The days ahead, from today, in order, as far as the forecast goes (added in 2.1): for
+    # planting seedlings out after frost and once nights are warm. Optional: a plugin that
+    # leaves it empty still works, and Sunfleck says the dates are typical, not a forecast.
+    days: tuple[DayForecast, ...] = ()
 
 
 @dataclass(frozen=True)

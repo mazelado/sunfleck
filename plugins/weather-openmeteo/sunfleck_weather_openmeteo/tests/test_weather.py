@@ -10,10 +10,11 @@ from sunfleck.accounts.models import Household, Role
 from sunfleck.care import schedules
 from sunfleck.care.models import CareSchedule, ScheduleMode
 from sunfleck.care.tests.factories import CareEventFactory, builtin
+from sunfleck.places.forecast import forecast_days
 from sunfleck.places.models import Location, LocationKind, Site
 from sunfleck.places.tests.factories import LocationFactory, SiteFactory
 from sunfleck.plants.tests.factories import PlantFactory
-from sunfleck.plugins import SettingsCheck
+from sunfleck.plugins import DayForecast, SettingsCheck
 from sunfleck.plugins import services as plugin_services
 from sunfleck.taxonomy.models import CareArchetype
 
@@ -249,6 +250,23 @@ def test_no_frost_warning_without_outdoor_plants_or_frost(
 
     assert indoor_only[0]["alerts"] == []
     assert colder_threshold[0]["alerts"] == []
+
+
+def test_sunfleck_gets_the_days_ahead_from_today(
+    service: FakeOpenMeteo, household: Household, site: Site
+) -> None:
+    service.answer = open_meteo(
+        lows=[1.0, 2.0, 3.0, 6.0, 8.0, 9.5, 10.0, 11.0, 12.0, 12.5],
+        highs=[15.0 + offset for offset in range(10)],
+    )
+    turn_on(household)
+
+    days = forecast_days(site)
+
+    # Today (the 15th) and the 6 days after it; the 3 past days are left out.
+    assert days[0] == DayForecast(TODAY, min_c=6.0, max_c=18.0)
+    assert [day.date for day in days] == [TODAY + timedelta(days=n) for n in range(7)]
+    assert [day.min_c for day in days] == [6.0, 8.0, 9.5, 10.0, 11.0, 12.0, 12.5]
 
 
 def test_weather_is_only_fetched_once_turned_on(

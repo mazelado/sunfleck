@@ -11,6 +11,7 @@ from sunfleck.plugins import (
     Adjustment,
     Alert,
     CareContext,
+    DayForecast,
     Factor,
     FrostDates,
     PeriodicJob,
@@ -74,6 +75,11 @@ def site_conditions(site: Site, settings: Settings) -> SiteConditions:
         weather_code=forecast.weather_code,
         dew_point_c=day.dew_point_c if day else None,
         alerts=tuple(alerts),
+        days=tuple(
+            DayForecast(date=item.date, min_c=item.min_c, max_c=item.max_c)
+            for item in forecast.days
+            if item.date >= today
+        ),
     )
 
 

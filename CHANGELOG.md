@@ -38,6 +38,10 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   Today says it's time to start hardening them off, with **Start**. Then Today and the plant's
   page give each day's step: about how many hours outside, how much sun, and to bring them in
   at night until nights stay at 10°C (50°F) or warmer (#326).
+- **For plugin authors:** `SiteConditions` can carry the days ahead (`days`, each a new
+  `DayForecast` with its lowest and highest temperature), for planting seedlings out with the
+  forecast. It's optional, and the plugin interface is still version 1. The Open-Meteo weather
+  plugin fills it in (#327).
 
 ## [2.0.0] - 2026-12-01
 
