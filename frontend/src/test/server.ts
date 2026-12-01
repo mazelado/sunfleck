@@ -42,6 +42,21 @@ export const server = setupServer(
       this_year: { year: 2026, grams: null, pieces: null, bunches: null },
     }),
   ),
+  // Nothing to start now, unless a test says so.
+  http.get("*/api/v1/calendar/start-now", () =>
+    HttpResponse.json({
+      site_id: 1,
+      site_name: "Home",
+      frost: "known",
+      today: "2027-02-20",
+      items: [],
+      count: 0,
+    }),
+  ),
+  // A species' dates at the household's places: none, unless a test says so.
+  http.get("*/api/v1/species/:taxonId/sowing-dates", () =>
+    HttpResponse.json({ items: [], count: 0 }),
+  ),
   // Not known to be grown from seed, unless a test says so.
   http.get("*/api/v1/plants/:plantId/sowing", () =>
     HttpResponse.json({ sowing: null, from_seed: false }),

@@ -338,6 +338,39 @@
       "frost": "string",
       "site_id": "integer",
       "site_name": "string",
+      "today": "string",
+      "wishes": "array",
+      "wishes[].action": "string",
+      "wishes[].ends_on": "string",
+      "wishes[].name": "string",
+      "wishes[].starts_on": "string",
+      "wishes[].wish_id": "integer"
+    }
+  },
+  "GET /api/v1/calendar/start-now": {
+    "request": {
+      "fields": {
+        "query:limit": "integer",
+        "query:offset": "integer",
+        "query:site_id": "integer|null"
+      },
+      "required": []
+    },
+    "response": {
+      "(body)": "object",
+      "count": "integer",
+      "frost": "string",
+      "items": "array",
+      "items[].action": "string",
+      "items[].common_name": "null|string",
+      "items[].ends_on": "string",
+      "items[].on_wishlist": "boolean",
+      "items[].scientific_name": "string",
+      "items[].seeds": "integer",
+      "items[].starts_on": "string",
+      "items[].taxon_id": "integer",
+      "site_id": "integer",
+      "site_name": "string",
       "today": "string"
     }
   },
@@ -1670,6 +1703,34 @@
       "toxicity.dogs": "boolean",
       "toxicity.note": "null|string",
       "toxicity.sources": "array"
+    }
+  },
+  "GET /api/v1/species/{taxon_id}/sowing-dates": {
+    "request": {
+      "fields": {
+        "path:taxon_id": "integer",
+        "query:limit": "integer",
+        "query:offset": "integer"
+      },
+      "required": [
+        "path:taxon_id"
+      ]
+    },
+    "response": {
+      "(body)": "object",
+      "count": "integer",
+      "items": "array",
+      "items[].frost": "string",
+      "items[].site_id": "integer",
+      "items[].site_name": "string",
+      "items[].steps": "array",
+      "items[].steps[].action": "string",
+      "items[].steps[].ends_on": "string",
+      "items[].steps[].starts_on": "string",
+      "items[].today": "string",
+      "items[].too_late": "null|object",
+      "items[].too_late.plant_out_from": "null|string",
+      "items[].too_late.sow_outdoors_from": "null|string"
     }
   },
   "GET /api/v1/today": {

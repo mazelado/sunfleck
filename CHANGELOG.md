@@ -17,6 +17,13 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   this, its page offers **Add when it was sown**. This is what the next steps of 2.1 build on:
   how long seeds take to come up, hardening off and planting out. Sowings are in exports
   (#322).
+- **What to start, and when, before you have the seeds:** a crop's page in the Care guide gives
+  its dates at each of your places ("At Home: sow indoors Feb 25 – Mar 11 · plant out Apr 22 –
+  May 6 · first harvest from Jun 21"), and when it's too late to sow indoors this year, what's
+  left: sowing outdoors, or young plants to plant out from a date. Wishes with a crop's species
+  are on the sowing calendar, marked **On your wishlist**. And **What can I start now?** on the
+  Seeds page lists every crop that can be sown at your place this month, with or without the
+  seeds (#323).
 
 ## [2.0.0] - 2026-12-01
 

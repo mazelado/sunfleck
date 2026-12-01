@@ -162,6 +162,7 @@ function calendar(overrides: Partial<Calendar> = {}): Calendar {
     site_name: "Home",
     frost: "known",
     today: "2027-02-20",
+    wishes: [],
     entries: [
       {
         seed_id: 1,
@@ -233,6 +234,95 @@ describe("sowing calendar", () => {
     // Let the plant's page finish loading (here, to "not found"): a request still on its way
     // when the test ends would reach the next test, after these handlers are gone.
     expect(await screen.findByRole("alert")).toBeVisible();
+  });
+
+  it("shows when to sow the crops on the wishlist, even without seeds", async () => {
+    signInAs(gardener);
+    server.use(
+      http.get("*/api/v1/sites", () => HttpResponse.json([home])),
+      http.get("*/api/v1/calendar", () =>
+        HttpResponse.json(
+          calendar({
+            entries: [],
+            wishes: [
+              {
+                wish_id: 4,
+                name: "Cherry tomato",
+                action: "sow_indoors",
+                starts_on: "2027-02-25",
+                ends_on: "2027-03-11",
+              },
+            ],
+          }),
+        ),
+      ),
+    );
+    renderApp("/plants/seeds");
+
+    expect(await screen.findByText("Sow Cherry tomato indoors")).toBeVisible();
+    expect(screen.getByText("On your wishlist")).toBeVisible();
+    // Nothing to mark as sown: the seeds aren't bought yet.
+    expect(screen.queryByRole("button", { name: /^Sown/ })).not.toBeInTheDocument();
+  });
+
+  it("says what can be started now, with or without the seeds", async () => {
+    signInAs(viewer);
+    const item = {
+      scientific_name: "Solanum lycopersicum",
+      action: "sow_indoors",
+      starts_on: "2027-02-25",
+      ends_on: "2027-03-11",
+    };
+    server.use(
+      http.get("*/api/v1/sites", () => HttpResponse.json([home])),
+      // Nothing on it.
+      http.get("*/api/v1/calendar", () => HttpResponse.json(calendar({ entries: [] }))),
+      http.get("*/api/v1/calendar/start-now", () =>
+        HttpResponse.json({
+          site_id: 1,
+          site_name: "Home",
+          frost: "known",
+          today: "2027-02-20",
+          items: [
+            { ...item, taxon_id: 40, common_name: "tomato", seeds: 2, on_wishlist: false },
+            {
+              ...item,
+              taxon_id: 41,
+              scientific_name: "Solanum melongena",
+              common_name: "aubergine",
+              seeds: 0,
+              on_wishlist: true,
+            },
+            {
+              ...item,
+              taxon_id: 42,
+              common_name: null,
+              scientific_name: "Petunia",
+              seeds: 0,
+              on_wishlist: false,
+            },
+          ],
+          count: 3,
+        }),
+      ),
+    );
+    renderApp("/plants/seeds");
+
+    expect(await screen.findByRole("heading", { name: "What can I start now?" })).toBeVisible();
+    expect(
+      await screen.findByText(
+        "What can be sown at Home this month, whether or not you have the seeds.",
+      ),
+    ).toBeVisible();
+    expect(screen.getByRole("link", { name: "Tomato" })).toHaveAttribute(
+      "href",
+      "/guide/species/40",
+    );
+    expect(screen.getByText("2 packets")).toBeVisible();
+    expect(screen.getByRole("link", { name: "Aubergine" })).toBeVisible();
+    expect(screen.getByText("On your wishlist")).toBeVisible();
+    expect(screen.getByRole("link", { name: "Petunia" })).toBeVisible();
+    expect(screen.getAllByText("Sow indoors · Feb 25 – Mar 11")).toHaveLength(3);
   });
 
   it("asks for the frost dates when they aren't known", async () => {

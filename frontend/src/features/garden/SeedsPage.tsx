@@ -27,6 +27,7 @@ import { EmptyState } from "../../components/EmptyState";
 import { useApplyFieldErrors } from "../auth/serverErrors";
 import { type ChosenSpecies, SpeciesPicker } from "../taxonomy/SpeciesPicker";
 import { SowingCalendar } from "./SowingCalendar";
+import { StartNowCard } from "./StartNowCard";
 
 /** The seeds the household has, for the sowing calendar. */
 export function SeedsPage() {
@@ -60,7 +61,8 @@ export function SeedsPage() {
       <ErrorAlert error={seeds.error} />
       {/* Below the header, so the views don't jump while loading. */}
       {seeds.isPending && <Loader role="status" aria-label={t("common.loading")} mx="auto" />}
-      {items.length > 0 && <SowingCalendar />}
+      {!seeds.isPending && <SowingCalendar hasSeeds={items.length > 0} />}
+      {!seeds.isPending && <StartNowCard />}
       {items.length === 0 && !seeds.isPending && !seeds.error && (
         <EmptyState illustration="seeds">{t("seeds.empty")}</EmptyState>
       )}

@@ -93,7 +93,7 @@ export function SpeciesPage() {
           {data.note && <Text size="sm">{data.note}</Text>}
         </Stack>
       </Paper>
-      {data.crop && <CropTiming crop={data.crop} />}
+      {data.crop && <CropTiming crop={data.crop} taxonId={data.id} />}
       {data.care_profile && (
         <Paper withBorder radius="lg" p="lg">
           <Stack gap="md">

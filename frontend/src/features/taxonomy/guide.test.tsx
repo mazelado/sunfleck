@@ -280,6 +280,69 @@ describe("care guide", () => {
     expect(screen.getByText("First harvest: 60 to 85 days after planting out")).toBeVisible();
   });
 
+  it("gives a crop's dates at each place, and what's left when it's too late", async () => {
+    signInAs(gardener);
+    withReferenceData();
+    const steps = [
+      { action: "sow_indoors", starts_on: "2027-02-25", ends_on: "2027-03-11" },
+      { action: "plant_out", starts_on: "2027-04-22", ends_on: "2027-05-06" },
+      { action: "harvest", starts_on: "2027-06-21", ends_on: "2027-07-30" },
+    ];
+    server.use(
+      http.get("*/api/v1/species/3", () =>
+        HttpResponse.json({
+          ...deliciosa,
+          crop: {
+            steps: [
+              { action: "sow_indoors", after: "last_frost", weeks: [-7, -5] },
+              { action: "plant_out", after: "last_frost", weeks: [1, 3] },
+            ],
+            harvest_days: [60, 85],
+            note: null,
+          },
+        }),
+      ),
+      http.get("*/api/v1/species/3/sowing-dates", () =>
+        HttpResponse.json({
+          items: [
+            {
+              site_id: 1,
+              site_name: "Home",
+              frost: "known",
+              today: "2027-03-20",
+              steps,
+              too_late: { sow_outdoors_from: null, plant_out_from: "2027-04-22" },
+            },
+            // Frost dates not known: not timed, so not shown.
+            {
+              site_id: 2,
+              site_name: "Allotment",
+              frost: "unknown",
+              today: "2027-03-20",
+              steps: [],
+              too_late: null,
+            },
+          ],
+          count: 2,
+        }),
+      ),
+    );
+
+    renderApp("/guide/species/3");
+
+    expect(
+      await screen.findByText(
+        "At Home: sow indoors Feb 25 – Mar 11 · plant out Apr 22 – May 6 · first harvest from Jun 21.",
+      ),
+    ).toBeVisible();
+    expect(
+      screen.getByText(
+        "It's too late to sow indoors this year at Home. Buy young plants instead, and plant them out from Apr 22.",
+      ),
+    ).toBeVisible();
+    expect(screen.queryByText(/Allotment/)).not.toBeInTheDocument();
+  });
+
   it("doesn't call a plant safe when its toxicity isn't known", async () => {
     signInAs(gardener);
     withReferenceData();

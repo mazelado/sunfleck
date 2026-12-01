@@ -1,46 +1,32 @@
-import {
-  Alert,
-  Anchor,
-  Button,
-  Group,
-  Modal,
-  Paper,
-  Select,
-  Stack,
-  Text,
-  TextInput,
-  Title,
-} from "@mantine/core";
-import { IconInfoCircle, IconSeeding } from "@tabler/icons-react";
+import { Alert, Anchor, Group, Paper, Select, Stack, Text, Title } from "@mantine/core";
+import { IconInfoCircle } from "@tabler/icons-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useNavigate } from "react-router";
+import { Link } from "react-router";
 
-import { type CalendarEntry, useCalendar, useSown } from "../../api/garden";
+import { type CalendarEntry, useCalendar } from "../../api/garden";
 import { useSites } from "../../api/places";
 import { ErrorAlert } from "../../components/ErrorAlert";
 import { useCanEdit } from "../../lib/useCanEdit";
-import { locationOptions } from "../plants/locationOptions";
-import { daysBetween, groupEntries } from "./calendarDates";
-import { localDate, todayIso } from "./dates";
+import { CalendarRow } from "./CalendarRow";
+import { calendarItems, groupEntries } from "./calendarDates";
+import { SownDialog } from "./SownDialog";
 
-/** When to sow, plant out and harvest the household's seeds, at one of its places. */
-export function SowingCalendar() {
-  const { t, i18n } = useTranslation();
+/** When to sow, plant out and harvest the household's seeds, and when to sow or plant out the
+ * crops on its wishlist, at one of its places. Nothing without seeds or such wishes. */
+export function SowingCalendar({ hasSeeds }: { hasSeeds: boolean }) {
+  const { t } = useTranslation();
   const sites = useSites().data ?? [];
   const [siteId, setSiteId] = useState<number | null>(null);
   const calendar = useCalendar(siteId, sites.length > 0);
   const canEdit = useCanEdit();
   const [sowing, setSowing] = useState<CalendarEntry | null>(null);
 
-  if (sites.length === 0) {
+  const data = calendar.data;
+  if (sites.length === 0 || (!hasSeeds && !data?.wishes.length)) {
     return null;
   }
-  const data = calendar.data;
-  const format = new Intl.DateTimeFormat(i18n.language, { day: "numeric", month: "short" });
-  const range = (entry: CalendarEntry) =>
-    `${format.format(localDate(entry.starts_on))} – ${format.format(localDate(entry.ends_on))}`;
-  const groups = data ? groupEntries(data.entries, data.today) : null;
+  const groups = data ? groupEntries(calendarItems(data.entries, data.wishes), data.today) : null;
 
   return (
     <Paper withBorder radius="lg" p="lg">
@@ -76,7 +62,7 @@ export function SowingCalendar() {
             {t("calendar.noFrost", { site: data.site_name })}
           </Text>
         )}
-        {data?.frost === "known" && data.entries.length === 0 && (
+        {data?.frost === "known" && data.entries.length === 0 && data.wishes.length === 0 && (
           <Text size="sm" c="dimmed">
             {t("calendar.empty")}
           </Text>
@@ -89,42 +75,28 @@ export function SowingCalendar() {
                   <Text size="sm" fw={500}>
                     {t(`calendar.groups.${group}`)}
                   </Text>
-                  {groups[group].map((entry) => (
-                    <Group
-                      key={`${String(entry.seed_id)}-${entry.action}-${entry.starts_on}`}
-                      justify="space-between"
-                      wrap="nowrap"
-                      gap="xs"
-                    >
-                      <Stack gap={0} style={{ minWidth: 0 }}>
-                        <Text size="sm">
-                          {t(`calendar.actions.${entry.action}`, { name: entry.name })}
-                        </Text>
-                        <Text size="xs" c="dimmed">
-                          {range(entry)}
-                          {group === "soon" &&
-                            ` · ${t("calendar.inDays", {
-                              count: daysBetween(data?.today ?? entry.starts_on, entry.starts_on),
-                            })}`}
-                        </Text>
-                      </Stack>
-                      {canEdit &&
-                        group !== "later" &&
-                        (entry.action === "sow_indoors" || entry.action === "sow_outdoors") && (
-                          <Button
-                            size="xs"
-                            variant="light"
-                            leftSection={<IconSeeding size={14} />}
-                            aria-label={t("calendar.sownLabel", { name: entry.name })}
-                            onClick={() => {
-                              setSowing(entry);
-                            }}
-                          >
-                            {t("calendar.sown")}
-                          </Button>
-                        )}
-                    </Group>
-                  ))}
+                  {groups[group].map((item) => {
+                    const seed = item.seed;
+                    const sowable =
+                      canEdit &&
+                      group !== "later" &&
+                      (item.action === "sow_indoors" || item.action === "sow_outdoors");
+                    return (
+                      <CalendarRow
+                        key={item.key}
+                        item={item}
+                        today={data?.today ?? item.starts_on}
+                        soon={group === "soon"}
+                        onSown={
+                          seed && sowable
+                            ? () => {
+                                setSowing(seed);
+                              }
+                            : undefined
+                        }
+                      />
+                    );
+                  })}
                 </Stack>
               ),
           )}
@@ -141,67 +113,5 @@ export function SowingCalendar() {
         />
       )}
     </Paper>
-  );
-}
-
-/** "Sown": the seedlings become a plant, in a location if one is chosen. */
-function SownDialog({ entry, onClose }: { entry: CalendarEntry; onClose: () => void }) {
-  const { t } = useTranslation();
-  const navigate = useNavigate();
-  const sites = useSites().data ?? [];
-  const sown = useSown();
-  const [locationId, setLocationId] = useState<string | null>(null);
-  const [sownOn, setSownOn] = useState(todayIso());
-
-  return (
-    <Modal opened onClose={onClose} title={t("calendar.sownTitle", { name: entry.name })}>
-      <Stack gap="sm">
-        <ErrorAlert error={sown.error} />
-        <Text size="sm">{t("calendar.sownHelp")}</Text>
-        <Select
-          label={t("plants.location")}
-          placeholder={t("plants.noLocation")}
-          clearable
-          data={locationOptions(sites)}
-          value={locationId}
-          onChange={setLocationId}
-        />
-        <TextInput
-          type="date"
-          label={t("sowing.sownOn")}
-          required
-          max={todayIso()}
-          value={sownOn}
-          onChange={(event) => {
-            setSownOn(event.currentTarget.value);
-          }}
-        />
-        <Group justify="flex-end">
-          <Button variant="default" onClick={onClose}>
-            {t("common.cancel")}
-          </Button>
-          <Button
-            loading={sown.isPending}
-            onClick={() => {
-              sown.mutate(
-                {
-                  seedId: entry.seed_id,
-                  locationId: locationId ? Number(locationId) : null,
-                  sownOn,
-                  indoors: entry.action === "sow_indoors",
-                },
-                {
-                  onSuccess: (result) => {
-                    void navigate(`/plants/${String(result.plant_id)}`);
-                  },
-                },
-              );
-            }}
-          >
-            {t("calendar.addSeedlings")}
-          </Button>
-        </Group>
-      </Stack>
-    </Modal>
   );
 }

@@ -3998,6 +3998,62 @@
         "title": "PhotoPage",
         "type": "object"
       },
+      "PlaceSowingDatesOut": {
+        "properties": {
+          "frost": {
+            "enum": [
+              "known",
+              "none",
+              "unknown"
+            ],
+            "title": "Frost",
+            "type": "string"
+          },
+          "site_id": {
+            "title": "Site Id",
+            "type": "integer"
+          },
+          "site_name": {
+            "title": "Site Name",
+            "type": "string"
+          },
+          "steps": {
+            "description": "Its next season there, from its frost dates: the season with a step still to come, and its harvest. Empty unless `frost` is `known`.",
+            "items": {
+              "$ref": "#/components/schemas/StepDatesOut"
+            },
+            "title": "Steps",
+            "type": "array"
+          },
+          "today": {
+            "description": "Today at the site.",
+            "format": "date",
+            "title": "Today",
+            "type": "string"
+          },
+          "too_late": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TooLateOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When it's too late to sow it indoors this season: what's left instead."
+          }
+        },
+        "required": [
+          "site_id",
+          "site_name",
+          "frost",
+          "today",
+          "steps",
+          "too_late"
+        ],
+        "title": "PlaceSowingDatesOut",
+        "type": "object"
+      },
       "PlantCareProfileOut": {
         "properties": {
           "chosen": {
@@ -6970,6 +7026,14 @@
             "format": "date",
             "title": "Today",
             "type": "string"
+          },
+          "wishes": {
+            "description": "When to sow or plant out the crops on the wishlist, so they can be bought in time. No harvests.",
+            "items": {
+              "$ref": "#/components/schemas/WishSowingEntryOut"
+            },
+            "title": "Wishes",
+            "type": "array"
           }
         },
         "required": [
@@ -6977,9 +7041,32 @@
           "site_name",
           "frost",
           "today",
-          "entries"
+          "entries",
+          "wishes"
         ],
         "title": "SowingCalendarOut",
+        "type": "object"
+      },
+      "SowingDatesOut": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "items": {
+            "description": "Each of the household's places.",
+            "items": {
+              "$ref": "#/components/schemas/PlaceSowingDatesOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items",
+          "count"
+        ],
+        "title": "SowingDatesOut",
         "type": "object"
       },
       "SowingEntryOut": {
@@ -7405,6 +7492,149 @@
         "title": "SpeciesOut",
         "type": "object"
       },
+      "StartNowListOut": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "frost": {
+            "enum": [
+              "known",
+              "none",
+              "unknown"
+            ],
+            "title": "Frost",
+            "type": "string"
+          },
+          "items": {
+            "description": "Soonest first, then by name.",
+            "items": {
+              "$ref": "#/components/schemas/StartNowOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "site_id": {
+            "title": "Site Id",
+            "type": "integer"
+          },
+          "site_name": {
+            "title": "Site Name",
+            "type": "string"
+          },
+          "today": {
+            "description": "Today at the site.",
+            "format": "date",
+            "title": "Today",
+            "type": "string"
+          }
+        },
+        "required": [
+          "site_id",
+          "site_name",
+          "frost",
+          "today",
+          "items",
+          "count"
+        ],
+        "title": "StartNowListOut",
+        "type": "object"
+      },
+      "StartNowOut": {
+        "properties": {
+          "action": {
+            "enum": [
+              "sow_indoors",
+              "sow_outdoors"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "common_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The most common name in your language.",
+            "title": "Common Name"
+          },
+          "ends_on": {
+            "format": "date",
+            "title": "Ends On",
+            "type": "string"
+          },
+          "on_wishlist": {
+            "title": "On Wishlist",
+            "type": "boolean"
+          },
+          "scientific_name": {
+            "title": "Scientific Name",
+            "type": "string"
+          },
+          "seeds": {
+            "description": "How many of the household's seed packets are of it.",
+            "title": "Seeds",
+            "type": "integer"
+          },
+          "starts_on": {
+            "format": "date",
+            "title": "Starts On",
+            "type": "string"
+          },
+          "taxon_id": {
+            "title": "Taxon Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "taxon_id",
+          "scientific_name",
+          "common_name",
+          "action",
+          "starts_on",
+          "ends_on",
+          "seeds",
+          "on_wishlist"
+        ],
+        "title": "StartNowOut",
+        "type": "object"
+      },
+      "StepDatesOut": {
+        "properties": {
+          "action": {
+            "enum": [
+              "sow_indoors",
+              "sow_outdoors",
+              "plant_out",
+              "harvest"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "ends_on": {
+            "format": "date",
+            "title": "Ends On",
+            "type": "string"
+          },
+          "starts_on": {
+            "format": "date",
+            "title": "Starts On",
+            "type": "string"
+          }
+        },
+        "required": [
+          "action",
+          "starts_on",
+          "ends_on"
+        ],
+        "title": "StepDatesOut",
+        "type": "object"
+      },
       "Strength": {
         "description": "How strong a liquid or soluble fertilizer was mixed, compared with its label's dose.",
         "enum": [
@@ -7781,6 +8011,42 @@
         "title": "TodayQuery",
         "type": "object"
       },
+      "TooLateOut": {
+        "properties": {
+          "plant_out_from": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Buy young plants, and plant them out from this day.",
+            "title": "Plant Out From"
+          },
+          "sow_outdoors_from": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Sow outdoors from this day, if it can be.",
+            "title": "Sow Outdoors From"
+          }
+        },
+        "required": [
+          "sow_outdoors_from",
+          "plant_out_from"
+        ],
+        "title": "TooLateOut",
+        "type": "object"
+      },
       "ToxicityOut": {
         "description": "Known toxicity to pets, as a source states it. None means unknown, never \"safe\".",
         "properties": {
@@ -7964,6 +8230,48 @@
         ],
         "title": "WishPage",
         "type": "object"
+      },
+      "WishSowingEntryOut": {
+        "properties": {
+          "action": {
+            "enum": [
+              "sow_indoors",
+              "sow_outdoors",
+              "plant_out",
+              "harvest"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "ends_on": {
+            "format": "date",
+            "title": "Ends On",
+            "type": "string"
+          },
+          "name": {
+            "description": "The wish's name.",
+            "title": "Name",
+            "type": "string"
+          },
+          "starts_on": {
+            "format": "date",
+            "title": "Starts On",
+            "type": "string"
+          },
+          "wish_id": {
+            "title": "Wish Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "wish_id",
+          "name",
+          "action",
+          "starts_on",
+          "ends_on"
+        ],
+        "title": "WishSowingEntryOut",
+        "type": "object"
       }
     },
     "securitySchemes": {
@@ -8049,6 +8357,78 @@
           }
         ],
         "summary": "Sowing Calendar",
+        "tags": [
+          "garden"
+        ]
+      }
+    },
+    "/api/v1/calendar/start-now": {
+      "get": {
+        "description": "The crops that can be sown now at a site (by default as for the calendar), whether or\nnot the household has their seeds: their sowing window is open, or opens this month.",
+        "operationId": "sunfleck_garden_api_start_now",
+        "parameters": [
+          {
+            "description": "How many to return; everything up to 500 by default.",
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 500,
+              "description": "How many to return; everything up to 500 by default.",
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "How many to skip.",
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "description": "How many to skip.",
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "site_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Site Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StartNowListOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Start Now",
         "tags": [
           "garden"
         ]
@@ -13497,6 +13877,71 @@
         "summary": "Get Species",
         "tags": [
           "taxonomy"
+        ]
+      }
+    },
+    "/api/v1/species/{taxon_id}/sowing-dates": {
+      "get": {
+        "description": "When to sow, plant out and harvest a crop at each of the household's places. Empty for\na species without sowing times.",
+        "operationId": "sunfleck_garden_api_sowing_dates",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "taxon_id",
+            "required": true,
+            "schema": {
+              "title": "Taxon Id",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "How many to return; everything up to 500 by default.",
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 500,
+              "description": "How many to return; everything up to 500 by default.",
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "How many to skip.",
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "description": "How many to skip.",
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SowingDatesOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Sowing Dates",
+        "tags": [
+          "garden"
         ]
       }
     },

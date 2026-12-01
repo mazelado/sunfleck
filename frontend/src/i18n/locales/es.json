@@ -888,6 +888,19 @@
     "harvest": "Primera cosecha: de {{min}} a {{max}} días después de {{step}}",
     "help": "Calculado a partir de las fechas de heladas de tu lugar (en su página). Una guía para climas templados, como las fechas de los sobres de semillas."
   },
+  "cropDates": {
+    "at": "En {{site}}: {{steps}}.",
+    "steps": {
+      "sow_indoors": "sembrar en interior {{dates}}",
+      "sow_outdoors": "sembrar en exterior {{dates}}",
+      "plant_out": "trasplantar al exterior {{dates}}"
+    },
+    "harvest": "primera cosecha desde el {{date}}",
+    "tooLate": "Este año ya es tarde para sembrar en interior en {{site}}.",
+    "sowOutdoors": "Siembra en exterior desde el {{date}}.",
+    "youngPlants": "Compra plantas jóvenes y trasplántalas al exterior desde el {{date}}.",
+    "nothingLeft": "Este año ya no queda nada por sembrar."
+  },
   "weather": {
     "today": "Hoy",
     "range": "de {{min}} a {{max}}",
@@ -1091,7 +1104,15 @@
     "sownHelp": "Las plántulas se añaden como una planta, de la especie de las semillas, para que puedas cuidarlas y registrar la cosecha.",
     "addSeedlings": "Añadir las plántulas",
     "todayNote": "En el jardín, ahora: {{tasks, list}}.",
-    "seeCalendar": "Ver el calendario de siembra"
+    "seeCalendar": "Ver el calendario de siembra",
+    "onWishlist": "En tu lista de deseos"
+  },
+  "startNow": {
+    "title": "¿Qué puedo empezar ahora?",
+    "intro": "Lo que se puede sembrar en {{site}} este mes, tengas o no las semillas.",
+    "none": "En {{site}} no se suele sembrar nada este mes.",
+    "packets_one": "{{count}} sobre",
+    "packets_other": "{{count}} sobres"
   },
   "harvests": {
     "title": "Cosechas",
