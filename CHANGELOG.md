@@ -33,8 +33,10 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   **measured** (#311).
 - **Plant sitters, the groundwork**: a **note for a plant sitter** on each plant (under
   **More details**), and, for Admins, plant sitter links in the API, open from a first to a
-  last day of up to 60 days. Care a sitter logs will keep their name, in exports too. The
-  sitter's page and the settings to make links come in the next changes (#315).
+  last day of up to 60 days. Through a link, with no account, the sitter's own small API
+  shows the care due today and tomorrow with each plant's note and cover photo, logs it in
+  the sitter's name (in exports too), and takes it back within 10 minutes. The sitter's page
+  and the settings to make links come in the next changes (#315, #PR).
 
 ### Changed
 

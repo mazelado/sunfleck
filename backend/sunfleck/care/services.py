@@ -231,6 +231,8 @@ class CareEventData:
     # Neither was given (e.g. care logged in one tap): new care uses what was used last time
     # for this plant, and corrected care keeps what it had.
     fertilizer_not_given: bool = False
+    # Logged by a plant sitter through their link: their name (see sunfleck.sitters).
+    sitter_name: str = ""
 
 
 def _fertilizer_for(
@@ -321,7 +323,7 @@ def log_care(plant: Plant, data: CareEventData, user: User | None) -> CareEvent:
             fertilizer or strength for anything but fertilizing, a strength for a fertilizer
             that isn't mixed, or any of these for skipped care.
     """
-    event = CareEvent(plant=plant, performed_by=user)
+    event = CareEvent(plant=plant, performed_by=user, sitter_name=data.sitter_name)
     _apply_event(event, plant.household, data)
     if event.feedback:
         keep_soil_reading(event)

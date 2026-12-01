@@ -18,6 +18,7 @@ from sunfleck.plugins.api import router as plugins_router
 from sunfleck.plugins.registry import registry
 from sunfleck.sensors.api import router as sensors_router
 from sunfleck.sitters.api import router as sitters_router
+from sunfleck.sitters.sit_api import router as sit_router
 from sunfleck.taxonomy.api import router as taxonomy_router
 
 api = NinjaAPI(title="Sunfleck API", version=__version__, urls_namespace="api-v1")
@@ -35,6 +36,7 @@ api.add_router("/", garden_router)
 api.add_router("/", ai_router)
 api.add_router("/", sensors_router)
 api.add_router("/", sitters_router)
+api.add_router("/", sit_router)
 
 
 def plugin_router(plugin_id: str) -> Router:

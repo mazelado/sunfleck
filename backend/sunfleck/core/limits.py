@@ -4,6 +4,7 @@
   form, files included, before the session is looked at, so this needs no account).
 - Work that's slow or costs money (asking the AI, identifying a plant, testing a notification
   channel) is limited per member and minute, counted in the shared cache.
+- A plant sitter's link, used without an account, is limited per link and minute.
 """
 
 from collections.abc import Callable
@@ -63,7 +64,25 @@ def per_member(request: HttpRequest, action: str, per_minute: int) -> None:
     user = request.user
     if not isinstance(user, User):  # pragma: no cover - endpoints check sign-in first
         return
-    key = f"limit:{action}:{user.pk}"
+    _count(f"limit:{action}:{user.pk}", per_minute)
+
+
+# How often one plant sitter's link may be used in a minute: a page, a photo per plant, a few
+# taps. (There's no member to count, so it's counted by the link.)
+SITTER_PER_MINUTE = 120
+
+
+def per_link(link_id: int) -> None:
+    """Count one request through a plant sitter's link, refusing it when the link has been
+    used SITTER_PER_MINUTE times this minute already.
+
+    Raises:
+        ApiError: 429 `too_many_requests`.
+    """
+    _count(f"limit:sitter:{link_id}", SITTER_PER_MINUTE)
+
+
+def _count(key: str, per_minute: int) -> None:
     # A new count starts with each minute's first request.
     cache.add(key, 0, timeout=60)
     try:

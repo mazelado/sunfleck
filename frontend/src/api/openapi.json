@@ -6367,6 +6367,92 @@
         "title": "SiteOut",
         "type": "object"
       },
+      "SitterCareIn": {
+        "properties": {
+          "feedback": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Feedback"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Watering: how the soil was."
+          },
+          "schedule_id": {
+            "title": "Schedule Id",
+            "type": "integer"
+          },
+          "skipped": {
+            "default": false,
+            "description": "Not done, e.g. the soil was still wet.",
+            "title": "Skipped",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "schedule_id"
+        ],
+        "title": "SitterCareIn",
+        "type": "object"
+      },
+      "SitterCareOut": {
+        "properties": {
+          "event_id": {
+            "title": "Event Id",
+            "type": "integer"
+          },
+          "undo_until": {
+            "description": "Until when it can be taken back.",
+            "format": "date-time",
+            "title": "Undo Until",
+            "type": "string"
+          }
+        },
+        "required": [
+          "event_id",
+          "undo_until"
+        ],
+        "title": "SitterCareOut",
+        "type": "object"
+      },
+      "SitterCareTypeOut": {
+        "properties": {
+          "counts_as_watering": {
+            "title": "Counts As Watering",
+            "type": "boolean"
+          },
+          "icon": {
+            "title": "Icon",
+            "type": "string"
+          },
+          "key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Built-in types only, e.g. `water`; used to translate.",
+            "title": "Key"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "icon",
+          "counts_as_watering"
+        ],
+        "title": "SitterCareTypeOut",
+        "type": "object"
+      },
       "SitterLinkCreatedOut": {
         "properties": {
           "created_at": {
@@ -6542,6 +6628,163 @@
           "count"
         ],
         "title": "SitterLinkPage",
+        "type": "object"
+      },
+      "SitterPageOut": {
+        "properties": {
+          "ends_on": {
+            "format": "date",
+            "title": "Ends On",
+            "type": "string"
+          },
+          "household_name": {
+            "title": "Household Name",
+            "type": "string"
+          },
+          "sitter_name": {
+            "title": "Sitter Name",
+            "type": "string"
+          },
+          "starts_on": {
+            "format": "date",
+            "title": "Starts On",
+            "type": "string"
+          },
+          "tasks": {
+            "items": {
+              "$ref": "#/components/schemas/SitterTaskOut"
+            },
+            "title": "Tasks",
+            "type": "array"
+          },
+          "today": {
+            "description": "The day it is for the link, in its time zone.",
+            "format": "date",
+            "title": "Today",
+            "type": "string"
+          },
+          "unit_system": {
+            "$ref": "#/components/schemas/UnitSystem",
+            "description": "The units to show amounts in."
+          }
+        },
+        "required": [
+          "sitter_name",
+          "household_name",
+          "starts_on",
+          "ends_on",
+          "today",
+          "unit_system",
+          "tasks"
+        ],
+        "title": "SitterPageOut",
+        "type": "object"
+      },
+      "SitterPlantOut": {
+        "properties": {
+          "cover_thumbnail_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cover Thumbnail Url"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "location": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The room or spot it's in.",
+            "title": "Location"
+          },
+          "nickname": {
+            "title": "Nickname",
+            "type": "string"
+          },
+          "sitter_note": {
+            "description": "What the household wants the sitter to know.",
+            "title": "Sitter Note",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nickname",
+          "location",
+          "cover_thumbnail_url",
+          "sitter_note"
+        ],
+        "title": "SitterPlantOut",
+        "type": "object"
+      },
+      "SitterTaskOut": {
+        "properties": {
+          "care_type": {
+            "$ref": "#/components/schemas/SitterCareTypeOut"
+          },
+          "day": {
+            "description": "`today` (including overdue care) or `tomorrow`.",
+            "enum": [
+              "today",
+              "tomorrow"
+            ],
+            "title": "Day",
+            "type": "string"
+          },
+          "last_done_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When this care was last done.",
+            "title": "Last Done On"
+          },
+          "plant": {
+            "$ref": "#/components/schemas/SitterPlantOut"
+          },
+          "schedule_id": {
+            "title": "Schedule Id",
+            "type": "integer"
+          },
+          "water_ml": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Watering a pot: about how much, if known.",
+            "title": "Water Ml"
+          }
+        },
+        "required": [
+          "schedule_id",
+          "plant",
+          "care_type",
+          "day",
+          "water_ml",
+          "last_done_on"
+        ],
+        "title": "SitterTaskOut",
         "type": "object"
       },
       "SnoozeIn": {
@@ -12486,6 +12729,152 @@
         "summary": "Setup",
         "tags": [
           "accounts"
+        ]
+      }
+    },
+    "/api/v1/sit/{token}": {
+      "get": {
+        "description": "What a plant sitter sees: the care due today (or overdue) and tomorrow.",
+        "operationId": "sunfleck_sitters_sit_api_sitter_page",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "title": "Token",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SitterPageOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Sitter Page",
+        "tags": [
+          "plant sitter"
+        ]
+      }
+    },
+    "/api/v1/sit/{token}/care": {
+      "post": {
+        "description": "Log care as done (or skipped), now, in the sitter's name.",
+        "operationId": "sunfleck_sitters_sit_api_log_care",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "title": "Token",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SitterCareIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SitterCareOut"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        },
+        "summary": "Log Care",
+        "tags": [
+          "plant sitter"
+        ]
+      }
+    },
+    "/api/v1/sit/{token}/care/{event_id}": {
+      "delete": {
+        "description": "Take back care the sitter logged, within a few minutes.",
+        "operationId": "sunfleck_sitters_sit_api_undo_care",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "title": "Token",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "event_id",
+            "required": true,
+            "schema": {
+              "title": "Event Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "summary": "Undo Care",
+        "tags": [
+          "plant sitter"
+        ]
+      }
+    },
+    "/api/v1/sit/{token}/photos/{photo_id}/thumbnail": {
+      "get": {
+        "description": "A plant's cover photo, small.",
+        "operationId": "sunfleck_sitters_sit_api_cover_thumbnail",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "title": "Token",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "photo_id",
+            "required": true,
+            "schema": {
+              "title": "Photo Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Cover Thumbnail",
+        "tags": [
+          "plant sitter"
         ]
       }
     },
