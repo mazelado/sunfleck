@@ -166,9 +166,11 @@ BODIES: dict[tuple[str, str], Any] = {
     ("PUT", "/api/v1/wishlist/{wish_id}"): {"name": "Anthurium"},
 }
 
-# Paths without a session: setup and accepting an invitation. They're tested on their own.
-PUBLIC = {"/api/v1/health", "/api/v1/setup", "/api/v1/invitations/{token}"}
-PUBLIC_PREFIXES = ("/api/v1/invitations/{token}",)
+# Paths without a session: setup, accepting an invitation, and a plant sitter's link. They're
+# tested on their own (the sitter's in sitters/tests/test_sitting.py: their link reaches
+# nothing of another household, and opens no other endpoint).
+PUBLIC = {"/api/v1/health", "/api/v1/setup", "/api/v1/invitations/{token}", "/api/v1/sit/{token}"}
+PUBLIC_PREFIXES = ("/api/v1/invitations/{token}", "/api/v1/sit/{token}/")
 
 
 @dataclass(frozen=True)

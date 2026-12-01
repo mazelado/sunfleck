@@ -1738,6 +1738,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/sit/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Sitter Page
+         * @description What a plant sitter sees: the care due today (or overdue) and tomorrow.
+         */
+        get: operations["sunfleck_sitters_sit_api_sitter_page"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sit/{token}/care": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Log Care
+         * @description Log care as done (or skipped), now, in the sitter's name.
+         */
+        post: operations["sunfleck_sitters_sit_api_log_care"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sit/{token}/care/{event_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Undo Care
+         * @description Take back care the sitter logged, within a few minutes.
+         */
+        delete: operations["sunfleck_sitters_sit_api_undo_care"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sit/{token}/photos/{photo_id}/thumbnail": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Cover Thumbnail
+         * @description A plant's cover photo, small.
+         */
+        get: operations["sunfleck_sitters_sit_api_cover_thumbnail"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/sites": {
         parameters: {
             query?: never;
@@ -4363,6 +4443,44 @@ export interface components {
             /** Timezone */
             timezone: string;
         };
+        /** SitterCareIn */
+        SitterCareIn: {
+            /** @description Watering: how the soil was. */
+            feedback?: components["schemas"]["Feedback"] | null;
+            /** Schedule Id */
+            schedule_id: number;
+            /**
+             * Skipped
+             * @description Not done, e.g. the soil was still wet.
+             * @default false
+             */
+            skipped: boolean;
+        };
+        /** SitterCareOut */
+        SitterCareOut: {
+            /** Event Id */
+            event_id: number;
+            /**
+             * Undo Until
+             * Format: date-time
+             * @description Until when it can be taken back.
+             */
+            undo_until: string;
+        };
+        /** SitterCareTypeOut */
+        SitterCareTypeOut: {
+            /** Counts As Watering */
+            counts_as_watering: boolean;
+            /** Icon */
+            icon: string;
+            /**
+             * Key
+             * @description Built-in types only, e.g. `water`; used to translate.
+             */
+            key: string | null;
+            /** Name */
+            name: string;
+        };
         /** SitterLinkCreatedOut */
         SitterLinkCreatedOut: {
             /**
@@ -4460,6 +4578,75 @@ export interface components {
             count: number;
             /** Items */
             items: components["schemas"]["SitterLinkOut"][];
+        };
+        /** SitterPageOut */
+        SitterPageOut: {
+            /**
+             * Ends On
+             * Format: date
+             */
+            ends_on: string;
+            /** Household Name */
+            household_name: string;
+            /** Sitter Name */
+            sitter_name: string;
+            /**
+             * Starts On
+             * Format: date
+             */
+            starts_on: string;
+            /** Tasks */
+            tasks: components["schemas"]["SitterTaskOut"][];
+            /**
+             * Today
+             * Format: date
+             * @description The day it is for the link, in its time zone.
+             */
+            today: string;
+            /** @description The units to show amounts in. */
+            unit_system: components["schemas"]["UnitSystem"];
+        };
+        /** SitterPlantOut */
+        SitterPlantOut: {
+            /** Cover Thumbnail Url */
+            cover_thumbnail_url: string | null;
+            /** Id */
+            id: number;
+            /**
+             * Location
+             * @description The room or spot it's in.
+             */
+            location: string | null;
+            /** Nickname */
+            nickname: string;
+            /**
+             * Sitter Note
+             * @description What the household wants the sitter to know.
+             */
+            sitter_note: string;
+        };
+        /** SitterTaskOut */
+        SitterTaskOut: {
+            care_type: components["schemas"]["SitterCareTypeOut"];
+            /**
+             * Day
+             * @description `today` (including overdue care) or `tomorrow`.
+             * @enum {string}
+             */
+            day: "today" | "tomorrow";
+            /**
+             * Last Done On
+             * @description When this care was last done.
+             */
+            last_done_on: string | null;
+            plant: components["schemas"]["SitterPlantOut"];
+            /** Schedule Id */
+            schedule_id: number;
+            /**
+             * Water Ml
+             * @description Watering a pot: about how much, if known.
+             */
+            water_ml: number | null;
         };
         /** SnoozeIn */
         SnoozeIn: {
@@ -7676,6 +7863,96 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["MeOut"];
                 };
+            };
+        };
+    };
+    sunfleck_sitters_sit_api_sitter_page: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SitterPageOut"];
+                };
+            };
+        };
+    };
+    sunfleck_sitters_sit_api_log_care: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SitterCareIn"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SitterCareOut"];
+                };
+            };
+        };
+    };
+    sunfleck_sitters_sit_api_undo_care: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+                event_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    sunfleck_sitters_sit_api_cover_thumbnail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+                photo_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

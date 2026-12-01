@@ -259,6 +259,19 @@
     },
     "response": {}
   },
+  "DELETE /api/v1/sit/{token}/care/{event_id}": {
+    "request": {
+      "fields": {
+        "path:event_id": "integer",
+        "path:token": "string"
+      },
+      "required": [
+        "path:event_id",
+        "path:token"
+      ]
+    },
+    "response": {}
+  },
   "DELETE /api/v1/sites/{site_id}": {
     "request": {
       "fields": {
@@ -1404,6 +1417,54 @@
       "(body)": "object",
       "needs_setup": "boolean"
     }
+  },
+  "GET /api/v1/sit/{token}": {
+    "request": {
+      "fields": {
+        "path:token": "string"
+      },
+      "required": [
+        "path:token"
+      ]
+    },
+    "response": {
+      "(body)": "object",
+      "ends_on": "string",
+      "household_name": "string",
+      "sitter_name": "string",
+      "starts_on": "string",
+      "tasks": "array",
+      "tasks[].care_type": "object",
+      "tasks[].care_type.counts_as_watering": "boolean",
+      "tasks[].care_type.icon": "string",
+      "tasks[].care_type.key": "null|string",
+      "tasks[].care_type.name": "string",
+      "tasks[].day": "string",
+      "tasks[].last_done_on": "null|string",
+      "tasks[].plant": "object",
+      "tasks[].plant.cover_thumbnail_url": "null|string",
+      "tasks[].plant.id": "integer",
+      "tasks[].plant.location": "null|string",
+      "tasks[].plant.nickname": "string",
+      "tasks[].plant.sitter_note": "string",
+      "tasks[].schedule_id": "integer",
+      "tasks[].water_ml": "integer|null",
+      "today": "string",
+      "unit_system": "string"
+    }
+  },
+  "GET /api/v1/sit/{token}/photos/{photo_id}/thumbnail": {
+    "request": {
+      "fields": {
+        "path:photo_id": "integer",
+        "path:token": "string"
+      },
+      "required": [
+        "path:photo_id",
+        "path:token"
+      ]
+    },
+    "response": {}
   },
   "GET /api/v1/sites": {
     "request": {
@@ -2937,6 +2998,25 @@
       "locale": "string",
       "role": "null|string",
       "unit_system": "string"
+    }
+  },
+  "POST /api/v1/sit/{token}/care": {
+    "request": {
+      "fields": {
+        "feedback": "null|string",
+        "path:token": "string",
+        "schedule_id": "integer",
+        "skipped": "boolean"
+      },
+      "required": [
+        "path:token",
+        "schedule_id"
+      ]
+    },
+    "response": {
+      "(body)": "object",
+      "event_id": "integer",
+      "undo_until": "string"
     }
   },
   "POST /api/v1/sites": {
