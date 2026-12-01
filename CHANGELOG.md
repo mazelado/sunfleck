@@ -38,7 +38,7 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   the sitter's name (in exports too), and takes it back within 10 minutes. The sitter's page,
   at the link's address, shows it plant by plant in their browser's language, with **Done**,
   **Skip**, "How was the soil?" and **Undo**. The settings to make links come next (#315,
-  #316, #PR).
+  #316, #317).
 
 ### Changed
 
