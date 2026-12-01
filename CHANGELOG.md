@@ -18,7 +18,7 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   the word's entry (#306, #307).
 - **Why a schedule changed**: when the watering or fertilizing interval moves by 2 days or
   more, its row on the plant's page says so, once, until you next do that care: "More often
-  since Mar 2: every 7 days, was 12", and the main reason, such as the season (#PR).
+  since Mar 2: every 7 days, was 12", and the main reason, such as the season (#308).
 
 ### Changed
 
