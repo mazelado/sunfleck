@@ -42,6 +42,11 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   `DayForecast` with its lowest and highest temperature), for planting seedlings out with the
   forecast. It's optional, and the plugin interface is still version 1. The Open-Meteo weather
   plugin fills it in (#327).
+- **Planting out with the forecast:** from a week before seedlings are typically planted out,
+  with the weather plugin on, Sunfleck checks the days ahead: "Wait: frost likely on Thursday
+  night", "Wait for warmer nights: below 10°C until Saturday" for crops planted out after the
+  last frost, or "Good to plant out". Without it, the date is shown as typical. **Planted out**
+  records the day and moves the plant to a bed or spot outdoors (#328).
 
 ## [2.0.0] - 2026-12-01
 

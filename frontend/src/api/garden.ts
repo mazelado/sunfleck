@@ -254,3 +254,25 @@ export function useStartHardening(plantId: number) {
     },
   });
 }
+
+export type PlantingOut = components["schemas"]["PlantingOutOut"];
+
+/** It was planted out on that day, moving to an outdoor location if one is chosen; or (null)
+ * it hasn't been yet. */
+export function usePlantedOut(plantId: number) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ on, locationId }: { on: string | null; locationId: number | null }) =>
+      unwrap(
+        await api.PUT("/api/v1/plants/{plant_id}/sowing/planted-out", {
+          params: { path: { plant_id: plantId } },
+          body: { planted_out_on: on, location_id: locationId },
+        }),
+      ),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ["hardening-off"] });
+      // The plant too: it may have moved.
+      await queryClient.invalidateQueries({ queryKey: ["plants", plantId] });
+    },
+  });
+}

@@ -1,9 +1,11 @@
-import { screen, waitFor } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
 
 import type { Me } from "../../api/accounts";
-import type { HardeningOff, Sowing } from "../../api/garden";
+import type { HardeningOff, PlantingOut, Sowing } from "../../api/garden";
+import type { Site } from "../../api/places";
+import { accessibilityProblems } from "../../test/axe";
 import { montyPlant, withPlant } from "../../test/plant";
 import { renderApp } from "../../test/render";
 import { ada, server, signInAs } from "../../test/server";
@@ -117,5 +119,129 @@ describe("hardening off, on the plant's page", () => {
     renderApp("/plants/7");
 
     expect(await screen.findByText(/^Day 3 of 14: about 2 to 3 hours outside/)).toBeVisible();
+  });
+});
+
+function hardeningWith(check: PlantingOut): HardeningOff {
+  return item({ state: "hardening", day: 9, hours: [6, 8], planting_out: check });
+}
+
+const location = {
+  temperature_min_c: null,
+  temperature_max_c: null,
+  humidity: null,
+  exposure: null,
+  bed_type: null,
+  bed_width_cm: null,
+  bed_length_cm: null,
+  light_sources: [],
+};
+const home: Site = {
+  id: 1,
+  name: "Home",
+  latitude: 52.37,
+  longitude: 4.89,
+  timezone: "Europe/Amsterdam",
+  last_frost: "04-15",
+  first_frost: "10-25",
+  frost_source: "estimated",
+  frost_years: 20,
+  locations: [
+    { ...location, id: 10, site_id: 1, name: "Windowsill", kind: "indoor" },
+    { ...location, id: 11, site_id: 1, name: "Vegetable bed", kind: "outdoor" },
+  ],
+};
+
+describe("planting out with the forecast", () => {
+  it.each([
+    [
+      { verdict: "frost", warm_nights: true, days: 7, on: "2027-04-22", min_c: -1 },
+      "Wait: frost likely on Thursday night (low of -1°C).",
+    ],
+    [
+      { verdict: "cold_nights", warm_nights: true, days: 7, on: "2027-04-24", min_c: 6 },
+      "Wait for warmer nights: below 10°C until Saturday.",
+    ],
+    [
+      { verdict: "good", warm_nights: true, days: 7, on: null, min_c: null },
+      "Good to plant out: no frost, and nights of 10°C or more, in the next 7 days.",
+    ],
+    [
+      { verdict: "good", warm_nights: false, days: 7, on: null, min_c: null },
+      "Good to plant out: no frost in the next 7 days.",
+    ],
+    [
+      { verdict: "typical", warm_nights: true, days: 0, on: null, min_c: null },
+      "From Apr 22, 2027, typically. Check the forecast for frost and cold nights.",
+    ],
+  ] satisfies [PlantingOut, string][])(
+    "says whether to plant out now (%#)",
+    async (check, line) => {
+      signInAs(viewer);
+      withHardening([hardeningWith(check)]);
+      renderApp("/");
+
+      expect(await screen.findByText(line)).toBeVisible();
+    },
+  );
+
+  it("records the day it was planted out, and the bed it went to", async () => {
+    signInAs(gardener);
+    withHardening([
+      hardeningWith({ verdict: "good", warm_nights: true, days: 7, on: null, min_c: null }),
+    ]);
+    let sent: unknown;
+    server.use(
+      http.get("*/api/v1/sites", () => HttpResponse.json([home])),
+      http.put("*/api/v1/plants/7/sowing/planted-out", async ({ request }) => {
+        sent = await request.json();
+        return HttpResponse.json({ ...sowing, planted_out_on: todayIso() });
+      }),
+    );
+    const { user } = renderApp("/");
+
+    await user.click(await screen.findByRole("button", { name: "Planted out: Tomatoes" }));
+    const dialog = await screen.findByRole("dialog", { name: "Tomatoes, planted out" });
+    expect(await accessibilityProblems(dialog)).toEqual([]);
+    const where = within(dialog).getByRole("combobox", { name: /Where outdoors/ });
+    await user.click(where);
+    const listbox = document.getElementById(where.getAttribute("aria-controls") ?? "");
+    if (!listbox) throw new Error("The location dropdown didn't open");
+    // Only places outdoors.
+    expect(within(listbox).queryByRole("option", { name: /Windowsill/, hidden: true })).toBeNull();
+    await user.click(within(listbox).getByRole("option", { name: /Vegetable bed/, hidden: true }));
+    await user.click(within(dialog).getByRole("button", { name: "Save" }));
+
+    await waitFor(() => {
+      expect(sent).toEqual({ planted_out_on: todayIso(), location_id: 11 });
+    });
+  });
+
+  it("says when it was planted out, on its page, and can take it back", async () => {
+    signInAs(gardener);
+    withPlant(montyPlant({ nickname: "Tomatoes" }));
+    let sent: unknown;
+    server.use(
+      http.get("*/api/v1/plants/7/sowing", () =>
+        HttpResponse.json({
+          sowing: { ...sowing, planted_out_on: "2027-04-23" },
+          from_seed: true,
+          coming_up: null,
+          hardening_off: null,
+        }),
+      ),
+      http.put("*/api/v1/plants/7/sowing/planted-out", async ({ request }) => {
+        sent = await request.json();
+        return HttpResponse.json(sowing);
+      }),
+    );
+    const { user } = renderApp("/plants/7");
+
+    expect(await screen.findByText("Planted out on Apr 23, 2027.")).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Not planted out yet" }));
+
+    await waitFor(() => {
+      expect(sent).toEqual({ planted_out_on: null, location_id: null });
+    });
   });
 });

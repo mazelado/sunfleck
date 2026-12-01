@@ -2252,6 +2252,17 @@
             "title": "Plant Out Until",
             "type": "string"
           },
+          "planting_out": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlantingOutOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "From a week before its typical planting out: whether to plant out now, from the forecast."
+          },
           "state": {
             "description": "`start`: time to start hardening it off. `hardening`: it has started.",
             "enum": [
@@ -5297,6 +5308,98 @@
           "glance"
         ],
         "title": "PlantSummaryOut",
+        "type": "object"
+      },
+      "PlantedOutIn": {
+        "properties": {
+          "location_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "An outdoor location to move it to, if it's moving.",
+            "title": "Location Id"
+          },
+          "planted_out_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "None: it hasn't been planted out, after all.",
+            "title": "Planted Out On"
+          }
+        },
+        "required": [
+          "planted_out_on"
+        ],
+        "title": "PlantedOutIn",
+        "type": "object"
+      },
+      "PlantingOutOut": {
+        "properties": {
+          "days": {
+            "description": "How many days ahead were checked.",
+            "title": "Days",
+            "type": "integer"
+          },
+          "min_c": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The frost's low, or the coldest night (°C).",
+            "title": "Min C"
+          },
+          "on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "On"
+          },
+          "verdict": {
+            "description": "`frost`: frost is forecast on `on`. `cold_nights`: a crop that waits for warm nights has colder ones until `on`. `good`: neither in the `days` checked. `typical`: no forecast (no weather plugin), so only the typical dates are known.",
+            "enum": [
+              "frost",
+              "cold_nights",
+              "good",
+              "typical"
+            ],
+            "title": "Verdict",
+            "type": "string"
+          },
+          "warm_nights": {
+            "description": "Whether this crop waits for warm nights too, not only for frost to pass.",
+            "title": "Warm Nights",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "verdict",
+          "warm_nights",
+          "days",
+          "on",
+          "min_c"
+        ],
+        "title": "PlantingOutOut",
         "type": "object"
       },
       "PluginIn": {
@@ -13196,6 +13299,54 @@
           }
         ],
         "summary": "Sowing Hardening Off",
+        "tags": [
+          "garden"
+        ]
+      }
+    },
+    "/api/v1/plants/{plant_id}/sowing/planted-out": {
+      "put": {
+        "description": "It was planted out on that day, moving to an outdoor location if one is given (or, with\nno day, it hasn't been yet).",
+        "operationId": "sunfleck_garden_api_sowing_planted_out",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "title": "Plant Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlantedOutIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SowingOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Sowing Planted Out",
         "tags": [
           "garden"
         ]

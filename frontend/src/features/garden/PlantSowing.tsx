@@ -10,6 +10,7 @@ import { useCanEdit } from "../../lib/useCanEdit";
 import { formatDate } from "../plants/dates";
 import { ComingUp } from "./ComingUp";
 import { HardeningStep } from "./HardeningStep";
+import { PlantedOutLine } from "./PlantedOutLine";
 import { SowingDialog } from "./SowingDialog";
 
 /** When and where a plant grown from seed was sown; for a crop that isn't known to be, an
@@ -94,6 +95,9 @@ export function PlantSowing({ plant }: { plant: Plant }) {
           canEdit={canEdit}
         />
         {data.hardening_off && <HardeningStep item={data.hardening_off} canEdit={canEdit} />}
+        {sowing.planted_out_on && (
+          <PlantedOutLine plantId={plant.id} on={sowing.planted_out_on} canEdit={canEdit} />
+        )}
       </Stack>
       {dialog}
     </Paper>

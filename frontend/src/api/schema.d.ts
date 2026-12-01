@@ -1663,6 +1663,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/plants/{plant_id}/sowing/planted-out": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Sowing Planted Out
+         * @description It was planted out on that day, moving to an outdoor location if one is given (or, with
+         *     no day, it hasn't been yet).
+         */
+        put: operations["sunfleck_garden_api_sowing_planted_out"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/plants/{plant_id}/timeline": {
         parameters: {
             query?: never;
@@ -3071,6 +3092,8 @@ export interface components {
              * Format: date
              */
             plant_out_until: string;
+            /** @description From a week before its typical planting out: whether to plant out now, from the forecast. */
+            planting_out?: components["schemas"]["PlantingOutOut"] | null;
             /**
              * State
              * @description `start`: time to start hardening it off. `hardening`: it has started.
@@ -4127,6 +4150,45 @@ export interface components {
             nickname: string;
             species: components["schemas"]["PlantSpeciesOut"] | null;
             status: components["schemas"]["PlantStatus"];
+        };
+        /** PlantedOutIn */
+        PlantedOutIn: {
+            /**
+             * Location Id
+             * @description An outdoor location to move it to, if it's moving.
+             */
+            location_id?: number | null;
+            /**
+             * Planted Out On
+             * @description None: it hasn't been planted out, after all.
+             */
+            planted_out_on: string | null;
+        };
+        /** PlantingOutOut */
+        PlantingOutOut: {
+            /**
+             * Days
+             * @description How many days ahead were checked.
+             */
+            days: number;
+            /**
+             * Min C
+             * @description The frost's low, or the coldest night (°C).
+             */
+            min_c: number | null;
+            /** On */
+            on: string | null;
+            /**
+             * Verdict
+             * @description `frost`: frost is forecast on `on`. `cold_nights`: a crop that waits for warm nights has colder ones until `on`. `good`: neither in the `days` checked. `typical`: no forecast (no weather plugin), so only the typical dates are known.
+             * @enum {string}
+             */
+            verdict: "frost" | "cold_nights" | "good" | "typical";
+            /**
+             * Warm Nights
+             * @description Whether this crop waits for warm nights too, not only for frost to pass.
+             */
+            warm_nights: boolean;
         };
         /** PluginIn */
         PluginIn: {
@@ -8174,6 +8236,32 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["HardeningIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SowingOut"];
+                };
+            };
+        };
+    };
+    sunfleck_garden_api_sowing_planted_out: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plant_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlantedOutIn"];
             };
         };
         responses: {

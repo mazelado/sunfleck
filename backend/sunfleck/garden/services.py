@@ -9,7 +9,7 @@ from django.db import transaction
 from sunfleck.accounts.models import Household, User
 from sunfleck.core.errors import ServiceError
 from sunfleck.garden.models import GRAMS_PER_UNIT, Harvest, HarvestUnit, SeedPacket, Sowing
-from sunfleck.places.models import LocationKind
+from sunfleck.places.models import Location, LocationKind
 from sunfleck.plants import services as plants
 from sunfleck.plants.models import Plant, PropagationMethod
 from sunfleck.taxonomy.models import Taxon
@@ -266,4 +266,44 @@ def set_hardening_from(plant: Plant, hardening_from: date | None, today: date) -
             )
     sowing.hardening_from = hardening_from
     sowing.save(update_fields=["hardening_from", "updated_at"])
+    return sowing
+
+
+@transaction.atomic
+def set_planted_out(
+    plant: Plant, planted_out_on: date | None, location_id: int | None, today: date
+) -> Sowing:
+    """It was planted out on that day, and moved to an outdoor location if one is given; or
+    (None) it hasn't been yet.
+
+    Raises:
+        GardenError: If the plant has no sowing, was sown outdoors, or the day is in the future
+            or before an earlier step; or the location is indoors.
+        PlantsError: If the location isn't the household's.
+    """
+    sowing = Sowing.objects.filter(plant=plant).first()
+    if sowing is None:
+        raise GardenError("sowing_not_found", "It isn't known to be grown from seed.")
+    if not sowing.indoors:
+        raise GardenError("sown_outdoors", "It was sown outdoors: it's already out.")
+    if planted_out_on is not None:
+        if planted_out_on > today:
+            raise GardenError(
+                "planted_out_in_future", "That day hasn't come yet.", "planted_out_on"
+            )
+        earlier = (sowing.sown_on, sowing.came_up_on, sowing.hardening_from)
+        if any(day is not None and planted_out_on < day for day in earlier):
+            raise GardenError(
+                "planted_out_too_early",
+                "That's before it was sown, came up or started hardening off.",
+                "planted_out_on",
+            )
+    if location_id is not None and planted_out_on is not None:
+        location = Location.objects.filter(pk=location_id, site__household=plant.household).first()
+        if location is not None and location.kind != LocationKind.OUTDOOR:
+            raise GardenError("location_indoors", "Choose a place outdoors.", "location_id")
+        # Refuses another household's location.
+        plants.move_plants(plant.household, location_id, [plant.pk])
+    sowing.planted_out_on = planted_out_on
+    sowing.save(update_fields=["planted_out_on", "updated_at"])
     return sowing

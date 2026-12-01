@@ -136,6 +136,10 @@ BODIES: dict[tuple[str, str], Any] = {
     ("PUT", "/api/v1/plants/{plant_id}/sowing"): {"sown_on": "2026-03-01", "indoors": True},
     ("PUT", "/api/v1/plants/{plant_id}/sowing/came-up"): {"came_up_on": None},
     ("PUT", "/api/v1/plants/{plant_id}/sowing/hardening-off"): {"hardening_from": None},
+    ("PUT", "/api/v1/plants/{plant_id}/sowing/planted-out"): {
+        "planted_out_on": None,
+        "location_id": "{location_id}",
+    },
     ("POST", "/api/v1/plants/{plant_id}/photos"): {"file": FILE},
     ("POST", "/api/v1/plants/{plant_id}/propagate"): {"method": "cutting"},
     ("POST", "/api/v1/plants/{plant_id}/routine"): {
@@ -379,6 +383,7 @@ def test_no_path_reaches_another_households_data(worlds: tuple[World, World]) ->
         ("POST", "/api/v1/plants/move", ["plant_id"]),
         ("POST", "/api/v1/plants/move", ["location_id"]),
         ("PUT", "/api/v1/plants/{plant_id}/cover", ["photo_id"]),
+        ("PUT", "/api/v1/plants/{plant_id}/sowing/planted-out", ["location_id"]),
     ],
 )
 def test_no_body_reaches_another_households_data(

@@ -603,6 +603,12 @@
       "items[].plant_id": "integer",
       "items[].plant_out_from": "string",
       "items[].plant_out_until": "string",
+      "items[].planting_out": "null|object",
+      "items[].planting_out.days": "integer",
+      "items[].planting_out.min_c": "null|number",
+      "items[].planting_out.on": "null|string",
+      "items[].planting_out.verdict": "string",
+      "items[].planting_out.warm_nights": "boolean",
       "items[].state": "string"
     }
   },
@@ -1349,6 +1355,12 @@
       "hardening_off.plant_id": "integer",
       "hardening_off.plant_out_from": "string",
       "hardening_off.plant_out_until": "string",
+      "hardening_off.planting_out": "null|object",
+      "hardening_off.planting_out.days": "integer",
+      "hardening_off.planting_out.min_c": "null|number",
+      "hardening_off.planting_out.on": "null|string",
+      "hardening_off.planting_out.verdict": "string",
+      "hardening_off.planting_out.warm_nights": "boolean",
       "hardening_off.state": "string",
       "sowing": "null|object",
       "sowing.came_up_on": "null|string",
@@ -4015,6 +4027,28 @@
       "required": [
         "hardening_from",
         "path:plant_id"
+      ]
+    },
+    "response": {
+      "(body)": "object",
+      "came_up_on": "null|string",
+      "hardening_from": "null|string",
+      "indoors": "boolean",
+      "planted_out_on": "null|string",
+      "seed_id": "integer|null",
+      "sown_on": "string"
+    }
+  },
+  "PUT /api/v1/plants/{plant_id}/sowing/planted-out": {
+    "request": {
+      "fields": {
+        "location_id": "integer|null",
+        "path:plant_id": "integer",
+        "planted_out_on": "null|string"
+      },
+      "required": [
+        "path:plant_id",
+        "planted_out_on"
       ]
     },
     "response": {
