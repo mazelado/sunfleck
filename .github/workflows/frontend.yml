@@ -84,8 +84,21 @@ jobs:
       - run: uv sync --locked
         working-directory: backend
       - run: npm ci
+      # Ubuntu's security server, where some of the browser's fonts come from, sometimes stops
+      # answering for a while (December 2026: 3 of 4 runs failed on it, before any test ran).
+      # apt retries each download more often and for longer, and the step tries 3 times.
+      - name: Let apt retry downloads
+        run: |
+          echo 'Acquire::Retries "10"; Acquire::Retries::Delay::Maximum "60";' \
+            | sudo tee /etc/apt/apt.conf.d/80-sunfleck-retries
       - name: Install the browser
-        run: npx playwright install --with-deps chromium
+        run: |
+          for try in 1 2 3; do
+            npx playwright install --with-deps chromium && exit 0
+            echo "::warning::Installing the browser failed (try $try of 3)."
+            [ "$try" -lt 3 ] && sleep 60
+          done
+          exit 1
       - name: Build
         run: npm run build
       - name: Run the browser tests
