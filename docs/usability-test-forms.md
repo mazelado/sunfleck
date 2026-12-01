@@ -49,6 +49,19 @@ Participant: **P__** (a number, never a name) · Round: ____ · Date: ________ �
 14. Has the app been getting the golden pothos's watering right? Find out how often its soil
     was neither too dry nor too wet when it was watered.
 
+*Round 3 (2.0) only, instead of tasks 1 to 14:*
+
+15. Your friend Ada is away for a few days, and you've said you'll look after her plants.
+    She's sent you this message. Do what her plants need today.
+    *(Show the message: "Hi Sam! Thanks so much for looking after the plants while we're
+    away. Here's the link: [link]. Ada")*
+16. You've just remembered: you didn't actually water the avocado seedling, you only meant
+    to. Put that right.
+17. Do you need to come back tomorrow? What for?
+18. You're Ada now, back home. The app says to water the golden pothos less often than
+    before. Find out why.
+19. The app talks about "DLI". What does that mean, and how much does the golden pothos get?
+
 ---
 
 ## Observation sheet
@@ -72,6 +85,14 @@ Ease (SEQ): "How easy or hard was that?" 1 = very hard … 7 = very easy.
 | 12 | | | | | |
 | 13 | | | | | |
 | 14 | | | | | |
+| 15 | | | | | |
+| 16 | | | | | |
+| 17 | | | | | |
+| 18 | | | | | |
+| 19 | | | | | |
+
+*Round 3, task 15:* read the dragon tree's note? yes / no · noticed the amount of water?
+yes / no · soil answers given: ________ · sure it was saved? yes / no / unsure
 
 ---
 
@@ -109,6 +130,18 @@ Ask after the questionnaire. Note their answers in their own words.
 4. Would you use this for your own plants? What would stop you?
 5. If you could change one thing, what would it be?
 6. Anything else?
+
+### Round 3 (2.0)
+
+Instead of the questions above, after task 19:
+
+1. As the plant sitter: was anything on the page unclear, or missing, for looking after
+   someone's plants?
+2. Did you feel sure that what you did was saved? Why?
+3. Was there a word you didn't understand, on either part?
+4. As Ada: did the reason for the golden pothos's change make sense? What would you do about
+   it?
+5. Anything else?
 
 Moderator's notes, after they've left (what stood out, ideas for fixes):
 
