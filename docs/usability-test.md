@@ -13,6 +13,10 @@ It's run once per round, with the same tasks, so rounds can be compared:
   since. See [round 2](#round-2-12) for what's different;
   [results](usability-test-results-1.2-round-2.md). Its problems rated 3, and most rated 2,
   were fixed in 1.2.
+- **Round 3 (2.0), a short check:** only the parts of 2.0 where a problem would hurt most:
+  a plant sitter's link, used by someone who has never seen Sunfleck, and finding why
+  watering changed and what DLI means. Not a full round, and no SUS score. See
+  [round 3](#round-3-20-a-short-check); [results](usability-test-results-2.0-round-3.md).
 
 - **Who runs it:** the maintainer (the *moderator*), with this plan.
 - **What's needed:** 3 to 5 people, about 45 minutes each (50 in round 2), a test copy of
@@ -23,6 +27,7 @@ It's run once per round, with the same tasks, so rounds can be compared:
   without participants.
 
 - [Round 2 (1.2)](#round-2-12)
+- [Round 3 (2.0): a short check](#round-3-20-a-short-check)
 - [Participants](#participants)
 - [A test copy of Sunfleck](#a-test-copy-of-sunfleck)
 - [The session](#the-session)
@@ -70,6 +75,78 @@ The same plan as round 1, with these differences:
 - **The demo household** gives the golden pothos two months of waterings, with how the soil
   was and what Sunfleck predicted each time, for task 14. Load it with the same commands as
   before, from the version being tested.
+
+## Round 3 (2.0): a short check
+
+Decided for 2.0 ([Quince plan, decision 6](quince-plan-2026-11.md#6-the-third-usability-check),
+option B): two short parts, not a full round. Most of what rounds 1 and 2 tested hasn't
+changed; the plant sitter's page has a user no test has had, someone who has never seen
+Sunfleck and can't ask the household, because it's away. A problem there would show at the
+worst time.
+
+- **Two or three people, about 15 minutes each, on their own phones.** New people, as in
+  round 2; nobody who has used Sunfleck. The same mix to aim for (see
+  [participants](#participants)), but at least one person who isn't comfortable with apps:
+  sitters are often a neighbour or a relative.
+- **Two parts, the same person:** first as the **plant sitter** (tasks 15 to 17), then as a
+  **household member** (tasks 18 and 19). Part H comes second, so part S is done with fresh
+  eyes.
+- **No SUS questionnaire**, and the same ease rating (SEQ) after each task.
+- **Not covered:** tasks 1 to 14, and what came in 1.3 to 1.6 (Garden and Collection,
+  Spanish, sensors, fertilizers). A full round can come later, when more has changed.
+
+**Before each session** (about 5 minutes, on the laptop):
+
+1. Fill in the demo household, as for part B below (it starts from an empty copy).
+2. Sign in as Ada on the laptop. On the **dragon tree**, **Edit** → **More details** →
+   **Note for a plant sitter**: "Water it from the bottom: stand it in the sink for ten
+   minutes." Save.
+3. **Settings** → **Household** → **Plant sitters**: the sitter's name "Sam" (the same for
+   everyone, so no participant's name is stored), from today to three days from now. **Make a
+   link**, and send it to the participant's phone by message or email, or let them scan the
+   code. Don't open it yourself first. The link uses the test copy's public address, so it
+   must be the Tailscale one (see [a test copy](#a-test-copy-of-sunfleck)).
+4. Have this message ready, written or printed, to show with task 15: *"Hi Sam! Thanks so much
+   for looking after the plants while we're away. Here's the link: [link]. Ada"*
+
+**Between part S and part H** (1 minute, on the laptop, after the participant has finished
+part S):
+
+5. On the **golden pothos**, **Edit** → pot **30 cm** across. Save. Its watering goes from
+   every 12 days to every 16, and its row says why, until it's next watered. Check that it
+   does ("Less often since …").
+6. Sign the participant's phone in as Ada, in the same browser, and open **Today**.
+
+### Session (about 15 minutes)
+
+1. **Welcome (2 min):** as in [the session](#the-session), but shorter: two parts, a few
+   things to do, think out loud, it tests the app.
+2. **Part S, the plant sitter (6 min):** tasks 15 to 17. Read task 15, and show the message.
+3. **Switch (1 min):** steps 5 and 6 above.
+4. **Part H, a household member (4 min):** tasks 18 and 19.
+5. **Debrief (2 min):** the round 3 questions on the
+   [forms](usability-test-forms.md#round-3-20).
+
+### The tasks
+
+| # | Task, as read out | Done when |
+|---|---|---|
+| 15 | "Your friend Ada is away for a few days, and you've said you'll look after her plants. She's sent you this message. Do what her plants need today." | Each plant due today is marked done or skipped, and each watering has an answer about the soil. In the demo: the avocado seedling, the dragon tree and the golden pothos |
+| 16 | "You've just remembered: you didn't actually water the avocado seedling, you only meant to. Put that right." | The avocado seedling's watering is undone (read it straight after task 15, while **Undo** is there: it lasts 10 minutes) |
+| 17 | "Do you need to come back tomorrow? What for?" | They answer from the page's **Tomorrow**: in the demo, nothing is due tomorrow |
+| 18 | "You're Ada now, back home. The app says to water the golden pothos less often than before. Find out why." | They say, in their own words, that it's the bigger pot (from the line on its watering, **Why?**, or **The numbers**) |
+| 19 | "The app talks about 'DLI'. What does that mean, and how much does the golden pothos get?" | They say, in their own words, that it's the day's total light, and read a number in mol/m²/day for the golden pothos from its **Light** card or **Why?** |
+
+**Watch especially:**
+
+- **15:** whether they read the **note** on the dragon tree, and the **amount** of water;
+  whether "How was the soil?" makes sense to them, and what they answer; whether they're sure
+  it was saved ("Done"). Note any plant they skip without meaning to.
+- **16:** whether they find **Undo** on the right plant, and whether it's clear it worked.
+- **18:** where they look first (the row's line, **Why?**, **The numbers**, **History**), and
+  whether the reason makes sense to them.
+- **19:** how they find the glossary: a dotted word on a card, or the **Glossary** in the
+  Care guide. Note if they look for "DLI" somewhere it isn't.
 
 ## Participants
 
