@@ -1484,12 +1484,18 @@
       "bright": "Bright",
       "veryBright": "Very bright"
     },
-    "throughTheYear": "Through the year",
     "seasonWords": "Spring: {{spring}} · Summer: {{summer}} · Autumn: {{autumn}} · Winter: {{winter}}",
     "measured_one": "Measured by {{sensor}}: {{word}}, about {{dli}} mol/m²/day, over the last full day.",
     "measured_other": "Measured by {{sensor}}: {{word}}, about {{dli}} mol/m²/day, on average over the last {{count}} full days.",
     "measuredEstimate": "Estimated from the windows and grow lights: {{word}}, about {{dli}}.",
-    "measuredNote": "Light sensors measure lux, which Sunfleck converts as for daylight: under white LED grow lights it reads up to a third high, and a sensor in a leaf's shade reads low. Only the <estimated>estimate</estimated> is used for watering."
+    "measuredNote": "Light sensors measure lux, which Sunfleck converts as for daylight: under white LED grow lights it reads up to a third high, and a sensor in a leaf's shade reads low. Only the <estimated>estimate</estimated> is used for watering.",
+    "whyOutdoor": "Worked out from how much sun its spot gets, as set on the spot's page.",
+    "steps": {
+      "numbers": "The numbers: how much light, in mol/m²/day",
+      "measured": "Your measurements: what the light sensor measured"
+    },
+    "measuredLink": "Measured",
+    "profileRange": "{{profile}} likes <dli>DLI</dli> {{min}}–{{max}}, ideally {{ideal}} mol/m²/day."
   },
   "sensors": {
     "title": "Sensors",

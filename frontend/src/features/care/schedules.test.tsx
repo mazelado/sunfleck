@@ -29,6 +29,12 @@ function withoutTerms<Text extends string | null>(text: Text): Text {
   return (text?.replace(/<\/?[A-Za-z]+>/g, "") ?? null) as Text;
 }
 
+/** The plant page's Care card (the Light card has a Why? too). */
+function careCard(): HTMLElement {
+  const heading = screen.getByRole("heading", { name: "Care" });
+  return heading.closest("div.mantine-Paper-root") as HTMLElement;
+}
+
 /** Finds a list item by all of its text, which glossary terms split into several elements. */
 function listItem(text: RegExp) {
   return (_: string, element: Element | null) =>
@@ -319,7 +325,7 @@ describe("the suggested routine", () => {
     expect(waterChoice).toBeChecked();
     expect(rotateChoice).not.toBeChecked();
     expect(screen.getByText(/About every 7 days · Next: Apr 22, 2026/)).toBeVisible();
-    await user.click(screen.getByRole("button", { name: "Why?" }));
+    await user.click(within(careCard()).getByRole("button", { name: "Why?" }));
     expect(
       screen.getByText(listItem(/^Spring: about every 7 days for its care profile$/)),
     ).toBeVisible();
@@ -440,7 +446,7 @@ describe("the care schedule", () => {
     expect(
       await screen.findByText(/^Matched to how often you water, since Apr 15, 2026\./),
     ).toBeVisible();
-    await user.click(screen.getByRole("button", { name: "Why?" }));
+    await user.click(within(careCard()).getByRole("button", { name: "Why?" }));
     expect(screen.getByText(/Matched to how often you water \(since Apr 15, 2026\)/)).toBeVisible();
 
     await user.click(screen.getByRole("button", { name: "Use Sunfleck's own estimate again" }));
@@ -645,7 +651,7 @@ describe("the care schedule", () => {
     expect(screen.getByText(/^About 450 ml each time/)).toBeVisible();
     expect(screen.queryByRole("button", { name: "Edit" })).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: "Why?" }));
+    await user.click(within(careCard()).getByRole("button", { name: "Why?" }));
 
     const why = screen.getByRole("list", { name: "Why Water is due then" });
     expect(within(why).getByText(listItem(/^Spring: about every 7 days/))).toBeVisible();
@@ -872,7 +878,8 @@ describe("a schedule's history", () => {
     withPlant([{ ...waterSchedule, factors: [season, notLogged] }]);
     renderApp("/plants/7");
 
-    expect(await screen.findByRole("button", { name: "Why?" })).toBeVisible();
+    await screen.findByRole("heading", { name: "Care" });
+    expect(await within(careCard()).findByRole("button", { name: "Why?" })).toBeVisible();
     expect(screen.queryByRole("button", { name: "History" })).not.toBeInTheDocument();
   });
 });

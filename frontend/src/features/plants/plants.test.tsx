@@ -11,6 +11,7 @@ import type { LightSource, Location, Site } from "../../api/places";
 import type { Photo, Plant, PlantSummary } from "../../api/plants";
 import type { Species } from "../../api/taxonomy";
 import { accessibilityProblems } from "../../test/axe";
+import type { CareProfile } from "../../api/taxonomy";
 import { renderApp } from "../../test/render";
 import { ada, apiError, listOf, server, signInAs } from "../../test/server";
 
@@ -170,6 +171,12 @@ function withPlant(data: Plant, photos: Photo[] = []) {
     // A photo added from the cover becomes the cover.
     http.put(`*/api/v1/plants/${String(data.id)}/cover`, () => HttpResponse.json(data)),
   );
+}
+
+/** The plant page's Light card (the Care card has a Why? too). */
+function lightCard(): HTMLElement {
+  const heading = screen.getByRole("heading", { name: "Light" });
+  return heading.closest("div.mantine-Paper-root") as HTMLElement;
 }
 
 describe("plant list", () => {
@@ -1108,8 +1115,12 @@ describe("plant page", () => {
     expect(await screen.findByRole("heading", { name: "Light" })).toBeVisible();
     // The answer for now comes first, in words.
     expect(await screen.findByText("Enough light here for Monty now.")).toBeVisible();
-    // The seasons are a tap away, in words first and numbers after.
-    await user.click(screen.getByRole("button", { name: "Through the year" }));
+    // Why? says which windows and lights reach it; the numbers, the seasons, come after that.
+    await user.click(within(lightCard()).getByRole("button", { name: "Why?" }));
+    expect(screen.getByText("Medium here now (about 8 mol/m²/day)")).toBeVisible();
+    await user.click(
+      screen.getByRole("button", { name: "The numbers: how much light, in mol/m²/day" }),
+    );
     const now = await screen.findByRole("row", { name: /Spring \(now\)/ });
     expect(now).toHaveTextContent("Spring (now)Medium 8Bright 10Good");
     expect(screen.getByRole("row", { name: /Winter/ })).toHaveTextContent(
@@ -1120,7 +1131,55 @@ describe("plant page", () => {
         "Too little light in winter: moving it closer to a window, or a grow light, would help.",
       ),
     ).toBeVisible();
-    expect(screen.getByText("Medium here now (about 8 mol/m²/day)")).toBeVisible();
+    // Closing Why? closes the numbers too.
+    await user.click(within(lightCard()).getByRole("button", { name: "Why?" }));
+    expect(screen.queryByRole("row", { name: /Spring \(now\)/ })).not.toBeInTheDocument();
+  });
+
+  it("says in the numbers what light its care profile likes", async () => {
+    signInAs(viewer);
+    withPlant(
+      plant({ care_profile: { key: "tropical_aroid", name: "Tropical aroid", chosen: true } }),
+    );
+    const aroid: CareProfile = {
+      key: "tropical_aroid",
+      name: "Tropical aroid",
+      description: "Climbing and clumping rainforest aroids.",
+      notes: null,
+      setting: "indoor",
+      examples: [],
+      watering: {
+        interval_days: { spring: 7, summer: 6, autumn: 9, winter: 12 },
+        let_dry: "top_third",
+      },
+      light: { dli_min: 6, dli_ideal: 10, dli_max: 20, outdoor_exposure: [] },
+      humidity: "medium_high",
+      temperature_c: { min: 13, ideal_min: 18, ideal_max: 27, max: 32 },
+      fertilizing: null,
+      dormancy_months_north: [],
+      status: "draft",
+      sources: [],
+      genera: ["Monstera"],
+    };
+    server.use(
+      http.get("*/api/v1/care-profiles/tropical_aroid", () => HttpResponse.json(aroid)),
+      http.get("*/api/v1/plants/7/light", () =>
+        HttpResponse.json({
+          current_season: "spring",
+          seasons: [{ season: "spring", dli: 8, ideal: 10, verdict: "good" }],
+          sources: [],
+        }),
+      ),
+    );
+    const { user } = renderApp("/plants/7");
+    await screen.findByText("Enough light here for Monty now.");
+
+    await user.click(within(lightCard()).getByRole("button", { name: "Why?" }));
+    await user.click(screen.getByRole("button", { name: /^The numbers: how much light/ }));
+
+    expect(await within(lightCard()).findByText(/^Tropical aroid likes/)).toHaveTextContent(
+      "Tropical aroid likes DLI 6–20, ideally 10 mol/m²/day.",
+    );
   });
 
   it("shows the light a light sensor measured, next to the estimate", async () => {
@@ -1162,8 +1221,10 @@ describe("plant page", () => {
       ),
     );
 
-    renderApp("/plants/7");
+    const { user } = renderApp("/plants/7");
 
+    await screen.findByText("Enough light here for Monty now.");
+    await user.click(await within(lightCard()).findByRole("button", { name: "Measured" }));
     expect(
       await screen.findByText(
         "Measured by Shelf light: dim, about 4.2 mol/m²/day, on average over the last 6 full " +
@@ -1209,9 +1270,10 @@ describe("plant page", () => {
     signInAs({ ...viewer, unit_system: "imperial" });
     withPlant(plant({ container_height_cm: 15 }), [photo]);
 
-    renderApp("/plants/7");
+    const { user } = renderApp("/plants/7");
 
     expect(await screen.findByRole("heading", { name: "Monty" })).toBeVisible();
+    await user.click(within(lightCard()).getByRole("button", { name: "Why?" }));
     expect(screen.getByRole("link", { name: "Home · Living room" })).toHaveAttribute(
       "href",
       "/places/1/locations/10",

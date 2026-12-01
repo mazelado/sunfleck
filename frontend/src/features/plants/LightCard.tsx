@@ -1,29 +1,26 @@
-import { Anchor, Collapse, Group, Paper, Stack, Text, Title } from "@mantine/core";
-import { useDisclosure } from "@mantine/hooks";
-import { useId } from "react";
+import { Group, Paper, Stack, Text, Title } from "@mantine/core";
 import { useTranslation } from "react-i18next";
 
 import { type Plant, usePlantLight } from "../../api/plants";
 import { usePlantSensors } from "../../api/sensors";
+import { useCareSteps } from "../care/careSteps";
+import { WhyToggle } from "../care/WhyToggle";
 import { measuredLightSensor } from "../sensors/measuredLight";
 import { LightRing } from "./LightRing";
-import { LightSeasons } from "./LightSeasons";
-import { LightSources } from "./LightSources";
-import { MeasuredLight } from "./MeasuredLight";
+import { LightSteps } from "./LightSteps";
 import { VERDICT_COLOR, type Verdict } from "./lightVerdict";
 import { MissingLight } from "./MissingLight";
 
 /**
- * A plant's light in one card: first whether it gets enough now and what to do if not, then
- * the windows and lamps that reach it, and the seasons under "Through the year". When its light
- * isn't known, what to add. With a light sensor, the light it measured, next to the estimate.
+ * A plant's light in one card, in the same steps as the care cards: whether it gets enough now
+ * and what to do if not (or, when its light isn't known, what to add); then Why? (the windows
+ * and lamps that reach it), the numbers, and what a light sensor measured.
  */
 export function LightCard({ plant }: { plant: Plant }) {
   const { t } = useTranslation();
   const { data: report, isSuccess } = usePlantLight(plant.id);
   const measured = measuredLightSensor(usePlantSensors(plant.id).data?.items);
-  const [yearShown, { toggle }] = useDisclosure(false);
-  const yearId = useId();
+  const steps = useCareSteps();
   const indoor = plant.location?.kind === "indoor";
   const missing = isSuccess && !report && Boolean(plant.location && plant.care_profile);
   if (!report && !missing && !indoor && !measured) {
@@ -41,6 +38,8 @@ export function LightCard({ plant }: { plant: Plant }) {
         });
   const dim = seasons.filter((s) => s.verdict === "low" || s.verdict === "a_bit_low");
   const bright = seasons.filter((s) => s.verdict === "bright");
+  // Why? has something to say about an indoor plant's lights, or an outdoor spot's sun.
+  const why = indoor || Boolean(report);
 
   return (
     <Paper withBorder radius="lg" p="lg">
@@ -63,27 +62,30 @@ export function LightCard({ plant }: { plant: Plant }) {
             </Stack>
           </Group>
         )}
-        {measured && <MeasuredLight sensor={measured} estimate={current?.dli ?? null} />}
         {missing && <MissingLight plant={plant} />}
-        {indoor && <LightSources plant={plant} report={report} />}
-        {report && (
-          <Stack gap="xs">
-            <Anchor
-              component="button"
-              type="button"
-              size="sm"
-              ta="left"
-              aria-expanded={yearShown}
-              aria-controls={yearId}
-              onClick={toggle}
-            >
-              {t("light.throughTheYear")}
-            </Anchor>
-            <Collapse expanded={yearShown} id={yearId}>
-              <LightSeasons report={report} />
-            </Collapse>
-          </Stack>
+        {(why || measured) && (
+          <Text size="sm" c="dimmed">
+            {why && (
+              <WhyToggle
+                shown={steps.isOpen(2)}
+                onToggle={() => {
+                  steps.toggle(2);
+                }}
+              />
+            )}
+            {why && measured && " · "}
+            {measured && (
+              <WhyToggle
+                label={t("light.measuredLink")}
+                shown={steps.isOpen(4)}
+                onToggle={() => {
+                  steps.toggle(4);
+                }}
+              />
+            )}
+          </Text>
         )}
+        <LightSteps plant={plant} report={report} measured={measured} steps={steps} />
       </Stack>
     </Paper>
   );
