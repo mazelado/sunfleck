@@ -39,7 +39,7 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   done and your **note for a plant sitter** (under **More details** on each plant). They tap
   **Done** or **Skip**, answer how the soil was before watering, and can **Undo** for 10
   minutes. Their care shows as "by Ana (plant sitter)" in the plant's history, and in
-  exports. Nothing else of the household is shown to them (#315, #316, #317, #PR).
+  exports. Nothing else of the household is shown to them (#315, #316, #317, #318).
 
 ### Changed
 
