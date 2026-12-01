@@ -31,14 +31,15 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   grow lights that reach the plant), **the numbers** (each season in mol/m²/day, which was
   "Through the year", now with the care profile's DLI range), and what a light sensor
   **measured** (#311).
-- **Plant sitters, the groundwork**: a **note for a plant sitter** on each plant (under
-  **More details**), and, for Admins, plant sitter links in the API, open from a first to a
-  last day of up to 60 days. Through a link, with no account, the sitter's own small API
-  shows the care due today and tomorrow with each plant's note and cover photo, logs it in
-  the sitter's name (in exports too), and takes it back within 10 minutes. The sitter's page,
-  at the link's address, shows it plant by plant in their browser's language, with **Done**,
-  **Skip**, "How was the soil?" and **Undo**. The settings to make links come next (#315,
-  #316, #317).
+- **A link for a plant sitter**: while you're away, someone without an account can do your
+  plants' care from a private link. Admins make one under **Household → Plant sitters**, for a
+  sitter's name and up to 60 days, shown once to copy or scan, and can end it at any time.
+  On their phone, in their browser's language, the sitter sees what to do today and
+  tomorrow, plant by plant, with its photo, room, about how much water, when it was last
+  done and your **note for a plant sitter** (under **More details** on each plant). They tap
+  **Done** or **Skip**, answer how the soil was before watering, and can **Undo** for 10
+  minutes. Their care shows as "by Ana (plant sitter)" in the plant's history, and in
+  exports. Nothing else of the household is shown to them (#315, #316, #317, #318).
 
 ### Changed
 

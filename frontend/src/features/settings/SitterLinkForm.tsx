@@ -1,0 +1,116 @@
+import { Button, Group, Paper, Stack, Text, TextInput } from "@mantine/core";
+import { isNotEmpty, useForm } from "@mantine/form";
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+
+import { type SitterLink, useCreateSitterLink } from "../../api/sitters";
+import { CopyableLink } from "../../components/CopyableLink";
+import { ErrorAlert } from "../../components/ErrorAlert";
+import { QrCode } from "../../components/QrCode";
+import { formatDate } from "../plants/dates";
+import { localToday } from "../sensors/chartDays";
+import { addDays } from "../today/grouping";
+
+// As the server allows: up to 60 days, first and last included.
+const MAX_DAYS = 60;
+
+interface Values {
+  sitterName: string;
+  startsOn: string;
+  endsOn: string;
+}
+
+/**
+ * Make a link for a plant sitter: their name and the days it works (a week from today to
+ * start with). The new link is shown once, to copy or scan, since it can't be shown again.
+ */
+export function SitterLinkForm() {
+  const { t, i18n } = useTranslation();
+  const create = useCreateSitterLink();
+  const [made, setMade] = useState<(SitterLink & { url: string }) | null>(null);
+  const today = localToday();
+  const form = useForm<Values>({
+    initialValues: { sitterName: "", startsOn: today, endsOn: addDays(today, 6) },
+    validate: {
+      sitterName: isNotEmpty(t("sitters.nameRequired")),
+      endsOn: (value, values) => {
+        if (value < values.startsOn) return t("sitters.endsBeforeStart");
+        if (value > addDays(values.startsOn, MAX_DAYS - 1)) {
+          return t("sitters.tooLong", { count: MAX_DAYS });
+        }
+        return null;
+      },
+    },
+  });
+
+  const handleSubmit = form.onSubmit(async (values) => {
+    try {
+      setMade(
+        await create.mutateAsync({
+          sitter_name: values.sitterName.trim(),
+          starts_on: values.startsOn,
+          ends_on: values.endsOn,
+        }),
+      );
+      form.reset();
+    } catch {
+      // The error is shown by ErrorAlert.
+    }
+  });
+
+  return (
+    <Stack gap="sm">
+      <form onSubmit={handleSubmit} noValidate>
+        <Stack gap="sm">
+          <ErrorAlert error={create.error} />
+          <TextInput
+            label={t("sitters.name")}
+            description={t("sitters.nameHelp")}
+            required
+            maxLength={100}
+            {...form.getInputProps("sitterName")}
+          />
+          <Group grow align="flex-start">
+            <TextInput
+              type="date"
+              label={t("sitters.startsOn")}
+              min={today}
+              required
+              {...form.getInputProps("startsOn")}
+            />
+            <TextInput
+              type="date"
+              label={t("sitters.endsOn")}
+              min={form.getValues().startsOn}
+              required
+              {...form.getInputProps("endsOn")}
+            />
+          </Group>
+          <Button type="submit" loading={create.isPending} style={{ alignSelf: "flex-start" }}>
+            {t("sitters.make")}
+          </Button>
+        </Stack>
+      </form>
+      {made && (
+        <Paper withBorder radius="md" p="md" bg="var(--mantine-color-green-light)" role="status">
+          <Stack gap="xs">
+            <Text fw={500}>
+              {t("sitters.made", {
+                name: made.sitter_name,
+                from: formatDate(made.starts_on, i18n.language),
+                to: formatDate(made.ends_on, i18n.language),
+              })}
+            </Text>
+            <Text size="sm">{t("sitters.madeHelp")}</Text>
+            <CopyableLink url={made.url} label={t("sitters.linkFor", { name: made.sitter_name })} />
+            <QrCode
+              value={made.url}
+              size="10rem"
+              label={t("sitters.qrFor", { name: made.sitter_name })}
+            />
+          </Stack>
+        </Paper>
+      )}
+    </Stack>
+  );
+}

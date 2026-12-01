@@ -775,6 +775,7 @@
     "history": "History",
     "noHistory": "Nothing logged yet.",
     "by": "by {{name}}",
+    "bySitter": "by {{name}} (plant sitter)",
     "photo": "Photo",
     "editEvent": "Edit",
     "deleteEvent": "Delete",
@@ -1840,5 +1841,37 @@
       "ended": "This link has ended",
       "endedHelp": "Thank you for looking after the plants!"
     }
+  },
+  "sitters": {
+    "title": "Plant sitters",
+    "intro": "Going away? Make a link for whoever looks after your plants. It shows them what to do each day, and lets them mark it done, without an account. It only works on the days you choose, and you can end it at any time.",
+    "name": "Sitter's name",
+    "nameHelp": "Shown with the care they do, e.g. \"Watered by Ana (plant sitter)\".",
+    "nameRequired": "Enter the sitter's name.",
+    "startsOn": "First day",
+    "endsOn": "Last day",
+    "endsBeforeStart": "The last day can't be before the first.",
+    "tooLong_one": "A link can be open for up to {{count}} day.",
+    "tooLong_other": "A link can be open for up to {{count}} days.",
+    "make": "Make a link",
+    "made": "A link for {{name}}, from {{from}} to {{to}}",
+    "madeHelp": "Copy it now and send it by message or email, or let them scan the code: it can't be shown again. Anyone with it can see and log the plants' care on those days.",
+    "linkFor": "Link for {{name}}",
+    "qrFor": "QR code of the link for {{name}}",
+    "none": "No links yet.",
+    "status": {
+      "upcoming": "Upcoming",
+      "open": "Open",
+      "ended": "Ended"
+    },
+    "days": "{{from}} to {{to}}",
+    "end": "End link",
+    "endFor": "End {{name}}'s link",
+    "endTitle": "End {{name}}'s link?",
+    "endMessage": "It stops working at once. The care {{name}} logged stays in the plants' history.",
+    "remove": "Remove",
+    "removeFor": "Remove {{name}}'s link",
+    "removeTitle": "Remove {{name}}'s link?",
+    "removeMessage": "It has ended already. The care {{name}} logged stays in the plants' history."
   }
 }

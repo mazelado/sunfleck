@@ -87,6 +87,7 @@ export const server = setupServer(
   http.get("*/api/v1/plants/:plantId/timeline", () =>
     HttpResponse.json({ items: [], next_cursor: null }),
   ),
+  http.get("*/api/v1/household/sitter-links", () => HttpResponse.json(listOf([]))),
 );
 
 function notSignedIn() {
