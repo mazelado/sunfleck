@@ -208,3 +208,20 @@ export function useStartNow(enabled = true) {
     enabled,
   });
 }
+
+export type ComingUp = components["schemas"]["ComingUpOut"];
+
+/** The seedlings came up on that day, or (null) haven't yet. */
+export function useCameUp(plantId: number) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (cameUpOn: string | null) =>
+      unwrap(
+        await api.PUT("/api/v1/plants/{plant_id}/sowing/came-up", {
+          params: { path: { plant_id: plantId } },
+          body: { came_up_on: cameUpOn },
+        }),
+      ),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["plants", plantId, "sowing"] }),
+  });
+}

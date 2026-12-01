@@ -514,6 +514,21 @@
     "indoors": "Indoors, to plant out later",
     "outdoors": "Outdoors, where it grows"
   },
+  "comingUp": {
+    "expected": "Sprouts usually show in {{min}} to {{max}} days, by {{date}}.",
+    "theyreUp": "They're up",
+    "dialogTitle": "When {{name}} came up",
+    "cameUpOn": "Came up on",
+    "cameUp_one": "Came up on {{date}}, {{count}} day after sowing.",
+    "cameUp_other": "Came up on {{date}}, {{count}} days after sowing.",
+    "notYet": "Not up yet",
+    "nothingYet": "Nothing yet?",
+    "usually": "Seeds like these usually come up in {{min}} to {{max}} days, sooner where it's warm. Some take a little longer.",
+    "oldSeeds": "They were sown after their packet's sow-by year ({{year}}), and seeds this old may not come up.",
+    "waysOn": "Give them a few more days, or:",
+    "sowAgain": "sow again",
+    "changeStatus": "change its status"
+  },
   "seeds": {
     "title": "Seeds",
     "intro": "The seeds you have. With their species, the sowing calendar says when to sow and plant them out, from your place's frost dates.",

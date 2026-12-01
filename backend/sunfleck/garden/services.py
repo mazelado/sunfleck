@@ -213,3 +213,28 @@ def harvest_totals(plant: Plant, year: int) -> HarvestTotals:
         pieces=pieces if counted else None,
         bunches=bunches if bunched else None,
     )
+
+
+def set_came_up(plant: Plant, came_up_on: date | None, today: date) -> Sowing:
+    """Say the seedlings came up on that day, or (None) that they haven't yet.
+
+    Raises:
+        GardenError: If the plant has no sowing, or the day is before it was sown, in the
+            future, or after it went out (hardening off or planted out).
+    """
+    sowing = Sowing.objects.filter(plant=plant).first()
+    if sowing is None:
+        raise GardenError("sowing_not_found", "It isn't known to be grown from seed.")
+    if came_up_on is not None:
+        if came_up_on > today:
+            raise GardenError("came_up_in_future", "That day hasn't come yet.", "came_up_on")
+        if came_up_on < sowing.sown_on:
+            raise GardenError("came_up_before_sowing", "That's before it was sown.", "came_up_on")
+        later = (sowing.hardening_from, sowing.planted_out_on)
+        if any(day is not None and day < came_up_on for day in later):
+            raise GardenError(
+                "came_up_after_next_step", "It went out before that day.", "came_up_on"
+            )
+    sowing.came_up_on = came_up_on
+    sowing.save(update_fields=["came_up_on", "updated_at"])
+    return sowing

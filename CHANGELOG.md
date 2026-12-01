@@ -29,6 +29,11 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   to buy the seeds for a crop on your wishlist, and for seedlings sown indoors, when to start
   hardening them off (14 days before planting out) and when to plant them out. A day with only
   these is worth a digest, titled "In the garden today" (#324).
+- **How long seeds take to come up:** a plant grown from seed says "Sprouts usually show in 7
+  to 14 days, by Feb 28", from its crop (or 7 to 14 days for crops without their own), until
+  you tap **They're up**. When it's been longer, "Nothing yet?" says what's usual, whether the
+  seeds were past their sow-by year, and offers to sow again or change the plant's status
+  (#325).
 
 ## [2.0.0] - 2026-12-01
 

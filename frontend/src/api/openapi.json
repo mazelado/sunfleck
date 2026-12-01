@@ -401,6 +401,28 @@
         "title": "CalibrationOut",
         "type": "object"
       },
+      "CameUpIn": {
+        "properties": {
+          "came_up_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "None: it hasn't come up yet, after all.",
+            "title": "Came Up On"
+          }
+        },
+        "required": [
+          "came_up_on"
+        ],
+        "title": "CameUpIn",
+        "type": "object"
+      },
       "CandidateOut": {
         "properties": {
           "common_names": {
@@ -1266,6 +1288,49 @@
           }
         },
         "title": "ChoicesQuery",
+        "type": "object"
+      },
+      "ComingUpOut": {
+        "properties": {
+          "days": {
+            "description": "How many days seeds usually take: fewest and most.",
+            "items": {
+              "type": "integer"
+            },
+            "title": "Days",
+            "type": "array"
+          },
+          "expected_by": {
+            "description": "When they've usually come up: sown on, plus the most.",
+            "format": "date",
+            "title": "Expected By",
+            "type": "string"
+          },
+          "late": {
+            "description": "Whether that day has passed: \"Nothing yet?\"",
+            "title": "Late",
+            "type": "boolean"
+          },
+          "sow_by": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The packet's sow-by year, if it was sown after that year: old seeds may not come up.",
+            "title": "Sow By"
+          }
+        },
+        "required": [
+          "days",
+          "expected_by",
+          "late",
+          "sow_by"
+        ],
+        "title": "ComingUpOut",
         "type": "object"
       },
       "ContainerMaterial": {
@@ -4920,6 +4985,17 @@
       },
       "PlantSowingOut": {
         "properties": {
+          "coming_up": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ComingUpOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "While it hasn't come up (and isn't hardening off or planted out): how long seeds usually take."
+          },
           "from_seed": {
             "description": "Whether its species is grown from seed (it has sowing times), so a sowing can be added.",
             "title": "From Seed",
@@ -12831,6 +12907,54 @@
           }
         ],
         "summary": "Set Sowing",
+        "tags": [
+          "garden"
+        ]
+      }
+    },
+    "/api/v1/plants/{plant_id}/sowing/came-up": {
+      "put": {
+        "description": "The seedlings came up on that day (or, with none, haven't yet).",
+        "operationId": "sunfleck_garden_api_sowing_came_up",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "title": "Plant Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CameUpIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SowingOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Sowing Came Up",
         "tags": [
           "garden"
         ]

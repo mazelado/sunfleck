@@ -132,9 +132,9 @@ def test_a_plant_says_whether_it_was_grown_from_seed(
 
     # Not known to be grown from seed, but a tomato can be: a sowing can be added.
     assert answers == [
-        {"sowing": None, "from_seed": True},
-        {"sowing": None, "from_seed": False},
-        {"sowing": None, "from_seed": False},
+        {"sowing": None, "from_seed": True, "coming_up": None},
+        {"sowing": None, "from_seed": False, "coming_up": None},
+        {"sowing": None, "from_seed": False, "coming_up": None},
     ]
 
 
@@ -208,3 +208,114 @@ def test_a_sowing_keeps_its_plant_when_the_packet_is_deleted(household: Househol
     packet.delete()
 
     assert Sowing.objects.get().seed is None
+
+
+# --- Coming up --------------------------------------------------------------------------------
+
+
+def _tomatoes(household: Household, **sowing: Any) -> Plant:
+    plant = PlantFactory.create(
+        household=household, taxon=Taxon.objects.get(scientific_name="Solanum lycopersicum")
+    )
+    fields: dict[str, Any] = {"sown_on": date(2027, 2, 1), "indoors": True, **sowing}
+    Sowing.objects.create(plant=plant, **fields)
+    return plant
+
+
+def _coming_up(client_as: ClientAs, plant: Plant, day: datetime) -> Any:
+    with time_machine.travel(day, tick=False):
+        return client_as(Role.VIEWER).get(f"/api/v1/plants/{plant.pk}/sowing").json()["coming_up"]
+
+
+def test_how_long_seeds_usually_take_to_come_up(client_as: ClientAs, household: Household) -> None:
+    plant = _tomatoes(household)
+
+    waiting = _coming_up(client_as, plant, datetime(2027, 2, 10, 12, tzinfo=UTC))
+    late = _coming_up(client_as, plant, datetime(2027, 2, 16, 12, tzinfo=UTC))
+
+    # Tomatoes: 7 to 14 days (from the crop).
+    assert waiting == {"days": [7, 14], "expected_by": "2027-02-15", "late": False, "sow_by": None}
+    assert late["late"] is True
+
+
+def test_crops_without_their_own_days_take_the_general_ones(
+    client_as: ClientAs, household: Household
+) -> None:
+    plant = _tomatoes(household)
+    plant.taxon = Taxon.objects.get(scientific_name="Allium schoenoprasum")  # chives
+    plant.save(update_fields=["taxon"])
+
+    assert _coming_up(client_as, plant, TODAY)["days"] == [7, 14]
+
+
+def test_old_seeds_may_not_come_up(client_as: ClientAs, household: Household) -> None:
+    packet = _packet(household)
+    packet.sow_by = 2025
+    packet.save(update_fields=["sow_by"])
+    plant = _tomatoes(household, seed=packet)
+
+    assert _coming_up(client_as, plant, TODAY)["sow_by"] == 2025
+
+
+@pytest.mark.parametrize(
+    "step",
+    [
+        {"came_up_on": date(2027, 2, 9)},
+        {"hardening_from": date(2027, 2, 9)},
+        {"planted_out_on": date(2027, 2, 9)},
+    ],
+)
+def test_nothing_about_coming_up_once_it_has(
+    client_as: ClientAs, household: Household, step: dict[str, date]
+) -> None:
+    plant = _tomatoes(household, **step)
+
+    assert _coming_up(client_as, plant, TODAY) is None
+
+
+def test_a_gardener_says_the_seedlings_are_up_and_can_take_it_back(
+    client_as: ClientAs, household: Household
+) -> None:
+    plant = _tomatoes(household)
+    url = f"/api/v1/plants/{plant.pk}/sowing/came-up"
+
+    with time_machine.travel(TODAY, tick=False):
+        client = client_as(Role.GARDENER)
+        up = send(client, "PUT", url, {"came_up_on": "2027-02-09"})
+        before = send(client, "PUT", url, {"came_up_on": "2027-01-31"})
+        future = send(client, "PUT", url, {"came_up_on": "2027-02-21"})
+        undone = send(client, "PUT", url, {"came_up_on": None})
+        viewer = send(client_as(Role.VIEWER), "PUT", url, {"came_up_on": None})
+
+    assert up.json()["came_up_on"] == "2027-02-09"
+    assert before.json()["error"]["code"] == "came_up_before_sowing"
+    assert future.json()["error"]["code"] == "came_up_in_future"
+    assert undone.json()["came_up_on"] is None
+    assert viewer.status_code == 403
+
+
+def test_seedlings_cant_come_up_after_going_out(client_as: ClientAs, household: Household) -> None:
+    plant = _tomatoes(household, hardening_from=date(2027, 2, 15))
+
+    with time_machine.travel(TODAY, tick=False):
+        answer = send(
+            client_as(Role.GARDENER),
+            "PUT",
+            f"/api/v1/plants/{plant.pk}/sowing/came-up",
+            {"came_up_on": "2027-02-18"},
+        )
+
+    assert answer.json()["error"]["code"] == "came_up_after_next_step"
+
+
+def test_only_a_sowing_can_come_up(client_as: ClientAs, household: Household) -> None:
+    plant = PlantFactory.create(household=household)
+
+    answer = send(
+        client_as(Role.GARDENER),
+        "PUT",
+        f"/api/v1/plants/{plant.pk}/sowing/came-up",
+        {"came_up_on": None},
+    )
+
+    assert answer.json()["error"]["code"] == "sowing_not_found"

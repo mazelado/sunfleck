@@ -8,6 +8,7 @@ import type { Plant } from "../../api/plants";
 import { ConfirmDeleteButton } from "../../components/ConfirmDeleteButton";
 import { useCanEdit } from "../../lib/useCanEdit";
 import { formatDate } from "../plants/dates";
+import { ComingUp } from "./ComingUp";
 import { SowingDialog } from "./SowingDialog";
 
 /** When and where a plant grown from seed was sown; for a crop that isn't known to be, an
@@ -84,6 +85,13 @@ export function PlantSowing({ plant }: { plant: Plant }) {
         <Text size="sm">
           {sowing.indoors ? t("sowing.sownIndoors", { date }) : t("sowing.sownOutdoors", { date })}
         </Text>
+        <ComingUp
+          plantId={plant.id}
+          plantName={plant.nickname}
+          sowing={sowing}
+          comingUp={data.coming_up}
+          canEdit={canEdit}
+        />
       </Stack>
       {dialog}
     </Paper>

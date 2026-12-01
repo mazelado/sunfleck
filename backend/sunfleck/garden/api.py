@@ -3,7 +3,7 @@
 Everyone in the household can see them; Gardeners and Admins can change them.
 """
 
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal
 
 from django.http import HttpRequest
@@ -19,10 +19,12 @@ from sunfleck.garden import calendar, services
 from sunfleck.garden.models import Harvest, HarvestUnit, SeedPacket, Sowing
 from sunfleck.places.models import Site
 from sunfleck.places.time import site_today
+from sunfleck.plants.models import Plant
 from sunfleck.plants.selectors import get_plant
 from sunfleck.plants.time import plant_today
 from sunfleck.taxonomy.api import SpeciesOut, language, species_out
 from sunfleck.taxonomy.models import Taxon, translated_names
+from sunfleck.taxonomy.selectors import seedling_rules
 
 router = Router(tags=["garden"], auth=django_auth)
 
@@ -370,12 +372,31 @@ class SowingOut(Schema):
     planted_out_on: date | None
 
 
+class ComingUpOut(Schema):
+    days: list[int] = Field(description="How many days seeds usually take: fewest and most.")
+    expected_by: date = Field(description="When they've usually come up: sown on, plus the most.")
+    late: bool = Field(description='Whether that day has passed: "Nothing yet?"')
+    sow_by: int | None = Field(
+        description="The packet's sow-by year, if it was sown after that year: old seeds may "
+        "not come up."
+    )
+
+
 class PlantSowingOut(Schema):
     sowing: SowingOut | None = Field(description="None if it isn't known to be grown from seed.")
     from_seed: bool = Field(
         description="Whether its species is grown from seed (it has sowing times), so a sowing "
         "can be added."
     )
+    coming_up: ComingUpOut | None = Field(
+        default=None,
+        description="While it hasn't come up (and isn't hardening off or planted out): how long "
+        "seeds usually take.",
+    )
+
+
+class CameUpIn(Schema):
+    came_up_on: date | None = Field(description="None: it hasn't come up yet, after all.")
 
 
 def _sowing_out(sowing: Sowing) -> SowingOut:
@@ -386,6 +407,27 @@ def _sowing_out(sowing: Sowing) -> SowingOut:
         came_up_on=sowing.came_up_on,
         hardening_from=sowing.hardening_from,
         planted_out_on=sowing.planted_out_on,
+    )
+
+
+def _coming_up(plant: Plant, sowing: Sowing) -> ComingUpOut | None:
+    if sowing.came_up_on or sowing.hardening_from or sowing.planted_out_on:
+        return None
+    crop = plant.taxon.crop if plant.taxon else {}
+    days = crop.get("germination_days")
+    if not days:
+        rules = seedling_rules()
+        if rules is None:
+            return None
+        days = list(rules.germination_days)
+    expected_by = sowing.sown_on + timedelta(days=days[1])
+    packet = sowing.seed
+    old = packet is not None and packet.sow_by is not None and packet.sow_by < sowing.sown_on.year
+    return ComingUpOut(
+        days=list(days),
+        expected_by=expected_by,
+        late=plant_today(plant) > expected_by,
+        sow_by=packet.sow_by if old and packet else None,
     )
 
 
@@ -401,10 +443,11 @@ def plant_sowing(request: HttpRequest, plant_id: int) -> PlantSowingOut:
     """When and where a plant was sown, if it was grown from seed."""
     household = require_role(request, Role.VIEWER).household
     plant = get_plant(household, plant_id)
-    sowing = Sowing.objects.filter(plant=plant).first()
+    sowing = Sowing.objects.filter(plant=plant).select_related("seed").first()
     return PlantSowingOut(
         sowing=_sowing_out(sowing) if sowing else None,
         from_seed=_from_seed(plant.taxon.crop if plant.taxon else None),
+        coming_up=_coming_up(plant, sowing) if sowing else None,
     )
 
 
@@ -418,6 +461,14 @@ def set_sowing(request: HttpRequest, plant_id: int, data: SowingIn) -> SowingOut
         plant, services.SowingData(sown_on=data.sown_on, indoors=data.indoors), plant_today(plant)
     )
     return _sowing_out(sowing)
+
+
+@router.put("/plants/{plant_id}/sowing/came-up", response=SowingOut)
+def sowing_came_up(request: HttpRequest, plant_id: int, data: CameUpIn) -> SowingOut:
+    """The seedlings came up on that day (or, with none, haven't yet)."""
+    household = require_role(request, Role.GARDENER).household
+    plant = get_plant(household, plant_id)
+    return _sowing_out(services.set_came_up(plant, data.came_up_on, plant_today(plant)))
 
 
 @router.delete("/plants/{plant_id}/sowing", response={204: None})
