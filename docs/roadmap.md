@@ -388,7 +388,8 @@ Sensors that change what Sunfleck says, not only show readings. How it's built i
 ### Quince: depth when you want it, complete (planned)
 
 What's added to 2.0, and the releases after it, are in
-[the plan after Peony](next-releases-plan-2026-11.md), as decided.
+[the plan after Peony](next-releases-plan-2026-11.md), as decided. How Quince is built is in
+[its own plan](quince-plan-2026-11.md), as decided.
 
 - **The same four steps on every card,** for water, light and fertilizer: what to do, why,
   the numbers, your measurements. Each step says what the next one adds.
@@ -401,7 +402,10 @@ What's added to 2.0, and the releases after it, are in
   feeding, toxicity, sources, and your plants that use it.
 - **A link for a plant sitter:** what to do each day while you're away, without an account.
   It can only log care, it expires, and an Admin can end it early.
-- **A third usability check,** to compare with the first two.
+- **A short usability check** of what's new, before the release: someone who has never seen
+  Sunfleck does a day's care from a sitter link, and a household member finds out why watering
+  changed and what DLI means. Not a full third round: most of what the first two tested
+  doesn't change.
 
 ### After 2.0: confidence
 
@@ -414,6 +418,8 @@ teaching content is sourced like the care profiles.
 ### Rose: the right place and the right time (planned)
 
 Where each plant will do well, and when to start seeds, in time for the 2027 sowing season.
+The values for starting seeds were checked against sources in
+[a review](care-review-2026-11-seed-starting.md), as decided.
 
 - **Finding the best spot:** the household's spots that suit a plant, by estimated light
   through the year ("Bedroom, east window: about twice the light it gets now"), and for a
@@ -428,12 +434,14 @@ Where each plant will do well, and when to start seeds, in time for the 2027 sow
 - **Reminders to sow and plant out,** in the digest and push notifications.
 - **A bright enough spot for seedlings:** the light where they were sown, in the months
   they'll be there, and a grow light suggested when it's too weak.
-- **Hardening off:** a step before planting out, 7 to 14 days with a short daily guide, one
-  rule for every crop sown indoors.
+- **Hardening off:** a step before planting out, 14 days with a short daily guide, one rule
+  for every crop sown indoors.
 - **Planting out with the forecast:** waiting for a forecast frost to pass, and for warm
   nights for warm crops, with the weather plugin.
-- **Alongside:** a content review for more crops' timing and how long their seeds take to come
-  up, added as it's approved. A compass to fill in a window's direction is tried on real
+- **How long seeds take to come up,** for each crop sown indoors, and "Nothing yet?" when
+  it's been longer.
+- **Alongside:** part 2 of the review, for crops sown outdoors and more crops, added as it's
+  approved. A compass to fill in a window's direction is tried on real
   phones afterwards.
 
 ### Sunflower: looking back (planned)
