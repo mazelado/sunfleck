@@ -41,6 +41,8 @@ from sunfleck.plants.models import Plant, Wish
 from sunfleck.plants.tests.factories import image_bytes
 from sunfleck.sensors import kinds
 from sunfleck.sensors.models import PlantSensor, SensorDay
+from sunfleck.sitters import services as sitters
+from sunfleck.sitters.models import SitterLink
 
 pytestmark = pytest.mark.django_db
 
@@ -74,6 +76,11 @@ def photo() -> SimpleUploadedFile:
 # An example of a valid body for each endpoint that takes one, with `{name}` for ids: the
 # sweeps must reach the permission check, which runs after the body is read.
 BODIES: dict[tuple[str, str], Any] = {
+    ("POST", "/api/v1/household/sitter-links"): {
+        "sitter_name": "Ana",
+        "starts_on": "2099-01-01",
+        "ends_on": "2099-01-05",
+    },
     ("POST", "/api/v1/care-events/bulk"): {
         "care_type_id": "{water_id}",
         "plant_ids": ["{plant_id}"],
@@ -238,6 +245,7 @@ def make_household(name: str) -> World:
     SensorDay.objects.create(
         sensor=sensor, date=date(2026, 4, 1), low=30, high=50, mean=40, last=35, count=96
     )
+    link, _ = sitters.create_link(household, admin.user, "Ana", date(2099, 1, 1), date(2099, 1, 5))
     channel = NotificationChannel.objects.create(
         user=viewer.user, label="Phone", url_encrypted=encrypt("ntfy://ntfy.sh/x"), service="ntfy"
     )
@@ -259,6 +267,7 @@ def make_household(name: str) -> World:
         "member_id": viewer.pk,
         "user_id": viewer.user.pk,
         "channel_id": channel.pk,
+        "link_id": link.pk,
         # Not an id, but in the path like one: a kind of sensor the plant has.
         "kind": sensor.kind,
         # Built-in care types, the same for everyone, for bodies that name one.
@@ -311,6 +320,11 @@ def snapshot(world: World) -> Any:
         "invitations": list(
             Invitation.objects.filter(household=household)
             .values_list("pk", "revoked_at")
+            .order_by("pk")
+        ),
+        "sitter_links": list(
+            SitterLink.objects.filter(household=household)
+            .values_list("pk", "sitter_name", "starts_on", "ends_on")
             .order_by("pk")
         ),
         "channels": list(

@@ -101,6 +101,7 @@ INSTALLED_APPS = [
     "sunfleck.garden",
     "sunfleck.ai",
     "sunfleck.sensors",
+    "sunfleck.sitters",
     # Installed plugins with their own models (see sunfleck/plugins/discovery.py).
     *plugin_apps(),
 ]

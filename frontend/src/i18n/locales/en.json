@@ -657,6 +657,8 @@
     "acquiredOn": "Got it on",
     "startedOn": "Started on",
     "notes": "Notes",
+    "sitterNote": "Note for a plant sitter",
+    "sitterNoteHelp": "Optional. Shown with this plant's care to someone looking after your plants while you're away, e.g. \"Water from the bottom\".",
     "whichLights": "Which lights reach this plant?",
     "whichLightsHelp": "Tick the windows and grow lights it gets light from.",
     "noLightsInLocation": "This room has no windows or grow lights yet.",

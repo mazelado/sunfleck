@@ -89,6 +89,11 @@ class PlantIn(Schema):
     soil_type: SoilType | None = None
     acquired_on: date | None = None
     notes: str = Field(default="", max_length=5000)
+    sitter_note: str | None = Field(
+        default=None,
+        max_length=500,
+        description="For a plant sitter: what to know about this plant. Leave out to keep it.",
+    )
     light_sources: list[PlantLightIn] = Field(
         default=[], max_length=50, description="The windows and grow lights that reach it."
     )
@@ -274,6 +279,7 @@ class PlantOut(Schema):
     soil_type: SoilType | None
     acquired_on: date | None
     notes: str
+    sitter_note: str = Field(default="", description="For a plant sitter, on their page.")
     cover_photo: PhotoOut | None
     light_sources: list[PlantLightOut]
     last_watered_at: datetime | None
@@ -449,6 +455,7 @@ def _plant_out(plant: Plant, lang: str) -> PlantOut:
         soil_type=SoilType(plant.soil_type) if plant.soil_type else None,
         acquired_on=plant.acquired_on,
         notes=plant.notes,
+        sitter_note=plant.sitter_note,
         cover_photo=photo_out(plant.cover_photo) if plant.cover_photo else None,
         light_sources=[
             PlantLightOut(

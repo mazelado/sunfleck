@@ -108,6 +108,7 @@
       "performed_at",
       "performed_by",
       "plant",
+      "sitter_name",
       "skipped",
       "strength",
       "updated_at"
@@ -151,6 +152,7 @@
       "notes",
       "parent",
       "propagation_method",
+      "sitter_note",
       "soil_type",
       "status",
       "taxon",

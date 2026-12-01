@@ -410,6 +410,7 @@ describe("species and care profile of a plant", () => {
       soil_type: null,
       acquired_on: null,
       notes: "",
+      sitter_note: "",
       cover_photo: null,
       light_sources: [],
       last_watered_at: null,

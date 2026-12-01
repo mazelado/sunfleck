@@ -21,6 +21,8 @@ export interface PlantFormValues {
   soil: SoilType | null;
   acquiredOn: string;
   notes: string;
+  /** What a plant sitter should know, shown on their page. */
+  sitterNote: string;
   photo: File | null;
   species: ChosenSpecies | null;
   /** The care profile chosen for the plant; null uses its species' profile. */
@@ -63,6 +65,7 @@ export function plantBody(
     soil_type: formValues.soil,
     acquired_on: formValues.acquiredOn || null,
     notes: formValues.notes,
+    sitter_note: formValues.sitterNote,
     taxon_id: formValues.species?.id ?? null,
     care_profile_key: formValues.careProfileKey,
     light_sources: chosenLights.map((light) => {
@@ -96,6 +99,7 @@ export function plantFormValues(
     soil: plant?.soil_type ?? null,
     acquiredOn: plant?.acquired_on ?? "",
     notes: plant?.notes ?? "",
+    sitterNote: plant?.sitter_note ?? "",
     photo: null,
     species: plant?.species ?? wish?.species ?? null,
     careProfileKey: plant?.care_profile?.chosen ? plant.care_profile.key : null,

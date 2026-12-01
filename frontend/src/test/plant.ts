@@ -16,6 +16,7 @@ export function montyPlant(overrides: Partial<Plant> = {}): Plant {
     soil_type: "aroid_mix",
     acquired_on: "2026-04-01",
     notes: "",
+    sitter_note: "",
     cover_photo: null,
     light_sources: [],
     last_watered_at: null,

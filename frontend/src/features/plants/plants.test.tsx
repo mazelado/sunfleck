@@ -130,6 +130,7 @@ function plant(overrides: Partial<Plant> = {}): Plant {
     soil_type: "aroid_mix",
     acquired_on: "2026-04-01",
     notes: "From the plant swap.",
+    sitter_note: "",
     cover_photo: null,
     light_sources: [{ light_source: bayWindow, distance_cm: 100 }],
     last_watered_at: null,
@@ -370,6 +371,7 @@ describe("plant form", () => {
       soil_type: null,
       acquired_on: null,
       notes: "",
+      sitter_note: "",
       taxon_id: null,
       care_profile_key: null,
       light_sources: [
@@ -765,6 +767,30 @@ describe("plant form", () => {
     expect(
       await screen.findAllByText("Choose windows and grow lights from the plant's room."),
     ).toHaveLength(2);
+  });
+
+  it("keeps a note for a plant sitter", async () => {
+    signInAs(gardener);
+    withSites([home]);
+    withPlant(plant());
+    let sent: Record<string, unknown> = {};
+    server.use(
+      http.put("*/api/v1/plants/7", async ({ request }) => {
+        sent = (await request.json()) as Record<string, unknown>;
+        return HttpResponse.json(plant({ sitter_note: String(sent.sitter_note) }));
+      }),
+    );
+    const { user } = renderApp("/plants/7/edit");
+
+    await user.type(
+      await screen.findByRole("textbox", { name: /^Note for a plant sitter/ }),
+      "Water from the bottom",
+    );
+    await user.click(screen.getByRole("button", { name: "Save" }));
+
+    await waitFor(() => {
+      expect(sent.sitter_note).toBe("Water from the bottom");
+    });
   });
 
   it("sends viewers back to the plant", async () => {

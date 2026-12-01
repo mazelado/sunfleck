@@ -351,6 +351,7 @@ class _Importer:
             soil_type=item.soil_type,
             acquired_on=item.acquired_on,
             notes=item.notes,
+            sitter_note=item.sitter_note,
             propagation_method=item.propagation_method,
         )
         _check(plant, where)
@@ -376,6 +377,7 @@ class _Importer:
                 performed_by=self.members.get(event_item.performed_by)
                 if event_item.performed_by is not None
                 else None,
+                sitter_name=event_item.sitter_name,
                 notes=event_item.notes,
                 feedback=event_item.feedback,
                 amount_ml=event_item.amount_ml,

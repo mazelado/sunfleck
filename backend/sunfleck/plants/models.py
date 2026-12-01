@@ -122,6 +122,8 @@ class Plant(models.Model):
         _("how it was grown"), max_length=16, choices=PropagationMethod.choices, blank=True
     )
     notes = models.TextField(_("notes"), blank=True)
+    # For a plant sitter, on their page: "Water from the bottom", "the one on the left".
+    sitter_note = models.CharField(_("note for a plant sitter"), max_length=500, blank=True)
     cover_photo = models.ForeignKey(
         "Photo", on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
     )

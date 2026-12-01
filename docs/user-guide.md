@@ -169,6 +169,9 @@ right. Every page also has a link back above its title on a wider screen.
 - **Moving plants**: on a room's page, **Move plants here** moves plants from elsewhere
   (those without a room are listed first). Then choose, on each plant's page, which of
   the new room's windows and grow lights reach it; its schedules adjust.
+- **A note for a plant sitter**, under **More details** when editing a plant: what someone
+  looking after your plants while you're away should know about this one ("Water from the
+  bottom", "the one on the left"). It's for the plant sitter links coming in 2.0.
 
 ## Wishlist
 
@@ -482,4 +485,5 @@ Admins can download everything in the household as a ZIP file under **Export and
 backup, or a way to move to another server. Import it into a new household there. Passwords,
 profile pictures, notification addresses and API keys aren't included, so people set those up again; the page
 lists anything else that needs doing after an import. Questions to the AI are included with
-their plants.
+their plants. Plant sitter links aren't included, like calendar addresses: their care, with
+the sitter's name, is.

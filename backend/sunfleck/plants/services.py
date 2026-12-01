@@ -69,6 +69,8 @@ class PlantData:
     acquired_on: date | None = None
     notes: str = ""
     light_sources: list[PlantLightData] = field(default_factory=list)
+    # None keeps it as it is, so an app that doesn't know the field doesn't clear it.
+    sitter_note: str | None = None
     taxon_id: int | None = None
     care_profile_key: str | None = None
 
@@ -142,6 +144,8 @@ def _apply_plant(plant: Plant, data: PlantData) -> None:
     plant.soil_type = data.soil_type or ""
     plant.acquired_on = data.acquired_on
     plant.notes = data.notes.strip()
+    if data.sitter_note is not None:
+        plant.sitter_note = data.sitter_note.strip()
     plant.taxon = _taxon(data.taxon_id)
     plant.care_profile = _care_profile(data.care_profile_key)
     plant.save()

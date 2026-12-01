@@ -141,6 +141,9 @@ class CareEventOut(Schema):
     care_type: CareTypeOut
     performed_at: datetime
     performed_by: PersonOut | None
+    sitter_name: str = Field(
+        default="", description="Logged by a plant sitter, through their link: their name."
+    )
     notes: str
     feedback: Feedback | None
     amount_ml: int | None = Field(description="Watering only: how much water was given, in ml.")
@@ -444,6 +447,7 @@ def _event_out(event: CareEvent) -> CareEventOut:
         care_type=_care_type_out(event.care_type),
         performed_at=event.performed_at,
         performed_by=_person_out(event.performed_by),
+        sitter_name=event.sitter_name,
         notes=event.notes,
         feedback=Feedback(event.feedback) if event.feedback else None,
         amount_ml=event.amount_ml,

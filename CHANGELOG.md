@@ -31,6 +31,10 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   grow lights that reach the plant), **the numbers** (each season in mol/m²/day, which was
   "Through the year", now with the care profile's DLI range), and what a light sensor
   **measured** (#311).
+- **Plant sitters, the groundwork**: a **note for a plant sitter** on each plant (under
+  **More details**), and, for Admins, plant sitter links in the API, open from a first to a
+  last day of up to 60 days. Care a sitter logs will keep their name, in exports too. The
+  sitter's page and the settings to make links come in the next changes (#315).
 
 ### Changed
 
