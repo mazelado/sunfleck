@@ -14,6 +14,7 @@ import { PlantSowing } from "../garden/PlantSowing";
 import { SensorsCard } from "../sensors/SensorsCard";
 import { HarmToPeopleNotice } from "../taxonomy/HarmToPeople";
 import { ToxicityNotice } from "../taxonomy/Toxicity";
+import { BestSpotCard } from "../places/BestSpotCard";
 import { DiagnosePlant } from "./DiagnosePlant";
 import { LightCard } from "./LightCard";
 import { PhotoViewer } from "./PhotoViewer";
@@ -64,6 +65,7 @@ export function PlantPage() {
       {canEdit && <DiagnosePlant plantId={data.id} plantName={data.nickname} />}
       <PlantConversations plantId={data.id} plantName={data.nickname} canEdit={canEdit} />
       <LightCard plant={data} />
+      <BestSpotCard plant={data} />
       <SensorsCard plantId={data.id} plantName={data.nickname} canEdit={canEdit} />
       <PlantPhotos
         plant={data}

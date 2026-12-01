@@ -78,6 +78,13 @@ right. Every page also has a link back above its title on a wider screen.
   lights** (with their brightness and when they're on). Each plant says which reach it, and
   how far it is from each window and below each grow light. Sunfleck estimates how much light
   each plant gets, which changes with the season, and uses it to predict watering.
+- **Finding the best spot:** on a plant's page, **Would it do better somewhere else?** →
+  **Find the best spot** compares your windows and grow lights with what its care profile
+  likes, through the year: "Bedroom, south window: about 4.5 times the light it gets now · Good
+  all year". Each window is taken at the same distance as the plant is from its own (or about a
+  metre), and a plant outdoors is compared with spots outdoors. On the wishlist, **Where it
+  would do well** does the same for a wish with a species, before you buy it. These are
+  estimates. With fewer than three rooms to compare, it asks you to add the others.
 - **A grow light's brightness** is measured at a distance below it: about 30 cm for the
   typical figures to choose from. If you enter its exact brightness, say where it was
   measured too, as on its box or spec sheet ("600 at 45 cm"). A plant nearer the light gets

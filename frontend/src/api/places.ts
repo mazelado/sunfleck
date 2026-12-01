@@ -154,7 +154,13 @@ export function useAddLocation() {
 
 /** Add several rooms or spots at once, each with its window: all of them, or none. */
 export function useAddRooms(siteId: number) {
-  const invalidate = useInvalidateSites();
+  const queryClient = useQueryClient();
+  const invalidateSites = useInvalidateSites();
+  const invalidate = async () => {
+    await invalidateSites();
+    // New rooms are new spots to compare.
+    await queryClient.invalidateQueries({ predicate: (query) => query.queryKey.includes("spots") });
+  };
   return useMutation({
     mutationFn: async (rooms: RoomInput[]) =>
       unwrap(
@@ -261,5 +267,36 @@ export function useAddRoom(siteId: number) {
       return { location, light };
     },
     onSuccess: invalidate,
+  });
+}
+
+export type Spots = components["schemas"]["SpotsOut"];
+export type Spot = components["schemas"]["SpotOut"];
+
+/** "Would it do better somewhere else?": spots that suit the plant, best first. */
+export function usePlantSpots(plantId: number, enabled: boolean) {
+  return useQuery({
+    queryKey: ["plants", plantId, "spots"],
+    queryFn: async () =>
+      unwrap(
+        await api.GET("/api/v1/plants/{plant_id}/spots", {
+          params: { path: { plant_id: plantId } },
+        }),
+      ),
+    enabled,
+  });
+}
+
+/** "Where it would do well": spots that suit a wish, before buying it. */
+export function useWishSpots(wishId: number, enabled: boolean) {
+  return useQuery({
+    queryKey: ["wishlist", wishId, "spots"],
+    queryFn: async () =>
+      unwrap(
+        await api.GET("/api/v1/wishlist/{wish_id}/spots", {
+          params: { path: { wish_id: wishId } },
+        }),
+      ),
+    enabled,
   });
 }

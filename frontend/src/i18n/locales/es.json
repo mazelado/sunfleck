@@ -722,6 +722,36 @@
     "save_one": "Añadir {{count}} habitación",
     "save_other": "Añadir {{count}} habitaciones"
   },
+  "spots": {
+    "title": "¿Estaría mejor en otro sitio?",
+    "intro": "Compara la luz de tus habitaciones con la que le gusta, a lo largo del año.",
+    "find": "Buscar el mejor sitio",
+    "now_one": "Ahora, en {{location}}, la luz le va bien en {{count}} de {{seasons}} estaciones.",
+    "now_other": "Ahora, en {{location}}, la luz le va bien en {{count}} de {{seasons}} estaciones.",
+    "name": "{{location}}, {{light}}",
+    "window": "ventana al {{direction}}",
+    "moreLight": "Unas {{times}} veces la luz que recibe ahora",
+    "sameLight": "Más o menos la misma luz que recibe ahora",
+    "lessLight": "Menos luz que la que recibe ahora",
+    "goodAllYear": "Bien todo el año",
+    "goodIn": "Bien en {{seasons}}",
+    "brightAllYear": "Más luz de la que le gusta, todo el año",
+    "aBitLowAllYear": "Algo menos de luz de la que le gusta, todo el año",
+    "lowSometimes": "No del todo bien en ninguna estación",
+    "seasons": {
+      "spring": "primavera",
+      "summer": "verano",
+      "autumn": "otoño",
+      "winter": "invierno"
+    },
+    "none": "Ningún otro sitio le va bien: en el resto la luz es demasiado baja.",
+    "noProfile": "Necesita su especie o un perfil de cuidados para compararlo.",
+    "fewRooms_one": "Sunfleck conoce {{count}} habitación con su luz. Añade las demás donde podría ir una planta, con sus ventanas, para compararlas todas.",
+    "fewRooms_other": "Sunfleck conoce {{count}} habitaciones con su luz. Añade las demás donde podría ir una planta, con sus ventanas, para compararlas todas.",
+    "estimated": "Estimado a partir de la orientación de las ventanas y las lámparas de cultivo, y comparado con su perfil de cuidados ({{profile}}). Las ventanas se toman a la misma distancia que ahora, o a un metro.",
+    "wishLink": "Dónde estaría bien",
+    "wishTitle": "Dónde estaría bien {{name}}"
+  },
   "directions": {
     "N": "norte",
     "NE": "noreste",

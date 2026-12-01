@@ -1372,6 +1372,45 @@
       "sowing.sown_on": "string"
     }
   },
+  "GET /api/v1/plants/{plant_id}/spots": {
+    "request": {
+      "fields": {
+        "path:plant_id": "integer",
+        "query:limit": "integer",
+        "query:offset": "integer"
+      },
+      "required": [
+        "path:plant_id"
+      ]
+    },
+    "response": {
+      "(body)": "object",
+      "care_profile": "null|string",
+      "count": "integer",
+      "current": "null|object",
+      "current.good_seasons": "integer",
+      "current.location_name": "string",
+      "current.seasons": "array",
+      "current.seasons[].dli": "number",
+      "current.seasons[].ideal": "number",
+      "current.seasons[].season": "string",
+      "current.seasons[].verdict": "string",
+      "items": "array",
+      "items[].compared_to_now": "null|number",
+      "items[].direction": "null|string",
+      "items[].good_seasons": "integer",
+      "items[].kind": "string",
+      "items[].light_name": "string",
+      "items[].light_source_id": "integer|null",
+      "items[].location_id": "integer",
+      "items[].location_name": "string",
+      "items[].seasons": "array",
+      "items[].site_id": "integer",
+      "items[].site_name": "string",
+      "rooms": "integer",
+      "site_id": "integer|null"
+    }
+  },
   "GET /api/v1/plants/{plant_id}/timeline": {
     "request": {
       "fields": {
@@ -1871,6 +1910,45 @@
       "items[].species.toxicity.dogs": "boolean",
       "items[].species.toxicity.note": "null|string",
       "items[].species.toxicity.sources": "array"
+    }
+  },
+  "GET /api/v1/wishlist/{wish_id}/spots": {
+    "request": {
+      "fields": {
+        "path:wish_id": "integer",
+        "query:limit": "integer",
+        "query:offset": "integer"
+      },
+      "required": [
+        "path:wish_id"
+      ]
+    },
+    "response": {
+      "(body)": "object",
+      "care_profile": "null|string",
+      "count": "integer",
+      "current": "null|object",
+      "current.good_seasons": "integer",
+      "current.location_name": "string",
+      "current.seasons": "array",
+      "current.seasons[].dli": "number",
+      "current.seasons[].ideal": "number",
+      "current.seasons[].season": "string",
+      "current.seasons[].verdict": "string",
+      "items": "array",
+      "items[].compared_to_now": "null|number",
+      "items[].direction": "null|string",
+      "items[].good_seasons": "integer",
+      "items[].kind": "string",
+      "items[].light_name": "string",
+      "items[].light_source_id": "integer|null",
+      "items[].location_id": "integer",
+      "items[].location_name": "string",
+      "items[].seasons": "array",
+      "items[].site_id": "integer",
+      "items[].site_name": "string",
+      "rooms": "integer",
+      "site_id": "integer|null"
     }
   },
   "PATCH /api/v1/household": {

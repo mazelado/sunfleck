@@ -4,17 +4,19 @@ Everyone in the household can see places; Gardeners and Admins can change them.
 """
 
 from datetime import date, time
+from typing import Literal
 
 from django.db.models import Prefetch, QuerySet
 from django.http import HttpRequest
-from ninja import Router, Schema, Status
+from ninja import Query, Router, Schema, Status
 from ninja.security import django_auth
 from pydantic import Field
 
 from sunfleck.accounts.models import Household, Role
 from sunfleck.accounts.permissions import require_role
 from sunfleck.core.errors import ApiError
-from sunfleck.places import frost, light_report, services
+from sunfleck.core.pagination import ListQuery
+from sunfleck.places import frost, light_report, services, spots
 from sunfleck.places.humidity import estimated_humidity
 from sunfleck.places.light import (
     DEFAULT_PPFD_DISTANCE_CM,
@@ -36,7 +38,12 @@ from sunfleck.places.models import (
     LocationKind,
     Site,
 )
+from sunfleck.plants.models import Plant, Wish
+from sunfleck.plants.selectors import get_plant
 from sunfleck.prediction.light import ASSUMED_WINDOW_DISTANCE_CM
+from sunfleck.prediction.seasons import Season
+from sunfleck.taxonomy.api import language
+from sunfleck.taxonomy.models import CareArchetype, translated
 
 router = Router(tags=["places"], auth=django_auth)
 
@@ -438,3 +445,142 @@ def delete_light_source(request: HttpRequest, light_id: int) -> Status[None]:
     household = require_role(request, Role.GARDENER).household
     _get_light_source(household, light_id).delete()
     return Status(204, None)
+
+
+# --- Finding the best spot --------------------------------------------------------------------
+
+
+class SpotSeasonOut(Schema):
+    season: Season
+    dli: float = Field(description="Estimated light there, mol/m²/day.")
+    ideal: float = Field(description="What the care profile likes then.")
+    verdict: str = Field(description="`low`, `a_bit_low`, `good` or `bright`.")
+
+
+class SpotOut(Schema):
+    location_id: int
+    location_name: str
+    site_id: int
+    site_name: str
+    kind: Literal["window", "grow_light", "outdoor"]
+    light_source_id: int | None
+    light_name: str = Field(description="The window's or grow light's own name, if it has one.")
+    direction: Direction | None = Field(description="A window's direction.")
+    seasons: list[SpotSeasonOut]
+    good_seasons: int = Field(description="In how many seasons the light suits it.")
+    compared_to_now: float | None = Field(
+        description="For a plant: the year's light there, as a multiple of what it gets now."
+    )
+
+
+class CurrentSpotOut(Schema):
+    location_name: str
+    seasons: list[SpotSeasonOut]
+    good_seasons: int
+
+
+class SpotsOut(Schema):
+    care_profile: str | None = Field(
+        description="The care profile compared with, in your language. None: it has none, so "
+        "there's nothing to compare with."
+    )
+    current: CurrentSpotOut | None = Field(description="For a plant: its spot now.")
+    rooms: int = Field(
+        description="How many rooms (or spots outdoors) have a light estimate to compare."
+    )
+    site_id: int | None = Field(description="Where to add more rooms: its place, or the first.")
+    items: list[SpotOut] = Field(description="Best first. Always estimates.")
+    count: int
+
+
+def _seasons_out(spot: spots.Spot) -> list[SpotSeasonOut]:
+    return [
+        SpotSeasonOut(season=fit.season, dli=fit.dli, ideal=fit.ideal, verdict=fit.verdict)
+        for fit in spot.seasons
+    ]
+
+
+def _spot_out(spot: spots.Spot, current: spots.Spot | None) -> SpotOut:
+    light = spot.light
+    kind: Literal["window", "grow_light", "outdoor"] = (
+        "outdoor" if light is None else "window" if light.kind == "window" else "grow_light"
+    )
+    compared = None
+    if current is not None and current.mean_dli > 0:
+        compared = round(spot.mean_dli / current.mean_dli, 1)
+    return SpotOut(
+        location_id=spot.location.pk,
+        location_name=spot.location.name,
+        site_id=spot.location.site_id,
+        site_name=spot.location.site.name,
+        kind=kind,
+        light_source_id=light.pk if light else None,
+        light_name=light.name if light else "",
+        direction=Direction(light.direction) if light and light.direction else None,
+        seasons=_seasons_out(spot),
+        good_seasons=spot.good_seasons,
+        compared_to_now=compared,
+    )
+
+
+def _spots_out(
+    household: Household,
+    archetype: CareArchetype | None,
+    query: ListQuery,
+    lang: str,
+    plant: Plant | None = None,
+) -> SpotsOut:
+    site = (
+        plant.location.site if plant and plant.location else household.sites.order_by("pk").first()
+    )
+    site_id = site.pk if site else None
+    if archetype is None:
+        return SpotsOut(
+            care_profile=None, current=None, rooms=0, site_id=site_id, items=[], count=0
+        )
+    finding = spots.find(household, archetype, plant)
+    page = finding.spots[query.offset : query.offset + query.limit]
+    current = finding.current
+    return SpotsOut(
+        care_profile=translated(archetype.name, lang),
+        current=CurrentSpotOut(
+            location_name=current.location.name,
+            seasons=_seasons_out(current),
+            good_seasons=current.good_seasons,
+        )
+        if current
+        else None,
+        rooms=finding.rooms,
+        site_id=site_id,
+        items=[_spot_out(spot, current) for spot in page],
+        count=len(finding.spots),
+    )
+
+
+@router.get("/plants/{plant_id}/spots", response=SpotsOut)
+def plant_spots(request: HttpRequest, plant_id: int, query: Query[ListQuery]) -> SpotsOut:
+    """ "Would it do better somewhere else?": the household's spots that suit the plant's care
+    profile, best first, by estimated light through the year, compared with its spot now."""
+    household = require_role(request, Role.VIEWER).household
+    plant = get_plant(
+        household,
+        plant_id,
+        Plant.objects.select_related("location__site", "taxon__archetype", "care_profile"),
+    )
+    return _spots_out(household, plant.effective_care_profile, query, language(request), plant)
+
+
+@router.get("/wishlist/{wish_id}/spots", response=SpotsOut)
+def wish_spots(request: HttpRequest, wish_id: int, query: Query[ListQuery]) -> SpotsOut:
+    """ "Where it would do well": the household's spots that suit a wish's species, best first,
+    before buying it."""
+    household = require_role(request, Role.VIEWER).household
+    wish = (
+        Wish.objects.filter(household=household, pk=wish_id)
+        .select_related("taxon__archetype")
+        .first()
+    )
+    if wish is None:
+        raise ApiError(404, "wish_not_found", "This wish doesn't exist.")
+    archetype = wish.taxon.archetype if wish.taxon else None
+    return _spots_out(household, archetype, query, language(request))
