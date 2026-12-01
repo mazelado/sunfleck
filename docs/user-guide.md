@@ -436,6 +436,20 @@ language, units (metric, or imperial: inches and °F), and password. After choos
 move and zoom it to frame it in the circle, then save. To frame it differently later, tap the
 picture or **Adjust**. Pictures chosen before 1.1 need to be chosen again first.
 
+### Plant sitters
+
+While you're away, someone without an account can look after your plants from a private
+link. Opened on their phone, the link shows what to do today and tomorrow, plant by plant:
+its photo, name and room, the care, about how much water, when it was last done, and your
+**note for a plant sitter**. They tap the care's button when it's done, or **Skip**; for
+watering, they answer how the soil was first, and "Still wet: don't water" skips it. **Undo**
+takes it back for 10 minutes. Their care shows in the plant's history with their name.
+
+The link only works from its first day to its last, in your household's time zone, and only
+for that care: it doesn't show your members, other notes, AI conversations, sensors or
+settings. The page is in the sitter's browser's language and your units. Making links in
+the app comes with 2.0.
+
 ### Parts of the app
 
 Sunfleck starts simple. Two parts of the app are for people who want more. An Admin turns

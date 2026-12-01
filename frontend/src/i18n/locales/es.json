@@ -1806,5 +1806,39 @@
       "half": "media dosis",
       "quarter": "un cuarto de dosis"
     }
+  },
+  "sitter": {
+    "hello": "¡Hola, {{name}}!",
+    "intro": "Gracias por cuidar las plantas de {{household}}. Esto es lo que necesitan, hasta el {{until}}.",
+    "days": {
+      "today": "Hoy",
+      "tomorrow": "Mañana"
+    },
+    "nothing": {
+      "today": "Nada que hacer hoy.",
+      "tomorrow": "Nada que hacer mañana."
+    },
+    "careWithAmount": "{{care}}: unos {{amount}}",
+    "lastDone": "{{care}} {{when}}",
+    "neverDone": "Aún no se ha hecho",
+    "skip": "Omitir",
+    "done": "Hecho",
+    "skipped": "Omitido",
+    "undo": "Deshacer",
+    "notSure": "No lo sé",
+    "soil": {
+      "too_dry": "Seca",
+      "just_right": "Algo húmeda",
+      "still_wet": "Aún mojada: no regar"
+    },
+    "footer": "Esta página funciona hasta el {{until}}. No compartas su dirección: cualquiera que la tenga puede anotar los cuidados de las plantas.",
+    "problem": {
+      "title": "Este enlace no funciona",
+      "help": "Pide uno nuevo a quien te lo envió.",
+      "notYet": "Este enlace se abre el {{date}}",
+      "notYetHelp": "Vuelve entonces: aquí estarán los cuidados de las plantas.",
+      "ended": "Este enlace ha terminado",
+      "endedHelp": "¡Gracias por cuidar las plantas!"
+    }
   }
 }

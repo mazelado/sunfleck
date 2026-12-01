@@ -9,13 +9,22 @@ export class ApiError extends Error {
   readonly code: string;
   /** Messages for individual form fields, keyed by field name. */
   readonly fieldErrors: Record<string, string[]>;
+  /** More about the error, as the server gave it (e.g. a link's `starts_on`). */
+  readonly details: Record<string, unknown>;
 
-  constructor(status: number, code: string, message: string, fieldErrors = {}) {
+  constructor(
+    status: number,
+    code: string,
+    message: string,
+    fieldErrors = {},
+    details: Record<string, unknown> = {},
+  ) {
     super(message);
     this.name = "ApiError";
     this.status = status;
     this.code = code;
     this.fieldErrors = fieldErrors;
+    this.details = details;
   }
 }
 
@@ -45,7 +54,7 @@ export function toApiError(status: number, body: unknown): ApiError {
     if (typeof details?.field === "string") {
       fieldErrors[details.field] = [message];
     }
-    return new ApiError(status, code, message, fieldErrors);
+    return new ApiError(status, code, message, fieldErrors, details);
   }
   if (isAllauthError(body) && body.errors.length > 0) {
     const fieldErrors: Record<string, string[]> = {};
