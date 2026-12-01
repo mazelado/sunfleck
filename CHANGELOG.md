@@ -9,6 +9,15 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 
 ## [Unreleased]
 
+### Changed
+
+- **Sowing dates checked against sources**: the timings for crops usually started indoors were
+  checked against university extension services' guides. Tomatoes, peppers, aubergines,
+  petunias, marigolds, zinnias, cosmos and busy Lizzies are now started 1 to 2 weeks later than
+  before, and peppers and aubergines are planted out a week sooner after the last frost. If you
+  use the sowing calendar, its dates for these move. Each crop's sources are in the care
+  dataset, which also now says how long seeds usually take to come up (#305).
+
 ## [1.6.0] - 2026-11-30
 
 **Peony.** Sensors that inform: a soil sensor learns from your answers when to water and
