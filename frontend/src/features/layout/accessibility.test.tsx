@@ -47,6 +47,27 @@ describe("accessibility", () => {
     expect(await accessibilityProblems()).toEqual([]);
   });
 
+  it("looking back at a plant that died has no problems axe can find", async () => {
+    signInAs(ada);
+    withPlant(montyPlant({ status: "deceased", status_since: "2026-04-10" }));
+    server.use(
+      http.get("*/api/v1/plants/7/looking-back", () =>
+        HttpResponse.json({
+          arrived_on: "2025-09-01",
+          died_on: "2026-04-10",
+          watering: { days: 183, waterings: 40, every_days: 3, suggested_days: 9 },
+          soil: { too_dry: 0, just_right: 1, still_wet: 5 },
+          light: { dli: 2, ideal: 10 },
+          last_care: null,
+        }),
+      ),
+    );
+    renderApp("/plants/7/looking-back");
+    await screen.findByRole("heading", { level: 1, name: "Looking back at Monty" });
+
+    expect(await accessibilityProblems()).toEqual([]);
+  });
+
   it("a plant's page, with its sensors, has no problems axe can find", async () => {
     signInAs(ada);
     withPlant(montyPlant());

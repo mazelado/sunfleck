@@ -18,6 +18,11 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 - **Too cold or too hot for plants outside,** with the weather plugin on: on Today and in the
   morning digest, the plants outside that a day in the next three will be too cold for, or (in
   pots) too hot for, each against its own care profile's temperatures, with what to do (#358).
+- **A gentle look back when a plant dies:** a plant marked **Died** offers to show what happened,
+  never unasked: how long it was with you, how often it was watered next to what Sunfleck
+  suggested, the soil answers, its light, its pot and its last care, with no verdict. You can note
+  what you think happened, for yourself, from a short list starting with "Not sure"; it goes with
+  the plant in exports (#359, #360).
 
 ## [2.3.0] - 2026-12-02
 
