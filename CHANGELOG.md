@@ -9,6 +9,23 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 
 ## [Unreleased]
 
+## [2.3.0] - 2026-12-02
+
+**Tulip.** The next step: going away (which plants will be fine, which to water well before you
+go, and which need someone), a new plant's first weeks with one tip a week, and help with
+repotting (when to do it, and logging it updates the plant's pot). Every tip was checked
+against at least two gardening sources ([the content review](docs/care-review-2026-12-tulip.md)).
+
+**It breaks nothing:** the API is still `/api/v1` and only gains fields and endpoints, and the
+plugin interface is still version 1 (the `Plant` it passes gains `first_weeks_tips`). Upgrade
+from 2.2 as before, with a backup ([how to upgrade](docs/install.md#upgrading)); the database is
+updated when Sunfleck starts. Plants from before 2.3, and imported plants, don't get the
+first-weeks tips.
+
+**Not in 2.3:** a pause in fertilizing after a repot, which the roadmap planned "if the sources
+agree on how long". They don't, so it waits (see
+[the plan](docs/tulip-plan-2026-12.md#5-a-pause-in-fertilizing-after-a-repot-c5)).
+
 ### Added
 
 - **Going away:** a new page, in the account menu and at the bottom of Today. Enter the days
@@ -1098,7 +1115,8 @@ plants between locations, and finding plants without a care routine.
 - **Docker image** for `linux/amd64` and `linux/arm64`, with SQLite by default, PostgreSQL and
   Redis optional, and a background worker.
 
-[Unreleased]: https://github.com/mazelado/sunfleck/compare/v2.2.0...HEAD
+[Unreleased]: https://github.com/mazelado/sunfleck/compare/v2.3.0...HEAD
+[2.3.0]: https://github.com/mazelado/sunfleck/compare/v2.2.0...v2.3.0
 [2.2.0]: https://github.com/mazelado/sunfleck/compare/v2.1.0...v2.2.0
 [2.1.0]: https://github.com/mazelado/sunfleck/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/mazelado/sunfleck/compare/v1.6.0...v2.0.0
