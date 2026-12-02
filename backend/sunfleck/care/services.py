@@ -273,6 +273,28 @@ def _fertilizer_for(
     return fertilizer, data.strength or ""
 
 
+def _check_amount(care_type: CareType, fertilizer: Fertilizer | None, data: CareEventData) -> None:
+    """An amount of water is for watering, or for fertilizing with a fertilizer mixed in
+    water (liquid or soluble, or one that isn't named): how much was mixed."""
+    if data.skipped:
+        raise CareError("amount_when_skipped", "Skipped care has no amount of water.", "amount_ml")
+    if care_type.counts_as_watering:
+        return
+    fertilizing = care_type.is_builtin and care_type.key == "fertilize"
+    if not fertilizing:
+        raise CareError(
+            "amount_only_for_watering",
+            "An amount of water is only for watering or fertilizing.",
+            "amount_ml",
+        )
+    if fertilizer is not None and fertilizer.form != FertilizerForm.LIQUID:
+        raise CareError(
+            "amount_only_for_liquid",
+            "Only a liquid or soluble fertilizer is mixed in water.",
+            "amount_ml",
+        )
+
+
 def _apply_event(event: CareEvent, household: Household, data: CareEventData) -> None:
     care_type = care_types_for(household).filter(pk=data.care_type_id).first()
     if care_type is None:
@@ -293,16 +315,9 @@ def _apply_event(event: CareEvent, household: Household, data: CareEventData) ->
         raise CareError(
             "feedback_only_for_watering", "Soil feedback is only for watering.", "feedback"
         )
-    if data.amount_ml is not None:
-        if not care_type.counts_as_watering:
-            raise CareError(
-                "amount_only_for_watering", "An amount of water is only for watering.", "amount_ml"
-            )
-        if data.skipped:
-            raise CareError(
-                "amount_when_skipped", "Skipped care has no amount of water.", "amount_ml"
-            )
     event.fertilizer, event.strength = _fertilizer_for(event, household, care_type, data)
+    if data.amount_ml is not None:
+        _check_amount(care_type, event.fertilizer, data)
     event.care_type = care_type
     event.performed_at = performed_at.astimezone(UTC)
     event.notes = data.notes.strip()
@@ -319,7 +334,8 @@ def log_care(plant: Plant, data: CareEventData, user: User | None) -> CareEvent:
 
     Raises:
         CareError: If the care type isn't one of the household's, the time is in the future,
-            soil feedback or an amount of water is given for anything but watering, a
+            soil feedback is given for anything but watering, an amount of water for anything
+            but watering or fertilizing with a liquid or soluble fertilizer, a
             fertilizer or strength for anything but fertilizing, a strength for a fertilizer
             that isn't mixed, or any of these for skipped care.
     """

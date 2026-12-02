@@ -17,13 +17,21 @@ interface WaterAmountInputProps {
   /** What Sunfleck suggests giving, rounded to a kitchen measure; one tap fills it in. */
   suggestion: WaterVolume | null;
   error?: string;
+  /** The question, if not "How much water?" (e.g. for mixing a fertilizer). */
+  label?: string;
 }
 
 /**
  * How much water was given, in the person's units (ml or litres; fl oz, cups or gallons).
  * Left empty unless the person fills it in, so a recorded amount is always one they chose.
  */
-export function WaterAmountInput({ amount, onChange, suggestion, error }: WaterAmountInputProps) {
+export function WaterAmountInput({
+  amount,
+  onChange,
+  suggestion,
+  error,
+  label,
+}: WaterAmountInputProps) {
   const { t, i18n } = useTranslation();
   const units = useUnits();
   const format = (value: number) =>
@@ -45,7 +53,7 @@ export function WaterAmountInput({ amount, onChange, suggestion, error }: WaterA
         <NumberInput
           label={
             <>
-              {t("care.amount")}{" "}
+              {label ?? t("care.amount")}{" "}
               <Text span c="dimmed" size="xs">
                 {t("common.optional")}
               </Text>

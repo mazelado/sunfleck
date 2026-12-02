@@ -206,7 +206,8 @@ class CareEvent(models.Model):
     feedback = models.CharField(
         _("how was the soil?"), max_length=16, choices=Feedback.choices, blank=True
     )
-    # Watering only: how much water was given, in millilitres (shown in the person's units).
+    # How much water was given, in millilitres (shown in the person's units): for watering, or
+    # for fertilizing with a liquid or soluble fertilizer, how much was mixed (since 2.2).
     amount_ml = models.PositiveIntegerField(
         _("water given (ml)"),
         null=True,

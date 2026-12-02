@@ -59,6 +59,25 @@ def test_fertilizing_records_the_fertilizer_and_strength(plant: Plant, feed: Fer
 
 
 @pytest.mark.django_db
+def test_fertilizing_with_a_mixed_fertilizer_can_say_how_much_was_mixed(
+    plant: Plant, feed: Fertilizer
+) -> None:
+    mixed = services.log_care(plant, fertilize(fertilizer_id=feed.pk, amount_ml=1500), None)
+    unnamed = services.log_care(plant, fertilize(amount_ml=500), None)
+
+    mixed.refresh_from_db()
+    assert (mixed.fertilizer, mixed.amount_ml, unnamed.amount_ml) == (feed, 1500, 500)
+
+
+@pytest.mark.django_db
+def test_granules_arent_mixed_so_have_no_amount(plant: Plant, granules: Fertilizer) -> None:
+    with pytest.raises(CareError) as error:
+        services.log_care(plant, fertilize(fertilizer_id=granules.pk, amount_ml=500), None)
+
+    assert (error.value.code, error.value.field) == ("amount_only_for_liquid", "amount_ml")
+
+
+@pytest.mark.django_db
 @pytest.mark.parametrize(
     ("make", "code", "field"),
     [

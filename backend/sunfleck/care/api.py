@@ -146,7 +146,10 @@ class CareEventOut(Schema):
     )
     notes: str
     feedback: Feedback | None
-    amount_ml: int | None = Field(description="Watering only: how much water was given, in ml.")
+    amount_ml: int | None = Field(
+        description="How much water was given, in ml: for watering, or for fertilizing with a "
+        "liquid or soluble fertilizer (how much was mixed)."
+    )
     fertilizer: FertilizerNameOut | None = Field(
         description="Fertilizing only: the fertilizer used, if it's known and still there."
     )
@@ -171,8 +174,9 @@ class CareEventIn(Schema):
         default=None,
         ge=1,
         le=MAX_WATER_ML,
-        description="Care types that count as watering only, and not skipped: how much water "
-        "was given, in millilitres.",
+        description="Not for skipped care: how much water was given, in millilitres, for care "
+        "types that count as watering; or for fertilizing with a liquid or soluble fertilizer "
+        "(or one not named), how much was mixed.",
     )
     fertilizer_id: int | None = Field(
         default=None,
