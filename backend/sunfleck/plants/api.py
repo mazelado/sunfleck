@@ -292,6 +292,11 @@ class PlantOut(Schema):
     cover_photo: PhotoOut | None
     light_sources: list[PlantLightOut]
     last_watered_at: datetime | None
+    first_weeks_day: int | None = Field(
+        default=None,
+        description="While its tips for the first weeks are shown: how many days ago it "
+        "arrived, 0 on the day, up to 27. Null when they aren't shown, or are closed.",
+    )
     last_repotted_at: datetime | None = Field(
         default=None, description="When it was last repotted (the built-in `repot` care)."
     )
@@ -483,6 +488,7 @@ def _plant_out(plant: Plant, lang: str) -> PlantOut:
         ],
         last_watered_at=_last_watered_at(plant),
         last_repotted_at=_last_repotted_at(plant),
+        first_weeks_day=services.first_weeks_day(plant),
         species=_species_out(plant, lang),
         care_profile=_care_profile_out(plant, lang),
         created_at=plant.created_at,
@@ -626,7 +632,7 @@ def create_plant(request: HttpRequest, data: PlantCreateIn) -> Status[PlantOut]:
     membership = require_role(request, Role.GARDENER)
     household = membership.household
     with transaction.atomic():
-        plant = services.create_plant(household, _plant_data(data))
+        plant = services.create_plant(household, _plant_data(data), new_arrival=True)
         care_services.log_last_care(
             plant,
             membership.user,
@@ -637,6 +643,14 @@ def create_plant(request: HttpRequest, data: PlantCreateIn) -> Status[PlantOut]:
             # Got it: off the wishlist (if someone hasn't taken it off already).
             household.wishlist.filter(pk=data.from_wish_id).delete()
     return Status(201, _plant_out(_get_plant(household, plant.pk), language(request)))
+
+
+@router.delete("/plants/{plant_id}/first-weeks", response=PlantOut)
+def close_first_weeks(request: HttpRequest, plant_id: int) -> PlantOut:
+    """Close the plant's tips for its first weeks for good."""
+    household = require_role(request, Role.GARDENER).household
+    services.close_first_weeks(selectors.get_plant(household, plant_id))
+    return _plant_out(_get_plant(household, plant_id), language(request))
 
 
 @router.post("/plants/move", response=list[PlantSummaryOut])

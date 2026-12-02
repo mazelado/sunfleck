@@ -281,6 +281,8 @@ class Plant(Model):
     sowing: Sowing | None = None
     # Added in 2.2: the day its status last changed.
     status_since: date | None = None
+    # Added in 2.3: whether its page shows the tips for its first weeks.
+    first_weeks_tips: bool = False
 
 
 class PluginSettings(Model):

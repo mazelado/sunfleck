@@ -701,6 +701,30 @@ def test_exports_from_before_status_days_import(filled: Household) -> None:
     assert (mystery.status, mystery.status_since) == ("dormant", None)
 
 
+def test_a_new_plants_tips_go_with_it(filled: Household) -> None:
+    Plant.objects.filter(household=filled, nickname="Mystery").update(first_weeks_tips=True)
+    target = new_household()
+
+    importer.import_into(target, io.BytesIO(export_bytes(filled)))
+
+    tips = dict(Plant.objects.filter(household=target).values_list("nickname", "first_weeks_tips"))
+    assert tips["Mystery"] is True
+    assert sum(tips.values()) == 1
+
+
+def test_exports_from_before_first_weeks_tips_import_without_them(filled: Household) -> None:
+    Plant.objects.filter(household=filled).update(first_weeks_tips=True)
+    target = new_household()
+
+    def drop_tips(exported: dict[str, Any]) -> None:
+        for plant in exported["plants"]:
+            plant.pop("first_weeks_tips")
+
+    importer.import_into(target, io.BytesIO(rewrite(export_bytes(filled), drop_tips)))
+
+    assert not Plant.objects.filter(household=target, first_weeks_tips=True).exists()
+
+
 def test_exports_from_before_the_wishlist_import(filled: Household) -> None:
     target = new_household()
     data = rewrite(export_bytes(filled), lambda exported: exported.pop("wishlist"))

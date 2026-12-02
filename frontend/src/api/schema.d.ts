@@ -1437,6 +1437,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/plants/{plant_id}/first-weeks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Close First Weeks
+         * @description Close the plant's tips for its first weeks for good.
+         */
+        delete: operations["sunfleck_plants_api_close_first_weeks"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/plants/{plant_id}/harvests": {
         parameters: {
             query?: never;
@@ -4436,6 +4456,11 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+            /**
+             * First Weeks Day
+             * @description While its tips for the first weeks are shown: how many days ago it arrived, 0 on the day, up to 27. Null when they aren't shown, or are closed.
+             */
+            first_weeks_day?: number | null;
             glance: components["schemas"]["GlanceOut"];
             /** Id */
             id: number;
@@ -8556,6 +8581,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DiagnosisOut"];
+                };
+            };
+        };
+    };
+    sunfleck_plants_api_close_first_weeks: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plant_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlantOut"];
                 };
             };
         };

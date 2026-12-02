@@ -113,6 +113,7 @@ def _plant(plant: Plant) -> schema.Plant:
         care_profile=plant.care_profile.key if plant.care_profile else None,
         status=plant.status,
         status_since=plant.status_since,
+        first_weeks_tips=plant.first_weeks_tips,
         container_diameter_cm=plant.container_diameter_cm,
         container_height_cm=plant.container_height_cm,
         container_material=plant.container_material,

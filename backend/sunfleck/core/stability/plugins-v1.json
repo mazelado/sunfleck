@@ -146,6 +146,7 @@
       "container_material",
       "cover_photo",
       "created_at",
+      "first_weeks_tips",
       "household",
       "id",
       "location",
