@@ -2357,7 +2357,7 @@ export interface components {
         BulkCareIn: {
             /**
              * Amount Ml
-             * @description Care types that count as watering only, and not skipped: how much water was given, in millilitres.
+             * @description Not for skipped care: how much water was given, in millilitres, for care types that count as watering; or for fertilizing with a liquid or soluble fertilizer (or one not named), how much was mixed.
              */
             amount_ml?: number | null;
             /** Care Type Id */
@@ -2480,7 +2480,7 @@ export interface components {
         CareEventIn: {
             /**
              * Amount Ml
-             * @description Care types that count as watering only, and not skipped: how much water was given, in millilitres.
+             * @description Not for skipped care: how much water was given, in millilitres, for care types that count as watering; or for fertilizing with a liquid or soluble fertilizer (or one not named), how much was mixed.
              */
             amount_ml?: number | null;
             /** Care Type Id */
@@ -2515,7 +2515,7 @@ export interface components {
         CareEventOut: {
             /**
              * Amount Ml
-             * @description Watering only: how much water was given, in ml.
+             * @description How much water was given, in ml: for watering, or for fertilizing with a liquid or soluble fertilizer (how much was mixed).
              */
             amount_ml: number | null;
             care_type: components["schemas"]["CareTypeOut"];

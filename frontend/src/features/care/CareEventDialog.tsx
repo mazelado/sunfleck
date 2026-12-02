@@ -79,7 +79,8 @@ export function CareEventDialog({ plantId, event, careTypeId, onClose }: CareEve
   const values = form.getValues();
   const selectedType = careTypes.find((type) => String(type.id) === values.careTypeId);
   // Fertilizing, in a household with fertilizers: which one, and how strong.
-  const hasFertilizers = (useFertilizers().data ?? []).length > 0;
+  const fertilizers = useFertilizers().data ?? [];
+  const hasFertilizers = fertilizers.length > 0;
   const isFertilizing =
     selectedType?.key === "fertilize" && selectedType.is_builtin && hasFertilizers;
   const starting = useStartingFertilizing(plantId, !event && isFertilizing);
@@ -94,10 +95,19 @@ export function CareEventDialog({ plantId, event, careTypeId, onClose }: CareEve
     }
   }, [starting, form]);
   const isWatering = selectedType?.counts_as_watering ?? false;
+  // Fertilizing with a fertilizer mixed in water (or one not named): how much was mixed.
+  const chosenFertilizer = fertilizers.find(
+    (each) => String(each.id) === values.fertilizing.fertilizerId,
+  );
+  const isMixing = isFertilizing && (!chosenFertilizer || chosenFertilizer.form === "liquid");
+  const hasAmount = (isWatering || isMixing) && !values.skipped;
   // What the schedule for this care suggests giving; for another kind of watering (e.g. bottom
-  // watering, with no schedule of its own), what the plant's watering schedule suggests.
+  // watering, with no schedule of its own) or for mixing a fertilizer, what the plant's
+  // watering schedule suggests.
   const schedule =
-    schedules.find((each) => String(each.care_type.id) === values.careTypeId) ??
+    (isMixing
+      ? undefined
+      : schedules.find((each) => String(each.care_type.id) === values.careTypeId)) ??
     schedules.find((each) => each.care_type.key === "water");
   const litres = schedule ? suggestedLitres(schedule.factors) : null;
   const suggestion = litres === null ? null : waterVolume(litres, units);
@@ -109,7 +119,7 @@ export function CareEventDialog({ plantId, event, careTypeId, onClose }: CareEve
       performed_at: new Date(formValues.when).toISOString(),
       notes: formValues.notes,
       feedback: isWatering ? formValues.feedback : null,
-      amount_ml: isWatering && !formValues.skipped && entered ? waterToMl(entered) : null,
+      amount_ml: hasAmount && entered ? waterToMl(entered) : null,
       skipped: formValues.skipped,
       // Left out when the fields aren't shown: the server keeps or fills in what it knows.
       ...(isFertilizing && {
@@ -176,8 +186,9 @@ export function CareEventDialog({ plantId, event, careTypeId, onClose }: CareEve
               }}
             />
           )}
-          {isWatering && !values.skipped && (
+          {hasAmount && (
             <WaterAmountInput
+              label={isMixing ? t("care.mixedAmount") : undefined}
               amount={values.amount}
               suggestion={suggestion}
               error={form.errors.amount as string | undefined}

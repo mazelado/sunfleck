@@ -110,7 +110,7 @@ def test_care_is_logged_now_by_default() -> None:
     [
         ({"performed_at": NOW + timedelta(hours=1)}, "care_in_future", "performed_at"),
         ({"feedback": "still_wet", "key": "fertilize"}, "feedback_only_for_watering", "feedback"),
-        ({"amount_ml": 500, "key": "fertilize"}, "amount_only_for_watering", "amount_ml"),
+        ({"amount_ml": 500, "key": "mist"}, "amount_only_for_watering", "amount_ml"),
         ({"amount_ml": 500, "skipped": True}, "amount_when_skipped", "amount_ml"),
         ({"key": "other household"}, "care_type_not_found", "care_type_id"),
     ],

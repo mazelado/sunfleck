@@ -117,6 +117,33 @@ describe("logging fertilizing", () => {
     });
   });
 
+  it("asks how much water it was mixed with, for a liquid fertilizer only", async () => {
+    const logged = setUp([feed, granules]);
+    const { user } = renderApp("/plants/7");
+
+    const dialog = await openFertilizing(user);
+    await within(dialog).findByText("Half strength: 10 ml in 4.5 litres of water");
+    await user.type(
+      within(dialog).getByRole("textbox", { name: /^How much water did you mix it with\?/ }),
+      "1.5",
+    );
+    await user.selectOptions(within(dialog).getByRole("combobox", { name: "Unit" }), "litres");
+    await user.click(within(dialog).getByRole("button", { name: "Save" }));
+
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
+    expect(logged()).toMatchObject({ fertilizer_id: feed.id, amount_ml: 1500 });
+
+    const again = await openFertilizing(user);
+    await within(again).findByText("Half strength: 10 ml in 4.5 litres of water");
+    await user.click(within(again).getByRole("combobox", { name: /Fertilizer used/ }));
+    await user.click(await screen.findByRole("option", { name: "Granules" }));
+    expect(
+      within(again).queryByRole("textbox", { name: /^How much water did you mix it with/ }),
+    ).not.toBeInTheDocument();
+  });
+
   it("has no strength for a slow-release fertilizer", async () => {
     const logged = setUp([feed, granules]);
     const { user } = renderApp("/plants/7");

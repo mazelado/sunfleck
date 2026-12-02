@@ -239,6 +239,7 @@
     "howWasSoilHelp": "Antes de regar. Así Sunfleck aprende cuándo necesita agua esta planta.",
     "howWasSoilLearning": "El sensor de humedad todavía está aprendiendo cuándo regar ({{count}} de {{needed}} respuestas por ahora): tu respuesta le enseña.",
     "amount": "¿Cuánta agua?",
+    "mixedAmount": "¿Con cuánta agua lo mezclaste?",
     "amountUnit": "Unidad",
     "useSuggestedAmount": "Usar los {{amount}} sugeridos",
     "gave": "{{amount}} de agua",

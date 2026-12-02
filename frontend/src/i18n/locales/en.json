@@ -936,6 +936,7 @@
     "howWasSoilHelp": "Before watering. This helps Sunfleck learn when this plant needs water.",
     "howWasSoilLearning": "Your soil sensor is still learning when to water ({{count}} of {{needed}} answers so far): your answer teaches it.",
     "amount": "How much water?",
+    "mixedAmount": "How much water did you mix it with?",
     "amountUnit": "Unit",
     "useSuggestedAmount": "Use the suggested {{amount}}",
     "gave": "{{amount}} given",

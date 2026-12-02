@@ -20,6 +20,8 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   skipped, month by month; the plants whose watering Sunfleck predicts best and worst; and
   the plants that keep getting "too dry" or "still wet"; and the plants added, given away and
   lost each year. No streaks, scores or badges (#338, #339).
+- **How much water a fertilizer was mixed with:** logging fertilizing with a liquid or soluble
+  fertilizer can say how much water it was mixed with, as watering can (#340).
 - **When a plant's status changed:** changing a plant to given away, died or any other status
   remembers the day, today or one you choose, and its **About** card shows it ("Given away
   on..."). It's in exports. Plants whose status changed before 2.2 have no day until one is

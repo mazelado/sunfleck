@@ -318,7 +318,9 @@ lists the latest harvests. Exports include them.
   Sunfleck says how much that is, e.g. "Half strength: 10 ml in 4.5 litres of water". Both
   start from what you used last time for that plant, and fertilizing in one tap (on the
   plant's page or on Today) uses the same. The timeline shows what was used. Without any
-  fertilizers added, nothing is asked.
+  fertilizers added, nothing is asked. For a liquid or soluble one you can also say how much
+  water you mixed it with (optional, with the plant's suggested watering one tap away). It
+  doesn't count as a watering.
 - **How strong**: **Why?** for fertilizing says how strong to mix a liquid feed, where the
   sources for the plant's care profile say so (e.g. half strength for succulents and
   bromeliads, the label's dose for spring bulbs), and logging fertilizing starts from it.
