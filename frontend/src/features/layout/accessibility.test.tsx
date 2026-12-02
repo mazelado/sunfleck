@@ -20,6 +20,7 @@ const pages: [string, string, string][] = [
   ["Wishlist", "/plants/wishlist", "Wishlist"],
   ["New plant", "/plants/new", "New plant"],
   ["Places", "/places", "Places"],
+  ["Looking back", "/plants/looking-back", "Looking back"],
   ["Care guide", "/guide", "Care guide"],
   ["Glossary", "/guide/glossary", "Glossary"],
   ["Profile", "/settings/profile", "Profile"],

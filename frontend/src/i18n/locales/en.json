@@ -862,6 +862,40 @@
     "removePhoto": "Remove the photo",
     "views": "Plants, seeds and wishlist"
   },
+  "report": {
+    "title": "Looking back",
+    "intro": "Your household's care over the last 12 months: what was done, and how it compares with what Sunfleck predicted.",
+    "notYet": "Nothing to look back on yet. Come back after a month of care.",
+    "onTime": {
+      "title": "Care on time",
+      "none": "No scheduled care was logged in the last 12 months.",
+      "summary": "In the last 12 months, {{share}} of care was on time: {{onTime}} of {{total}}. {{late}} late, {{skipped}} skipped.",
+      "table": "Care on time, month by month",
+      "month": "Month",
+      "onTime": "On time",
+      "late": "Late",
+      "skipped": "Skipped",
+      "rule": "On time means by the day it was due, or up to a day after (two days for care every one or two weeks, and a fifth of the time between for care less often). Skipped is care you skipped, such as watering when the soil was still wet. Care that wasn't logged isn't counted."
+    },
+    "soil": {
+      "title": "How well Sunfleck predicts watering",
+      "intro": "From your answers to \"How was the soil?\" in the last 90 days.",
+      "none": "Not enough answers yet: Sunfleck needs at least 4 for a plant.",
+      "best": "Predicted best",
+      "worst": "Predicted worst",
+      "justRight_one": "just right {{right}} of {{count}} time",
+      "justRight_other": "just right {{right}} of {{count}} times",
+      "trouble": "Keeps getting the same answer",
+      "keeps": {
+        "tooDry_one": "too dry {{times}} of its last {{count}} answer",
+        "tooDry_other": "too dry {{times}} of its last {{count}} answers",
+        "stillWet_one": "still wet {{times}} of its last {{count}} answer",
+        "stillWet_other": "still wet {{times}} of its last {{count}} answers"
+      },
+      "more_one": "And {{count}} more plant.",
+      "more_other": "And {{count}} more plants."
+    }
+  },
   "care": {
     "addCareType": "Add a care type",
     "types": {

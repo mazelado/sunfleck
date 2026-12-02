@@ -1,6 +1,6 @@
 import { Button, Center, Group, Menu, SimpleGrid, Stack, Text, TextInput } from "@mantine/core";
 import { useDebouncedValue } from "@mantine/hooks";
-import { IconPlus, IconQrcode, IconSearch } from "@tabler/icons-react";
+import { IconChartLine, IconPlus, IconQrcode, IconSearch } from "@tabler/icons-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useSearchParams } from "react-router";
@@ -67,11 +67,24 @@ export function PlantsPage() {
           )
         }
         menu={
-          areas.collection && (
-            <Menu.Item component={Link} to="/plants/labels" leftSection={<IconQrcode size={16} />}>
-              {t("labels.printQr")}
+          <>
+            <Menu.Item
+              component={Link}
+              to="/plants/looking-back"
+              leftSection={<IconChartLine size={16} />}
+            >
+              {t("report.title")}
             </Menu.Item>
-          )
+            {areas.collection && (
+              <Menu.Item
+                component={Link}
+                to="/plants/labels"
+                leftSection={<IconQrcode size={16} />}
+              >
+                {t("labels.printQr")}
+              </Menu.Item>
+            )}
+          </>
         }
       />
 

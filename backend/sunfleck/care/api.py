@@ -15,7 +15,7 @@ from pydantic import Field
 from sunfleck.accounts.api import avatar_url
 from sunfleck.accounts.models import Household, Role, User
 from sunfleck.accounts.permissions import require_role
-from sunfleck.care import learning, schedules, selectors, services, year
+from sunfleck.care import learning, report, schedules, selectors, services, year
 from sunfleck.care.models import (
     MAX_DOSE_AMOUNT,
     MAX_DOSE_WATER_LITRES,
@@ -257,6 +257,51 @@ class MonthOut(Schema):
 class ScheduleYearOut(Schema):
     months: list[MonthOut] = Field(
         description="The last 12 months, oldest first, ending with this one where the plant grows."
+    )
+
+
+class MonthOnTimeOut(Schema):
+    month: date = Field(description="The month's first day.")
+    on_time: int
+    late: int
+    skipped: int
+
+
+class PlantAnswersOut(Schema):
+    plant_id: int
+    nickname: str
+    too_dry: int
+    just_right: int
+    still_wet: int
+
+
+class SoilTroubleOut(Schema):
+    plant_id: int
+    nickname: str
+    answer: Feedback = Field(description="too_dry or still_wet.")
+    times: int = Field(description="How many of its last answers said so...")
+    of: int = Field(description="...of how many (at most 5).")
+
+
+class SoilTroubleList(Schema):
+    items: list[SoilTroubleOut] = Field(description="At most 10, by name.")
+    count: int = Field(description="How many plants there are in all.")
+
+
+class ReportOut(Schema):
+    today: date = Field(description="The day it is at the household's first place.")
+    ready: bool = Field(description="Whether care has been logged for a month or more.")
+    months: list[MonthOnTimeOut] = Field(
+        description="The last 12 months, oldest first: scheduled care done on time, late or "
+        "skipped, compared with the prediction in force when it was done."
+    )
+    best: list[PlantAnswersOut] = Field(
+        description="Up to 3 plants whose watering Sunfleck predicts best: the most 'just "
+        "right' answers in the last 90 days, with at least 4 answers."
+    )
+    worst: list[PlantAnswersOut] = Field(description="Up to 3 it predicts worst, worst first.")
+    trouble: SoilTroubleList = Field(
+        description="Plants whose last answers keep saying 'too dry' or 'still wet'."
     )
 
 
@@ -851,6 +896,51 @@ def schedule_year(request: HttpRequest, schedule_id: int) -> ScheduleYearOut:
             )
             for month in months
         ]
+    )
+
+
+def _answers_out(plant: report.PlantAnswers) -> PlantAnswersOut:
+    return PlantAnswersOut(
+        plant_id=plant.plant_id,
+        nickname=plant.nickname,
+        too_dry=plant.too_dry,
+        just_right=plant.just_right,
+        still_wet=plant.still_wet,
+    )
+
+
+@router.get("/household/report", response=ReportOut)
+def household_report(request: HttpRequest) -> ReportOut:
+    """Looking back: the household's care over the last 12 months, as plain facts."""
+    household = require_role(request, Role.VIEWER).household
+    found = report.household_report(household)
+    return ReportOut(
+        today=found.today,
+        ready=found.ready,
+        months=[
+            MonthOnTimeOut(
+                month=month.month,
+                on_time=month.on_time,
+                late=month.late,
+                skipped=month.skipped,
+            )
+            for month in found.months
+        ],
+        best=[_answers_out(plant) for plant in found.best],
+        worst=[_answers_out(plant) for plant in found.worst],
+        trouble=SoilTroubleList(
+            items=[
+                SoilTroubleOut(
+                    plant_id=plant.plant_id,
+                    nickname=plant.nickname,
+                    answer=Feedback(plant.answer),
+                    times=plant.times,
+                    of=plant.of,
+                )
+                for plant in found.trouble
+            ],
+            count=found.trouble_count,
+        ),
     )
 
 

@@ -68,6 +68,10 @@ export const routes: RouteObject[] = [
                 ],
               },
               {
+                path: "/plants/looking-back",
+                ...page(() => import("./features/report/LookingBackPage"), "LookingBackPage"),
+              },
+              {
                 path: "/plants/new",
                 ...page(() => import("./features/plants/PlantFormPage"), "PlantFormPage"),
               },

@@ -13,11 +13,14 @@ function withAreas(garden: boolean, collection: boolean, role: Me["role"] = "adm
 describe("Garden and Collection, when they're off", () => {
   it("leaves the Plants tab without its other views and label printing", async () => {
     signInAs(withAreas(false, false));
-    renderApp("/plants");
+    const { user } = renderApp("/plants");
 
     expect(await screen.findByRole("heading", { name: "Plants", level: 1 })).toBeVisible();
     expect(screen.queryByRole("navigation", { name: /^Plants, seeds/ })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "More actions" })).not.toBeInTheDocument();
+    // Looking back is for every household; printing labels is part of Collection.
+    await user.click(screen.getByRole("button", { name: "More actions" }));
+    const items = await screen.findAllByRole("menuitem");
+    expect(items.map((item) => item.textContent)).toEqual(["Looking back"]);
   });
 
   it("shows only the views of the areas that are on", async () => {

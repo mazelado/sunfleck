@@ -626,6 +626,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/household/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Household Report
+         * @description Looking back: the household's care over the last 12 months, as plain facts.
+         */
+        get: operations["sunfleck_care_api_household_report"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/household/sitter-links": {
         parameters: {
             query?: never;
@@ -3794,6 +3814,21 @@ export interface components {
             /** Year */
             year: number;
         };
+        /** MonthOnTimeOut */
+        MonthOnTimeOut: {
+            /** Late */
+            late: number;
+            /**
+             * Month
+             * Format: date
+             * @description The month's first day.
+             */
+            month: string;
+            /** On Time */
+            on_time: number;
+            /** Skipped */
+            skipped: number;
+        };
         /** MonthOut */
         MonthOut: {
             /** Just Right */
@@ -3966,6 +4001,19 @@ export interface components {
             today: string;
             /** @description When it's too late to sow it indoors this season: what's left instead. */
             too_late: components["schemas"]["TooLateOut"] | null;
+        };
+        /** PlantAnswersOut */
+        PlantAnswersOut: {
+            /** Just Right */
+            just_right: number;
+            /** Nickname */
+            nickname: string;
+            /** Plant Id */
+            plant_id: number;
+            /** Still Wet */
+            still_wet: number;
+            /** Too Dry */
+            too_dry: number;
         };
         /** PlantCareProfileOut */
         PlantCareProfileOut: {
@@ -4520,6 +4568,37 @@ export interface components {
         QuestionIn: {
             /** Question */
             question: string;
+        };
+        /** ReportOut */
+        ReportOut: {
+            /**
+             * Best
+             * @description Up to 3 plants whose watering Sunfleck predicts best: the most 'just right' answers in the last 90 days, with at least 4 answers.
+             */
+            best: components["schemas"]["PlantAnswersOut"][];
+            /**
+             * Months
+             * @description The last 12 months, oldest first: scheduled care done on time, late or skipped, compared with the prediction in force when it was done.
+             */
+            months: components["schemas"]["MonthOnTimeOut"][];
+            /**
+             * Ready
+             * @description Whether care has been logged for a month or more.
+             */
+            ready: boolean;
+            /**
+             * Today
+             * Format: date
+             * @description The day it is at the household's first place.
+             */
+            today: string;
+            /** @description Plants whose last answers keep saying 'too dry' or 'still wet'. */
+            trouble: components["schemas"]["SoilTroubleList"];
+            /**
+             * Worst
+             * @description Up to 3 it predicts worst, worst first.
+             */
+            worst: components["schemas"]["PlantAnswersOut"][];
         };
         /**
          * Role
@@ -5248,6 +5327,38 @@ export interface components {
             earlier: components["schemas"]["SoilPeriodOut"];
             /** @description The last 90 days, up to today. */
             recent: components["schemas"]["SoilPeriodOut"];
+        };
+        /** SoilTroubleList */
+        SoilTroubleList: {
+            /**
+             * Count
+             * @description How many plants there are in all.
+             */
+            count: number;
+            /**
+             * Items
+             * @description At most 10, by name.
+             */
+            items: components["schemas"]["SoilTroubleOut"][];
+        };
+        /** SoilTroubleOut */
+        SoilTroubleOut: {
+            /** @description too_dry or still_wet. */
+            answer: components["schemas"]["Feedback"];
+            /** Nickname */
+            nickname: string;
+            /**
+             * Of
+             * @description ...of how many (at most 5).
+             */
+            of: number;
+            /** Plant Id */
+            plant_id: number;
+            /**
+             * Times
+             * @description How many of its last answers said so...
+             */
+            times: number;
         };
         /**
          * SoilType
@@ -6856,6 +6967,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LinkOut"];
+                };
+            };
+        };
+    };
+    sunfleck_care_api_household_report: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportOut"];
                 };
             };
         };
