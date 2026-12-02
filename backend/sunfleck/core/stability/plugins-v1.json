@@ -150,6 +150,7 @@
       "household",
       "id",
       "location",
+      "loss_cause",
       "nickname",
       "notes",
       "parent",

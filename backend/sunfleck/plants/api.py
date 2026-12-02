@@ -41,6 +41,7 @@ from sunfleck.plants import selectors, services
 from sunfleck.plants.models import (
     CARED_FOR,
     ContainerMaterial,
+    LossCause,
     Photo,
     Plant,
     PlantLight,
@@ -289,6 +290,10 @@ class PlantOut(Schema):
     acquired_on: date | None
     notes: str
     sitter_note: str = Field(default="", description="For a plant sitter, on their page.")
+    loss_cause: LossCause | None = Field(
+        default=None,
+        description="For a plant that died: what the household thinks happened, if they said.",
+    )
     cover_photo: PhotoOut | None
     light_sources: list[PlantLightOut]
     last_watered_at: datetime | None
@@ -469,6 +474,7 @@ def _plant_out(plant: Plant, lang: str) -> PlantOut:
         nickname=plant.nickname,
         status=PlantStatus(plant.status),
         status_since=plant.status_since,
+        loss_cause=LossCause(plant.loss_cause) if plant.loss_cause else None,
         location=location_out(plant),
         container_diameter_cm=plant.container_diameter_cm,
         container_height_cm=plant.container_height_cm,
@@ -650,6 +656,18 @@ def close_first_weeks(request: HttpRequest, plant_id: int) -> PlantOut:
     """Close the plant's tips for its first weeks for good."""
     household = require_role(request, Role.GARDENER).household
     services.close_first_weeks(selectors.get_plant(household, plant_id))
+    return _plant_out(_get_plant(household, plant_id), language(request))
+
+
+class LossCauseIn(Schema):
+    cause: LossCause | None = Field(description="Null to clear it.")
+
+
+@router.put("/plants/{plant_id}/loss-cause", response=PlantOut)
+def set_loss_cause(request: HttpRequest, plant_id: int, data: LossCauseIn) -> PlantOut:
+    """For a plant that died: note what the household thinks happened, for themselves."""
+    household = require_role(request, Role.GARDENER).household
+    services.set_loss_cause(selectors.get_plant(household, plant_id), data.cause)
     return _plant_out(_get_plant(household, plant_id), language(request))
 
 

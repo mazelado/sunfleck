@@ -4048,6 +4048,217 @@
         "title": "LocationOut",
         "type": "object"
       },
+      "LookBackCareOut": {
+        "properties": {
+          "care_type": {
+            "$ref": "#/components/schemas/CareTypeOut"
+          },
+          "performed_at": {
+            "format": "date-time",
+            "title": "Performed At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "care_type",
+          "performed_at"
+        ],
+        "title": "LookBackCareOut",
+        "type": "object"
+      },
+      "LookBackLightOut": {
+        "properties": {
+          "dli": {
+            "description": "Estimated light at its spot (mol/m²/day).",
+            "title": "Dli",
+            "type": "number"
+          },
+          "ideal": {
+            "description": "What its care profile likes at that time of year.",
+            "title": "Ideal",
+            "type": "number"
+          }
+        },
+        "required": [
+          "dli",
+          "ideal"
+        ],
+        "title": "LookBackLightOut",
+        "type": "object"
+      },
+      "LookBackOut": {
+        "properties": {
+          "arrived_on": {
+            "description": "When it arrived, or was added without a day.",
+            "format": "date",
+            "title": "Arrived On",
+            "type": "string"
+          },
+          "died_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The day it died, if it was given.",
+            "title": "Died On"
+          },
+          "last_care": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LookBackCareOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "light": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LookBackLightOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null without a light estimate."
+          },
+          "soil": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LookBackSoilOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Every soil answer; null without any."
+          },
+          "watering": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LookBackWateringOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "In its last 183 days; null with fewer than 3 waterings logged."
+          }
+        },
+        "required": [
+          "arrived_on",
+          "died_on",
+          "watering",
+          "soil",
+          "light",
+          "last_care"
+        ],
+        "title": "LookBackOut",
+        "type": "object"
+      },
+      "LookBackSoilOut": {
+        "properties": {
+          "just_right": {
+            "title": "Just Right",
+            "type": "integer"
+          },
+          "still_wet": {
+            "title": "Still Wet",
+            "type": "integer"
+          },
+          "too_dry": {
+            "title": "Too Dry",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "too_dry",
+          "just_right",
+          "still_wet"
+        ],
+        "title": "LookBackSoilOut",
+        "type": "object"
+      },
+      "LookBackWateringOut": {
+        "properties": {
+          "days": {
+            "description": "How many days back from `died_on` this looks.",
+            "title": "Days",
+            "type": "integer"
+          },
+          "every_days": {
+            "description": "The median number of days between waterings.",
+            "title": "Every Days",
+            "type": "number"
+          },
+          "suggested_days": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The median of the intervals Sunfleck predicted at the time.",
+            "title": "Suggested Days"
+          },
+          "waterings": {
+            "title": "Waterings",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "days",
+          "waterings",
+          "every_days",
+          "suggested_days"
+        ],
+        "title": "LookBackWateringOut",
+        "type": "object"
+      },
+      "LossCause": {
+        "description": "What the household thinks a plant died of (since 2.4): for themselves, never a verdict.",
+        "enum": [
+          "not_sure",
+          "too_much_water",
+          "too_little_water",
+          "light",
+          "cold_or_heat",
+          "pests_or_disease",
+          "old_age",
+          "accident",
+          "other"
+        ],
+        "title": "LossCause",
+        "type": "string"
+      },
+      "LossCauseIn": {
+        "properties": {
+          "cause": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LossCause"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null to clear it."
+          }
+        },
+        "required": [
+          "cause"
+        ],
+        "title": "LossCauseIn",
+        "type": "object"
+      },
       "MeOut": {
         "properties": {
           "avatar_crop": {
@@ -5493,6 +5704,17 @@
                 "type": "null"
               }
             ]
+          },
+          "loss_cause": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LossCause"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "For a plant that died: what the household thinks happened, if they said."
           },
           "nickname": {
             "title": "Nickname",
@@ -14008,6 +14230,92 @@
           }
         ],
         "summary": "Plant Light",
+        "tags": [
+          "plants"
+        ]
+      }
+    },
+    "/api/v1/plants/{plant_id}/looking-back": {
+      "get": {
+        "description": "The facts from a plant's history once it died, next to what Sunfleck suggested.",
+        "operationId": "sunfleck_care_api_plant_look_back",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "title": "Plant Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LookBackOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Plant Look Back",
+        "tags": [
+          "care"
+        ]
+      }
+    },
+    "/api/v1/plants/{plant_id}/loss-cause": {
+      "put": {
+        "description": "For a plant that died: note what the household thinks happened, for themselves.",
+        "operationId": "sunfleck_plants_api_set_loss_cause",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "title": "Plant Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LossCauseIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlantOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Set Loss Cause",
         "tags": [
           "plants"
         ]

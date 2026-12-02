@@ -1521,6 +1521,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/plants/{plant_id}/looking-back": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Plant Look Back
+         * @description The facts from a plant's history once it died, next to what Sunfleck suggested.
+         */
+        get: operations["sunfleck_care_api_plant_look_back"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/plants/{plant_id}/loss-cause": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set Loss Cause
+         * @description For a plant that died: note what the household thinks happened, for themselves.
+         */
+        put: operations["sunfleck_plants_api_set_loss_cause"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/plants/{plant_id}/photos": {
         parameters: {
             query?: never;
@@ -3991,6 +4031,89 @@ export interface components {
             /** Temperature Min C */
             temperature_min_c: number | null;
         };
+        /** LookBackCareOut */
+        LookBackCareOut: {
+            care_type: components["schemas"]["CareTypeOut"];
+            /**
+             * Performed At
+             * Format: date-time
+             */
+            performed_at: string;
+        };
+        /** LookBackLightOut */
+        LookBackLightOut: {
+            /**
+             * Dli
+             * @description Estimated light at its spot (mol/m²/day).
+             */
+            dli: number;
+            /**
+             * Ideal
+             * @description What its care profile likes at that time of year.
+             */
+            ideal: number;
+        };
+        /** LookBackOut */
+        LookBackOut: {
+            /**
+             * Arrived On
+             * Format: date
+             * @description When it arrived, or was added without a day.
+             */
+            arrived_on: string;
+            /**
+             * Died On
+             * @description The day it died, if it was given.
+             */
+            died_on: string | null;
+            last_care: components["schemas"]["LookBackCareOut"] | null;
+            /** @description Null without a light estimate. */
+            light: components["schemas"]["LookBackLightOut"] | null;
+            /** @description Every soil answer; null without any. */
+            soil: components["schemas"]["LookBackSoilOut"] | null;
+            /** @description In its last 183 days; null with fewer than 3 waterings logged. */
+            watering: components["schemas"]["LookBackWateringOut"] | null;
+        };
+        /** LookBackSoilOut */
+        LookBackSoilOut: {
+            /** Just Right */
+            just_right: number;
+            /** Still Wet */
+            still_wet: number;
+            /** Too Dry */
+            too_dry: number;
+        };
+        /** LookBackWateringOut */
+        LookBackWateringOut: {
+            /**
+             * Days
+             * @description How many days back from `died_on` this looks.
+             */
+            days: number;
+            /**
+             * Every Days
+             * @description The median number of days between waterings.
+             */
+            every_days: number;
+            /**
+             * Suggested Days
+             * @description The median of the intervals Sunfleck predicted at the time.
+             */
+            suggested_days: number | null;
+            /** Waterings */
+            waterings: number;
+        };
+        /**
+         * LossCause
+         * @description What the household thinks a plant died of (since 2.4): for themselves, never a verdict.
+         * @enum {string}
+         */
+        LossCause: "not_sure" | "too_much_water" | "too_little_water" | "light" | "cold_or_heat" | "pests_or_disease" | "old_age" | "accident" | "other";
+        /** LossCauseIn */
+        LossCauseIn: {
+            /** @description Null to clear it. */
+            cause: components["schemas"]["LossCause"] | null;
+        };
         /** MeOut */
         MeOut: {
             /** @description The square of that photo the picture shows (fractions of its width and height, from its top left); none: its middle. */
@@ -4496,6 +4619,8 @@ export interface components {
             light_sources: components["schemas"]["PlantLightOut"][];
             lineage: components["schemas"]["LineageOut"];
             location: components["schemas"]["PlantLocationOut"] | null;
+            /** @description For a plant that died: what the household thinks happened, if they said. */
+            loss_cause?: components["schemas"]["LossCause"] | null;
             /** Nickname */
             nickname: string;
             /** Notes */
@@ -8769,6 +8894,54 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PlantLightReportOut"] | null;
+                };
+            };
+        };
+    };
+    sunfleck_care_api_plant_look_back: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plant_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LookBackOut"];
+                };
+            };
+        };
+    };
+    sunfleck_plants_api_set_loss_cause: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plant_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LossCauseIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlantOut"];
                 };
             };
         };
