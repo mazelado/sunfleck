@@ -606,6 +606,12 @@
       "(body)": "object",
       "count": "integer",
       "items": "array",
+      "items[].bottle": "null|object",
+      "items[].bottle.amount": "number",
+      "items[].bottle.left": "number",
+      "items[].bottle.months_left": "null|number",
+      "items[].bottle.opened_on": "string",
+      "items[].bottle.used": "number",
       "items[].dose_amount": "null|number",
       "items[].dose_unit": "null|string",
       "items[].dose_water_litres": "null|number",
@@ -1218,6 +1224,12 @@
     "response": {
       "(body)": "object",
       "fertilizer": "null|object",
+      "fertilizer.bottle": "null|object",
+      "fertilizer.bottle.amount": "number",
+      "fertilizer.bottle.left": "number",
+      "fertilizer.bottle.months_left": "null|number",
+      "fertilizer.bottle.opened_on": "string",
+      "fertilizer.bottle.used": "number",
       "fertilizer.dose_amount": "null|number",
       "fertilizer.dose_unit": "null|string",
       "fertilizer.dose_water_litres": "null|number",
@@ -2353,6 +2365,7 @@
   "POST /api/v1/fertilizers": {
     "request": {
       "fields": {
+        "bottle_amount": "null|number",
         "dose_amount": "null|number",
         "dose_unit": "null|string",
         "dose_water_litres": "null|number",
@@ -2370,6 +2383,42 @@
     },
     "response": {
       "(body)": "object",
+      "bottle": "null|object",
+      "bottle.amount": "number",
+      "bottle.left": "number",
+      "bottle.months_left": "null|number",
+      "bottle.opened_on": "string",
+      "bottle.used": "number",
+      "dose_amount": "null|number",
+      "dose_unit": "null|string",
+      "dose_water_litres": "null|number",
+      "form": "string",
+      "id": "integer",
+      "lasts_weeks": "integer|null",
+      "name": "string",
+      "nitrogen": "null|number",
+      "notes": "string",
+      "phosphorus": "null|number",
+      "potassium": "null|number"
+    }
+  },
+  "POST /api/v1/fertilizers/{fertilizer_id}/new-bottle": {
+    "request": {
+      "fields": {
+        "path:fertilizer_id": "integer"
+      },
+      "required": [
+        "path:fertilizer_id"
+      ]
+    },
+    "response": {
+      "(body)": "object",
+      "bottle": "null|object",
+      "bottle.amount": "number",
+      "bottle.left": "number",
+      "bottle.months_left": "null|number",
+      "bottle.opened_on": "string",
+      "bottle.used": "number",
       "dose_amount": "null|number",
       "dose_unit": "null|string",
       "dose_water_litres": "null|number",
@@ -3720,6 +3769,7 @@
   "PUT /api/v1/fertilizers/{fertilizer_id}": {
     "request": {
       "fields": {
+        "bottle_amount": "null|number",
         "dose_amount": "null|number",
         "dose_unit": "null|string",
         "dose_water_litres": "null|number",
@@ -3739,6 +3789,12 @@
     },
     "response": {
       "(body)": "object",
+      "bottle": "null|object",
+      "bottle.amount": "number",
+      "bottle.left": "number",
+      "bottle.months_left": "null|number",
+      "bottle.opened_on": "string",
+      "bottle.used": "number",
       "dose_amount": "null|number",
       "dose_unit": "null|string",
       "dose_water_litres": "null|number",

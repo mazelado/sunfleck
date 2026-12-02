@@ -2049,7 +2049,14 @@
       "full": "dosis completa",
       "half": "media dosis",
       "quarter": "un cuarto de dosis"
-    }
+    },
+    "bottle": "Tamaño del envase ({{unit}})",
+    "bottleHelp": "Opcional. Cuánto trae el envase, como dice su etiqueta, para ver cuánto te dura.",
+    "bottleLeft": "Envase abierto el {{opened}}: quedan unos {{left}}.",
+    "bottleLasts_one": "Envase abierto el {{opened}}: quedan unos {{left}}, para {{months}} mes más.",
+    "bottleLasts_other": "Envase abierto el {{opened}}: quedan unos {{left}}, para unos {{months}} meses más.",
+    "bottleEmpty": "Envase abierto el {{opened}}: probablemente se acabó.",
+    "newBottle": "Envase nuevo"
   },
   "sitter": {
     "hello": "¡Hola, {{name}}!",

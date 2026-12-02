@@ -331,6 +331,8 @@ def build(household: Household) -> schema.Export:
                 dose_unit=fertilizer.dose_unit,
                 dose_water_litres=fertilizer.dose_water_litres,
                 lasts_weeks=fertilizer.lasts_weeks,
+                bottle_amount=fertilizer.bottle_amount,
+                bottle_opened_on=fertilizer.bottle_opened_on,
                 notes=fertilizer.notes,
             )
             for fertilizer in Fertilizer.objects.filter(household=household).order_by("pk")

@@ -58,6 +58,7 @@ const grow: Fertilizer = {
   dose_water_litres: 1,
   lasts_weeks: null,
   notes: "",
+  bottle: null,
 };
 
 function withSchedules(schedules: Schedule[], sensors: PlantSensor[] = []) {

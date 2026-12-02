@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
 
@@ -25,6 +25,7 @@ function fertilizer(overrides: Partial<Fertilizer> = {}): Fertilizer {
     dose_water_litres: 4.5,
     lasts_weeks: null,
     notes: "",
+    bottle: null,
     ...overrides,
   };
 }
@@ -94,6 +95,56 @@ describe("fertilizers", () => {
       dose_water_litres: 3.79,
       lasts_weeks: null,
       notes: "",
+      bottle_amount: 0,
+    });
+  });
+
+  it("says how much is left in a bottle and how long it lasts, and opens a new one", async () => {
+    signInAs(gardener);
+    const opened = { amount: 500, opened_on: "2026-03-01", used: 180, left: 320, months_left: 7.9 };
+    let newBottles = 0;
+    server.use(
+      http.get("*/api/v1/fertilizers", () =>
+        HttpResponse.json(listOf([fertilizer({ bottle: opened })])),
+      ),
+      http.post("*/api/v1/fertilizers/1/new-bottle", () => {
+        newBottles += 1;
+        return HttpResponse.json(fertilizer({ bottle: { ...opened, used: 0, left: 500 } }));
+      }),
+    );
+    const { user } = renderApp("/settings/fertilizers");
+
+    expect(
+      await screen.findByText(
+        "Bottle opened Mar 1, 2026: about 320 ml left, for about 7.9 more months.",
+      ),
+    ).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "New bottle" }));
+
+    await waitFor(() => {
+      expect(newBottles).toBe(1);
+    });
+  });
+
+  it("keeps a bottle's size with a liquid feed's dose", async () => {
+    signInAs(gardener);
+    let sent: Record<string, unknown> = {};
+    server.use(
+      http.get("*/api/v1/fertilizers", () => HttpResponse.json(listOf([fertilizer()]))),
+      http.put("*/api/v1/fertilizers/1", async ({ request }) => {
+        sent = (await request.json()) as Record<string, unknown>;
+        return HttpResponse.json(fertilizer());
+      }),
+    );
+    const { user } = renderApp("/settings/fertilizers");
+
+    await user.click(await screen.findByRole("button", { name: "Edit Tomato feed" }));
+    const dialog = await screen.findByRole("dialog");
+    await user.type(within(dialog).getByLabelText(/^Bottle size \(ml\)/), "500");
+    await user.click(within(dialog).getByRole("button", { name: "Save" }));
+
+    await waitFor(() => {
+      expect(sent).toMatchObject({ dose_unit: "ml", bottle_amount: 500 });
     });
   });
 

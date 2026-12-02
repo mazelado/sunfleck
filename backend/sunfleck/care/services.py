@@ -4,7 +4,7 @@ API endpoints call these functions; they never change care data directly.
 """
 
 from dataclasses import dataclass
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 
 from django.db import IntegrityError, transaction
 from django.db.models import Q, QuerySet
@@ -22,6 +22,7 @@ from sunfleck.care.models import (
 )
 from sunfleck.care.selectors import last_fertilizing
 from sunfleck.core.errors import ServiceError
+from sunfleck.places.time import site_today
 from sunfleck.plants.models import Plant
 from sunfleck.plants.time import plant_local
 from sunfleck.plugins.registry import registry
@@ -132,6 +133,9 @@ class FertilizerData:
     dose_water_litres: float | None = None
     lasts_weeks: int | None = None
     notes: str = ""
+    # How much the bottle holds, in the dose's unit. None keeps it as it is (so an app that
+    # doesn't know the field doesn't clear it); 0 removes it.
+    bottle_amount: float | None = None
 
 
 def check_fertilizer(data: FertilizerData) -> None:
@@ -155,6 +159,12 @@ def check_fertilizer(data: FertilizerData) -> None:
             raise CareError(
                 "dose_incomplete", "Give the amount, its unit, and how much water.", "dose_amount"
             )
+    if data.bottle_amount and (data.form != FertilizerForm.LIQUID or data.dose_unit is None):
+        raise CareError(
+            "bottle_needs_dose",
+            "A bottle size is for a liquid or soluble fertilizer with its dose.",
+            "bottle_amount",
+        )
     if data.lasts_weeks is not None and data.form != FertilizerForm.SLOW_RELEASE:
         raise CareError(
             "lasts_not_slow_release",
@@ -181,6 +191,7 @@ def _apply_fertilizer(fertilizer: Fertilizer, household: Household, data: Fertil
     fertilizer.dose_water_litres = data.dose_water_litres
     fertilizer.lasts_weeks = data.lasts_weeks
     fertilizer.notes = data.notes.strip()
+    _apply_bottle(fertilizer, household, data)
     try:
         # In a savepoint, as for care types: a second request at the same moment gets the
         # same error, not a crash.
@@ -190,6 +201,36 @@ def _apply_fertilizer(fertilizer: Fertilizer, household: Household, data: Fertil
         raise CareError(
             "fertilizer_exists", "There's already a fertilizer with this name.", "name"
         ) from exc
+
+
+def _apply_bottle(fertilizer: Fertilizer, household: Household, data: FertilizerData) -> None:
+    """The bottle: kept when not given, removed with 0 or when there's no dose to measure it
+    in, and opened today when it's first given."""
+    if not fertilizer.dose_unit or data.bottle_amount == 0:
+        fertilizer.bottle_amount = None
+        fertilizer.bottle_opened_on = None
+    elif data.bottle_amount is not None:
+        fertilizer.bottle_amount = data.bottle_amount
+        if fertilizer.bottle_opened_on is None:
+            fertilizer.bottle_opened_on = household_today(household)
+
+
+def household_today(household: Household) -> date:
+    """Today at the household's first place (the server's time zone without one)."""
+    return site_today(household.sites.order_by("pk").first())
+
+
+def new_bottle(fertilizer: Fertilizer) -> Fertilizer:
+    """A new bottle of the same size was opened today.
+
+    Raises:
+        CareError: If the fertilizer has no bottle size.
+    """
+    if fertilizer.bottle_amount is None:
+        raise CareError("no_bottle", "Give the bottle's size first.", "bottle_amount")
+    fertilizer.bottle_opened_on = household_today(fertilizer.household)
+    fertilizer.save(update_fields=["bottle_opened_on", "updated_at"])
+    return fertilizer
 
 
 def create_fertilizer(household: Household, data: FertilizerData) -> Fertilizer:

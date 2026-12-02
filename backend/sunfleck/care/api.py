@@ -18,6 +18,7 @@ from sunfleck.accounts.models import Household, Role, User
 from sunfleck.accounts.permissions import require_role
 from sunfleck.care import care_log, learning, report, schedules, selectors, services, usage, year
 from sunfleck.care.models import (
+    MAX_BOTTLE_AMOUNT,
     MAX_DOSE_AMOUNT,
     MAX_DOSE_WATER_LITRES,
     MAX_LASTS_WEEKS,
@@ -99,6 +100,28 @@ class FertilizerIn(Schema):
         description="Slow-release only: about how long it feeds for, from its label.",
     )
     notes: str = Field(default="", max_length=2000)
+    bottle_amount: float | None = Field(
+        default=None,
+        ge=0,
+        le=MAX_BOTTLE_AMOUNT,
+        description="Liquid or soluble with a dose only: how much the bottle holds, in "
+        "`dose_unit`. Leave out to keep it as it is; 0 removes it. Given for the first time, "
+        "the bottle is taken as opened today.",
+    )
+
+
+class BottleOut(Schema):
+    amount: float = Field(description="How much it holds, in the fertilizer's `dose_unit`.")
+    opened_on: date
+    used: float = Field(
+        description="Used since it was opened: mixed in water logged, or estimated from the "
+        "suggested watering when not."
+    )
+    left: float
+    months_left: float | None = Field(
+        description="About how many months what's left lasts, at the pace of the last 3 "
+        "months; null while it's too soon to say (2 weeks) or nothing was used lately."
+    )
 
 
 class FertilizerOut(Schema):
@@ -113,6 +136,7 @@ class FertilizerOut(Schema):
     dose_water_litres: float | None
     lasts_weeks: int | None
     notes: str
+    bottle: BottleOut | None = Field(description="Its bottle, if its size was given.")
 
 
 class FertilizerPage(Schema):
@@ -539,8 +563,19 @@ def _care_type_out(care_type: CareType) -> CareTypeOut:
     )
 
 
-def _fertilizer_out(fertilizer: Fertilizer) -> FertilizerOut:
+def _fertilizer_out(fertilizer: Fertilizer, bottle: usage.Bottle | None = None) -> FertilizerOut:
     return FertilizerOut(
+        bottle=(
+            BottleOut(
+                amount=bottle.amount,
+                opened_on=bottle.opened_on,
+                used=bottle.used,
+                left=bottle.left,
+                months_left=bottle.months_left,
+            )
+            if bottle
+            else None
+        ),
         id=fertilizer.pk,
         name=fertilizer.name,
         form=FertilizerForm(fertilizer.form),
@@ -784,14 +819,29 @@ def list_fertilizers(request: HttpRequest, query: Query[ListQuery]) -> Fertilize
     """The household's fertilizers, by name."""
     household = require_role(request, Role.VIEWER).household
     items, count = paginate(household.fertilizers.order_by("name", "id"), query)
-    return FertilizerPage(items=[_fertilizer_out(item) for item in items], count=count)
+    found = _bottles(household, list(items))
+    return FertilizerPage(
+        items=[_fertilizer_out(item, found.get(item.pk)) for item in items], count=count
+    )
+
+
+def _bottles(household: Household, fertilizers: list[Fertilizer]) -> dict[int, usage.Bottle]:
+    """Their bottles, with no queries at all when none has one."""
+    if not any(fertilizer.bottle_amount for fertilizer in fertilizers):
+        return {}
+    return usage.bottles(fertilizers, services.household_today(household))
+
+
+def _with_bottle(fertilizer: Fertilizer) -> FertilizerOut:
+    bottles = _bottles(fertilizer.household, [fertilizer])
+    return _fertilizer_out(fertilizer, bottles.get(fertilizer.pk))
 
 
 @router.post("/fertilizers", response={201: FertilizerOut})
 def create_fertilizer(request: HttpRequest, data: FertilizerIn) -> Status[FertilizerOut]:
     household = require_role(request, Role.GARDENER).household
     fertilizer = services.create_fertilizer(household, services.FertilizerData(**data.model_dump()))
-    return Status(201, _fertilizer_out(fertilizer))
+    return Status(201, _with_bottle(fertilizer))
 
 
 @router.put("/fertilizers/{fertilizer_id}", response=FertilizerOut)
@@ -801,7 +851,15 @@ def update_fertilizer(
     household = require_role(request, Role.GARDENER).household
     fertilizer = _get_fertilizer(household, fertilizer_id)
     services.update_fertilizer(fertilizer, services.FertilizerData(**data.model_dump()))
-    return _fertilizer_out(fertilizer)
+    return _with_bottle(fertilizer)
+
+
+@router.post("/fertilizers/{fertilizer_id}/new-bottle", response=FertilizerOut)
+def new_bottle(request: HttpRequest, fertilizer_id: int) -> FertilizerOut:
+    """A new bottle of the same size was opened today."""
+    household = require_role(request, Role.GARDENER).household
+    fertilizer = services.new_bottle(_get_fertilizer(household, fertilizer_id))
+    return _with_bottle(fertilizer)
 
 
 @router.delete("/fertilizers/{fertilizer_id}", response={204: None})
@@ -855,7 +913,7 @@ def last_fertilizing(request: HttpRequest, plant_id: int) -> LastFertilizingOut:
     household = require_role(request, Role.VIEWER).household
     last = selectors.last_fertilizing(get_plant(household, plant_id))
     return LastFertilizingOut(
-        fertilizer=_fertilizer_out(last.fertilizer) if last and last.fertilizer else None,
+        fertilizer=_with_bottle(last.fertilizer) if last and last.fertilizer else None,
         strength=Strength(last.strength) if last and last.strength else None,
     )
 

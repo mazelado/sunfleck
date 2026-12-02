@@ -1,15 +1,19 @@
 import json
 from collections.abc import Callable
+from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
 import pytest
+import time_machine
 from django.test import Client
 
 from sunfleck.accounts.models import Household, Role
 from sunfleck.accounts.tests.factories import HouseholdFactory
-from sunfleck.care import services
+from sunfleck.care import services, usage
 from sunfleck.care.models import DoseUnit, Fertilizer, FertilizerForm
 from sunfleck.care.services import CareError, FertilizerData
+from sunfleck.care.tests.factories import CareEventFactory, builtin
+from sunfleck.plants.tests.factories import PlantFactory
 
 ClientAs = Callable[[Role], Client]
 
@@ -132,7 +136,11 @@ def test_gardener_manages_fertilizers(client_as: ClientAs) -> None:
     deleted = send(client, "DELETE", url)
 
     assert created.status_code == 201
-    assert created.json() | {"id": 0} == TOMATO_FEED | {"id": 0, "lasts_weeks": None}
+    assert created.json() | {"id": 0} == TOMATO_FEED | {
+        "id": 0,
+        "lasts_weeks": None,
+        "bottle": None,
+    }
     assert changed.json() | {"id": 0} == {
         "id": 0,
         "name": "Sticks",
@@ -145,6 +153,7 @@ def test_gardener_manages_fertilizers(client_as: ClientAs) -> None:
         "dose_water_litres": None,
         "lasts_weeks": 8,
         "notes": "",
+        "bottle": None,
     }
     assert deleted.status_code == 204
     assert not Fertilizer.objects.exists()
@@ -208,3 +217,151 @@ def test_fertilizer_errors_name_the_field(client_as: ClientAs) -> None:
         "details": {"field": "nitrogen"},
     }
     assert too_strong.status_code == 422
+
+
+# --- The bottle -------------------------------------------------------------------------------
+
+BOTTLE_DAY = datetime(2026, 6, 1, 9, tzinfo=UTC)
+
+
+def _feed(household: Household, **fields: Any) -> Fertilizer:
+    return services.create_fertilizer(
+        household,
+        FertilizerData(
+            "Tomato feed",
+            dose_amount=20,
+            dose_unit=DoseUnit.MILLILITRES,
+            dose_water_litres=4.5,
+            **fields,
+        ),
+    )
+
+
+def _again(fertilizer: Fertilizer, **fields: Any) -> FertilizerData:
+    """The fertilizer as it is, with some fields changed."""
+    current = {
+        "name": fertilizer.name,
+        "form": fertilizer.form,
+        "dose_amount": fertilizer.dose_amount,
+        "dose_unit": fertilizer.dose_unit or None,
+        "dose_water_litres": fertilizer.dose_water_litres,
+    }
+    return FertilizerData(**(current | fields))
+
+
+@pytest.mark.django_db
+@time_machine.travel(BOTTLE_DAY, tick=False)
+def test_a_bottle_is_opened_when_first_given_kept_when_left_out_and_removed_with_0(
+    household: Household,
+) -> None:
+    feed = _feed(household, bottle_amount=500)
+    opened = (feed.bottle_amount, feed.bottle_opened_on)
+    services.update_fertilizer(feed, _again(feed))
+    kept = (feed.bottle_amount, feed.bottle_opened_on)
+    services.update_fertilizer(feed, _again(feed, bottle_amount=0))
+
+    assert opened == kept == (500, date(2026, 6, 1))
+    assert (feed.bottle_amount, feed.bottle_opened_on) == (None, None)
+
+
+@pytest.mark.django_db
+def test_a_bottle_needs_a_dose_to_be_measured_in(household: Household) -> None:
+    feed = _feed(household, bottle_amount=500)
+    services.update_fertilizer(
+        feed,
+        FertilizerData("Tomato feed"),  # the dose was removed
+    )
+    with pytest.raises(CareError) as error:
+        services.create_fertilizer(
+            household,
+            FertilizerData("Sticks", form=FertilizerForm.SLOW_RELEASE, bottle_amount=200),
+        )
+
+    assert (feed.bottle_amount, feed.bottle_opened_on) == (None, None)
+    assert (error.value.code, error.value.field) == ("bottle_needs_dose", "bottle_amount")
+
+
+@pytest.mark.django_db
+def test_a_new_bottle_is_opened_today(household: Household) -> None:
+    with time_machine.travel(BOTTLE_DAY, tick=False):
+        feed = _feed(household, bottle_amount=500)
+    with time_machine.travel(datetime(2026, 8, 3, 9, tzinfo=UTC), tick=False):
+        services.new_bottle(feed)
+    with pytest.raises(CareError) as error:
+        services.new_bottle(_feed(HouseholdFactory.create()))
+
+    assert feed.bottle_opened_on == date(2026, 8, 3)
+    assert error.value.code == "no_bottle"
+
+
+@pytest.mark.django_db
+def test_what_is_left_in_the_bottle_and_how_long_it_lasts(household: Household) -> None:
+    with time_machine.travel(datetime(2026, 3, 1, 9, tzinfo=UTC), tick=False):
+        feed = _feed(household, bottle_amount=500)
+    plant = PlantFactory.create(household=household)
+    fertilize = builtin("fertilize")
+    # Before it was opened: the last bottle's.
+    CareEventFactory.create(
+        plant=plant,
+        care_type=fertilize,
+        fertilizer=feed,
+        amount_ml=4500,
+        performed_at=datetime(2026, 2, 20, 9, tzinfo=UTC),
+    )
+    # 4.5 litres at full strength (20 ml) every two weeks from 1 March: 9 feeds, 180 ml.
+    for week in range(0, 18, 2):
+        CareEventFactory.create(
+            plant=plant,
+            care_type=fertilize,
+            fertilizer=feed,
+            amount_ml=4500,
+            performed_at=datetime(2026, 3, 2, 9, tzinfo=UTC) + timedelta(weeks=week),
+        )
+
+    found = usage.bottles([feed], date(2026, 6, 30))[feed.pk]
+
+    assert (found.amount, found.opened_on, found.used, found.left) == (
+        500,
+        date(2026, 3, 1),
+        180.0,
+        320.0,
+    )
+    # The last 90 days (from 2 April) had 6 feeds, 120 ml: 320 ml lasts about 7.9 months.
+    assert found.months_left == 7.9
+    assert usage.bottles([feed], date(2026, 3, 5))[feed.pk].months_left is None  # too soon
+
+
+@pytest.mark.django_db
+def test_fertilizers_with_bottles_are_listed_in_few_queries(
+    client_as: ClientAs, household: Household, django_assert_max_num_queries: Any
+) -> None:
+    for number in range(5):
+        feed = services.create_fertilizer(
+            household,
+            FertilizerData(
+                f"Feed {number}",
+                dose_amount=20,
+                dose_unit=DoseUnit.MILLILITRES,
+                dose_water_litres=4.5,
+                bottle_amount=500,
+            ),
+        )
+        CareEventFactory.create(care_type=builtin("fertilize"), fertilizer=feed, amount_ml=4500)
+    client = client_as(Role.VIEWER)
+
+    with django_assert_max_num_queries(7):
+        page = client.get("/api/v1/fertilizers").json()
+
+    assert [item["bottle"]["amount"] for item in page["items"]] == [500] * 5
+
+
+@pytest.mark.django_db
+def test_a_gardener_opens_a_new_bottle(client_as: ClientAs, household: Household) -> None:
+    feed = _feed(household, bottle_amount=500)
+    client = client_as(Role.GARDENER)
+
+    with time_machine.travel(datetime(2026, 9, 1, 9, tzinfo=UTC), tick=False):
+        response = send(client, "POST", f"/api/v1/fertilizers/{feed.pk}/new-bottle")
+
+    assert response.status_code == 200
+    assert response.json()["bottle"]["opened_on"] == "2026-09-01"

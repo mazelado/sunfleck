@@ -40,6 +40,20 @@ export function useSaveFertilizer() {
   });
 }
 
+/** A new bottle of the same size was opened today. */
+export function useNewBottle() {
+  const invalidate = useInvalidateFertilizers();
+  return useMutation({
+    mutationFn: async (fertilizerId: number) =>
+      unwrap(
+        await api.POST("/api/v1/fertilizers/{fertilizer_id}/new-bottle", {
+          params: { path: { fertilizer_id: fertilizerId } },
+        }),
+      ),
+    onSuccess: invalidate,
+  });
+}
+
 export function useDeleteFertilizer() {
   const invalidate = useInvalidateFertilizers();
   return useMutation({

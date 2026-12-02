@@ -15,6 +15,7 @@ const fertilizer = (fields: Partial<Fertilizer>): Fertilizer => ({
   dose_water_litres: null,
   lasts_weeks: null,
   notes: "",
+  bottle: null,
   ...fields,
 });
 

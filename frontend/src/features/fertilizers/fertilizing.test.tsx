@@ -29,6 +29,7 @@ const feed: Fertilizer = {
   dose_water_litres: 4.5,
   lasts_weeks: null,
   notes: "",
+  bottle: null,
 };
 const granules: Fertilizer = {
   ...feed,
