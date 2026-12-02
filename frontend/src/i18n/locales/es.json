@@ -2240,6 +2240,19 @@
       "changeStatus": "Cambiar su estado"
     },
     "notNow": "Ahora no",
-    "notNowFor": "Ahora no, para {{plant}}"
+    "notNowFor": "Ahora no, para {{plant}}",
+    "today": "hoy",
+    "tomorrow": "mañana",
+    "cold": {
+      "title": "Demasiado frío {{when}} para las plantas de fuera",
+      "plant": "una mínima de {{low}}, y las plantas como ella necesitan {{limit}} o más.",
+      "todo": "Mete las macetas dentro por la noche. Cubre las plantas en tierra con una sábana o una manta térmica, y quítala por la mañana."
+    },
+    "hot": {
+      "title": "Demasiado calor {{when}} para las plantas de fuera",
+      "plant": "una máxima de {{high}}, más de lo que aguantan las plantas como ella ({{limit}}).",
+      "todo": "Riégalas bien temprano esa mañana, y ponlas a la sombra por la tarde si puedes."
+    },
+    "onDay": "el {{day}}"
   }
 }

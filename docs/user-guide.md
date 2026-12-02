@@ -550,7 +550,13 @@ look:
   interval, and at least a month. Log care for it, or change its status if it's gone, so the list
   stays true.
 
-**Not now** puts a warning aside for 30 days. It comes back after that if it's still true. Which
+- **Too cold, too hot,** with the weather plugin on: for plants outside, a day in the next three
+  when the forecast low is below what their care profile takes, or the high above it (the heat
+  only for plants in pots). Each plant is checked against its own profile, so a cactus and a fern
+  on the same balcony get different warnings. Plants for the same day are listed together, with
+  what to do. These are in the morning digest too, and go once the day has passed.
+
+**Not now** puts a warning about a pattern aside for 30 days. It comes back after that if it's still true. Which
 warnings were put aside goes with each plant in exports.
 
 ## Notifications

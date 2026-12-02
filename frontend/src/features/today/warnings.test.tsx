@@ -98,6 +98,80 @@ describe("early warnings on Today", () => {
     expect(sent).toEqual([{ plant: "8", kind: "still_here" }]);
   });
 
+  it("groups plants outside that a day will be too cold or too hot for", async () => {
+    signInAs(ada);
+    const outside = (id: number, nickname: string) => ({
+      id,
+      nickname,
+      cover_thumbnail_url: null,
+      location: { id: 3, name: "Balcony", kind: "outdoor" as const, site_id: 1, site_name: "Home" },
+    });
+    const weather = (
+      kind: "cold" | "hot",
+      id: number,
+      nickname: string,
+      on: string,
+      temperature: number,
+      limit: number,
+    ): EarlyWarning => ({
+      ...warning(kind, id, nickname),
+      plant: outside(id, nickname),
+      on,
+      temperature_c: temperature,
+      limit_c: limit,
+    });
+    server.use(
+      http.get("*/api/v1/today", () =>
+        HttpResponse.json({
+          sites: [
+            {
+              site_id: 1,
+              site_name: "Home",
+              today: "2026-04-15",
+              plugin_id: "weather_openmeteo",
+              attribution: "Weather data by Open-Meteo.com",
+              updated_at: "2026-04-15T10:00:00Z",
+              temperature_c: 13,
+              today_min_c: 6,
+              today_max_c: 15,
+              precipitation_mm: 0,
+              weather_code: 0,
+              alerts: [],
+            },
+          ],
+          tasks: [],
+          warnings: [
+            weather("cold", 1, "Basil", "2026-04-16", 9, 13),
+            weather("cold", 2, "Lemon", "2026-04-16", 9, 10),
+            weather("hot", 1, "Basil", "2026-04-17", 35, 32),
+          ],
+          unscheduled_plants: 0,
+          unscheduled_plant_id: null,
+        }),
+      ),
+    );
+
+    renderApp("/");
+
+    const cold = (await screen.findByText("Too cold tomorrow night for plants outside"))
+      .parentElement as HTMLElement;
+    const items = within(cold).getAllByRole("listitem");
+    expect(items.map((item) => item.textContent)).toEqual([
+      "Basil: a low of 9°C, and plants like it need 13°C or more.",
+      "Lemon: a low of 9°C, and plants like it need 10°C or more.",
+    ]);
+    expect(within(cold).getByRole("link", { name: "Lemon" })).toHaveAttribute("href", "/plants/2");
+    expect(within(cold).getByText(/Bring pots inside for the night/)).toBeVisible();
+    expect(within(cold).queryByRole("button", { name: /Not now/ })).not.toBeInTheDocument();
+
+    const hot = screen.getByText("Too hot on Friday for plants outside")
+      .parentElement as HTMLElement;
+    expect(within(hot).getByRole("listitem")).toHaveTextContent(
+      "Basil: a high of 35°C, more than plants like it take (32°C).",
+    );
+    expect(within(hot).getByText(/Water them well early that morning/)).toBeVisible();
+  });
+
   it("opens the signs it's time to repot when linked to them", async () => {
     signInAs(ada);
     server.use(

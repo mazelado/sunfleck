@@ -18,7 +18,7 @@ import { DueCount } from "./DueCount";
 import { groupBy } from "./grouping";
 import { TaskGroup } from "./TaskGroup";
 import { TodaySkeleton } from "./TodaySkeleton";
-import { WarningNote } from "./WarningNote";
+import { WarningNotes } from "./WarningNotes";
 import { WeatherCard } from "./WeatherCard";
 
 /** The household's care for today: what's overdue or due, by location, then what's coming up. */
@@ -85,9 +85,7 @@ export function TodayPage() {
           />
         ))}
 
-        {warnings.map((warning) => (
-          <WarningNote key={`${String(warning.plant.id)}-${warning.kind}`} warning={warning} />
-        ))}
+        <WarningNotes warnings={warnings} sites={sites} />
 
         {unscheduled > 0 && (
           <Alert variant="light" icon={<IconInfoCircle />}>

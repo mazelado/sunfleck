@@ -15,6 +15,9 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   times ("it may have outgrown its pot"), and a plant with nothing logged for a long while ("Is
   Fern still with you?"). **Not now** puts one aside for 30 days; it goes with the plant in
   exports (#357).
+- **Too cold or too hot for plants outside,** with the weather plugin on: on Today and in the
+  morning digest, the plants outside that a day in the next three will be too cold for, or (in
+  pots) too hot for, each against its own care profile's temperatures, with what to do (#358).
 
 ## [2.3.0] - 2026-12-02
 

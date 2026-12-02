@@ -2240,6 +2240,19 @@
       "changeStatus": "Change its status"
     },
     "notNow": "Not now",
-    "notNowFor": "Not now, for {{plant}}"
+    "notNowFor": "Not now, for {{plant}}",
+    "today": "today",
+    "tomorrow": "tomorrow",
+    "cold": {
+      "title": "Too cold {{when}} for plants outside",
+      "plant": "a low of {{low}}, and plants like it need {{limit}} or more.",
+      "todo": "Bring pots inside for the night. Cover plants in the ground with a sheet or frost cloth, and take it off in the morning."
+    },
+    "hot": {
+      "title": "Too hot {{when}} for plants outside",
+      "plant": "a high of {{high}}, more than plants like it take ({{limit}}).",
+      "todo": "Water them well early that morning, and move them into shade for the afternoon if you can."
+    },
+    "onDay": "on {{day}}"
   }
 }

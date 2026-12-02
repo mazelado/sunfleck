@@ -5,6 +5,10 @@ plan, C4). Worked out when they're read, never stored; one can be put aside for 
   Sunfleck already waters it sooner; the note asks whether it has outgrown its pot.
 - **Still with you?** Nothing logged for it in three times its watering interval (at least a
   month): is it still there, or should its status change? Keeps the plant list true.
+- **Too cold, too hot,** for a plant outside: a day in the forecast below its care profile's
+  lowest temperature, or (in a pot) above its highest (the plan's decision 5: each plant against
+  its own profile, rather than one temperature for every plant). Not put aside: they go when the
+  day has passed.
 
 Only for Gardeners and Admins, who can act on them. The words are in the content review
 (docs/care-review-2026-12-uvularia.md#early-warnings).
@@ -18,9 +22,13 @@ from typing import Literal
 from django.db.models import Max
 from django.utils import timezone
 
+from sunfleck.accounts.models import Household
 from sunfleck.care.models import CareEvent, CareSchedule, WarningDismissal, WarningKind
-from sunfleck.plants.models import Plant
+from sunfleck.places.models import LocationKind
+from sunfleck.places.time import site_today
+from sunfleck.plants.models import CARED_FOR, ContainerMaterial, Plant
 from sunfleck.plants.time import plant_zone
+from sunfleck.plugins.types import SiteConditions
 
 # Keeps drying out: this many answers in a row, the latest in the last few days, from answers
 # in the last few months (older ones are about a different season or pot).
@@ -32,6 +40,8 @@ STILL_HERE_INTERVALS = 3
 STILL_HERE_MIN_DAYS = 30
 # A warning put aside comes back after this long, if it's still true.
 PUT_ASIDE_DAYS = 30
+# Too cold, too hot: the forecast's days looked at, from today, as for frost warnings.
+WEATHER_DAYS = 3
 
 
 # The kinds of warning: the first two can be put aside (`WarningKind`).
@@ -41,11 +51,15 @@ Kind = Literal["drying_out", "still_here", "cold", "hot"]
 @dataclass(frozen=True)
 class EarlyWarning:
     """An early warning about a plant. `days`: for "still with you", the days since anything
-    was logged for it (or since it was added)."""
+    was logged for it (or since it was added). For too cold or too hot: the day (`on`), the
+    forecast low or high (`temperature_c`), and its profile's lowest or highest (`limit_c`)."""
 
     kind: Kind
     plant: Plant
     days: int | None = None
+    on: date | None = None
+    temperature_c: float | None = None
+    limit_c: float | None = None
 
 
 def pattern_warnings(schedules: list[CareSchedule], todays: dict[int, date]) -> list[EarlyWarning]:
@@ -128,6 +142,57 @@ def _days_without_care(plant: Plant, last: datetime | None, today: date) -> int:
     """Days since care was last logged for the plant, or since it was added."""
     since = (last or plant.created_at).astimezone(plant_zone(plant)).date()
     return (today - since).days
+
+
+def weather_warnings(
+    household: Household, conditions: dict[int, SiteConditions]
+) -> list[EarlyWarning]:
+    """Too cold or too hot in the next few days, for the household's plants outside, from the
+    forecast at each site (`conditions`, by site id), by day and then plant name. One query."""
+    if not any(answer.days for answer in conditions.values()):
+        return []
+    plants = (
+        Plant.objects.filter(
+            household=household,
+            status__in=CARED_FOR,
+            location__kind=LocationKind.OUTDOOR,
+            location__site_id__in=list(conditions),
+        )
+        .select_related("location__site", "care_profile", "taxon__archetype", "cover_photo")
+        .order_by("nickname", "pk")
+    )
+    warnings = []
+    for plant in plants:
+        profile = plant.effective_care_profile
+        temperature = profile.profile.get("temperature_c") if profile else None
+        if not temperature or plant.location is None:
+            continue
+        site = plant.location.site
+        today = site_today(site)
+        days = [
+            day
+            for day in conditions[site.pk].days
+            if today <= day.date < today + timedelta(days=WEATHER_DAYS)
+        ]
+        low, high = temperature.get("min"), temperature.get("max")
+        cold = next(
+            (d for d in days if low is not None and d.min_c is not None and d.min_c < low), None
+        )
+        if cold is not None and cold.min_c is not None:
+            warnings.append(
+                EarlyWarning("cold", plant, on=cold.date, temperature_c=cold.min_c, limit_c=low)
+            )
+        # In the ground, roots stay cooler and moister: the heat warning is for pots.
+        if plant.container_material == ContainerMaterial.IN_GROUND:
+            continue
+        hot = next(
+            (d for d in days if high is not None and d.max_c is not None and d.max_c > high), None
+        )
+        if hot is not None and hot.max_c is not None:
+            warnings.append(
+                EarlyWarning("hot", plant, on=hot.date, temperature_c=hot.max_c, limit_c=high)
+            )
+    return sorted(warnings, key=lambda w: (w.on or date.min, w.kind))
 
 
 def put_aside(plant: Plant, kind: WarningKind, today: date) -> WarningDismissal:
