@@ -15,7 +15,6 @@ import { SensorsCard } from "../sensors/SensorsCard";
 import { HarmToPeopleNotice } from "../taxonomy/HarmToPeople";
 import { ToxicityNotice } from "../taxonomy/Toxicity";
 import { BestSpotCard } from "../places/BestSpotCard";
-import { DiagnosePlant } from "./DiagnosePlant";
 import { FirstWeeksCard } from "./FirstWeeksCard";
 import { LightCard } from "./LightCard";
 import { LookBackOffer } from "./LookBackOffer";
@@ -25,6 +24,7 @@ import { PlantConversations } from "./PlantConversations";
 import { PlantHeader } from "./PlantHeader";
 import { PlantPhotos } from "./PlantPhotos";
 import { PlantSkeleton } from "./PlantSkeleton";
+import { SymptomGuideButton } from "./SymptomGuideButton";
 
 /**
  * A plant: on phones one column (its care first, what there is to know about it last); on
@@ -66,7 +66,7 @@ export function PlantPage() {
     <>
       <FirstWeeksCard plant={data} canEdit={canEdit} />
       <CareCard plant={data} />
-      {canEdit && <DiagnosePlant plantId={data.id} plantName={data.nickname} />}
+      <SymptomGuideButton plant={data} />
       <PlantConversations plantId={data.id} plantName={data.nickname} canEdit={canEdit} />
       <LightCard plant={data} />
       <BestSpotCard plant={data} />
