@@ -295,6 +295,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/care-schedules/{schedule_id}/year": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Schedule Year
+         * @description A plant's year: how often it was watered month by month, next to what Sunfleck
+         *     predicted, with the soil answers. Watering schedules only.
+         */
+        get: operations["sunfleck_care_api_schedule_year"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/care-types": {
         parameters: {
             query?: never;
@@ -3773,6 +3794,36 @@ export interface components {
             /** Year */
             year: number;
         };
+        /** MonthOut */
+        MonthOut: {
+            /** Just Right */
+            just_right: number;
+            /**
+             * Month
+             * Format: date
+             * @description The month's first day.
+             */
+            month: string;
+            /**
+             * Predicted Days
+             * @description The interval Sunfleck predicted, averaged over the month's days; null if none had a prediction.
+             */
+            predicted_days: number | null;
+            /** Still Wet */
+            still_wet: number;
+            /** Too Dry */
+            too_dry: number;
+            /**
+             * Typical Days
+             * @description The typical (median) days between waterings, for the gaps that ended this month; null without one.
+             */
+            typical_days: number | null;
+            /**
+             * Waterings
+             * @description Days watered; skipped waterings aren't counted.
+             */
+            waterings: number;
+        };
         /** MovePlantsIn */
         MovePlantsIn: {
             /** Location Id */
@@ -4581,6 +4632,14 @@ export interface components {
              * Format: date
              */
             started_on: string;
+        };
+        /** ScheduleYearOut */
+        ScheduleYearOut: {
+            /**
+             * Months
+             * @description The last 12 months, oldest first, ending with this one where the plant grows.
+             */
+            months: components["schemas"]["MonthOut"][];
         };
         /** SearchQuery */
         SearchQuery: {
@@ -6219,6 +6278,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SoilSummaryOut"];
+                };
+            };
+        };
+    };
+    sunfleck_care_api_schedule_year: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schedule_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScheduleYearOut"];
                 };
             };
         };

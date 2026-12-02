@@ -9,6 +9,13 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 
 ## [Unreleased]
 
+### Added
+
+- **A plant's year:** under a watering schedule's **History**, the last 12 months as a chart:
+  the typical days between waterings each month, next to what Sunfleck predicted, with the
+  soil answers, and the same in words ("Watered about every 6 days in July, and every 11 in
+  January"). Shown once the plant has been watered in two different months (#336).
+
 ## [2.1.0] - 2026-12-01
 
 **Rose.** The right place and the right time, in time for the 2027 sowing season: what to sow,

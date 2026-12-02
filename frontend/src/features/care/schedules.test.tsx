@@ -7,6 +7,7 @@ import type { Plant } from "../../api/plants";
 import type { Factor, HistoryEntry, Schedule, SoilPeriod, Suggestion } from "../../api/schedules";
 import type { CareProfile } from "../../api/taxonomy";
 import i18n from "../../i18n";
+import { accessibilityProblems } from "../../test/axe";
 import { renderApp } from "../../test/render";
 import { ada, builtinCareTypes, server, signInAs } from "../../test/server";
 import {
@@ -868,6 +869,55 @@ describe("a schedule's history", () => {
         "In the last 90 days, the soil was just right 2 of 3 times when watering. 1 too dry.",
       ),
     ).toBeVisible();
+  });
+
+  it("shows the last 12 months once there are waterings in two of them", async () => {
+    signInAs({ ...ada, role: "viewer" });
+    withPlant([waterSchedule]);
+    const months = Array.from({ length: 12 }, (_, index) => {
+      const at = new Date(2025, 4 + index, 1);
+      return {
+        month: `${String(at.getFullYear())}-${String(at.getMonth() + 1).padStart(2, "0")}-01`,
+        waterings: 0,
+        typical_days: null,
+        predicted_days: null,
+        too_dry: 0,
+        just_right: 0,
+        still_wet: 0,
+      };
+    });
+    Object.assign(months[2] ?? {}, { waterings: 5, typical_days: 6, predicted_days: 6.5 });
+    Object.assign(months[8] ?? {}, { waterings: 3, typical_days: 11, too_dry: 2, just_right: 1 });
+    server.use(
+      http.get("*/api/v1/care-schedules/1/history", () =>
+        HttpResponse.json([historyEntry(1, "2026-04-14", {}, { feedback: "too_dry" })]),
+      ),
+      http.get("*/api/v1/care-schedules/1/soil-summary", () =>
+        HttpResponse.json({ recent: soil(1, 0, 0), earlier: soil(0, 0, 0) }),
+      ),
+      http.get("*/api/v1/care-schedules/1/year", () => HttpResponse.json({ months })),
+    );
+    const { user } = renderApp("/plants/7");
+
+    await user.click(await screen.findByRole("button", { name: "History" }));
+
+    expect(await screen.findByRole("heading", { name: "The last 12 months" })).toBeVisible();
+    expect(
+      screen.getByText(
+        "Watered about every 6 days in July, and every 11 in January. " +
+          "Sunfleck predicted every 7 days.",
+      ),
+    ).toBeVisible();
+    const table = screen.getByRole("table", { name: "Watering, month by month" });
+    const rows = within(table).getAllByRole("row");
+    expect(rows).toHaveLength(13);
+    expect(rows[3]).toHaveTextContent("July 2025566.5000");
+    expect(rows[9]).toHaveTextContent("January 2026311–210");
+    const chart = screen.getByTestId("plant-year");
+    // A point for each month watered (no runs of two), and the dot for January's soil.
+    expect(chart.querySelectorAll("circle")).toHaveLength(4);
+    expect(chart.querySelector("[fill='var(--mantine-color-yellow-6)']")).not.toBeNull();
+    expect(await accessibilityProblems(careCard())).toEqual([]);
   });
 
   it("isn't offered until the care has been logged", async () => {

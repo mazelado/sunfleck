@@ -176,6 +176,21 @@ export function useScheduleHistory(schedule: Schedule, enabled = true) {
   });
 }
 
+export type MonthOfCare = components["schemas"]["MonthOut"];
+
+/** A watering schedule's last 12 months: how often, next to what was predicted. */
+export function useScheduleYear(schedule: Schedule) {
+  return useQuery({
+    queryKey: [...plantKey(schedule.plant_id), "schedules", schedule.id, "year"],
+    queryFn: async () =>
+      unwrap(
+        await api.GET("/api/v1/care-schedules/{schedule_id}/year", {
+          params: { path: { schedule_id: schedule.id } },
+        }),
+      ).months,
+  });
+}
+
 export type SoilSummary = components["schemas"]["SoilSummaryOut"];
 export type SoilPeriod = components["schemas"]["SoilPeriodOut"];
 

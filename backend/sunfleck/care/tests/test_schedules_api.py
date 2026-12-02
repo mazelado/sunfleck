@@ -334,3 +334,53 @@ def test_only_watering_has_a_soil_summary(client_as: ClientAs, monty: Plant) -> 
         "not_watering",
         "schedule_not_found",
     ]
+
+
+def test_a_watering_schedules_year(client_as: ClientAs, monty: Plant) -> None:
+    schedule = schedules.create_schedule(
+        monty, schedules.ScheduleData(builtin("water").pk, ScheduleMode.PREDICTED)
+    )
+    send(
+        client_as(Role.GARDENER),
+        "POST",
+        f"/api/v1/plants/{monty.pk}/care-events",
+        {"care_type_id": builtin("water").pk, "feedback": "just_right"},
+    )
+
+    response = client_as(Role.VIEWER).get(f"/api/v1/care-schedules/{schedule.pk}/year")
+
+    assert response.status_code == 200
+    months = response.json()["months"]
+    assert [month["month"] for month in months][::11] == ["2025-05-01", "2026-04-01"]
+    april = months[-1]
+    assert april == {
+        "month": "2026-04-01",
+        "waterings": 1,
+        "typical_days": None,
+        "predicted_days": april["predicted_days"],
+        "too_dry": 0,
+        "just_right": 1,
+        "still_wet": 0,
+    }
+    assert april["predicted_days"] > 0
+
+
+def test_only_watering_has_a_year(client_as: ClientAs, monty: Plant) -> None:
+    mist = schedules.create_schedule(
+        monty, schedules.ScheduleData(builtin("mist").pk, ScheduleMode.FIXED, 3)
+    )
+    theirs = schedules.create_schedule(
+        PlantFactory.create(), schedules.ScheduleData(builtin("water").pk, ScheduleMode.FIXED, 3)
+    )
+    gardener = client_as(Role.GARDENER)
+
+    responses = [
+        gardener.get(f"/api/v1/care-schedules/{mist.pk}/year"),
+        gardener.get(f"/api/v1/care-schedules/{theirs.pk}/year"),
+    ]
+
+    assert [response.status_code for response in responses] == [422, 404]
+    assert [response.json()["error"]["code"] for response in responses] == [
+        "not_watering",
+        "schedule_not_found",
+    ]

@@ -508,6 +508,27 @@
       "recent.until": "string"
     }
   },
+  "GET /api/v1/care-schedules/{schedule_id}/year": {
+    "request": {
+      "fields": {
+        "path:schedule_id": "integer"
+      },
+      "required": [
+        "path:schedule_id"
+      ]
+    },
+    "response": {
+      "(body)": "object",
+      "months": "array",
+      "months[].just_right": "integer",
+      "months[].month": "string",
+      "months[].predicted_days": "null|number",
+      "months[].still_wet": "integer",
+      "months[].too_dry": "integer",
+      "months[].typical_days": "null|number",
+      "months[].waterings": "integer"
+    }
+  },
   "GET /api/v1/care-types": {
     "request": {
       "fields": {},

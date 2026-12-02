@@ -15,7 +15,7 @@ from pydantic import Field
 from sunfleck.accounts.api import avatar_url
 from sunfleck.accounts.models import Household, Role, User
 from sunfleck.accounts.permissions import require_role
-from sunfleck.care import learning, schedules, selectors, services
+from sunfleck.care import learning, schedules, selectors, services, year
 from sunfleck.care.models import (
     MAX_DOSE_AMOUNT,
     MAX_DOSE_WATER_LITRES,
@@ -236,6 +236,28 @@ class SoilPeriodOut(Schema):
 class SoilSummaryOut(Schema):
     recent: SoilPeriodOut = Field(description="The last 90 days, up to today.")
     earlier: SoilPeriodOut = Field(description="The 90 days before those.")
+
+
+class MonthOut(Schema):
+    month: date = Field(description="The month's first day.")
+    waterings: int = Field(description="Days watered; skipped waterings aren't counted.")
+    typical_days: float | None = Field(
+        description="The typical (median) days between waterings, for the gaps that ended "
+        "this month; null without one."
+    )
+    predicted_days: float | None = Field(
+        description="The interval Sunfleck predicted, averaged over the month's days; null "
+        "if none had a prediction."
+    )
+    too_dry: int
+    just_right: int
+    still_wet: int
+
+
+class ScheduleYearOut(Schema):
+    months: list[MonthOut] = Field(
+        description="The last 12 months, oldest first, ending with this one where the plant grows."
+    )
 
 
 class HistoryQuery(Schema):
@@ -805,6 +827,31 @@ def soil_summary(request: HttpRequest, schedule_id: int) -> SoilSummaryOut:
         raise ApiError(422, "not_watering", "Only watering has soil feedback.")
     recent, earlier = selectors.soil_summary(schedule, plant_today(schedule.plant))
     return SoilSummaryOut(recent=_soil_period_out(recent), earlier=_soil_period_out(earlier))
+
+
+@router.get("/care-schedules/{schedule_id}/year", response=ScheduleYearOut)
+def schedule_year(request: HttpRequest, schedule_id: int) -> ScheduleYearOut:
+    """A plant's year: how often it was watered month by month, next to what Sunfleck
+    predicted, with the soil answers. Watering schedules only."""
+    household = require_role(request, Role.VIEWER).household
+    schedule = _get_schedule(household, schedule_id)
+    if not schedule.care_type.counts_as_watering:
+        raise ApiError(422, "not_watering", "Only watering has a year to show.")
+    months = year.schedule_year(schedule, plant_today(schedule.plant))
+    return ScheduleYearOut(
+        months=[
+            MonthOut(
+                month=month.month,
+                waterings=month.waterings,
+                typical_days=month.typical_days,
+                predicted_days=month.predicted_days,
+                too_dry=month.too_dry,
+                just_right=month.just_right,
+                still_wet=month.still_wet,
+            )
+            for month in months
+        ]
+    )
 
 
 @router.get("/plants/{plant_id}/schedules", response=list[ScheduleOut])
