@@ -29,6 +29,11 @@ function withReport(report: Partial<Report>) {
         best: [],
         worst: [],
         trouble: { items: [], count: 0 },
+        plants: {
+          years: [{ year: 2026, added: 1, given_away: 0, lost: 0 }],
+          unknown_given_away: 0,
+          unknown_lost: 0,
+        },
         ...report,
       }),
     ),
@@ -93,6 +98,33 @@ describe("looking back", () => {
     expect(
       within(trouble.parentElement as HTMLElement).getByRole("link", { name: "Ivy" }),
     ).toHaveAttribute("href", "/plants/3");
+  });
+
+  it("counts the plants added, given away and lost, by year", async () => {
+    signInAs({ ...ada, role: "viewer" });
+    withReport({
+      plants: {
+        years: [
+          { year: 2026, added: 3, given_away: 1, lost: 0 },
+          { year: 2025, added: 12, given_away: 0, lost: 2 },
+        ],
+        unknown_given_away: 1,
+        unknown_lost: 2,
+      },
+    });
+
+    renderApp("/plants/looking-back");
+
+    const heading = await screen.findByRole("heading", { name: "Plants, year by year" });
+    const table = within(heading.parentElement as HTMLElement).getByRole("table");
+    expect(
+      within(table)
+        .getAllByRole("row")
+        .map((row) => row.textContent),
+    ).toEqual(["YearAddedGiven awayLost", "2026310", "20251202"]);
+    expect(
+      screen.getByText("Changed before 2.2, so the year isn't known: 1 given away, 2 lost."),
+    ).toBeVisible();
   });
 
   it("asks to come back after a month of care", async () => {

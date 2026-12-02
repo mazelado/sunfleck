@@ -382,6 +382,10 @@ can see it. It's plain facts: no streaks, scores or badges, and nothing about wh
   90 days: the plants it predicts best and worst (each needs at least 4 answers), and the
   plants whose last answers keep saying "too dry" or "still wet" (3 of the last 5). Each
   links to the plant, where **Why?** and **History** help you see what to change.
+- **Plants, year by year**: how many plants you added (by the day you got them, or added them
+  to Sunfleck), gave away and lost each year. Plants given away or lost before 2.2 are counted
+  apart, as Sunfleck didn't keep the day then; adding a day under **Since** on the plant puts
+  it in its year.
 
 ## Sensors
 

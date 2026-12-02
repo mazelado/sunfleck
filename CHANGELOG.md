@@ -18,7 +18,8 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 - **Looking back:** a new page, in the **⋯** menu on the Plants page and in the account menu,
   with the household's last 12 months as plain facts: how much care was on time, late or
   skipped, month by month; the plants whose watering Sunfleck predicts best and worst; and
-  the plants that keep getting "too dry" or "still wet". No streaks, scores or badges (#338).
+  the plants that keep getting "too dry" or "still wet"; and the plants added, given away and
+  lost each year. No streaks, scores or badges (#338, #339).
 - **When a plant's status changed:** changing a plant to given away, died or any other status
   remembers the day, today or one you choose, and its **About** card shows it ("Given away
   on..."). It's in exports. Plants whose status changed before 2.2 have no day until one is

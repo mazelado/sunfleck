@@ -4378,6 +4378,24 @@ export interface components {
             species: components["schemas"]["PlantSpeciesOut"] | null;
             status: components["schemas"]["PlantStatus"];
         };
+        /** PlantYearsOut */
+        PlantYearsOut: {
+            /**
+             * Unknown Given Away
+             * @description Plants given away before 2.2, which didn't keep the day.
+             */
+            unknown_given_away: number;
+            /**
+             * Unknown Lost
+             * @description Plants that died before 2.2, the same.
+             */
+            unknown_lost: number;
+            /**
+             * Years
+             * @description Each year with any, newest first.
+             */
+            years: components["schemas"]["YearOfPlantsOut"][];
+        };
         /** PlantedOutIn */
         PlantedOutIn: {
             /**
@@ -4581,6 +4599,8 @@ export interface components {
              * @description The last 12 months, oldest first: scheduled care done on time, late or skipped, compared with the prediction in force when it was done.
              */
             months: components["schemas"]["MonthOnTimeOut"][];
+            /** @description Plants added, given away and lost, by year. */
+            plants: components["schemas"]["PlantYearsOut"];
             /**
              * Ready
              * @description Whether care has been logged for a month or more.
@@ -5990,6 +6010,20 @@ export interface components {
             starts_on: string;
             /** Wish Id */
             wish_id: number;
+        };
+        /** YearOfPlantsOut */
+        YearOfPlantsOut: {
+            /**
+             * Added
+             * @description By the day acquired, else the day added to Sunfleck.
+             */
+            added: number;
+            /** Given Away */
+            given_away: number;
+            /** Lost */
+            lost: number;
+            /** Year */
+            year: number;
         };
     };
     responses: never;

@@ -894,6 +894,14 @@
       },
       "more_one": "And {{count}} more plant.",
       "more_other": "And {{count}} more plants."
+    },
+    "plants": {
+      "title": "Plants, year by year",
+      "year": "Year",
+      "added": "Added",
+      "givenAway": "Given away",
+      "lost": "Lost",
+      "unknown": "Changed before 2.2, so the year isn't known: {{givenAway}} given away, {{lost}} lost."
     }
   },
   "care": {

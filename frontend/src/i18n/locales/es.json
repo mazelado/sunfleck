@@ -957,6 +957,14 @@
       },
       "more_one": "Y {{count}} planta más.",
       "more_other": "Y {{count}} plantas más."
+    },
+    "plants": {
+      "title": "Plantas, año por año",
+      "year": "Año",
+      "added": "Añadidas",
+      "givenAway": "Regaladas",
+      "lost": "Perdidas",
+      "unknown": "Cambiaron antes de la 2.2, así que no se sabe el año: {{givenAway}} regaladas, {{lost}} perdidas."
     }
   },
   "crop": {
