@@ -7663,6 +7663,27 @@
         "title": "SetupStatusOut",
         "type": "object"
       },
+      "SignalOut": {
+        "properties": {
+          "code": {
+            "description": "e.g. `soil_still_wet`; see the content review.",
+            "title": "Code",
+            "type": "string"
+          },
+          "details": {
+            "additionalProperties": true,
+            "description": "The facts behind it, to show with it.",
+            "title": "Details",
+            "type": "object"
+          }
+        },
+        "required": [
+          "code",
+          "details"
+        ],
+        "title": "SignalOut",
+        "type": "object"
+      },
       "SiteConditionsOut": {
         "properties": {
           "alerts": {
@@ -9409,6 +9430,118 @@
           "recommended"
         ],
         "title": "SuggestionOut",
+        "type": "object"
+      },
+      "SymptomCauseOut": {
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "signals": {
+            "description": "Its signals that are true for the plant.",
+            "items": {
+              "$ref": "#/components/schemas/SignalOut"
+            },
+            "title": "Signals",
+            "type": "array"
+          }
+        },
+        "required": [
+          "key",
+          "signals"
+        ],
+        "title": "SymptomCauseOut",
+        "type": "object"
+      },
+      "SymptomGuideOut": {
+        "properties": {
+          "ranking": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SymptomRankingOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "For the `symptom` asked about."
+          },
+          "symptoms": {
+            "description": "Every symptom in the guide, by key, in order.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Symptoms",
+            "type": "array"
+          }
+        },
+        "required": [
+          "symptoms",
+          "ranking"
+        ],
+        "title": "SymptomGuideOut",
+        "type": "object"
+      },
+      "SymptomQuery": {
+        "properties": {
+          "symptom": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Symptom"
+          }
+        },
+        "title": "SymptomQuery",
+        "type": "object"
+      },
+      "SymptomRankingOut": {
+        "properties": {
+          "causes": {
+            "description": "The causes with more signals first.",
+            "items": {
+              "$ref": "#/components/schemas/SymptomCauseOut"
+            },
+            "title": "Causes",
+            "type": "array"
+          },
+          "most_likely": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The first cause, when the plant's data clearly points to it: null when Sunfleck can't tell.",
+            "title": "Most Likely"
+          },
+          "symptom": {
+            "title": "Symptom",
+            "type": "string"
+          },
+          "unchecked": {
+            "description": "Signals that could point to a cause but couldn't be worked out (no soil answers, no light estimate, ...).",
+            "items": {
+              "type": "string"
+            },
+            "title": "Unchecked",
+            "type": "array"
+          }
+        },
+        "required": [
+          "symptom",
+          "most_likely",
+          "causes",
+          "unchecked"
+        ],
+        "title": "SymptomRankingOut",
         "type": "object"
       },
       "TaskOut": {
@@ -15289,6 +15422,60 @@
         "summary": "Plant Spots",
         "tags": [
           "places"
+        ]
+      }
+    },
+    "/api/v1/plants/{plant_id}/symptoms": {
+      "get": {
+        "description": "What's wrong? The symptoms in the guide, and for the one asked about, its likely causes,\nranked by the plant's own data, with the facts behind each.",
+        "operationId": "sunfleck_care_api_plant_symptoms",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "title": "Plant Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "symptom",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Symptom"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SymptomGuideOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Plant Symptoms",
+        "tags": [
+          "care"
         ]
       }
     },

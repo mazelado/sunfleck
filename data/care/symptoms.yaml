@@ -1,0 +1,164 @@
+# The symptom guide ("What's wrong?" on a plant): what you can see on a plant, the likely
+# causes of each in order, and which of the plant's own data points to each cause. From the
+# Uvularia content review, December 2026 (docs/care-review-2026-12-uvularia.md), where each
+# cause's sources are discussed.
+#
+# Causes are listed most common first, as the sources put them; Sunfleck moves a cause up when
+# more of its signals are true for the plant. Signals are worked out by Sunfleck from the plant's
+# data (see the README). The words people read (each symptom, cause and what to do) are app
+# text, translated with the app: only the structure and its sources are here.
+#
+# Keys are never changed once released: a symptom's key is in links to it.
+symptoms:
+- key: yellow_lower_leaves
+  causes:
+  - key: too_much_water
+    signals: [soil_still_wet, watered_often]
+  - key: settling_in
+    signals: [new_plant]
+  - key: too_little_light
+    signals: [low_light]
+  - key: too_little_water
+    signals: [soil_too_dry, watered_late]
+  - key: needs_feeding
+    signals: [not_fed]
+  - key: old_leaves
+    signals: []
+  sources:
+  - https://extension.umd.edu/resource/yellowing-leaves-indoor-plants
+  - https://extension.umd.edu/resource/overwatered-indoor-plants
+  - https://extension.missouri.edu/publications/g6510
+  - https://extension.illinois.edu/houseplants/get-started
+  - https://www.rhs.org.uk/plants/types/houseplants/how-to-help-a-poorly-houseplant
+  - https://www.rhs.org.uk/prevention-protection/leaf-damage-on-houseplants
+  - https://extension.umd.edu/resource/nutrient-deficiency-indoor-plants
+- key: brown_tips
+  causes:
+  - key: dry_air
+    signals: [dry_air]
+  - key: too_little_water
+    signals: [soil_too_dry, watered_late]
+  - key: too_much_fertilizer
+    signals: [fed_often]
+  - key: root_bound
+    signals: [soil_too_dry]
+  - key: cold
+    signals: [cold]
+  sources:
+  - https://www.rhs.org.uk/plants/types/houseplants/how-to-help-a-poorly-houseplant
+  - https://www.rhs.org.uk/prevention-protection/leaf-damage-on-houseplants
+  - https://extension.missouri.edu/publications/g6510
+  - https://extension.umd.edu/resource/fertilizer-toxicity-or-high-soluble-salts-indoor-plants
+  - https://extension.umd.edu/resource/diagnose-indoor-plant-problems
+  - https://extension.umd.edu/resource/pot-bound-indoor-plants
+- key: wilting
+  causes:
+  - key: too_little_water
+    signals: [soil_too_dry, watered_late]
+  - key: too_much_water
+    signals: [soil_still_wet, watered_often]
+  - key: heat
+    signals: [hot]
+  sources:
+  - https://www.rhs.org.uk/plants/types/houseplants/how-to-help-a-poorly-houseplant
+  - https://extension.umd.edu/resource/diagnose-indoor-plant-problems
+  - https://extension.umd.edu/resource/winter-indoor-plant-problems
+  - https://extension.umd.edu/resource/overwatered-indoor-plants
+  - https://extension.umn.edu/node/179151
+- key: leggy
+  causes:
+  - key: too_little_light
+    signals: [low_light]
+  sources:
+  - https://extension.umd.edu/resource/low-light-impacts-indoor-plants
+  - https://www.rhs.org.uk/plants/types/houseplants/how-to-help-a-poorly-houseplant
+  - https://extension.missouri.edu/publications/g6510
+- key: leaf_drop
+  causes:
+  - key: settling_in
+    signals: [new_plant]
+  - key: too_much_water
+    signals: [soil_still_wet, watered_often]
+  - key: cold
+    signals: [cold]
+  - key: too_little_water
+    signals: [soil_too_dry, watered_late]
+  - key: too_little_light
+    signals: [low_light]
+  sources:
+  - https://extension.missouri.edu/publications/g6510
+  - https://extension.illinois.edu/houseplants/get-started
+  - https://www.rhs.org.uk/plants/types/houseplants/how-to-help-a-poorly-houseplant
+  - https://www.rhs.org.uk/prevention-protection/leaf-damage-on-houseplants
+  - https://extension.umd.edu/resource/overwatered-indoor-plants
+- key: soft_stem
+  causes:
+  - key: rot
+    signals: [soil_still_wet, watered_often]
+  - key: cold
+    signals: [cold]
+  sources:
+  - https://extension.umd.edu/resource/winter-indoor-plant-problems
+  - https://extension.umd.edu/resource/diagnose-indoor-plant-problems
+  - https://www.rhs.org.uk/plants/types/houseplants/how-to-help-a-poorly-houseplant
+- key: scorched
+  causes:
+  - key: too_much_sun
+    signals: [high_light]
+  - key: heat
+    signals: [hot]
+  sources:
+  - https://extension.umd.edu/resource/excess-light-indoor-plants
+  - https://extension.umd.edu/resource/diagnose-indoor-plant-problems
+  - https://www.rhs.org.uk/plants/types/houseplants/how-to-help-a-poorly-houseplant
+  - https://www.rhs.org.uk/prevention-protection/leaf-damage-on-houseplants
+  - https://extension.umn.edu/node/179151
+- key: sticky
+  causes:
+  - key: sap_suckers
+    signals: []
+  sources:
+  - https://extension.colostate.edu/resource/managing-houseplant-pests/
+  - https://extension.umn.edu/product-and-houseplant-pests/insects-indoor-plants
+- key: white_fluff
+  causes:
+  - key: mealybugs
+    signals: []
+  - key: powdery_mildew
+    signals: []
+  sources:
+  - https://extension.umd.edu/resource/diagnose-indoor-plant-problems
+  - https://extension.colostate.edu/resource/managing-houseplant-pests/
+  - https://extension.umn.edu/product-and-houseplant-pests/insects-indoor-plants
+  - https://www.rhs.org.uk/plants/types/houseplants/how-to-help-a-poorly-houseplant
+- key: webs
+  causes:
+  - key: spider_mites
+    signals: [dry_air, hot]
+  sources:
+  - https://extension.umd.edu/resource/diagnose-indoor-plant-problems
+  - https://extension.colostate.edu/resource/managing-houseplant-pests/
+- key: small_flies
+  causes:
+  - key: fungus_gnats
+    signals: [soil_still_wet, watered_often]
+  sources:
+  - https://extension.umd.edu/resource/fungus-gnats-indoor-plants
+  - https://extension.colostate.edu/resource/managing-houseplant-pests/
+  - https://extension.umn.edu/product-and-houseplant-pests/insects-indoor-plants
+- key: not_growing
+  causes:
+  - key: resting
+    signals: [resting]
+  - key: too_little_light
+    signals: [low_light]
+  - key: needs_feeding
+    signals: [not_fed]
+  - key: root_bound
+    signals: [soil_too_dry]
+  sources:
+  - https://extension.umd.edu/resource/winter-indoor-plant-problems
+  - https://www.rhs.org.uk/plants/types/houseplants/how-to-help-a-poorly-houseplant
+  - https://extension.missouri.edu/publications/g6510
+  - https://extension.umd.edu/resource/nutrient-deficiency-indoor-plants
+  - https://extension.illinois.edu/houseplants/repotting

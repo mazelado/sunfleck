@@ -117,6 +117,8 @@ class CareDataset(models.Model):
     version = models.CharField(max_length=32)
     # The rules for raising seedlings (seedlings.yaml), as they are in the dataset.
     seedlings = models.JSONField(default=dict)
+    # The symptom guide (symptoms.yaml), as it is in the dataset (since 2.4).
+    symptoms = models.JSONField(default=dict)
     loaded_at = models.DateTimeField(auto_now=True)
 
     def __str__(self) -> str:
