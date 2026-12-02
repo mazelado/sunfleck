@@ -1068,6 +1068,32 @@
     },
     "link": "¿Te vas de viaje? Mira qué plantas estarán bien"
   },
+  "firstWeeks": {
+    "title": "Las primeras semanas de {{name}}",
+    "week": "Semana {{week}} de {{weeks}}",
+    "close": "Cerrar para siempre",
+    "closeLabel": "Cerrar para siempre los consejos de las primeras semanas de {{name}}",
+    "settling": {
+      "title": "Adaptándose",
+      "text": "Una casa nueva tiene menos luz y el aire más seco que un invernadero, así que unas pocas hojas amarillas o caídas en las primeras semanas son normales. Mantén a {{name}} lejos de tus otras plantas de 2 a 3 semanas, por si trajo plagas, y no la abones por ahora: la abonaron bien antes de que llegara."
+    },
+    "soil": {
+      "title": "Cuándo regar",
+      "text": "Antes de regar, mete un dedo en la tierra. El perfil de cuidados de {{name}} dice regar {{when}}. Después responde «¿Cómo estaba la tierra?»: Sunfleck aprende de ello.",
+      "general": "Antes de regar, mete un dedo en la tierra hasta el segundo nudillo: si aún la notas húmeda, espera. Después responde «¿Cómo estaba la tierra?»: Sunfleck aprende de ello."
+    },
+    "pests": {
+      "title": "Revisar si hay plagas",
+      "text": "Mira de cerca los tallos y el envés de las hojas, donde se esconden la mayoría de las plagas: insectos diminutos, telarañas, manchas pegajosas o huevos. Hacerlo ahora detecta lo que haya llegado con {{name}} antes de que se extienda.",
+      "log": "Registrar una revisión de plagas"
+    },
+    "learned": {
+      "title": "Lo que Sunfleck ha aprendido",
+      "answers_one": "{{count}} respuesta a «¿Cómo estaba la tierra?» hasta ahora: {{justRight}} perfecta, {{tooDry}} demasiado seca, {{stillWet}} aún húmeda. Cada respuesta ajusta un poco el próximo riego de {{name}}.",
+      "answers_other": "{{count}} respuestas a «¿Cómo estaba la tierra?» hasta ahora: {{justRight}} perfecta, {{tooDry}} demasiado seca, {{stillWet}} aún húmeda. Cada respuesta ajusta un poco el próximo riego de {{name}}.",
+      "none": "Aún no hay respuestas a «¿Cómo estaba la tierra?». Son cómo Sunfleck aprende a regar {{name}}."
+    }
+  },
   "crop": {
     "title": "Cultivo desde semilla",
     "lastFrost": "la última helada",

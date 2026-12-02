@@ -20,6 +20,10 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   one, and a soil sensor can start learning again in the same step (#350).
 - **When to repot:** next to a plant's pot, when it was last repotted, and the signs it's time,
   checked against gardening sources, with **Log a repot** (#351).
+- **A new plant's first weeks:** a plant you add that just arrived gets one tip a week for four
+  weeks at the top of its page, from settling in to what Sunfleck has learned from your soil
+  answers, checked against gardening sources. It can be closed for good, and goes with the
+  plant in exports (#352, #353).
 
 ## [2.2.0] - 2026-12-02
 
