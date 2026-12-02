@@ -9,6 +9,7 @@ import { useAreas } from "../../lib/useAreas";
 import { PlantCareProfile } from "../taxonomy/PlantCareProfile";
 import { formatDate } from "./dates";
 import { PlantLineage } from "./PlantLineage";
+import { PlantRepotting } from "./PlantRepotting";
 
 /**
  * What there is to know about a plant: its care profile and what it likes, then its pot, soil,
@@ -83,6 +84,7 @@ export function PlantAbout({ plant, canEdit }: { plant: Plant; canEdit: boolean 
                   </Text>
                 </Group>
               )}
+              {showPot && <PlantRepotting plant={plant} canEdit={canEdit} />}
               {rows.map(([label, value]) => (
                 <Group key={label} gap="xs" wrap="nowrap" align="baseline">
                   <Text size="sm" c="dimmed" w={110} style={{ flexShrink: 0 }}>

@@ -5437,6 +5437,19 @@
             "title": "Id",
             "type": "integer"
           },
+          "last_repotted_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When it was last repotted (the built-in `repot` care).",
+            "title": "Last Repotted At"
+          },
           "last_watered_at": {
             "anyOf": [
               {

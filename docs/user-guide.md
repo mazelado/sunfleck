@@ -310,7 +310,12 @@ lists the latest harvests. Exports include them.
   plant's pot now. Saving it changes the plant's pot too, so how much water to give, and how
   fast it dries, are worked out for the new one. If the plant has a soil sensor, **Start
   learning again** is ticked, for the reason below. Correcting a logged repot doesn't change
-  the pot: change it on the plant instead.
+  the pot: change it on the plant instead. Under the pot, on the plant's **About** card,
+  **Last repotted** says when, and **When to repot?** lists the signs it's time (roots out of
+  the drainage holes, roots circling the pot, soil drying much faster, smaller new leaves),
+  that it's best in spring, and to choose a pot only a little bigger. These were checked
+  against gardening sources. Sunfleck doesn't remind you to repot on a date: the sources say
+  to repot when a plant shows the signs.
 - **Care types**: water, fertilize, repot, prune, mist, rotate, clean leaves and check for
   pests are built in. Add your own under **Care types**, e.g. "Bottom water" (which you can
   mark as a kind of watering), or with **Add a care type** while logging care or adding a

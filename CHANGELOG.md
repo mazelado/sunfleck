@@ -18,6 +18,8 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 - **Logging a repot asks for the new pot:** its size, material and soil, starting from the
   plant's pot now. Saving it changes the plant's pot, so watering is worked out for the new
   one, and a soil sensor can start learning again in the same step (#350).
+- **When to repot:** next to a plant's pot, when it was last repotted, and the signs it's time,
+  checked against gardening sources, with **Log a repot** (#351).
 
 ## [2.2.0] - 2026-12-02
 

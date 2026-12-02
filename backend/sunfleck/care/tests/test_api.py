@@ -11,7 +11,7 @@ from django.test import Client
 from sunfleck.accounts.models import Household, Role
 from sunfleck.accounts.tests.factories import HouseholdFactory
 from sunfleck.care import services
-from sunfleck.care.models import CareEvent
+from sunfleck.care.models import CareEvent, CareType
 from sunfleck.care.tests.factories import CareEventFactory, builtin
 from sunfleck.plants import services as plant_services
 from sunfleck.plants.models import Plant
@@ -275,6 +275,30 @@ def test_plants_show_when_they_were_last_watered(client_as: ClientAs, plant: Pla
 
     assert [p["last_watered_at"] for p in listed] == ["2026-05-03T00:00:00Z", None]
     assert detail["last_watered_at"] == "2026-05-03T00:00:00Z"
+
+
+def test_plants_show_when_they_were_last_repotted(client_as: ClientAs, plant: Plant) -> None:
+    repot = builtin("repot")
+    CareEventFactory.create(
+        plant=plant, care_type=repot, performed_at=datetime(2025, 4, 1, tzinfo=UTC)
+    )
+    # Neither a skipped repot nor other care counts, nor a household's own type.
+    CareEventFactory.create(
+        plant=plant, care_type=repot, performed_at=datetime(2026, 4, 1, tzinfo=UTC), skipped=True
+    )
+    CareEventFactory.create(
+        plant=plant, care_type=builtin("water"), performed_at=datetime(2026, 5, 1, tzinfo=UTC)
+    )
+    own = CareType.objects.create(household=plant.household, name="Repot (again)")
+    CareEventFactory.create(
+        plant=plant, care_type=own, performed_at=datetime(2026, 5, 2, tzinfo=UTC)
+    )
+    client = client_as(Role.VIEWER)
+
+    detail = client.get(f"/api/v1/plants/{plant.pk}").json()
+
+    assert detail["last_repotted_at"] == "2025-04-01T00:00:00Z"
+    assert detail["last_watered_at"] == "2026-05-01T00:00:00Z"
 
 
 @pytest.mark.django_db
