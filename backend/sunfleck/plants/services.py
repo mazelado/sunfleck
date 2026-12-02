@@ -27,7 +27,7 @@ from sunfleck.plants.models import (
     SoilType,
     Wish,
 )
-from sunfleck.plants.time import plant_local, plant_today
+from sunfleck.plants.time import plant_local, plant_today, plant_zone
 from sunfleck.plugins.registry import registry
 from sunfleck.taxonomy.models import CareArchetype, Taxon
 
@@ -169,9 +169,37 @@ def _apply_plant(plant: Plant, data: PlantData) -> None:
     PlantLight.objects.bulk_create(links)
 
 
+# How long a new plant gets the first-weeks tips, from the day it arrived.
+FIRST_WEEKS_DAYS = 28
+
+
+def arrived_on(plant: Plant) -> date:
+    """The day the plant arrived: when it was acquired, else the day it was added."""
+    return plant.acquired_on or plant.created_at.astimezone(plant_zone(plant)).date()
+
+
+def _first_weeks(plant: Plant) -> bool:
+    """Whether a plant just added gets the first-weeks tips: it arrived in the last
+    FIRST_WEEKS_DAYS days (not in the future), and wasn't grown from another plant."""
+    if plant.status != PlantStatus.ACTIVE or plant.parent_id or plant.propagation_method:
+        return False
+    days = (plant_today(plant) - arrived_on(plant)).days
+    return 0 <= days < FIRST_WEEKS_DAYS
+
+
+def first_weeks_day(plant: Plant) -> int | None:
+    """How many days ago the plant arrived (0 on the day), while its first-weeks tips are
+    shown; None when they aren't, or after FIRST_WEEKS_DAYS."""
+    if not plant.first_weeks_tips:
+        return None
+    days = (plant_today(plant) - arrived_on(plant)).days
+    return days if 0 <= days < FIRST_WEEKS_DAYS else None
+
+
 @transaction.atomic
-def create_plant(household: Household, data: PlantData) -> Plant:
-    """Add a plant.
+def create_plant(household: Household, data: PlantData, *, new_arrival: bool = False) -> Plant:
+    """Add a plant. A `new_arrival` (added from the app's form, rather than sown, grown from
+    another plant or made by a script) gets the first-weeks tips if it arrived lately.
 
     Raises:
         PlantsError: If the location isn't the household's, or a light source isn't in the
@@ -179,6 +207,9 @@ def create_plant(household: Household, data: PlantData) -> Plant:
     """
     plant = Plant(household=household)
     _apply_plant(plant, data)
+    if new_arrival and _first_weeks(plant):
+        plant.first_weeks_tips = True
+        plant.save(update_fields=["first_weeks_tips"])
     registry.call("on_plant_created", household, plant=plant)
     return plant
 
@@ -191,6 +222,13 @@ def update_plant(plant: Plant, data: PlantData) -> Plant:
         PlantsError: As for `create_plant`.
     """
     _apply_plant(plant, data)
+    return plant
+
+
+def close_first_weeks(plant: Plant) -> Plant:
+    """Don't show the first-weeks tips for this plant again."""
+    plant.first_weeks_tips = False
+    plant.save(update_fields=["first_weeks_tips", "updated_at"])
     return plant
 
 

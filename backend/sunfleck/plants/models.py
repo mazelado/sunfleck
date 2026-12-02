@@ -125,6 +125,10 @@ class Plant(models.Model):
         _("how it was grown"), max_length=16, choices=PropagationMethod.choices, blank=True
     )
     notes = models.TextField(_("notes"), blank=True)
+    # Whether its page shows the first-weeks tips (since 2.3): set when it's added from the
+    # form, having just arrived, and cleared when they're closed for good. False for plants
+    # grown at home, imported, or from before 2.3.
+    first_weeks_tips = models.BooleanField(_("tips for its first weeks"), default=False)
     # For a plant sitter, on their page: "Water from the bottom", "the one on the left".
     sitter_note = models.CharField(_("note for a plant sitter"), max_length=500, blank=True)
     cover_photo = models.ForeignKey(

@@ -5430,6 +5430,18 @@
             "title": "Created At",
             "type": "string"
           },
+          "first_weeks_day": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "While its tips for the first weeks are shown: how many days ago it arrived, 0 on the day, up to 27. Null when they aren't shown, or are closed.",
+            "title": "First Weeks Day"
+          },
           "glance": {
             "$ref": "#/components/schemas/GlanceOut"
           },
@@ -13660,6 +13672,44 @@
           }
         ],
         "summary": "Diagnose Plant",
+        "tags": [
+          "plants"
+        ]
+      }
+    },
+    "/api/v1/plants/{plant_id}/first-weeks": {
+      "delete": {
+        "description": "Close the plant's tips for its first weeks for good.",
+        "operationId": "sunfleck_plants_api_close_first_weeks",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "title": "Plant Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlantOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Close First Weeks",
         "tags": [
           "plants"
         ]

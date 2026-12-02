@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Sunfleck\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 04:10+0000\n"
+"POT-Creation-Date: 2026-12-02 04:31+0000\n"
 "PO-Revision-Date: 2026-11-28 19:45+0000\n"
 "Last-Translator: Sunfleck contributors\n"
 "Language-Team: Spanish\n"
@@ -121,7 +121,7 @@ msgstr "usuarios"
 #: sunfleck/care/models.py:111 sunfleck/garden/models.py:26
 #: sunfleck/notifications/models.py:19 sunfleck/places/models.py:31
 #: sunfleck/places/models.py:95 sunfleck/places/models.py:157
-#: sunfleck/plants/models.py:73 sunfleck/plants/models.py:234
+#: sunfleck/plants/models.py:73 sunfleck/plants/models.py:238
 #: sunfleck/sensors/models.py:25 sunfleck/taxonomy/models.py:48
 msgid "name"
 msgstr "nombre"
@@ -432,7 +432,7 @@ msgstr ""
 
 #: sunfleck/care/models.py:165 sunfleck/care/models.py:215
 #: sunfleck/garden/models.py:31 sunfleck/garden/models.py:117
-#: sunfleck/plants/models.py:127 sunfleck/plants/models.py:245
+#: sunfleck/plants/models.py:127 sunfleck/plants/models.py:249
 msgid "notes"
 msgstr "notas"
 
@@ -554,7 +554,7 @@ msgid "schedule adjustments"
 msgstr "ajustes de la pauta"
 
 #: sunfleck/garden/models.py:24 sunfleck/plants/models.py:80
-#: sunfleck/plants/models.py:241
+#: sunfleck/plants/models.py:245
 msgid "species"
 msgstr "especie"
 
@@ -1178,72 +1178,76 @@ msgstr "obtenida de"
 msgid "how it was grown"
 msgstr "cómo se obtuvo"
 
-#: sunfleck/plants/models.py:129
+#: sunfleck/plants/models.py:131
+msgid "tips for its first weeks"
+msgstr "consejos para sus primeras semanas"
+
+#: sunfleck/plants/models.py:133
 msgid "note for a plant sitter"
 msgstr "nota para quien cuide las plantas"
 
-#: sunfleck/plants/models.py:140
+#: sunfleck/plants/models.py:144
 msgid "plant"
 msgstr "planta"
 
-#: sunfleck/plants/models.py:141
+#: sunfleck/plants/models.py:145
 msgid "plants"
 msgstr "plantas"
 
-#: sunfleck/plants/models.py:166
+#: sunfleck/plants/models.py:170
 msgid "distance from the light (cm)"
 msgstr "distancia a la luz (cm)"
 
-#: sunfleck/plants/models.py:173
+#: sunfleck/plants/models.py:177
 msgid "light reaching a plant"
 msgstr "luz que le llega a una planta"
 
-#: sunfleck/plants/models.py:174
+#: sunfleck/plants/models.py:178
 msgid "light reaching plants"
 msgstr "luz que les llega a las plantas"
 
-#: sunfleck/plants/models.py:199
+#: sunfleck/plants/models.py:203
 msgid "image"
 msgstr "imagen"
 
-#: sunfleck/plants/models.py:200
+#: sunfleck/plants/models.py:204
 msgid "thumbnail"
 msgstr "miniatura"
 
-#: sunfleck/plants/models.py:203
+#: sunfleck/plants/models.py:207
 msgid "taken at"
 msgstr "tomada el"
 
-#: sunfleck/plants/models.py:204
+#: sunfleck/plants/models.py:208
 msgid "caption"
 msgstr "pie de foto"
 
-#: sunfleck/plants/models.py:214
+#: sunfleck/plants/models.py:218
 msgid "photo"
 msgstr "foto"
 
-#: sunfleck/plants/models.py:215
+#: sunfleck/plants/models.py:219
 msgid "photos"
 msgstr "fotos"
 
-#: sunfleck/plants/models.py:244
+#: sunfleck/plants/models.py:248
 msgid "link"
 msgstr "enlace"
 
-#: sunfleck/plants/models.py:250
+#: sunfleck/plants/models.py:254
 msgid "wish"
 msgstr "deseo"
 
-#: sunfleck/plants/models.py:251
+#: sunfleck/plants/models.py:255
 msgid "wishlist"
 msgstr "lista de deseos"
 
-#: sunfleck/plants/services.py:220
+#: sunfleck/plants/services.py:258
 #, python-format
 msgid "%(name)s (%(method)s)"
 msgstr "%(name)s (%(method)s)"
 
-#: sunfleck/plants/services.py:221
+#: sunfleck/plants/services.py:259
 #, python-format
 msgid "%(name)s (%(method)s %(number)d)"
 msgstr "%(name)s (%(method)s %(number)d)"
