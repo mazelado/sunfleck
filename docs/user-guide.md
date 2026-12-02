@@ -407,6 +407,26 @@ can see it. It's plain facts: no streaks, scores or badges, and nothing about wh
   apart, as Sunfleck didn't keep the day then; adding a day under **Since** on the plant puts
   it in its year.
 
+## Going away
+
+**Going away**, in your account menu and at the bottom of Today, asks for the first and last
+day you're away (a week from tomorrow to start with, up to 60 days), and sorts every plant
+you're looking after by when it's predicted to need water:
+
+- **Needs someone:** it will need water while you're away, even if you water it before you go.
+- **Water well before you go:** watered well on your last day at home, it lasts until you're
+  back.
+- **Fine:** watering it on the day you're back is still on time, as on
+  [Looking back](#looking-back) (a day late for weekly watering, 6 for watering every 30 days).
+- **Sunfleck can't say:** it has no watering schedule.
+
+Other care due while you're away, such as fertilizing, is listed under the plant: it can wait
+until you're back. It's an estimate: hot or cloudy weather while you're away can change when
+plants need water. A few tips follow, checked against gardening sources. Admins can make a
+[plant sitter](#plant-sitters) link for those days straight from the page, when a plant needs
+someone. The days are in the page's address, so you can send it to someone in your
+household; nothing is saved.
+
 ## Sensors
 
 If you have plant sensors in Home Assistant (a soil moisture sensor such as a Mi Flora, or a
@@ -555,6 +575,8 @@ its photo, name and room, the care, about how much water, when it was last done,
 **note for a plant sitter**. They tap the care's button when it's done, or **Skip**; for
 watering, they answer how the soil was first, and "Still wet: don't water" skips it. **Undo**
 takes it back for 10 minutes. Their care shows in the plant's history with their name.
+
+Not sure you need one? [Going away](#going-away) shows which plants will be fine.
 
 The link only works from its first day to its last, in your household's time zone, and only
 for that care: it doesn't show your members, other notes, AI conversations, sensors or

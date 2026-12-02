@@ -148,6 +148,10 @@ export function TodayPage() {
                 />
               ))}
             </Stack>
+
+            <Anchor component={Link} to="/away" size="sm">
+              {t("away.link")}
+            </Anchor>
           </>
         )}
       </Stack>

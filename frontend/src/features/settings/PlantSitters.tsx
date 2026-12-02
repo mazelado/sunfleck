@@ -1,5 +1,6 @@
-import { Badge, Group, Paper, Stack, Text, Title } from "@mantine/core";
+import { Anchor, Badge, Group, Paper, Stack, Text, Title } from "@mantine/core";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router";
 
 import { type SitterLink, useEndSitterLink, useSitterLinks } from "../../api/sitters";
 import { ConfirmDeleteButton } from "../../components/ConfirmDeleteButton";
@@ -24,6 +25,9 @@ export function PlantSitters() {
           {t("sitters.title")}
         </Title>
         <Text size="sm">{t("sitters.intro")}</Text>
+        <Anchor component={Link} to="/away" size="sm">
+          {t("away.link")}
+        </Anchor>
         <SitterLinkForm />
         <ErrorAlert error={links.error} />
         {links.data?.items.length === 0 && (

@@ -55,6 +55,20 @@ export const server = setupServer(
       usage: { water: [], fertilizers: [] },
     }),
   ),
+  // Going away: no plants, unless a test says so.
+  http.get("*/api/v1/household/away", ({ request }) => {
+    const query = new URL(request.url).searchParams;
+    const lastDay = query.get("last_day") ?? "2026-04-26";
+    const back = new Date(`${lastDay}T12:00:00Z`);
+    back.setUTCDate(back.getUTCDate() + 1);
+    return HttpResponse.json({
+      first_day: query.get("first_day"),
+      last_day: lastDay,
+      last_day_home: query.get("first_day"),
+      back_on: back.toISOString().slice(0, 10),
+      plants: [],
+    });
+  }),
   // No year of watering to show, unless a test says so.
   http.get("*/api/v1/care-schedules/:id/year", () =>
     HttpResponse.json({ months: [], usage: { water: [], fertilizers: [] } }),
