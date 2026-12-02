@@ -319,7 +319,13 @@
     "wateredToday": "hoy",
     "wateredYesterday": "ayer",
     "wateredOn": "el {{date}}",
-    "title": "Cuidados"
+    "title": "Cuidados",
+    "repot": {
+      "newPot": "La maceta nueva",
+      "newPotHelp": "Sustituye la maceta de la planta, para calcular el agua que necesita con la nueva. Déjala como está si la maceta no cambió.",
+      "relearnHelp": "Un sensor de humedad lee distinto en tierra nueva, así que desde ahora solo cuentan las nuevas respuestas a «¿Cómo estaba la tierra?».",
+      "relearnFailed": "El trasplante está registrado, pero el sensor de humedad no pudo empezar a aprender de nuevo. Inténtalo otra vez desde el menú del sensor."
+    }
   },
   "putOff": {
     "title": "Aplazar cuidados de {{plant}}",

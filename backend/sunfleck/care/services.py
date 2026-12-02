@@ -258,6 +258,16 @@ def update_fertilizer(fertilizer: Fertilizer, data: FertilizerData) -> Fertilize
 
 
 @dataclass(frozen=True)
+class Pot:
+    """The pot a plant was repotted into, which replaces what's known of its old one."""
+
+    diameter_cm: int | None = None
+    height_cm: int | None = None
+    material: str = ""
+    soil_type: str = ""
+
+
+@dataclass(frozen=True)
 class CareEventData:
     care_type_id: int
     performed_at: datetime | None = None
@@ -274,6 +284,8 @@ class CareEventData:
     fertilizer_not_given: bool = False
     # Logged by a plant sitter through their link: their name (see sunfleck.sitters).
     sitter_name: str = ""
+    # New repotting only (since 2.3): the new pot, saved on the plant with the care.
+    pot: Pot | None = None
 
 
 def _fertilizer_for(
@@ -371,17 +383,22 @@ def _apply_event(event: CareEvent, household: Household, data: CareEventData) ->
 
 def log_care(plant: Plant, data: CareEventData, user: User | None) -> CareEvent:
     """Record care given to a plant, by default just now. With a "How was the soil?" answer,
-    the plant's soil moisture reading from the hour before is kept with it.
+    the plant's soil moisture reading from the hour before is kept with it. With a new pot
+    (repotting only), the plant's pot is changed too, which updates its predictions.
 
     Raises:
         CareError: If the care type isn't one of the household's, the time is in the future,
             soil feedback is given for anything but watering, an amount of water for anything
             but watering or fertilizing with a liquid or soluble fertilizer, a
             fertilizer or strength for anything but fertilizing, a strength for a fertilizer
-            that isn't mixed, or any of these for skipped care.
+            that isn't mixed, a pot for anything but repotting, or any of these for skipped
+            care.
     """
     event = CareEvent(plant=plant, performed_by=user, sitter_name=data.sitter_name)
-    _apply_event(event, plant.household, data)
+    with transaction.atomic():
+        _apply_event(event, plant.household, data)
+        if data.pot is not None:
+            _repot(event, data.pot)
     if event.feedback:
         keep_soil_reading(event)
     registry.call("on_care_event_logged", plant.household, event=event)
@@ -407,12 +424,41 @@ def log_care_for_plants(
     return [log_care(by_id[plant_id], data, user) for plant_id in dict.fromkeys(plant_ids)]
 
 
+def _repot(event: CareEvent, pot: Pot) -> None:
+    """Give the plant its new pot, for repotting that was done (not skipped)."""
+    care_type = event.care_type
+    if not (care_type.is_builtin and care_type.key == "repot"):
+        raise CareError("pot_only_for_repotting", "A new pot is only for repotting.", "pot")
+    if event.skipped:
+        raise CareError("pot_when_skipped", "Skipped repotting has no new pot.", "pot")
+    plant = event.plant
+    plant.container_diameter_cm = pot.diameter_cm
+    plant.container_height_cm = pot.height_cm
+    plant.container_material = pot.material
+    plant.soil_type = pot.soil_type
+    # Saving the plant marks its schedules out of date (care/signals.py).
+    plant.save(
+        update_fields=[
+            "container_diameter_cm",
+            "container_height_cm",
+            "container_material",
+            "soil_type",
+            "updated_at",
+        ]
+    )
+
+
 def update_care_event(event: CareEvent, data: CareEventData) -> CareEvent:
     """Correct a logged event (type, time, notes, feedback, amount, fertilizer, skipped).
+    A repot's pot isn't corrected here, but on the plant.
 
     Raises:
-        CareError: As for `log_care`.
+        CareError: As for `log_care`, or for a new pot.
     """
+    if data.pot is not None:
+        raise CareError(
+            "pot_only_when_logging", "Change the plant's pot on the plant instead.", "pot"
+        )
     _apply_event(event, event.plant.household, data)
     keep_soil_reading(event)
     return event

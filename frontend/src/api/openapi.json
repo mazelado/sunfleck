@@ -513,6 +513,17 @@
             "title": "Plant Ids",
             "type": "array"
           },
+          "pot": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PotIn"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Logging repotting (the built-in `repot` type) only, not skipped: the new pot, which replaces the plant's pot size, material and soil. Not for corrections."
+          },
           "skipped": {
             "default": false,
             "description": "Checked, but decided not to (e.g. the soil was still wet).",
@@ -778,6 +789,17 @@
             ],
             "description": "Leave out for now.",
             "title": "Performed At"
+          },
+          "pot": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PotIn"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Logging repotting (the built-in `repot` type) only, not skipped: the new pot, which replaces the plant's pot size, material and soil. Not for corrections."
           },
           "skipped": {
             "default": false,
@@ -6148,6 +6170,58 @@
           "problems"
         ],
         "title": "PluginsOut",
+        "type": "object"
+      },
+      "PotIn": {
+        "properties": {
+          "container_diameter_cm": {
+            "anyOf": [
+              {
+                "maximum": 500,
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Container Diameter Cm"
+          },
+          "container_height_cm": {
+            "anyOf": [
+              {
+                "maximum": 500,
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Container Height Cm"
+          },
+          "container_material": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ContainerMaterial"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "soil_type": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SoilType"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "title": "PotIn",
         "type": "object"
       },
       "PreferencesSchema": {

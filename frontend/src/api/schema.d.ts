@@ -2548,6 +2548,8 @@ export interface components {
             performed_at?: string | null;
             /** Plant Ids */
             plant_ids: number[];
+            /** @description Logging repotting (the built-in `repot` type) only, not skipped: the new pot, which replaces the plant's pot size, material and soil. Not for corrections. */
+            pot?: components["schemas"]["PotIn"] | null;
             /**
              * Skipped
              * @description Checked, but decided not to (e.g. the soil was still wet).
@@ -2669,6 +2671,8 @@ export interface components {
              * @description Leave out for now.
              */
             performed_at?: string | null;
+            /** @description Logging repotting (the built-in `repot` type) only, not skipped: the new pot, which replaces the plant's pot size, material and soil. Not for corrections. */
+            pot?: components["schemas"]["PotIn"] | null;
             /**
              * Skipped
              * @description Checked, but decided not to (e.g. the soil was still wet).
@@ -4710,6 +4714,15 @@ export interface components {
              * @description Installed plugins that couldn't be loaded.
              */
             problems: components["schemas"]["ProblemOut"][];
+        };
+        /** PotIn */
+        PotIn: {
+            /** Container Diameter Cm */
+            container_diameter_cm?: number | null;
+            /** Container Height Cm */
+            container_height_cm?: number | null;
+            container_material?: components["schemas"]["ContainerMaterial"] | null;
+            soil_type?: components["schemas"]["SoilType"] | null;
         };
         /** PreferencesSchema */
         PreferencesSchema: {

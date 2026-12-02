@@ -15,6 +15,9 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   you're away, and see which plants will be fine, which to water well before you go, and which
   need someone, from when each is predicted to need water, with a few tips. Admins can make a
   plant sitter link for those days from there (#349).
+- **Logging a repot asks for the new pot:** its size, material and soil, starting from the
+  plant's pot now. Saving it changes the plant's pot, so watering is worked out for the new
+  one, and a soil sensor can start learning again in the same step (#350).
 
 ## [2.2.0] - 2026-12-02
 

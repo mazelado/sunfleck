@@ -13,9 +13,10 @@ export type SensorInput = components["schemas"]["SensorIn"];
 const sensorsKey = (plantId: number) => ["plants", plantId, "sensors"] as const;
 
 /** The plant's chosen sensors, their latest readings, and whether a sensor plugin is on. */
-export function usePlantSensors(plantId: number) {
+export function usePlantSensors(plantId: number, enabled = true) {
   return useQuery({
     queryKey: sensorsKey(plantId),
+    enabled,
     queryFn: async () =>
       unwrap(
         await api.GET("/api/v1/plants/{plant_id}/sensors", {

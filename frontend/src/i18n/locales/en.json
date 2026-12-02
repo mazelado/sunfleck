@@ -1097,7 +1097,13 @@
     "wateredToday": "today",
     "wateredYesterday": "yesterday",
     "wateredOn": "on {{date}}",
-    "title": "Care"
+    "title": "Care",
+    "repot": {
+      "newPot": "The new pot",
+      "newPotHelp": "Replaces the plant's pot, so the water it needs is worked out for the new one. Leave it as it is if the pot didn't change.",
+      "relearnHelp": "A soil sensor reads differently in fresh soil, so from now on only new “How was the soil?” answers count.",
+      "relearnFailed": "The repot is logged, but the soil sensor couldn't start learning again. Try again from the sensor's menu."
+    }
   },
   "crop": {
     "title": "Growing from seed",
