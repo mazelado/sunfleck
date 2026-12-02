@@ -18,6 +18,7 @@ import { DueCount } from "./DueCount";
 import { groupBy } from "./grouping";
 import { TaskGroup } from "./TaskGroup";
 import { TodaySkeleton } from "./TodaySkeleton";
+import { WarningNote } from "./WarningNote";
 import { WeatherCard } from "./WeatherCard";
 
 /** The household's care for today: what's overdue or due, by location, then what's coming up. */
@@ -38,6 +39,7 @@ export function TodayPage() {
   const {
     sites,
     tasks,
+    warnings,
     unscheduled_plants: unscheduled,
     unscheduled_plant_id: unscheduledPlantId,
   } = today.data;
@@ -81,6 +83,10 @@ export function TodayPage() {
             key={`${String(conditions.site_id)}-${conditions.plugin_id}`}
             conditions={conditions}
           />
+        ))}
+
+        {warnings.map((warning) => (
+          <WarningNote key={`${String(warning.plant.id)}-${warning.kind}`} warning={warning} />
         ))}
 
         {unscheduled > 0 && (

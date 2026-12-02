@@ -1850,6 +1850,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/plants/{plant_id}/warnings/put-aside": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Put Warning Aside
+         * @description Don't show this early warning about the plant for a while (30 days); it comes back
+         *     after that if it's still true.
+         */
+        post: operations["sunfleck_care_api_put_warning_aside"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/plugins": {
         parameters: {
             query?: never;
@@ -6133,6 +6154,11 @@ export interface components {
              * @description Plants being looked after with no schedule.
              */
             unscheduled_plants: number;
+            /**
+             * Warnings
+             * @description Early warnings about plants, for Gardeners and Admins (empty for Viewers).
+             */
+            warnings: components["schemas"]["WarningOut"][];
         };
         /** TodayQuery */
         TodayQuery: {
@@ -6195,6 +6221,49 @@ export interface components {
              * @description Each month, oldest first.
              */
             water: components["schemas"]["WaterMonthOut"][];
+        };
+        /** WarningIn */
+        WarningIn: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "drying_out" | "still_here";
+        };
+        /** WarningOut */
+        WarningOut: {
+            /**
+             * Can Put Aside
+             * @description Whether it can be put aside for a while (`.../warnings/put-aside`).
+             */
+            can_put_aside: boolean;
+            /**
+             * Days
+             * @description `still_here`: days since anything was logged for it.
+             */
+            days?: number | null;
+            /**
+             * Kind
+             * @description `drying_out`: its last soil answers were all too dry. `still_here`: nothing logged for it in a long while (`days`). `cold` and `hot`: for a plant outside, a day in the forecast (`on`) below or above what its care profile takes.
+             * @enum {string}
+             */
+            kind: "drying_out" | "still_here" | "cold" | "hot";
+            /**
+             * Limit C
+             * @description `cold` and `hot`: the lowest or highest its care profile takes.
+             */
+            limit_c?: number | null;
+            /**
+             * On
+             * @description `cold` and `hot`: the day.
+             */
+            on?: string | null;
+            plant: components["schemas"]["TaskPlantOut"];
+            /**
+             * Temperature C
+             * @description `cold` and `hot`: the forecast low or high that day.
+             */
+            temperature_c?: number | null;
         };
         /** WaterMonthOut */
         WaterMonthOut: {
@@ -9211,6 +9280,30 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["TimelinePage"];
                 };
+            };
+        };
+    };
+    sunfleck_care_api_put_warning_aside: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plant_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WarningIn"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

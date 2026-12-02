@@ -28,6 +28,7 @@ from sunfleck.care.models import (
     ScheduleAdjustment,
     ScheduleMode,
     Strength,
+    WarningDismissal,
 )
 from sunfleck.care.tests.factories import builtin
 from sunfleck.core import images
@@ -723,6 +724,31 @@ def test_exports_from_before_first_weeks_tips_import_without_them(filled: Househ
     importer.import_into(target, io.BytesIO(rewrite(export_bytes(filled), drop_tips)))
 
     assert not Plant.objects.filter(household=target, first_weeks_tips=True).exists()
+
+
+def test_warnings_put_aside_go_with_the_plant(filled: Household) -> None:
+    mystery = Plant.objects.get(household=filled, nickname="Mystery")
+    WarningDismissal.objects.create(plant=mystery, kind="still_here", dismissed_on=date(2026, 4, 2))
+    target = new_household()
+
+    importer.import_into(target, io.BytesIO(export_bytes(filled)))
+
+    assert list(
+        WarningDismissal.objects.filter(plant__household=target).values_list(
+            "plant__nickname", "kind", "dismissed_on"
+        )
+    ) == [("Mystery", "still_here", date(2026, 4, 2))]
+
+
+def test_exports_from_before_warnings_import_without_any_put_aside(filled: Household) -> None:
+    def drop(exported: dict[str, Any]) -> None:
+        for plant in exported["plants"]:
+            plant.pop("warnings_put_aside")
+
+    target = new_household()
+    importer.import_into(target, io.BytesIO(rewrite(export_bytes(filled), drop)))
+
+    assert not WarningDismissal.objects.filter(plant__household=target).exists()
 
 
 def test_exports_from_before_the_wishlist_import(filled: Household) -> None:

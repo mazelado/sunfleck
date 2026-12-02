@@ -2225,5 +2225,21 @@
     "removeFor": "Quitar el enlace de {{name}}",
     "removeTitle": "¿Quitar el enlace de {{name}}?",
     "removeMessage": "Ya ha terminado. Los cuidados que anotó {{name}} se quedan en el historial de las plantas."
+  },
+  "warnings": {
+    "dryingOut": {
+      "title": "La tierra de {{plant}} estaba demasiado seca las últimas 3 veces.",
+      "body": "Sunfleck ya lo riega antes. Si sigue pasando, puede que la maceta se le haya quedado pequeña, o que esté en un sitio más cálido o luminoso que antes.",
+      "whenToRepot": "¿Cuándo trasplantar?"
+    },
+    "stillHere": {
+      "title": "¿Sigue {{plant}} contigo?",
+      "body_one": "No se ha registrado nada en {{count}} día.",
+      "body_other": "No se ha registrado nada en {{count}} días.",
+      "logCare": "Registrar cuidado",
+      "changeStatus": "Cambiar su estado"
+    },
+    "notNow": "Ahora no",
+    "notNowFor": "Ahora no, para {{plant}}"
   }
 }

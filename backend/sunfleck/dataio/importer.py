@@ -31,6 +31,7 @@ from sunfleck.care.models import (
     Fertilizer,
     FertilizerForm,
     ScheduleAdjustment,
+    WarningDismissal,
 )
 from sunfleck.core.images import (
     IMAGE_MAX_EDGE,
@@ -423,6 +424,13 @@ class _Importer:
             )
             _check(harvest, f"harvest of {item.nickname!r}")
             harvest.save()
+
+        for aside in item.warnings_put_aside:
+            dismissal = WarningDismissal(
+                plant=plant, kind=aside.kind, dismissed_on=aside.dismissed_on
+            )
+            _check(dismissal, f"warning put aside for {item.nickname!r}")
+            dismissal.save()
 
         for conversation_item in item.conversations:
             self.import_conversation(plant, conversation_item)

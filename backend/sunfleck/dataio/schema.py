@@ -247,6 +247,13 @@ class Sowing(Model):
     planted_out_on: date | None
 
 
+class WarningPutAside(Model):
+    """Added in 2.4: an early warning about the plant, put aside on a day."""
+
+    kind: str
+    dismissed_on: date
+
+
 class Plant(Model):
     ref: int
     nickname: str
@@ -283,6 +290,8 @@ class Plant(Model):
     status_since: date | None = None
     # Added in 2.3: whether its page shows the tips for its first weeks.
     first_weeks_tips: bool = False
+    # Added in 2.4.
+    warnings_put_aside: list[WarningPutAside] = Field(default_factory=list)
 
 
 class PluginSettings(Model):

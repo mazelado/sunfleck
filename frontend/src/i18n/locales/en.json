@@ -2225,5 +2225,21 @@
     "removeFor": "Remove {{name}}'s link",
     "removeTitle": "Remove {{name}}'s link?",
     "removeMessage": "It has ended already. The care {{name}} logged stays in the plants' history."
+  },
+  "warnings": {
+    "dryingOut": {
+      "title": "{{plant}}'s soil was too dry the last 3 times.",
+      "body": "Sunfleck already waters it sooner. If it keeps happening, it may have outgrown its pot, or be somewhere warmer or brighter than before.",
+      "whenToRepot": "When to repot?"
+    },
+    "stillHere": {
+      "title": "Is {{plant}} still with you?",
+      "body_one": "Nothing has been logged for it in {{count}} day.",
+      "body_other": "Nothing has been logged for it in {{count}} days.",
+      "logCare": "Log care",
+      "changeStatus": "Change its status"
+    },
+    "notNow": "Not now",
+    "notNowFor": "Not now, for {{plant}}"
   }
 }

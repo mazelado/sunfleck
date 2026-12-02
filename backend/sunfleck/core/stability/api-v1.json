@@ -2149,7 +2149,15 @@
       "tasks[].schedule_id": "integer",
       "tasks[].snoozed_until": "null|string",
       "unscheduled_plant_id": "integer|null",
-      "unscheduled_plants": "integer"
+      "unscheduled_plants": "integer",
+      "warnings": "array",
+      "warnings[].can_put_aside": "boolean",
+      "warnings[].days": "integer|null",
+      "warnings[].kind": "string",
+      "warnings[].limit_c": "null|number",
+      "warnings[].on": "null|string",
+      "warnings[].plant": "object",
+      "warnings[].temperature_c": "null|number"
     }
   },
   "GET /api/v1/wishlist": {
@@ -3425,6 +3433,19 @@
       "sensor_id": "string",
       "value": "null|number"
     }
+  },
+  "POST /api/v1/plants/{plant_id}/warnings/put-aside": {
+    "request": {
+      "fields": {
+        "kind": "string",
+        "path:plant_id": "integer"
+      },
+      "required": [
+        "kind",
+        "path:plant_id"
+      ]
+    },
+    "response": {}
   },
   "POST /api/v1/plugins/{plugin_id}/check": {
     "request": {

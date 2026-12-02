@@ -6,6 +6,7 @@ import type { components } from "./schema";
 export type Task = components["schemas"]["TaskOut"];
 export type BulkCareInput = components["schemas"]["BulkCareIn"];
 export type SiteConditions = components["schemas"]["SiteConditionsOut"];
+export type EarlyWarning = components["schemas"]["WarningOut"];
 
 // Under "plants", so logging care anywhere (which refreshes "plants") refreshes the list.
 const TODAY = ["plants", "today"] as const;
@@ -46,5 +47,27 @@ export function useLogCareForPlants() {
     mutationFn: async (body: BulkCareInput) =>
       unwrap(await api.POST("/api/v1/care-events/bulk", { body })),
     onSuccess: invalidate,
+  });
+}
+
+/** Don't show an early warning about a plant for a while (30 days). */
+export function usePutWarningAside() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      plantId,
+      kind,
+    }: {
+      plantId: number;
+      kind: "drying_out" | "still_here";
+    }) => {
+      unwrap(
+        await api.POST("/api/v1/plants/{plant_id}/warnings/put-aside", {
+          params: { path: { plant_id: plantId } },
+          body: { kind },
+        }),
+      );
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: TODAY }),
   });
 }

@@ -25,6 +25,7 @@ from sunfleck.care import (
     selectors,
     services,
     usage,
+    warnings,
     year,
 )
 from sunfleck.care.models import (
@@ -43,6 +44,7 @@ from sunfleck.care.models import (
     ScheduleMode,
     ScheduleOrigin,
     Strength,
+    WarningKind,
 )
 from sunfleck.core.errors import ApiError
 from sunfleck.core.pagination import ListQuery, paginate
@@ -564,11 +566,41 @@ class SiteConditionsOut(Schema):
     alerts: list[AlertOut]
 
 
+class WarningOut(Schema):
+    kind: Literal["drying_out", "still_here", "cold", "hot"] = Field(
+        description="`drying_out`: its last soil answers were all too dry. `still_here`: "
+        "nothing logged for it in a long while (`days`). `cold` and `hot`: for a plant "
+        "outside, a day in the forecast (`on`) below or above what its care profile takes."
+    )
+    plant: TaskPlantOut
+    can_put_aside: bool = Field(
+        description="Whether it can be put aside for a while (`.../warnings/put-aside`)."
+    )
+    days: int | None = Field(
+        default=None, description="`still_here`: days since anything was logged for it."
+    )
+    on: date | None = Field(default=None, description="`cold` and `hot`: the day.")
+    temperature_c: float | None = Field(
+        default=None, description="`cold` and `hot`: the forecast low or high that day."
+    )
+    limit_c: float | None = Field(
+        default=None,
+        description="`cold` and `hot`: the lowest or highest its care profile takes.",
+    )
+
+
+class WarningIn(Schema):
+    kind: Literal["drying_out", "still_here"]
+
+
 class TodayOut(Schema):
     sites: list[SiteConditionsOut] = Field(
         description="Conditions at the household's sites, from plugins (e.g. weather)."
     )
     tasks: list[TaskOut] = Field(description="Overdue care, then care due soonest.")
+    warnings: list[WarningOut] = Field(
+        description="Early warnings about plants, for Gardeners and Admins (empty for Viewers)."
+    )
     unscheduled_plants: int = Field(description="Plants being looked after with no schedule.")
     unscheduled_plant_id: int | None = Field(
         description="When exactly one plant has no schedule, which one: the app links to it."
@@ -764,6 +796,15 @@ def _task_out(task: schedules.Task) -> TaskOut:
         due_on=task.due_on,
         days_until=task.days_until,
         snoozed_until=schedule.snoozed_until,
+    )
+
+
+def _warning_out(warning: warnings.EarlyWarning) -> WarningOut:
+    return WarningOut(
+        kind=warning.kind,
+        plant=_task_plant_out(warning.plant),
+        can_put_aside=warning.kind in WarningKind.values,
+        days=warning.days,
     )
 
 
@@ -1317,13 +1358,27 @@ def reset_routine(request: HttpRequest, schedule_id: int) -> ScheduleOut:
     return _schedule_out(learning.reset_routine(_get_schedule(household, schedule_id)))
 
 
+# --- Early warnings ---------------------------------------------------------------------------
+
+
+@router.post("/plants/{plant_id}/warnings/put-aside", response={204: None})
+def put_warning_aside(request: HttpRequest, plant_id: int, data: WarningIn) -> Status[None]:
+    """Don't show this early warning about the plant for a while (30 days); it comes back
+    after that if it's still true."""
+    household = require_role(request, Role.GARDENER).household
+    plant = get_plant(household, plant_id)
+    warnings.put_aside(plant, WarningKind(data.kind), plant_today(plant))
+    return Status(204, None)
+
+
 # --- Today ------------------------------------------------------------------------------------
 
 
 @router.get("/today", response=TodayOut)
 def today(request: HttpRequest, query: Query[TodayQuery]) -> TodayOut:
     """The household's overdue care and care due in the next few days, soonest first."""
-    household = require_role(request, Role.VIEWER).household
+    membership = require_role(request, Role.VIEWER)
+    household = membership.household
     # Conditions first: new weather can change today's predictions.
     sites = [
         _conditions_out(site, answer.plugin_id, answer.result)
@@ -1331,9 +1386,14 @@ def today(request: HttpRequest, query: Query[TodayQuery]) -> TodayOut:
         for answer in registry.call("site_conditions", household, SiteConditions, site=site)
     ]
     unscheduled = list(schedules.unscheduled_plants(household).values_list("pk", flat=True))
+    in_use, todays = schedules.household_schedules(household)
+    can_act = Role(membership.role).includes(Role.GARDENER)
     return TodayOut(
         sites=sites,
-        tasks=[_task_out(task) for task in schedules.due_tasks(household, query.days_ahead)],
+        tasks=[_task_out(task) for task in schedules.tasks_due(in_use, todays, query.days_ahead)],
+        warnings=[_warning_out(w) for w in warnings.pattern_warnings(in_use, todays)]
+        if can_act
+        else [],
         unscheduled_plants=len(unscheduled),
         unscheduled_plant_id=unscheduled[0] if len(unscheduled) == 1 else None,
     )

@@ -1,6 +1,7 @@
 import { Anchor, Button, Collapse, Group, List, Stack, Text } from "@mantine/core";
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useLocation } from "react-router";
 
 import { useCareTypes } from "../../api/care";
 import type { Plant } from "../../api/plants";
@@ -15,13 +16,19 @@ import { formatDateTime } from "./dates";
 export function PlantRepotting({ plant, canEdit }: { plant: Plant; canEdit: boolean }) {
   const { t, i18n } = useTranslation();
   const units = useUnits();
-  const [open, setOpen] = useState(false);
+  // Opened from a link to `#repotting`, e.g. Today's "keeps drying out" warning.
+  const linked = useLocation().hash === "#repotting";
+  const [open, setOpen] = useState(linked);
+  const here = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (linked) here.current?.scrollIntoView({ block: "center" });
+  }, [linked]);
   const [logging, setLogging] = useState(false);
   const signsId = useId();
   const repot = useCareTypes().data?.find((type) => type.is_builtin && type.key === "repot");
   if (plant.container_material === "in_ground") return null;
   return (
-    <Stack gap={4}>
+    <Stack gap={4} id="repotting" ref={here}>
       <Group gap="xs" wrap="nowrap" align="baseline">
         <Text size="sm" c="dimmed" w={110} style={{ flexShrink: 0 }}>
           {t("plants.repotting.last")}

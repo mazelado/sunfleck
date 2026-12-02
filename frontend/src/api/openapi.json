@@ -9462,11 +9462,20 @@
             "description": "Plants being looked after with no schedule.",
             "title": "Unscheduled Plants",
             "type": "integer"
+          },
+          "warnings": {
+            "description": "Early warnings about plants, for Gardeners and Admins (empty for Viewers).",
+            "items": {
+              "$ref": "#/components/schemas/WarningOut"
+            },
+            "title": "Warnings",
+            "type": "array"
           }
         },
         "required": [
           "sites",
           "tasks",
+          "warnings",
           "unscheduled_plants",
           "unscheduled_plant_id"
         ],
@@ -9596,6 +9605,102 @@
           "fertilizers"
         ],
         "title": "UsageOut",
+        "type": "object"
+      },
+      "WarningIn": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "drying_out",
+              "still_here"
+            ],
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "title": "WarningIn",
+        "type": "object"
+      },
+      "WarningOut": {
+        "properties": {
+          "can_put_aside": {
+            "description": "Whether it can be put aside for a while (`.../warnings/put-aside`).",
+            "title": "Can Put Aside",
+            "type": "boolean"
+          },
+          "days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "`still_here`: days since anything was logged for it.",
+            "title": "Days"
+          },
+          "kind": {
+            "description": "`drying_out`: its last soil answers were all too dry. `still_here`: nothing logged for it in a long while (`days`). `cold` and `hot`: for a plant outside, a day in the forecast (`on`) below or above what its care profile takes.",
+            "enum": [
+              "drying_out",
+              "still_here",
+              "cold",
+              "hot"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "limit_c": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "`cold` and `hot`: the lowest or highest its care profile takes.",
+            "title": "Limit C"
+          },
+          "on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "`cold` and `hot`: the day.",
+            "title": "On"
+          },
+          "plant": {
+            "$ref": "#/components/schemas/TaskPlantOut"
+          },
+          "temperature_c": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "`cold` and `hot`: the forecast low or high that day.",
+            "title": "Temperature C"
+          }
+        },
+        "required": [
+          "kind",
+          "plant",
+          "can_put_aside"
+        ],
+        "title": "WarningOut",
         "type": "object"
       },
       "WaterMonthOut": {
@@ -14941,6 +15046,47 @@
           }
         ],
         "summary": "Plant Timeline",
+        "tags": [
+          "care"
+        ]
+      }
+    },
+    "/api/v1/plants/{plant_id}/warnings/put-aside": {
+      "post": {
+        "description": "Don't show this early warning about the plant for a while (30 days); it comes back\nafter that if it's still true.",
+        "operationId": "sunfleck_care_api_put_warning_aside",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "title": "Plant Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WarningIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Put Warning Aside",
         "tags": [
           "care"
         ]

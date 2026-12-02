@@ -20,6 +20,7 @@ from sunfleck.care.models import (
     CareType,
     Fertilizer,
     ScheduleAdjustment,
+    WarningDismissal,
 )
 from sunfleck.dataio import schema
 from sunfleck.garden.models import Harvest, SeedPacket
@@ -168,6 +169,10 @@ def _plant(plant: Plant) -> schema.Plant:
             )
             for event in plant.care_events.all()  # prefetched by build()
         ],
+        warnings_put_aside=[
+            schema.WarningPutAside(kind=item.kind, dismissed_on=item.dismissed_on)
+            for item in plant.warning_dismissals.all()
+        ],
         harvests=[
             schema.Harvest(
                 harvested_on=harvest.harvested_on,
@@ -267,6 +272,7 @@ def build(household: Household) -> schema.Export:
                 .order_by("performed_at", "pk"),
             ),
             Prefetch("harvests", queryset=Harvest.objects.order_by("harvested_on", "pk")),
+            Prefetch("warning_dismissals", queryset=WarningDismissal.objects.order_by("kind")),
             Prefetch(
                 "conversations",
                 queryset=Conversation.objects.order_by("created_at", "pk").prefetch_related(
