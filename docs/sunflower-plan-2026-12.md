@@ -7,7 +7,7 @@ every export from then on: **when a plant was given away or died** (decision 3),
 fertilizer was mixed** (decision 5) and **a fertilizer's bottle** (decision 6). The decisions
 are recorded [at the end](#decided).
 
-What the [roadmap](roadmap.md#sunflower-looking-back-planned) promises for 2.2, from
+What the [roadmap](roadmap.md#sunflower-looking-back-released) promises for 2.2, from
 [the plan after Peony](next-releases-plan-2026-11.md#graphs-and-reports):
 
 - **A shared chart** (A1), grown from the sensor chart: no chart library, a summary in words,
@@ -264,3 +264,20 @@ On 2026-12-02, by the maintainer: **decisions 1 to 7 as recommended.**
 - [6](#6-a-fertilizers-bottle-a4-the-optional-part): **A,** two fields on `Fertilizer` and
   **New bottle**, as the last PR but one, so it can move to 2.3.
 - [7](#7-the-growth-time-lapse-a6): **A,** a player in the browser.
+
+## Released
+
+2.2 Sunflower was released on 2026-12-02, with PRs 1 to 10 as 11 PRs (#334 to #344): PR 7
+was split in two. What differs from the plan, for later releases:
+
+- **The report's numbers are read as plain values** (`household_care_history` returns
+  `ScheduledCare`, not care events): with care events and their plants, a year of 150 plants
+  took about a second, a Raspberry Pi several. Worked out on each visit, as decided, in 0.1 s.
+- **A plant's year** counts a month's gap from the watering before, even in an earlier month,
+  so plants watered monthly or less still get a line.
+- **"Keeps getting the same answer"** is part of the report's answer, up to 10 plants with
+  their count, not a separate paginated list.
+- **What you use** estimates with the watering suggested now, not at the time; a plant
+  repotted during the year is estimated at its new pot size.
+- **A bottle** is measured in ml or g, also with imperial units.
+- **The time-lapse** never fades, so reduced motion only makes it slower.
