@@ -478,12 +478,16 @@ Graphs and reports, which appear once there's care to show. How Sunflower is bui
 
 ### Tulip: the next step (planned)
 
+How Tulip is built is in [its plan](tulip-plan-2026-12.md), as decided, and its tips are checked
+against sources in [its content review](care-review-2026-12-tulip.md).
+
 - **Going away:** for the dates you're away, which plants will be fine, which to water well
   the day before, and which need someone, with the plant sitter link.
 - **The first weeks with a new plant:** one tip at a time, from "dropping a leaf after a move
   is normal" to checking for pests.
-- **Help with repotting:** when, what logging a repot updates (the pot, a soil sensor's
-  learning), and a pause in fertilizing after it.
+- **Help with repotting:** when, and what logging a repot updates (the pot, a soil sensor's
+  learning). A pause in fertilizing after it waits until sources agree on how long (see
+  [the plan](tulip-plan-2026-12.md#5-a-pause-in-fertilizing-after-a-repot-c5)).
 
 ### Uvularia: when things go wrong (planned)
 
