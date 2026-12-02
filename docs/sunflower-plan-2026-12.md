@@ -22,7 +22,7 @@ What the [roadmap](roadmap.md#sunflower-looking-back-released) promises for 2.2,
 - **The care log as a spreadsheet** (A5), CSV, for any member.
 - **A growth time-lapse** (A6) from a plant's photos.
 
-What is **not** in 2.2: anything from [Tulip](roadmap.md#tulip-the-next-step-planned) onwards;
+What is **not** in 2.2: anything from [Tulip](roadmap.md#tulip-the-next-step-released) onwards;
 the supplies inventory for soil and pots; a time-lapse saved as a video file; comparing people
 in the household with each other.
 

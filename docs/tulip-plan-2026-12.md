@@ -6,7 +6,7 @@ export from then on: **which plants get the first-weeks tips** (decision 3). Log
 (decision 4) changes the pot fields a plant already has, and everything else is worked out, not
 stored. The decisions are recorded [at the end](#decided).
 
-What the [roadmap](roadmap.md#tulip-the-next-step-planned) promises for 2.3, from
+What the [roadmap](roadmap.md#tulip-the-next-step-released) promises for 2.3, from
 [the plan after Peony](next-releases-plan-2026-11.md#help-people-dont-know-they-want-yet):
 
 - **Going away** (C2): for the dates you're away, which plants will be fine, which to water
@@ -226,3 +226,19 @@ reviewed in the PRs: **decisions 1 to 6 as recommended.**
 - [5](#5-a-pause-in-fertilizing-after-a-repot-c5): **C,** wait for sources; the pause stays in
   the roadmap, out of 2.3.
 - [6](#6-when-to-repot-c5): **A,** next to the pot on the About card.
+
+## Released
+
+2.3 Tulip was released on 2026-12-02, with PRs 1 to 8 as planned (#346 to #353). What differs
+from the plan, for later releases:
+
+- **Going away** is linked from the account menu, the bottom of Today (not for a new household)
+  and **Plant sitters** in Settings. A plant has one watering schedule at most, so the "several
+  kinds of watering" case didn't arise.
+- **The first weeks:** the server says which day of its first weeks a plant is on
+  (`first_weeks_day`), so the app doesn't repeat the rule.
+- **When it was last repotted** (`last_repotted_at`) is only on a plant's own page, not in the
+  plant list.
+- **The content review left out** "don't repot yet", grouping plants before going away, and not
+  fertilizing before leaving: each had only one source.
+- **No screenshots** of the new pages were made for 2.3.

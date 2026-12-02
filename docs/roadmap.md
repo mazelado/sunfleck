@@ -78,7 +78,7 @@ ships in one release or a few, and when plans change, only the release plan belo
 | **2.0 Quince** | [Depth when you want it, complete](#quince-depth-when-you-want-it-complete-released) | Released 2026-12-01 |
 | **2.1 Rose** | [The right place and the right time](#rose-the-right-place-and-the-right-time-released) | Released 2026-12-01 |
 | **2.2 Sunflower** | [Looking back](#sunflower-looking-back-released) | Released 2026-12-02 |
-| **2.3 Tulip** | [The next step](#tulip-the-next-step-planned) | Planned |
+| **2.3 Tulip** | [The next step](#tulip-the-next-step-released) | Released 2026-12-02 |
 | **2.4 Uvularia** | [When things go wrong](#uvularia-when-things-go-wrong-planned) | Planned |
 
 Not yet scheduled: [more integrations](#more-integrations), split from Fuchsia,
@@ -476,18 +476,26 @@ Graphs and reports, which appear once there's care to show. How Sunflower is bui
 - **Not checked with people yet:** no usability check was planned for 2.2. A short one on
   Looking back would be worth doing, as the plan suggested.
 
-### Tulip: the next step (planned)
+### Tulip: the next step (released)
 
 How Tulip is built is in [its plan](tulip-plan-2026-12.md), as decided, and its tips are checked
 against sources in [its content review](care-review-2026-12-tulip.md).
 
-- **Going away:** for the dates you're away, which plants will be fine, which to water well
-  the day before, and which need someone, with the plant sitter link.
-- **The first weeks with a new plant:** one tip at a time, from "dropping a leaf after a move
-  is normal" to checking for pests.
-- **Help with repotting:** when, and what logging a repot updates (the pot, a soil sensor's
-  learning). A pause in fertilizing after it waits until sources agree on how long (see
+- **Going away:** a page for the days you're away, from the account menu, Today and Plant
+  sitters: which plants will be fine (watering them when you're back is still on time, as on
+  Looking back), which to water well before you go, and which need someone, with three sourced
+  tips. Admins can make a plant sitter link for those days from there. Nothing is stored.
+- **The first weeks with a new plant:** a card on a plant just added, one tip a week for four
+  weeks: settling in, when to water (from its care profile), a look for pests, and what its
+  soil answers have taught Sunfleck. Closed for good per plant; in exports.
+- **Help with repotting:** when to repot (the signs, next to the pot, with when it was last
+  repotted), and logging a repot asks for the new pot, updating the plant and, if it has one,
+  its soil sensor's learning.
+- **Not done: a pause in fertilizing after a repot.** The sources don't agree on how long, so
+  it waits until two reliable ones do (see
   [the plan](tulip-plan-2026-12.md#5-a-pause-in-fertilizing-after-a-repot-c5)).
+- **Not checked with people yet:** a short usability check of the going-away page would be
+  worth doing before 2.4, as the plan suggests.
 
 ### Uvularia: when things go wrong (planned)
 
