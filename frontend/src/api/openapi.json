@@ -3984,6 +3984,68 @@
         "title": "MonthLightOut",
         "type": "object"
       },
+      "MonthOut": {
+        "properties": {
+          "just_right": {
+            "title": "Just Right",
+            "type": "integer"
+          },
+          "month": {
+            "description": "The month's first day.",
+            "format": "date",
+            "title": "Month",
+            "type": "string"
+          },
+          "predicted_days": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The interval Sunfleck predicted, averaged over the month's days; null if none had a prediction.",
+            "title": "Predicted Days"
+          },
+          "still_wet": {
+            "title": "Still Wet",
+            "type": "integer"
+          },
+          "too_dry": {
+            "title": "Too Dry",
+            "type": "integer"
+          },
+          "typical_days": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The typical (median) days between waterings, for the gaps that ended this month; null without one.",
+            "title": "Typical Days"
+          },
+          "waterings": {
+            "description": "Days watered; skipped waterings aren't counted.",
+            "title": "Waterings",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "month",
+          "waterings",
+          "typical_days",
+          "predicted_days",
+          "too_dry",
+          "just_right",
+          "still_wet"
+        ],
+        "title": "MonthOut",
+        "type": "object"
+      },
       "MovePlantsIn": {
         "properties": {
           "location_id": {
@@ -6209,6 +6271,23 @@
           "routine_since"
         ],
         "title": "ScheduleOut",
+        "type": "object"
+      },
+      "ScheduleYearOut": {
+        "properties": {
+          "months": {
+            "description": "The last 12 months, oldest first, ending with this one where the plant grows.",
+            "items": {
+              "$ref": "#/components/schemas/MonthOut"
+            },
+            "title": "Months",
+            "type": "array"
+          }
+        },
+        "required": [
+          "months"
+        ],
+        "title": "ScheduleYearOut",
         "type": "object"
       },
       "SearchQuery": {
@@ -9767,6 +9846,44 @@
           }
         ],
         "summary": "Soil Summary",
+        "tags": [
+          "care"
+        ]
+      }
+    },
+    "/api/v1/care-schedules/{schedule_id}/year": {
+      "get": {
+        "description": "A plant's year: how often it was watered month by month, next to what Sunfleck\npredicted, with the soil answers. Watering schedules only.",
+        "operationId": "sunfleck_care_api_schedule_year",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "schedule_id",
+            "required": true,
+            "schema": {
+              "title": "Schedule Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScheduleYearOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Schedule Year",
         "tags": [
           "care"
         ]

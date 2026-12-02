@@ -42,6 +42,8 @@ export const server = setupServer(
       this_year: { year: 2026, grams: null, pieces: null, bunches: null },
     }),
   ),
+  // No year of watering to show, unless a test says so.
+  http.get("*/api/v1/care-schedules/:id/year", () => HttpResponse.json({ months: [] })),
   // Nothing to start now, unless a test says so.
   http.get("*/api/v1/calendar/start-now", () =>
     HttpResponse.json({

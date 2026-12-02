@@ -97,7 +97,7 @@ def plant_timeline(
     return page, (page[-1].cursor if len(items) > limit else None)
 
 
-def _care_for(schedule: CareSchedule) -> QuerySet[CareEvent]:
+def care_for(schedule: CareSchedule) -> QuerySet[CareEvent]:
     """The care given for a schedule: any kind of watering for a watering schedule, as for
     predictions. Care estimated when the plant was added is left out: no one did it on a day."""
     care_type = schedule.care_type
@@ -179,7 +179,7 @@ def schedule_history(schedule: CareSchedule, limit: int = 20) -> list[HistoryEnt
     when the plant was added is left out: no one did it on a day to compare.
     """
     events = _with_prediction(
-        _care_for(schedule).select_related("care_type", "performed_by", "fertilizer"), schedule
+        care_for(schedule).select_related("care_type", "performed_by", "fertilizer"), schedule
     ).order_by("-performed_at", "-pk")[:limit]
     zone = plant_zone(schedule.plant)
     return [_entry(event, event.performed_at.astimezone(zone).date()) for event in events]
@@ -313,7 +313,7 @@ def interval_change(schedule: CareSchedule) -> IntervalChange | None:
     previous = before["interval_days"]
     if previous is None or abs(current - previous) < MIN_INTERVAL_CHANGE_DAYS:
         return None
-    last_done = _care_for(schedule).aggregate(last=Max("performed_at"))["last"]
+    last_done = care_for(schedule).aggregate(last=Max("performed_at"))["last"]
     if last_done is not None and last_done >= after["calculated_at"]:
         return None
     return IntervalChange(
@@ -392,7 +392,7 @@ def soil_summary(schedule: CareSchedule, today: date) -> tuple[SoilCounts, SoilC
         start = datetime.combine(since, time.min, tzinfo=zone)
         end = datetime.combine(until + timedelta(days=1), time.min, tzinfo=zone)
         counts = (
-            _care_for(schedule)
+            care_for(schedule)
             .filter(performed_at__gte=start, performed_at__lt=end)
             .aggregate(
                 **{

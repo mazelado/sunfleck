@@ -354,6 +354,11 @@ lists the latest harvests. Exports include them.
   For watering, it starts with how often the soil was **just right** in the last 90 days: how
   well Sunfleck's watering fits that plant. With a few answers in both, it also says whether
   that's better than the 90 days before.
+  Once a plant has been watered in two different months, **The last 12 months** follows: a
+  chart of the typical days between waterings each month (the solid line), next to what
+  Sunfleck predicted (the dashed line), with a dot for the soil answer given most often. Below
+  it, in words: "Watered about every 6 days in July, and every 11 in January." That's why a
+  schedule moves through the year: plants drink more in summer than in winter.
 - **Your routine**: if you keep watering a plant clearly more or less often than its schedule
   (three times in a row), its page offers to match the schedule to how you water. It only
   changes if you accept, and you can go back to Sunfleck's own estimate at any time.
