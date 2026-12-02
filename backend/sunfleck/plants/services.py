@@ -19,6 +19,7 @@ from sunfleck.core.errors import ServiceError
 from sunfleck.places.models import Location
 from sunfleck.plants.models import (
     ContainerMaterial,
+    LossCause,
     Photo,
     Plant,
     PlantLight,
@@ -145,6 +146,8 @@ def _apply_status(plant: Plant, data: PlantData) -> None:
     elif changed:
         plant.status_since = plant_today(plant)
     plant.status = data.status
+    if plant.status != PlantStatus.DECEASED:
+        plant.loss_cause = ""
 
 
 def _apply_plant(plant: Plant, data: PlantData) -> None:
@@ -222,6 +225,19 @@ def update_plant(plant: Plant, data: PlantData) -> Plant:
         PlantsError: As for `create_plant`.
     """
     _apply_plant(plant, data)
+    return plant
+
+
+def set_loss_cause(plant: Plant, cause: LossCause | None) -> Plant:
+    """Note what the household thinks a plant that died died of, or clear it.
+
+    Raises:
+        PlantsError: If the plant didn't die.
+    """
+    if plant.status != PlantStatus.DECEASED:
+        raise PlantsError("not_died", "Only a plant that died can have this.")
+    plant.loss_cause = cause or ""
+    plant.save(update_fields=["loss_cause", "updated_at"])
     return plant
 
 

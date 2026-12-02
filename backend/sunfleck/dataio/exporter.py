@@ -115,6 +115,7 @@ def _plant(plant: Plant) -> schema.Plant:
         status=plant.status,
         status_since=plant.status_since,
         first_weeks_tips=plant.first_weeks_tips,
+        loss_cause=plant.loss_cause,
         container_diameter_cm=plant.container_diameter_cm,
         container_height_cm=plant.container_height_cm,
         container_material=plant.container_material,

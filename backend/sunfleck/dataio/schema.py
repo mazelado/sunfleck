@@ -292,6 +292,7 @@ class Plant(Model):
     first_weeks_tips: bool = False
     # Added in 2.4.
     warnings_put_aside: list[WarningPutAside] = Field(default_factory=list)
+    loss_cause: str = ""
 
 
 class PluginSettings(Model):

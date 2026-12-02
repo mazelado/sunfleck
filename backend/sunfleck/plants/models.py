@@ -50,6 +50,20 @@ class ContainerMaterial(models.TextChoices):
     IN_GROUND = "in_ground", _("In the ground")
 
 
+class LossCause(models.TextChoices):
+    """What the household thinks a plant died of (since 2.4): for themselves, never a verdict."""
+
+    NOT_SURE = "not_sure", _("Not sure")
+    TOO_MUCH_WATER = "too_much_water", _("Too much water")
+    TOO_LITTLE_WATER = "too_little_water", _("Too little water")
+    LIGHT = "light", _("Light")
+    COLD_OR_HEAT = "cold_or_heat", _("Cold or heat")
+    PESTS_OR_DISEASE = "pests_or_disease", _("Pests or disease")
+    OLD_AGE = "old_age", _("Old age")
+    ACCIDENT = "accident", _("An accident")
+    OTHER = "other", _("Other")
+
+
 class SoilType(models.TextChoices):
     POTTING_MIX = "potting_mix", _("Potting mix")
     AROID_MIX = "aroid_mix", _("Chunky aroid mix")
@@ -94,6 +108,10 @@ class Plant(models.Model):
     # The day its status last changed (given away, died, ...), where it grows. None if it
     # hasn't changed since it was added, or not since before 2.2, which didn't keep it.
     status_since = models.DateField(_("since"), null=True, blank=True)
+    # For a plant that died: what the household thinks happened, if they want to say (2.4).
+    loss_cause = models.CharField(
+        _("what happened"), max_length=16, choices=LossCause.choices, blank=True
+    )
     container_diameter_cm = models.PositiveIntegerField(
         _("pot diameter (cm)"),
         null=True,

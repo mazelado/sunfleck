@@ -352,6 +352,7 @@ class _Importer:
             status=item.status,
             status_since=item.status_since,
             first_weeks_tips=item.first_weeks_tips,
+            loss_cause=item.loss_cause,
             container_diameter_cm=item.container_diameter_cm,
             container_height_cm=item.container_height_cm,
             container_material=item.container_material,

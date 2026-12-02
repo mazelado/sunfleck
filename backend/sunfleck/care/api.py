@@ -20,6 +20,7 @@ from sunfleck.care import (
     away,
     care_log,
     learning,
+    look_back,
     report,
     schedules,
     selectors,
@@ -51,7 +52,7 @@ from sunfleck.core.pagination import ListQuery, paginate
 from sunfleck.places.models import Site
 from sunfleck.places.time import site_today
 from sunfleck.plants.api import PhotoOut, PlantLocationOut, location_out, photo_out
-from sunfleck.plants.models import ContainerMaterial, Plant, SoilType
+from sunfleck.plants.models import ContainerMaterial, Plant, PlantStatus, SoilType
 from sunfleck.plants.selectors import get_plant
 from sunfleck.plants.time import plant_today
 from sunfleck.plugins.registry import registry
@@ -587,6 +588,43 @@ class WarningOut(Schema):
         default=None,
         description="`cold` and `hot`: the lowest or highest its care profile takes.",
     )
+
+
+class LookBackWateringOut(Schema):
+    days: int = Field(description="How many days back from `died_on` this looks.")
+    waterings: int
+    every_days: float = Field(description="The median number of days between waterings.")
+    suggested_days: float | None = Field(
+        description="The median of the intervals Sunfleck predicted at the time."
+    )
+
+
+class LookBackSoilOut(Schema):
+    too_dry: int
+    just_right: int
+    still_wet: int
+
+
+class LookBackLightOut(Schema):
+    dli: float = Field(description="Estimated light at its spot (mol/m²/day).")
+    ideal: float = Field(description="What its care profile likes at that time of year.")
+
+
+class LookBackCareOut(Schema):
+    care_type: CareTypeOut
+    performed_at: datetime
+
+
+class LookBackOut(Schema):
+    arrived_on: date = Field(description="When it arrived, or was added without a day.")
+    died_on: date | None = Field(description="The day it died, if it was given.")
+    watering: LookBackWateringOut | None = Field(
+        description=f"In its last {look_back.WATERING_DAYS} days; null with fewer than "
+        f"{look_back.MIN_WATERINGS} waterings logged."
+    )
+    soil: LookBackSoilOut | None = Field(description="Every soil answer; null without any.")
+    light: LookBackLightOut | None = Field(description="Null without a light estimate.")
+    last_care: LookBackCareOut | None
 
 
 class WarningIn(Schema):
@@ -1359,6 +1397,40 @@ def reset_routine(request: HttpRequest, schedule_id: int) -> ScheduleOut:
     """Go back to Sunfleck's own prediction."""
     household = require_role(request, Role.GARDENER).household
     return _schedule_out(learning.reset_routine(_get_schedule(household, schedule_id)))
+
+
+# --- Looking back at a plant that died ---------------------------------------------------------
+
+
+@router.get("/plants/{plant_id}/looking-back", response=LookBackOut)
+def plant_look_back(request: HttpRequest, plant_id: int) -> LookBackOut:
+    """The facts from a plant's history once it died, next to what Sunfleck suggested."""
+    household = require_role(request, Role.VIEWER).household
+    plant = get_plant(household, plant_id)
+    if plant.status != PlantStatus.DECEASED:
+        raise ApiError(409, "not_died", "Only for a plant that died.")
+    facts = look_back.look_back(plant)
+    return LookBackOut(
+        arrived_on=facts.arrived_on,
+        died_on=facts.died_on,
+        watering=LookBackWateringOut(**vars(facts.watering)) if facts.watering else None,
+        soil=LookBackSoilOut(
+            too_dry=facts.soil.too_dry,
+            just_right=facts.soil.just_right,
+            still_wet=facts.soil.still_wet,
+        )
+        if facts.soil
+        else None,
+        light=LookBackLightOut(dli=facts.light.dli, ideal=facts.light.ideal)
+        if facts.light
+        else None,
+        last_care=LookBackCareOut(
+            care_type=_care_type_out(facts.last_care.care_type),
+            performed_at=facts.last_care.performed_at,
+        )
+        if facts.last_care
+        else None,
+    )
 
 
 # --- Early warnings ---------------------------------------------------------------------------
