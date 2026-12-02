@@ -9,6 +9,13 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 
 ## [Unreleased]
 
+### Added
+
+- **Early warnings on Today,** for Gardeners and Admins: a plant whose soil was too dry the last 3
+  times ("it may have outgrown its pot"), and a plant with nothing logged for a long while ("Is
+  Fern still with you?"). **Not now** puts one aside for 30 days; it goes with the plant in
+  exports (#357).
+
 ## [2.3.0] - 2026-12-02
 
 **Tulip.** The next step: going away (which plants will be fine, which to water well before you

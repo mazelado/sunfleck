@@ -538,6 +538,21 @@ some plants have no schedules yet, Today says so and links to them: to the plant
 one, or to the plant list showing only those. In the plant list, they're marked **No routine
 yet**.
 
+### Early warnings
+
+Gardeners and Admins also see a short note on Today when a pattern in a plant's care is worth a
+look:
+
+- **Keeps drying out:** the last 3 "How was the soil?" answers were all "too dry", the latest in
+  the last month. Sunfleck already waters it sooner, so the note asks whether it has outgrown its
+  pot, or is somewhere warmer or brighter than before, with a link to **When to repot?**.
+- **Is it still with you?** Nothing has been logged for the plant in three times its watering
+  interval, and at least a month. Log care for it, or change its status if it's gone, so the list
+  stays true.
+
+**Not now** puts a warning aside for 30 days. It comes back after that if it's still true. Which
+warnings were put aside goes with each plant in exports.
+
 ## Notifications
 
 Under **Settings**, each card opens its page, and each of those pages has a way back to

@@ -351,3 +351,30 @@ class ScheduleAdjustment(models.Model):
 
     def __str__(self) -> str:
         return f"{self.schedule} ({self.calculated_at:%Y-%m-%d})"
+
+
+class WarningKind(models.TextChoices):
+    """The early warnings on Today that can be put aside (since 2.4; see warnings.py)."""
+
+    DRYING_OUT = "drying_out", _("Keeps drying out")
+    STILL_HERE = "still_here", _("Still with you?")
+
+
+class WarningDismissal(models.Model):
+    """An early warning about a plant, put aside on a day: it isn't shown again for a while,
+    and comes back after that if it's still true."""
+
+    plant = models.ForeignKey(Plant, on_delete=models.CASCADE, related_name="warning_dismissals")
+    kind = models.CharField(_("warning"), max_length=16, choices=WarningKind.choices)
+    dismissed_on = models.DateField(_("put aside on"))
+
+    class Meta:
+        verbose_name = _("warning put aside")
+        verbose_name_plural = _("warnings put aside")
+        ordering = ["plant_id", "kind"]
+        constraints = [
+            models.UniqueConstraint(fields=["plant", "kind"], name="warning_dismissal_unique"),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.get_kind_display()} · {self.plant} ({self.dismissed_on})"

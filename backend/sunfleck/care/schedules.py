@@ -548,7 +548,14 @@ def due_tasks(household: Household, days_ahead: int = 7) -> list[Task]:
 
     "Today" is each plant's own, in its site's time zone.
     """
-    schedules, todays = household_schedules(household)
+    return tasks_due(*household_schedules(household), days_ahead=days_ahead)
+
+
+def tasks_due(
+    schedules: list[CareSchedule], todays: dict[int, date], days_ahead: int = 7
+) -> list[Task]:
+    """`due_tasks`, from the household's schedules and days, as `household_schedules` gives
+    them: for when they're needed for something else too."""
     tasks = []
     for schedule in schedules:
         today = todays[schedule.plant_id]

@@ -94,6 +94,7 @@ function withToday(
       HttpResponse.json({
         sites: [],
         tasks: list,
+        warnings: [],
         unscheduled_plants: unscheduled,
         unscheduled_plant_id: unscheduledPlantId,
       }),
@@ -415,6 +416,7 @@ describe("today", () => {
             },
           ],
           tasks: [],
+          warnings: [],
           unscheduled_plants: 0,
           unscheduled_plant_id: null,
         }),
