@@ -1,0 +1,46 @@
+import { Group, TextInput } from "@mantine/core";
+import { useTranslation } from "react-i18next";
+
+import { localToday } from "../sensors/chartDays";
+import { awayDaysProblem, MAX_AWAY_DAYS } from "./awayDays";
+
+interface AwayDaysFormProps {
+  from: string;
+  to: string;
+  onChange: (from: string, to: string) => void;
+}
+
+/** The first and last day away. Changing either shows the plants for the new days at once. */
+export function AwayDaysForm({ from, to, onChange }: AwayDaysFormProps) {
+  const { t } = useTranslation();
+  const problem = awayDaysProblem(from, to);
+  const fromProblem = problem === "away.startsInThePast" ? t(problem) : null;
+  const toProblem =
+    problem && problem !== "away.startsInThePast" ? t(problem, { count: MAX_AWAY_DAYS }) : null;
+  return (
+    <Group grow align="flex-start">
+      <TextInput
+        type="date"
+        label={t("away.firstDay")}
+        min={localToday()}
+        required
+        value={from}
+        error={fromProblem}
+        onChange={(event) => {
+          onChange(event.currentTarget.value, to);
+        }}
+      />
+      <TextInput
+        type="date"
+        label={t("away.lastDay")}
+        min={from}
+        required
+        value={to}
+        error={toProblem}
+        onChange={(event) => {
+          onChange(from, event.currentTarget.value);
+        }}
+      />
+    </Group>
+  );
+}

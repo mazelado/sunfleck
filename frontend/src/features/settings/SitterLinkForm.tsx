@@ -20,17 +20,27 @@ interface Values {
   endsOn: string;
 }
 
+interface SitterLinkFormProps {
+  /** The days to start with; a week from today without them. */
+  startsOn?: string;
+  endsOn?: string;
+}
+
 /**
  * Make a link for a plant sitter: their name and the days it works (a week from today to
  * start with). The new link is shown once, to copy or scan, since it can't be shown again.
  */
-export function SitterLinkForm() {
+export function SitterLinkForm({ startsOn, endsOn }: SitterLinkFormProps = {}) {
   const { t, i18n } = useTranslation();
   const create = useCreateSitterLink();
   const [made, setMade] = useState<(SitterLink & { url: string }) | null>(null);
   const today = localToday();
   const form = useForm<Values>({
-    initialValues: { sitterName: "", startsOn: today, endsOn: addDays(today, 6) },
+    initialValues: {
+      sitterName: "",
+      startsOn: startsOn ?? today,
+      endsOn: endsOn ?? addDays(startsOn ?? today, 6),
+    },
     validate: {
       sitterName: isNotEmpty(t("sitters.nameRequired")),
       endsOn: (value, values) => {

@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Sunfleck\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-01 21:37+0000\n"
+"POT-Creation-Date: 2026-12-02 04:10+0000\n"
 "PO-Revision-Date: 2026-11-28 19:45+0000\n"
 "Last-Translator: Sunfleck contributors\n"
 "Language-Team: Spanish\n"
@@ -118,10 +118,10 @@ msgid "users"
 msgstr "usuarios"
 
 #: sunfleck/accounts/models.py:108 sunfleck/care/models.py:25
-#: sunfleck/care/models.py:110 sunfleck/garden/models.py:26
+#: sunfleck/care/models.py:111 sunfleck/garden/models.py:26
 #: sunfleck/notifications/models.py:19 sunfleck/places/models.py:31
 #: sunfleck/places/models.py:95 sunfleck/places/models.py:157
-#: sunfleck/plants/models.py:73 sunfleck/plants/models.py:231
+#: sunfleck/plants/models.py:73 sunfleck/plants/models.py:234
 #: sunfleck/sensors/models.py:25 sunfleck/taxonomy/models.py:48
 msgid "name"
 msgstr "nombre"
@@ -219,6 +219,120 @@ msgstr "mensaje"
 msgid "messages"
 msgstr "mensajes"
 
+#: sunfleck/care/away.py:61 sunfleck/sitters/services.py:44
+msgid "The first day can't be in the past."
+msgstr "El primer día no puede ser en el pasado."
+
+#: sunfleck/care/away.py:64 sunfleck/sitters/services.py:48
+msgid "The last day can't be before the first."
+msgstr "El último día no puede ser antes del primero."
+
+#: sunfleck/care/away.py:69
+#, python-format
+msgid "Sunfleck can look up to %(days)d days ahead."
+msgstr "Sunfleck puede mirar hasta %(days)d días por delante."
+
+#: sunfleck/care/care_log.py:28
+msgctxt "care type"
+msgid "Water"
+msgstr "Regar"
+
+#: sunfleck/care/care_log.py:29
+msgctxt "care type"
+msgid "Fertilize"
+msgstr "Abonar"
+
+#: sunfleck/care/care_log.py:30
+msgctxt "care type"
+msgid "Repot"
+msgstr "Trasplantar"
+
+#: sunfleck/care/care_log.py:31
+msgctxt "care type"
+msgid "Prune"
+msgstr "Podar"
+
+#: sunfleck/care/care_log.py:32
+msgctxt "care type"
+msgid "Mist"
+msgstr "Pulverizar"
+
+#: sunfleck/care/care_log.py:33
+msgctxt "care type"
+msgid "Rotate"
+msgstr "Girar"
+
+#: sunfleck/care/care_log.py:34
+msgctxt "care type"
+msgid "Clean leaves"
+msgstr "Limpiar las hojas"
+
+#: sunfleck/care/care_log.py:35
+msgctxt "care type"
+msgid "Check for pests"
+msgstr "Revisar si hay plagas"
+
+#: sunfleck/care/care_log.py:73
+msgid "Date"
+msgstr "Fecha"
+
+#: sunfleck/care/care_log.py:74
+msgid "Time"
+msgstr "Hora"
+
+#: sunfleck/care/care_log.py:75
+msgid "Plant"
+msgstr "Planta"
+
+#: sunfleck/care/care_log.py:76
+msgid "Care"
+msgstr "Cuidado"
+
+#: sunfleck/care/care_log.py:77
+msgid "Skipped"
+msgstr "Saltado"
+
+#: sunfleck/care/care_log.py:78
+msgid "Estimated"
+msgstr "Estimado"
+
+#: sunfleck/care/care_log.py:79
+msgid "Water (fl oz)"
+msgstr "Agua (fl oz)"
+
+#: sunfleck/care/care_log.py:79
+msgid "Water (ml)"
+msgstr "Agua (ml)"
+
+#: sunfleck/care/care_log.py:80
+msgid "Fertilizer"
+msgstr "Abono"
+
+#: sunfleck/care/care_log.py:81
+msgid "Strength"
+msgstr "Concentración"
+
+#: sunfleck/care/care_log.py:82
+msgid "Soil"
+msgstr "Tierra"
+
+#: sunfleck/care/care_log.py:83
+msgid "Who"
+msgstr "Quién"
+
+#: sunfleck/care/care_log.py:84
+msgid "Notes"
+msgstr "Notas"
+
+#: sunfleck/care/care_log.py:104
+#, python-format
+msgid "%(name)s (plant sitter)"
+msgstr "%(name)s (cuidando las plantas)"
+
+#: sunfleck/care/care_log.py:112 sunfleck/care/care_log.py:113
+msgid "yes"
+msgstr "sí"
+
 #: sunfleck/care/models.py:24 sunfleck/taxonomy/models.py:47
 msgid "key"
 msgstr "clave"
@@ -276,163 +390,171 @@ msgstr "Media dosis"
 msgid "Quarter strength"
 msgstr "Un cuarto de dosis"
 
-#: sunfleck/care/models.py:113
+#: sunfleck/care/models.py:114
 msgid "nitrogen (N, %)"
 msgstr "nitrógeno (N, %)"
 
-#: sunfleck/care/models.py:119
+#: sunfleck/care/models.py:120
 msgid "phosphorus (P, %)"
 msgstr "fósforo (P, %)"
 
-#: sunfleck/care/models.py:125
+#: sunfleck/care/models.py:126
 msgid "potassium (K, %)"
 msgstr "potasio (K, %)"
 
-#: sunfleck/care/models.py:131
+#: sunfleck/care/models.py:132
 msgid "form"
 msgstr "tipo"
 
-#: sunfleck/care/models.py:136
+#: sunfleck/care/models.py:137
 msgid "dose"
 msgstr "dosis"
 
-#: sunfleck/care/models.py:141
+#: sunfleck/care/models.py:142
 msgid "dose unit"
 msgstr "unidad de la dosis"
 
-#: sunfleck/care/models.py:143
+#: sunfleck/care/models.py:144
 msgid "in water (litres)"
 msgstr "en agua (litros)"
 
-#: sunfleck/care/models.py:150
+#: sunfleck/care/models.py:151
 msgid "lasts (weeks)"
 msgstr "dura (semanas)"
 
-#: sunfleck/care/models.py:155 sunfleck/care/models.py:205
+#: sunfleck/care/models.py:159
+msgid "bottle size"
+msgstr ""
+
+#: sunfleck/care/models.py:164
+msgid "bottle opened on"
+msgstr ""
+
+#: sunfleck/care/models.py:165 sunfleck/care/models.py:215
 #: sunfleck/garden/models.py:31 sunfleck/garden/models.py:117
-#: sunfleck/plants/models.py:124 sunfleck/plants/models.py:242
+#: sunfleck/plants/models.py:127 sunfleck/plants/models.py:245
 msgid "notes"
 msgstr "notas"
 
-#: sunfleck/care/models.py:160 sunfleck/care/models.py:224
+#: sunfleck/care/models.py:170 sunfleck/care/models.py:235
 msgid "fertilizer"
 msgstr "abono"
 
-#: sunfleck/care/models.py:161
+#: sunfleck/care/models.py:171
 msgid "fertilizers"
 msgstr "abonos"
 
-#: sunfleck/care/models.py:182
+#: sunfleck/care/models.py:192
 msgid "Too dry"
 msgstr "Demasiado seca"
 
-#: sunfleck/care/models.py:183
+#: sunfleck/care/models.py:193
 msgid "Just right"
 msgstr "Perfecta"
 
-#: sunfleck/care/models.py:184
+#: sunfleck/care/models.py:194
 msgid "Still wet"
 msgstr "Aún húmeda"
 
-#: sunfleck/care/models.py:194
+#: sunfleck/care/models.py:204
 msgid "done at"
 msgstr "hecho el"
 
-#: sunfleck/care/models.py:204
+#: sunfleck/care/models.py:214
 msgid "plant sitter"
 msgstr "cuidador de plantas"
 
-#: sunfleck/care/models.py:207
+#: sunfleck/care/models.py:217
 msgid "how was the soil?"
 msgstr "¿cómo estaba la tierra?"
 
-#: sunfleck/care/models.py:211
+#: sunfleck/care/models.py:222
 msgid "water given (ml)"
 msgstr "agua dada (ml)"
 
-#: sunfleck/care/models.py:226
+#: sunfleck/care/models.py:237
 msgid "strength"
 msgstr "concentración"
 
-#: sunfleck/care/models.py:227
+#: sunfleck/care/models.py:238
 msgid "skipped"
 msgstr "saltado"
 
-#: sunfleck/care/models.py:230
+#: sunfleck/care/models.py:241
 msgid "estimated"
 msgstr "estimado"
 
-#: sunfleck/care/models.py:235
+#: sunfleck/care/models.py:246
 msgid "care event"
 msgstr "cuidado registrado"
 
-#: sunfleck/care/models.py:236
+#: sunfleck/care/models.py:247
 msgid "care events"
 msgstr "cuidados registrados"
 
-#: sunfleck/care/models.py:245
+#: sunfleck/care/models.py:256
 msgid "Predicted"
 msgstr "Predicha"
 
-#: sunfleck/care/models.py:246
+#: sunfleck/care/models.py:257
 msgid "Every few days"
 msgstr "Cada pocos días"
 
-#: sunfleck/care/models.py:250
+#: sunfleck/care/models.py:261
 msgid "Suggested"
 msgstr "Sugerida"
 
-#: sunfleck/care/models.py:251
+#: sunfleck/care/models.py:262
 msgid "Added by hand"
 msgstr "Añadida a mano"
 
-#: sunfleck/care/models.py:264
+#: sunfleck/care/models.py:275
 msgid "mode"
 msgstr "modo"
 
-#: sunfleck/care/models.py:267
+#: sunfleck/care/models.py:278
 msgid "every (days)"
 msgstr "cada (días)"
 
-#: sunfleck/care/models.py:272
+#: sunfleck/care/models.py:283
 msgid "origin"
 msgstr "origen"
 
-#: sunfleck/care/models.py:273 sunfleck/notifications/models.py:23
+#: sunfleck/care/models.py:284 sunfleck/notifications/models.py:23
 #: sunfleck/places/models.py:177
 msgid "in use"
 msgstr "en uso"
 
-#: sunfleck/care/models.py:275
+#: sunfleck/care/models.py:286
 msgid "started on"
 msgstr "empezó el"
 
-#: sunfleck/care/models.py:284
+#: sunfleck/care/models.py:295
 msgid "snoozed until"
 msgstr "pospuesto hasta"
 
-#: sunfleck/care/models.py:287
+#: sunfleck/care/models.py:298
 msgid "your routine"
 msgstr "tu rutina"
 
-#: sunfleck/care/models.py:295
+#: sunfleck/care/models.py:306
 msgid "care schedule"
 msgstr "pauta de cuidados"
 
-#: sunfleck/care/models.py:296
+#: sunfleck/care/models.py:307
 msgid "care schedules"
 msgstr "pautas de cuidados"
 
-#: sunfleck/care/models.py:333
+#: sunfleck/care/models.py:344
 msgid "schedule adjustment"
 msgstr "ajuste de la pauta"
 
-#: sunfleck/care/models.py:334
+#: sunfleck/care/models.py:345
 msgid "schedule adjustments"
 msgstr "ajustes de la pauta"
 
 #: sunfleck/garden/models.py:24 sunfleck/plants/models.py:80
-#: sunfleck/plants/models.py:238
+#: sunfleck/plants/models.py:241
 msgid "species"
 msgstr "especie"
 
@@ -598,7 +720,9 @@ msgstr[2] "%(count)d sobres"
 #: sunfleck/notifications/digest.py:94
 #, python-format
 msgid "On your wishlist: %(name)s is planted out from today. Time to buy it."
-msgstr "En tu lista de deseos: %(name)s se trasplanta al exterior desde hoy. Es hora de comprarla."
+msgstr ""
+"En tu lista de deseos: %(name)s se trasplanta al exterior desde hoy. Es hora "
+"de comprarla."
 
 #: sunfleck/notifications/digest.py:97
 #, python-format
@@ -629,7 +753,9 @@ msgstr ""
 #: sunfleck/notifications/digest.py:109
 #, python-format
 msgid "Time to plant out %(name)s, typically from today until %(until)s."
-msgstr "Es hora de trasplantar %(name)s al exterior, normalmente desde hoy hasta el %(until)s."
+msgstr ""
+"Es hora de trasplantar %(name)s al exterior, normalmente desde hoy hasta el "
+"%(until)s."
 
 #: sunfleck/notifications/digest.py:128
 msgid "tonight"
@@ -1020,100 +1146,104 @@ msgstr "perfil de cuidados"
 msgid "status"
 msgstr "estado"
 
-#: sunfleck/plants/models.py:95
+#: sunfleck/plants/models.py:96
+msgid "since"
+msgstr ""
+
+#: sunfleck/plants/models.py:98
 msgid "pot diameter (cm)"
 msgstr "diámetro de la maceta (cm)"
 
-#: sunfleck/plants/models.py:101
+#: sunfleck/plants/models.py:104
 msgid "pot height (cm)"
 msgstr "altura de la maceta (cm)"
 
-#: sunfleck/plants/models.py:107
+#: sunfleck/plants/models.py:110
 msgid "pot material"
 msgstr "material de la maceta"
 
-#: sunfleck/plants/models.py:109
+#: sunfleck/plants/models.py:112
 msgid "soil"
 msgstr "sustrato"
 
-#: sunfleck/plants/models.py:110
+#: sunfleck/plants/models.py:113
 msgid "acquired on"
 msgstr "conseguida el"
 
-#: sunfleck/plants/models.py:119
+#: sunfleck/plants/models.py:122
 msgid "grown from"
 msgstr "obtenida de"
 
-#: sunfleck/plants/models.py:122
+#: sunfleck/plants/models.py:125
 msgid "how it was grown"
 msgstr "cómo se obtuvo"
 
-#: sunfleck/plants/models.py:126
+#: sunfleck/plants/models.py:129
 msgid "note for a plant sitter"
 msgstr "nota para quien cuide las plantas"
 
-#: sunfleck/plants/models.py:137
+#: sunfleck/plants/models.py:140
 msgid "plant"
 msgstr "planta"
 
-#: sunfleck/plants/models.py:138
+#: sunfleck/plants/models.py:141
 msgid "plants"
 msgstr "plantas"
 
-#: sunfleck/plants/models.py:163
+#: sunfleck/plants/models.py:166
 msgid "distance from the light (cm)"
 msgstr "distancia a la luz (cm)"
 
-#: sunfleck/plants/models.py:170
+#: sunfleck/plants/models.py:173
 msgid "light reaching a plant"
 msgstr "luz que le llega a una planta"
 
-#: sunfleck/plants/models.py:171
+#: sunfleck/plants/models.py:174
 msgid "light reaching plants"
 msgstr "luz que les llega a las plantas"
 
-#: sunfleck/plants/models.py:196
+#: sunfleck/plants/models.py:199
 msgid "image"
 msgstr "imagen"
 
-#: sunfleck/plants/models.py:197
+#: sunfleck/plants/models.py:200
 msgid "thumbnail"
 msgstr "miniatura"
 
-#: sunfleck/plants/models.py:200
+#: sunfleck/plants/models.py:203
 msgid "taken at"
 msgstr "tomada el"
 
-#: sunfleck/plants/models.py:201
+#: sunfleck/plants/models.py:204
 msgid "caption"
 msgstr "pie de foto"
 
-#: sunfleck/plants/models.py:211
+#: sunfleck/plants/models.py:214
 msgid "photo"
 msgstr "foto"
 
-#: sunfleck/plants/models.py:212
+#: sunfleck/plants/models.py:215
 msgid "photos"
 msgstr "fotos"
 
-#: sunfleck/plants/models.py:241
+#: sunfleck/plants/models.py:244
 msgid "link"
 msgstr "enlace"
 
-#: sunfleck/plants/models.py:247
+#: sunfleck/plants/models.py:250
 msgid "wish"
 msgstr "deseo"
 
-#: sunfleck/plants/models.py:248
+#: sunfleck/plants/models.py:251
 msgid "wishlist"
 msgstr "lista de deseos"
 
-#: sunfleck/plants/services.py:205
+#: sunfleck/plants/services.py:220
 #, python-format
 msgid "%(name)s (%(method)s)"
 msgstr "%(name)s (%(method)s)"
 
-#: sunfleck/plants/services.py:206
+#: sunfleck/plants/services.py:221
 #, python-format
 msgid "%(name)s (%(method)s %(number)d)"
 msgstr "%(name)s (%(method)s %(number)d)"
@@ -1238,14 +1368,6 @@ msgstr "enlace para cuidar las plantas"
 msgid "plant sitter links"
 msgstr "enlaces para cuidar las plantas"
 
-#: sunfleck/sitters/services.py:44
-msgid "The first day can't be in the past."
-msgstr "El primer día no puede ser en el pasado."
-
-#: sunfleck/sitters/services.py:48
-msgid "The last day can't be before the first."
-msgstr "El último día no puede ser antes del primero."
-
 #: sunfleck/sitters/services.py:53
 #, python-format
 msgid "A link can be open for up to %(days)d days."
@@ -1314,104 +1436,3 @@ msgstr "género o especie"
 #: sunfleck/taxonomy/models.py:102
 msgid "genera and species"
 msgstr "géneros y especies"
-
-#: sunfleck/care/care_log.py
-msgctxt "care type"
-msgid "Water"
-msgstr "Regar"
-
-#: sunfleck/care/care_log.py
-msgctxt "care type"
-msgid "Fertilize"
-msgstr "Abonar"
-
-#: sunfleck/care/care_log.py
-msgctxt "care type"
-msgid "Repot"
-msgstr "Trasplantar"
-
-#: sunfleck/care/care_log.py
-msgctxt "care type"
-msgid "Prune"
-msgstr "Podar"
-
-#: sunfleck/care/care_log.py
-msgctxt "care type"
-msgid "Mist"
-msgstr "Pulverizar"
-
-#: sunfleck/care/care_log.py
-msgctxt "care type"
-msgid "Rotate"
-msgstr "Girar"
-
-#: sunfleck/care/care_log.py
-msgctxt "care type"
-msgid "Clean leaves"
-msgstr "Limpiar las hojas"
-
-#: sunfleck/care/care_log.py
-msgctxt "care type"
-msgid "Check for pests"
-msgstr "Revisar si hay plagas"
-
-#: sunfleck/care/care_log.py
-msgid "Date"
-msgstr "Fecha"
-
-#: sunfleck/care/care_log.py
-msgid "Time"
-msgstr "Hora"
-
-#: sunfleck/care/care_log.py
-msgid "Plant"
-msgstr "Planta"
-
-#: sunfleck/care/care_log.py
-msgid "Care"
-msgstr "Cuidado"
-
-#: sunfleck/care/care_log.py
-msgid "Skipped"
-msgstr "Saltado"
-
-#: sunfleck/care/care_log.py
-msgid "Estimated"
-msgstr "Estimado"
-
-#: sunfleck/care/care_log.py
-msgid "Water (fl oz)"
-msgstr "Agua (fl oz)"
-
-#: sunfleck/care/care_log.py
-msgid "Water (ml)"
-msgstr "Agua (ml)"
-
-#: sunfleck/care/care_log.py
-msgid "Fertilizer"
-msgstr "Abono"
-
-#: sunfleck/care/care_log.py
-msgid "Strength"
-msgstr "Concentración"
-
-#: sunfleck/care/care_log.py
-msgid "Soil"
-msgstr "Tierra"
-
-#: sunfleck/care/care_log.py
-msgid "Who"
-msgstr "Quién"
-
-#: sunfleck/care/care_log.py
-msgid "Notes"
-msgstr "Notas"
-
-#: sunfleck/care/care_log.py
-#, python-format
-msgid "%(name)s (plant sitter)"
-msgstr "%(name)s (cuidando las plantas)"
-
-#: sunfleck/care/care_log.py
-msgid "yes"
-msgstr "sí"

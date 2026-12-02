@@ -13,6 +13,7 @@ import {
 import {
   IconBook,
   IconChartLine,
+  IconPlaneDeparture,
   IconChecklist,
   IconDeviceMobileDown,
   IconInfoCircle,
@@ -149,6 +150,13 @@ export function AppLayout() {
                   leftSection={<IconChartLine size={16} />}
                 >
                   {t("report.title")}
+                </Menu.Item>
+                <Menu.Item
+                  component={Link}
+                  to="/away"
+                  leftSection={<IconPlaneDeparture size={16} />}
+                >
+                  {t("away.title")}
                 </Menu.Item>
                 <Menu.Divider />
                 <Menu.Item component={Link} to="/about" leftSection={<IconInfoCircle size={16} />}>

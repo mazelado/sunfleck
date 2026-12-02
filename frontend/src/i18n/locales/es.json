@@ -999,6 +999,56 @@
       "notBackup": "No es una copia de seguridad: para guardar o mover tu hogar, usa Exportar e importar en Ajustes."
     }
   },
+  "away": {
+    "title": "De viaje",
+    "intro": "Para los días que estés fuera: qué plantas estarán bien, cuáles regar bien antes de irte y cuáles necesitan a alguien.",
+    "firstDay": "Primer día fuera",
+    "lastDay": "Último día fuera",
+    "daysRequired": "Escribe el primer y el último día.",
+    "startsInThePast": "El primer día no puede ser en el pasado.",
+    "endsBeforeStart": "El último día no puede ser antes del primero.",
+    "tooLong_one": "Sunfleck puede mirar hasta {{count}} día por delante.",
+    "tooLong_other": "Sunfleck puede mirar hasta {{count}} días por delante.",
+    "estimated": "Es una estimación, según cuándo se prevé que cada planta necesite riego. El tiempo mientras estés fuera puede cambiarlo.",
+    "noPlants": "Aún no hay plantas a tu cuidado.",
+    "wateringDue": "Riego previsto el {{date}}",
+    "wateringDueEvery_one": "Riego previsto el {{date}}, cada {{count}} día",
+    "wateringDueEvery_other": "Riego previsto el {{date}}, cada {{count}} días",
+    "canWait": "Puede esperar a que vuelvas: {{care}}",
+    "groups": {
+      "needs_someone": {
+        "title_one": "Necesita a alguien: {{count}} planta",
+        "title_other": "Necesitan a alguien: {{count}} plantas",
+        "help": "Necesitarán agua mientras estés fuera, aunque las riegues antes de irte."
+      },
+      "water_before": {
+        "title_one": "Riégala bien antes de irte: {{count}} planta",
+        "title_other": "Riégalas bien antes de irte: {{count}} plantas",
+        "help": "Riégalas bien el {{lastDayHome}} y estarán bien hasta que vuelvas el {{backOn}}."
+      },
+      "fine": {
+        "title_one": "Bien: {{count}} planta",
+        "title_other": "Bien: {{count}} plantas",
+        "help": "Nada que hacer antes de irte: regarlas cuando vuelvas el {{backOn}} es a tiempo."
+      },
+      "unknown": {
+        "title_one": "Sunfleck no lo sabe: {{count}} planta",
+        "title_other": "Sunfleck no lo sabe: {{count}} plantas",
+        "help": "No tienen pauta de riego, así que Sunfleck no sabe cuándo necesitan agua."
+      }
+    },
+    "sitter": {
+      "title": "Alguien que cuide las plantas esos días",
+      "intro": "Crea un enlace para quien riegue tus plantas. Le muestra qué toca cada día y le deja marcarlo como hecho, sin cuenta."
+    },
+    "tips": {
+      "title": "Antes de irte",
+      "waterWell": "Riégalas bien el día antes de irte, hasta que el agua salga por el fondo de la maceta.",
+      "outOfSun": "Aparta las plantas del sol directo, para que se sequen más despacio.",
+      "someone": "La mayoría de las plantas aguantan unos días solas. Si te vas más de una o dos semanas, pide a alguien que las riegue: un enlace para cuidadores le muestra qué toca."
+    },
+    "link": "¿Te vas de viaje? Mira qué plantas estarán bien"
+  },
   "crop": {
     "title": "Cultivo desde semilla",
     "lastFrost": "la última helada",

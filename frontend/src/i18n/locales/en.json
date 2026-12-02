@@ -935,6 +935,56 @@
       "notBackup": "It's not a backup: to keep or move your household, use Export and import in Settings."
     }
   },
+  "away": {
+    "title": "Going away",
+    "intro": "For the days you're away: which plants will be fine, which to water well before you go, and which need someone.",
+    "firstDay": "First day away",
+    "lastDay": "Last day away",
+    "daysRequired": "Enter the first and last day.",
+    "startsInThePast": "The first day can't be in the past.",
+    "endsBeforeStart": "The last day can't be before the first.",
+    "tooLong_one": "Sunfleck can look up to {{count}} day ahead.",
+    "tooLong_other": "Sunfleck can look up to {{count}} days ahead.",
+    "estimated": "Estimated from when each plant is predicted to need water. The weather while you're away can change that.",
+    "noPlants": "No plants being looked after yet.",
+    "wateringDue": "Watering due {{date}}",
+    "wateringDueEvery_one": "Watering due {{date}}, every {{count}} day",
+    "wateringDueEvery_other": "Watering due {{date}}, every {{count}} days",
+    "canWait": "Can wait until you're back: {{care}}",
+    "groups": {
+      "needs_someone": {
+        "title_one": "Needs someone: {{count}} plant",
+        "title_other": "Needs someone: {{count}} plants",
+        "help": "They'll need water while you're away, even if you water them before you go."
+      },
+      "water_before": {
+        "title_one": "Water well before you go: {{count}} plant",
+        "title_other": "Water well before you go: {{count}} plants",
+        "help": "Water them well on {{lastDayHome}}, and they'll be fine until you're back on {{backOn}}."
+      },
+      "fine": {
+        "title_one": "Fine: {{count}} plant",
+        "title_other": "Fine: {{count}} plants",
+        "help": "Nothing to do before you go: watering them when you're back on {{backOn}} is on time."
+      },
+      "unknown": {
+        "title_one": "Sunfleck can't say: {{count}} plant",
+        "title_other": "Sunfleck can't say: {{count}} plants",
+        "help": "They have no watering schedule, so Sunfleck doesn't know when they need water."
+      }
+    },
+    "sitter": {
+      "title": "A plant sitter for these days",
+      "intro": "Make a link for whoever waters your plants. It shows them what's due each day, and lets them mark it done, without an account."
+    },
+    "tips": {
+      "title": "Before you go",
+      "waterWell": "Water well the day before you go, until water runs out of the bottom of the pot.",
+      "outOfSun": "Move plants out of direct sun, so they dry out more slowly.",
+      "someone": "Most plants manage a few days on their own. For longer than a week or two, ask someone to water them: a plant sitter link shows them what's due."
+    },
+    "link": "Going away? See which plants will be fine"
+  },
   "care": {
     "addCareType": "Add a care type",
     "types": {
