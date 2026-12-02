@@ -557,6 +557,27 @@ export interface paths {
         patch: operations["sunfleck_accounts_api_update_household"];
         trace?: never;
     };
+    "/api/v1/household/away": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Going Away
+         * @description Going away: for these days, which plants will be fine, which to water well before
+         *     leaving, and which need someone. An estimate, from the predictions as they are today.
+         */
+        get: operations["sunfleck_care_api_going_away"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/household/care-log.csv": {
         parameters: {
             query?: never;
@@ -2368,6 +2389,84 @@ export interface components {
             x: number;
             /** Y */
             y: number;
+        };
+        /** AwayCareOut */
+        AwayCareOut: {
+            care_type: components["schemas"]["CareTypeOut"];
+            /**
+             * Due On
+             * Format: date
+             */
+            due_on: string;
+            /** Schedule Id */
+            schedule_id: number;
+        };
+        /** AwayOut */
+        AwayOut: {
+            /**
+             * Back On
+             * Format: date
+             * @description The day after the last day away.
+             */
+            back_on: string;
+            /**
+             * First Day
+             * Format: date
+             */
+            first_day: string;
+            /**
+             * Last Day
+             * Format: date
+             */
+            last_day: string;
+            /**
+             * Last Day Home
+             * Format: date
+             * @description The day before the first day away, or today if that's already past.
+             */
+            last_day_home: string;
+            /**
+             * Plants
+             * @description Every plant that's looked after, by name: one per plant, so not paginated.
+             */
+            plants: components["schemas"]["AwayPlantOut"][];
+        };
+        /** AwayPlantOut */
+        AwayPlantOut: {
+            /**
+             * Can Wait
+             * @description Other care due by the last day away, which can wait until you're back.
+             */
+            can_wait: components["schemas"]["AwayCareOut"][];
+            /**
+             * Group
+             * @description `fine`: watering it on the day you're back is on time. `water_before`: watering it on `last_day_home` makes it so. `needs_someone`: neither. `unknown`: no watering schedule in use.
+             * @enum {string}
+             */
+            group: "fine" | "water_before" | "needs_someone" | "unknown";
+            /**
+             * Interval Days
+             * @description How often it's watered now, in days.
+             */
+            interval_days: number | null;
+            plant: components["schemas"]["TaskPlantOut"];
+            /** @description The watering that decided the group, if one is due. */
+            watering: components["schemas"]["AwayCareOut"] | null;
+        };
+        /** AwayQuery */
+        AwayQuery: {
+            /**
+             * First Day
+             * Format: date
+             * @description The first day away: today or later.
+             */
+            first_day: string;
+            /**
+             * Last Day
+             * Format: date
+             * @description The last day away; up to 60 days from the first.
+             */
+            last_day: string;
         };
         /**
          * BedType
@@ -7020,6 +7119,31 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HouseholdOut"];
+                };
+            };
+        };
+    };
+    sunfleck_care_api_going_away: {
+        parameters: {
+            query: {
+                /** @description The first day away: today or later. */
+                first_day: string;
+                /** @description The last day away; up to 60 days from the first. */
+                last_day: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AwayOut"];
                 };
             };
         };

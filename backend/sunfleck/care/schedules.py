@@ -520,11 +520,9 @@ class Task:
     days_until: int
 
 
-def due_tasks(household: Household, days_ahead: int = 7) -> list[Task]:
-    """The household's care due within `days_ahead` days (and overdue care), soonest first.
-
-    "Today" is each plant's own, in its site's time zone.
-    """
+def household_schedules(household: Household) -> tuple[list[CareSchedule], dict[int, date]]:
+    """The schedules in use for the household's plants that are looked after, each up to date,
+    with each plant's today (by plant id), in its site's time zone."""
     schedules = list(
         CareSchedule.objects.filter(
             plant__household=household, plant__status__in=CARED_FOR, enabled=True
@@ -537,12 +535,21 @@ def due_tasks(household: Household, days_ahead: int = 7) -> list[Task]:
         .prefetch_related(plant_lights_prefetch("plant__"))
         .order_by("plant_id", "care_type_id")
     )
-    tasks = []
     todays: dict[int, date] = {}
     for schedule in schedules:
         todays.setdefault(schedule.plant_id, local_today(schedule.plant))
     # Usually none is out of date: the worker recalculates them as each site's day begins.
     refresh_all(schedules, todays)
+    return schedules, todays
+
+
+def due_tasks(household: Household, days_ahead: int = 7) -> list[Task]:
+    """The household's care due within `days_ahead` days (and overdue care), soonest first.
+
+    "Today" is each plant's own, in its site's time zone.
+    """
+    schedules, todays = household_schedules(household)
+    tasks = []
     for schedule in schedules:
         today = todays[schedule.plant_id]
         due_on = schedule.due_on

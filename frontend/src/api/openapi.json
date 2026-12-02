@@ -190,6 +190,152 @@
         "title": "AvatarCropOut",
         "type": "object"
       },
+      "AwayCareOut": {
+        "properties": {
+          "care_type": {
+            "$ref": "#/components/schemas/CareTypeOut"
+          },
+          "due_on": {
+            "format": "date",
+            "title": "Due On",
+            "type": "string"
+          },
+          "schedule_id": {
+            "title": "Schedule Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "schedule_id",
+          "care_type",
+          "due_on"
+        ],
+        "title": "AwayCareOut",
+        "type": "object"
+      },
+      "AwayOut": {
+        "properties": {
+          "back_on": {
+            "description": "The day after the last day away.",
+            "format": "date",
+            "title": "Back On",
+            "type": "string"
+          },
+          "first_day": {
+            "format": "date",
+            "title": "First Day",
+            "type": "string"
+          },
+          "last_day": {
+            "format": "date",
+            "title": "Last Day",
+            "type": "string"
+          },
+          "last_day_home": {
+            "description": "The day before the first day away, or today if that's already past.",
+            "format": "date",
+            "title": "Last Day Home",
+            "type": "string"
+          },
+          "plants": {
+            "description": "Every plant that's looked after, by name: one per plant, so not paginated.",
+            "items": {
+              "$ref": "#/components/schemas/AwayPlantOut"
+            },
+            "title": "Plants",
+            "type": "array"
+          }
+        },
+        "required": [
+          "first_day",
+          "last_day",
+          "last_day_home",
+          "back_on",
+          "plants"
+        ],
+        "title": "AwayOut",
+        "type": "object"
+      },
+      "AwayPlantOut": {
+        "properties": {
+          "can_wait": {
+            "description": "Other care due by the last day away, which can wait until you're back.",
+            "items": {
+              "$ref": "#/components/schemas/AwayCareOut"
+            },
+            "title": "Can Wait",
+            "type": "array"
+          },
+          "group": {
+            "description": "`fine`: watering it on the day you're back is on time. `water_before`: watering it on `last_day_home` makes it so. `needs_someone`: neither. `unknown`: no watering schedule in use.",
+            "enum": [
+              "fine",
+              "water_before",
+              "needs_someone",
+              "unknown"
+            ],
+            "title": "Group",
+            "type": "string"
+          },
+          "interval_days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How often it's watered now, in days.",
+            "title": "Interval Days"
+          },
+          "plant": {
+            "$ref": "#/components/schemas/TaskPlantOut"
+          },
+          "watering": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AwayCareOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The watering that decided the group, if one is due."
+          }
+        },
+        "required": [
+          "plant",
+          "group",
+          "watering",
+          "interval_days",
+          "can_wait"
+        ],
+        "title": "AwayPlantOut",
+        "type": "object"
+      },
+      "AwayQuery": {
+        "properties": {
+          "first_day": {
+            "description": "The first day away: today or later.",
+            "format": "date",
+            "title": "First Day",
+            "type": "string"
+          },
+          "last_day": {
+            "description": "The last day away; up to 60 days from the first.",
+            "format": "date",
+            "title": "Last Day",
+            "type": "string"
+          }
+        },
+        "required": [
+          "first_day",
+          "last_day"
+        ],
+        "title": "AwayQuery",
+        "type": "object"
+      },
       "BedType": {
         "enum": [
           "raised",
@@ -11026,6 +11172,59 @@
         "summary": "Update Household",
         "tags": [
           "accounts"
+        ]
+      }
+    },
+    "/api/v1/household/away": {
+      "get": {
+        "description": "Going away: for these days, which plants will be fine, which to water well before\nleaving, and which need someone. An estimate, from the predictions as they are today.",
+        "operationId": "sunfleck_care_api_going_away",
+        "parameters": [
+          {
+            "description": "The first day away: today or later.",
+            "in": "query",
+            "name": "first_day",
+            "required": true,
+            "schema": {
+              "description": "The first day away: today or later.",
+              "format": "date",
+              "title": "First Day",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The last day away; up to 60 days from the first.",
+            "in": "query",
+            "name": "last_day",
+            "required": true,
+            "schema": {
+              "description": "The last day away; up to 60 days from the first.",
+              "format": "date",
+              "title": "Last Day",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AwayOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Going Away",
+        "tags": [
+          "care"
         ]
       }
     },
