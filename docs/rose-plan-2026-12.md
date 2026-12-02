@@ -24,7 +24,7 @@ What the [roadmap](roadmap.md#rose-the-right-place-and-the-right-time-released) 
 
 What is **not** in 2.1: part 2 of the seed-starting review (crops sown outdoors, more crops),
 which runs alongside and lands as dataset patches; the compass, tried on real phones afterwards;
-anything from [Sunflower](roadmap.md#sunflower-looking-back-planned) onwards; timing for places
+anything from [Sunflower](roadmap.md#sunflower-looking-back-released) onwards; timing for places
 where it doesn't freeze.
 
 **The deadline:** finished before late January 2027, so the first reminders (peppers and

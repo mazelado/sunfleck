@@ -56,8 +56,9 @@ def test_about_needs_sign_in(client: Client) -> None:
         ("2.0.0", "Quince"),
         ("2.0.3", "Quince"),
         ("2.1.0", "Rose"),
+        ("2.2.0", "Sunflower"),
         # The next minor version has no name until it's released.
-        ("2.2.0", None),
+        ("2.3.0", None),
     ],
 )
 def test_release_name_comes_from_the_minor_version(version: str, name: str | None) -> None:

@@ -77,7 +77,7 @@ ships in one release or a few, and when plans change, only the release plan belo
 | **1.6 Peony** | [Sensors that inform](#peony-sensors-that-inform-released) | Released 2026-11-30 |
 | **2.0 Quince** | [Depth when you want it, complete](#quince-depth-when-you-want-it-complete-released) | Released 2026-12-01 |
 | **2.1 Rose** | [The right place and the right time](#rose-the-right-place-and-the-right-time-released) | Released 2026-12-01 |
-| **2.2 Sunflower** | [Looking back](#sunflower-looking-back-planned) | Planned |
+| **2.2 Sunflower** | [Looking back](#sunflower-looking-back-released) | Released 2026-12-02 |
 | **2.3 Tulip** | [The next step](#tulip-the-next-step-planned) | Planned |
 | **2.4 Uvularia** | [When things go wrong](#uvularia-when-things-go-wrong-planned) | Planned |
 
@@ -209,10 +209,10 @@ Growing more plants from the ones you have, and finding each one's page quickly.
 Split from Hibiscus (0.8), not yet scheduled.
 
 - A supplies inventory for soil and pots, with optional reminders to restock. (Fertilizers
-  are in [Orchid](#orchid-fertilizer-released), and how long a bottle lasts is planned in
-  [Sunflower](#sunflower-looking-back-planned).)
+  are in [Orchid](#orchid-fertilizer-released), and how long a bottle lasts is in
+  [Sunflower](#sunflower-looking-back-released).)
 - Statistics for the whole household, and a growth time-lapse from photos, moved to
-  [Sunflower](#sunflower-looking-back-planned) (2.2).
+  [Sunflower](#sunflower-looking-back-released) (2.2).
 
 ### Iris: AI assistant (released)
 
@@ -455,21 +455,26 @@ The values for starting seeds were checked against sources in
   approved. A compass to fill in a window's direction is tried on real
   phones afterwards.
 
-### Sunflower: looking back (planned)
+### Sunflower: looking back (released)
 
 Graphs and reports, which appear once there's care to show. How Sunflower is built is in
 [its plan](sunflower-plan-2026-12.md), as decided.
 
 - **A shared chart,** grown from the sensor chart: no chart library, a summary in words, and a
-  table for screen readers.
-- **A plant's year:** how often it was watered month by month, next to what was predicted,
-  with the soil answers.
-- **A household report:** care on time, late or skipped; which plants Sunfleck predicts best
-  and worst; plants that keep getting "too dry" or "still wet". Plain facts, no streaks or
-  badges.
-- **What you use:** water and fertilizer per month, and how long a fertilizer bottle lasts.
-- **The care log as a spreadsheet** (CSV), for any member.
-- **A growth time-lapse** from a plant's photos.
+  table for screen readers. The sensor chart, a plant's year and Looking back use it.
+- **A plant's year:** how often it was watered month by month (the typical days between
+  waterings), next to what was predicted, with the soil answers, and what it was given.
+- **A household report, Looking back:** care on time, late or skipped, by month; which
+  plants Sunfleck predicts best and worst; plants that keep getting "too dry" or "still wet";
+  plants added, given away and lost by year, from the day a plant's status changed, which
+  Sunfleck now remembers. Plain facts, no streaks or badges, and nothing per person.
+- **What you use:** water and fertilizer per month, measured when logged (fertilizing can now
+  say how much water it was mixed with) and estimated otherwise; and how long a fertilizer
+  bottle lasts, with **New bottle**.
+- **The care log as a spreadsheet** (CSV), for any member, in their language and units.
+- **A growth time-lapse** from a plant's photos, played in the browser (no video file).
+- **Not checked with people yet:** no usability check was planned for 2.2. A short one on
+  Looking back would be worth doing, as the plan suggested.
 
 ### Tulip: the next step (planned)
 

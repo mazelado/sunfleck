@@ -69,6 +69,7 @@ RELEASE_NAMES = {
     "1.6": "Peony",
     "2.0": "Quince",
     "2.1": "Rose",
+    "2.2": "Sunflower",
 }
 
 

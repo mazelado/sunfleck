@@ -9,34 +9,48 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-12-02
+
+**Sunflower.** Looking back, once there's care to show: a plant's year next to what Sunfleck
+predicted, a household report of plain facts (care on time, the plants it predicts best and
+worst, what you use, plants by year), the care log as a spreadsheet, how long a fertilizer
+bottle lasts, and a growth time-lapse from a plant's photos. No streaks, scores or badges.
+
+**It breaks nothing:** the API is still `/api/v1` and only gains fields and endpoints, and the
+plugin interface is still version 1 (the `Plant` it passes gains `status_since`). Upgrade from
+2.1 as before, with a backup ([how to upgrade](docs/install.md#upgrading)); the database is
+updated when Sunfleck starts, including a new index on past predictions, which can take a
+moment on a large household. Plants given away or lost before 2.2 have no day for it, until
+one is added on the plant.
+
 ### Added
 
+- **Looking back:** a new page, in the **⋯** menu on the Plants page and in the account menu,
+  with the household's last 12 months as plain facts: how much care was on time, late or
+  skipped, month by month; the plants whose watering Sunfleck predicts best and worst; the
+  plants that keep getting "too dry" or "still wet"; and the plants added, given away and
+  lost each year. No streaks, scores or badges (#338, #339).
+- **What you use:** water given and fertilizer used in the last 12 months, month by month on
+  **Looking back** and for each plant under its year. Amounts you didn't log are estimated
+  from what Sunfleck suggests and the fertilizer's label, and shown as "about" (#341).
+- **The care log as a spreadsheet:** any member can download every care logged as a CSV file,
+  in their language and units, from **Looking back**, to make their own graphs (#342).
 - **A plant's year:** under a watering schedule's **History**, the last 12 months as a chart:
   the typical days between waterings each month, next to what Sunfleck predicted, with the
   soil answers, and the same in words ("Watered about every 6 days in July, and every 11 in
   January"). Shown once the plant has been watered in two different months (#336).
-- **Looking back:** a new page, in the **⋯** menu on the Plants page and in the account menu,
-  with the household's last 12 months as plain facts: how much care was on time, late or
-  skipped, month by month; the plants whose watering Sunfleck predicts best and worst; and
-  the plants that keep getting "too dry" or "still wet"; and the plants added, given away and
-  lost each year. No streaks, scores or badges (#338, #339).
-- **A growth time-lapse:** once a plant has 3 photos taken over at least 4 weeks,
-  **Time-lapse** on its Photos card plays them oldest first, with each one's date and a slider
-  (#344).
 - **How long a fertilizer bottle lasts:** a liquid or soluble fertilizer can have its bottle
   size, and **Settings → Fertilizers** shows about how much is left and how many more months
   it lasts, with **New bottle** to start again. In exports (#343).
-- **The care log as a spreadsheet:** any member can download every care logged as a CSV file,
-  in their language and units, from **Looking back**, to make their own graphs (#342).
-- **What you use:** water given and fertilizer used in the last 12 months, month by month on
-  **Looking back** and for each plant under its year. Amounts you didn't log are estimated
-  from what Sunfleck suggests and the fertilizer's label, and shown as "about" (#341).
 - **How much water a fertilizer was mixed with:** logging fertilizing with a liquid or soluble
   fertilizer can say how much water it was mixed with, as watering can (#340).
 - **When a plant's status changed:** changing a plant to given away, died or any other status
   remembers the day, today or one you choose, and its **About** card shows it ("Given away
   on..."). It's in exports. Plants whose status changed before 2.2 have no day until one is
   added (#337).
+- **A growth time-lapse:** once a plant has 3 photos taken over at least 4 weeks,
+  **Time-lapse** on its Photos card plays them oldest first, with each one's date and a slider
+  (#344).
 
 ## [2.1.0] - 2026-12-01
 
@@ -1068,7 +1082,8 @@ plants between locations, and finding plants without a care routine.
 - **Docker image** for `linux/amd64` and `linux/arm64`, with SQLite by default, PostgreSQL and
   Redis optional, and a background worker.
 
-[Unreleased]: https://github.com/mazelado/sunfleck/compare/v2.1.0...HEAD
+[Unreleased]: https://github.com/mazelado/sunfleck/compare/v2.2.0...HEAD
+[2.2.0]: https://github.com/mazelado/sunfleck/compare/v2.1.0...v2.2.0
 [2.1.0]: https://github.com/mazelado/sunfleck/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/mazelado/sunfleck/compare/v1.6.0...v2.0.0
 [1.6.0]: https://github.com/mazelado/sunfleck/compare/v1.5.0...v1.6.0
