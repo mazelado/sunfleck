@@ -2254,5 +2254,60 @@
       "todo": "Water them well early that morning, and move them into shade for the afternoon if you can."
     },
     "onDay": "on {{day}}"
+  },
+  "lookBack": {
+    "offer": "I'm sorry about {{plant}}.",
+    "offerLink": "See what happened?",
+    "offerWhy": "Sometimes the facts help for next time.",
+    "title": "Looking back at {{plant}}",
+    "withYou": "{{plant}} was with you for {{duration}}, from {{start}} to {{end}}.",
+    "withYouSince": "{{plant}} was with you from {{start}}.",
+    "intro": "Plants die for many reasons, including some no one can see or change: age, pests, a bad start at the shop. These are the facts Sunfleck has. They're not a verdict.",
+    "factsTitle": "What Sunfleck knows",
+    "duration": {
+      "days_one": "{{count}} day",
+      "days_other": "{{count}} days",
+      "months_one": "{{count}} month",
+      "months_other": "{{count}} months",
+      "years_one": "{{count}} year",
+      "years_other": "{{count}} years"
+    },
+    "facts": {
+      "watering": "Watering",
+      "wateredEvery": "About every {{every}} days in its last {{months}} months.",
+      "wateredEverySuggested": "About every {{every}} days in its last {{months}} months; Sunfleck suggested every {{suggested}}.",
+      "soil": "Soil answers",
+      "soilAnswers": "{{too_dry}} too dry, {{just_right}} just right, {{still_wet}} still wet.",
+      "light": "Light",
+      "lightVerdict": {
+        "low": "Low for plants like it, at {{location}}.",
+        "aBitLow": "A bit low for plants like it, at {{location}}.",
+        "good": "Good for plants like it, at {{location}}.",
+        "bright": "More light than plants like it want, at {{location}}."
+      },
+      "pot": "Its pot",
+      "repotted": "Repotted {{date}}",
+      "lastCare": "Last care",
+      "lastCareOn": "{{care}} on {{date}}.",
+      "none": "Sunfleck has no care, soil answers or light for it to show."
+    },
+    "cause": {
+      "label": "What do you think happened?",
+      "help": "Only for you, to remember.",
+      "none": "Choose, if you'd like",
+      "options": {
+        "not_sure": "Not sure",
+        "too_much_water": "Too much water",
+        "too_little_water": "Too little water",
+        "light": "Light",
+        "cold_or_heat": "Cold or heat",
+        "pests_or_disease": "Pests or disease",
+        "old_age": "Old age",
+        "accident": "An accident",
+        "other": "Other"
+      }
+    },
+    "closing": "Losing a plant happens to every gardener.",
+    "profileLink": "If you'd like another, the {{profile}} profile is still here."
   }
 }

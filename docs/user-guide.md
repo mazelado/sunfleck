@@ -209,6 +209,19 @@ gets a small card at the top of its page, with one tip for each week:
 The tips were checked against gardening sources. **Close for good** hides them for that plant
 (a Gardener or an Admin). Plants grown from another plant, sown, or imported don't get them.
 
+### When a plant dies
+
+When you set a plant's status to **Died**, its page offers, quietly, to **see what happened**.
+It's never shown unless you open it. The look back lists the facts Sunfleck has, each only when
+there's data for it: how long it was with you, how often it was watered in its last six months
+next to what Sunfleck suggested, your answers to "How was the soil?", its light compared with
+what plants like it want, its pot, and the last care it had. It gives no verdict: plants also
+die of age, pests and bad luck.
+
+Gardeners and Admins can note **what they think happened**, from a short list that starts with
+**Not sure**. It's only for you, to remember, and goes with the plant in exports. If the plant
+turns out to be alive after all, changing its status back forgets it.
+
 ## Wishlist
 
 The wishlist is part of [Collection](#parts-of-the-app).

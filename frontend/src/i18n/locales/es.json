@@ -2254,5 +2254,60 @@
       "todo": "Riégalas bien temprano esa mañana, y ponlas a la sombra por la tarde si puedes."
     },
     "onDay": "el {{day}}"
+  },
+  "lookBack": {
+    "offer": "Siento lo de {{plant}}.",
+    "offerLink": "¿Ver qué pasó?",
+    "offerWhy": "A veces los datos ayudan para la próxima vez.",
+    "title": "Mirando atrás: {{plant}}",
+    "withYou": "{{plant}} estuvo contigo {{duration}}, del {{start}} al {{end}}.",
+    "withYouSince": "{{plant}} estuvo contigo desde el {{start}}.",
+    "intro": "Las plantas mueren por muchas razones, algunas que nadie puede ver ni cambiar: la edad, las plagas, un mal comienzo en la tienda. Estos son los datos que tiene Sunfleck. No son un veredicto.",
+    "factsTitle": "Lo que sabe Sunfleck",
+    "duration": {
+      "days_one": "{{count}} día",
+      "days_other": "{{count}} días",
+      "months_one": "{{count}} mes",
+      "months_other": "{{count}} meses",
+      "years_one": "{{count}} año",
+      "years_other": "{{count}} años"
+    },
+    "facts": {
+      "watering": "Riego",
+      "wateredEvery": "Más o menos cada {{every}} días en sus últimos {{months}} meses.",
+      "wateredEverySuggested": "Más o menos cada {{every}} días en sus últimos {{months}} meses; Sunfleck sugería cada {{suggested}}.",
+      "soil": "Respuestas sobre la tierra",
+      "soilAnswers": "{{too_dry}} demasiado seca, {{just_right}} justo bien, {{still_wet}} aún húmeda.",
+      "light": "Luz",
+      "lightVerdict": {
+        "low": "Poca para las plantas como ella, en {{location}}.",
+        "aBitLow": "Algo poca para las plantas como ella, en {{location}}.",
+        "good": "Buena para las plantas como ella, en {{location}}.",
+        "bright": "Más de la que les gusta a las plantas como ella, en {{location}}."
+      },
+      "pot": "Su maceta",
+      "repotted": "Trasplantada el {{date}}",
+      "lastCare": "Último cuidado",
+      "lastCareOn": "{{care}} el {{date}}.",
+      "none": "Sunfleck no tiene cuidados, respuestas sobre la tierra ni luz que mostrar."
+    },
+    "cause": {
+      "label": "¿Qué crees que pasó?",
+      "help": "Solo para ti, para recordarlo.",
+      "none": "Elige, si quieres",
+      "options": {
+        "not_sure": "No estoy seguro",
+        "too_much_water": "Demasiada agua",
+        "too_little_water": "Poca agua",
+        "light": "La luz",
+        "cold_or_heat": "Frío o calor",
+        "pests_or_disease": "Plagas o enfermedad",
+        "old_age": "La edad",
+        "accident": "Un accidente",
+        "other": "Otra cosa"
+      }
+    },
+    "closing": "Perder una planta le pasa a todo el que cultiva.",
+    "profileLink": "Si quieres otra, el perfil {{profile}} sigue aquí."
   }
 }

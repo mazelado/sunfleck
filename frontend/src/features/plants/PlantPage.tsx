@@ -18,6 +18,7 @@ import { BestSpotCard } from "../places/BestSpotCard";
 import { DiagnosePlant } from "./DiagnosePlant";
 import { FirstWeeksCard } from "./FirstWeeksCard";
 import { LightCard } from "./LightCard";
+import { LookBackOffer } from "./LookBackOffer";
 import { PhotoViewer } from "./PhotoViewer";
 import { PlantAbout } from "./PlantAbout";
 import { PlantConversations } from "./PlantConversations";
@@ -56,6 +57,7 @@ export function PlantPage() {
   const identity = (
     <>
       <PlantHeader plant={data} canEdit={canEdit} onOpenPhoto={open} />
+      <LookBackOffer plant={data} />
       <ToxicityNotice toxicity={data.species?.toxicity} />
       <HarmToPeopleNotice harm={data.species?.harmful_to_people} />
     </>
