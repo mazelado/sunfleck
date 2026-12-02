@@ -173,6 +173,8 @@ class _Importer:
                 dose_water_litres=item.dose_water_litres,
                 lasts_weeks=item.lasts_weeks,
                 notes=item.notes,
+                bottle_amount=item.bottle_amount,
+                bottle_opened_on=item.bottle_opened_on if item.bottle_amount else None,
             )
             _check(fertilizer, where)
             try:
@@ -187,6 +189,7 @@ class _Importer:
                         dose_unit=DoseUnit(item.dose_unit) if item.dose_unit else None,
                         dose_water_litres=item.dose_water_litres,
                         lasts_weeks=item.lasts_weeks,
+                        bottle_amount=item.bottle_amount,
                     )
                 )
             except care_services.CareError as exc:

@@ -58,6 +58,9 @@ class Fertilizer(Model):
     dose_water_litres: float | None
     lasts_weeks: int | None
     notes: str
+    # Added in 2.2: its bottle's size, in the dose's unit, and the day it was opened.
+    bottle_amount: float | None = None
+    bottle_opened_on: date | None = None
 
 
 class LightSource(Model):

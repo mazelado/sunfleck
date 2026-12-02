@@ -103,15 +103,7 @@ def _usage(household: Household, plants: Q, months: list[date], today: date) -> 
             "plant__location__site__timezone",
         )
     )
-    # Each plant's suggested amount, from its built-in watering schedule if it has one.
-    suggested: dict[int, float | None] = {}
-    for plant_id, custom, factors in (
-        CareSchedule.objects.filter(plants, care_type__counts_as_watering=True)
-        .order_by("pk")
-        .values_list("plant_id", "care_type__household_id", "factors")
-    ):
-        if plant_id not in suggested or custom is None:
-            suggested[plant_id] = suggested_litres(factors)
+    suggested = _suggested(plants)
     fertilizers = {
         fertilizer.pk: fertilizer for fertilizer in Fertilizer.objects.filter(household=household)
     }
@@ -139,6 +131,20 @@ def _usage(household: Household, plants: Q, months: list[date], today: date) -> 
         water=water,
         fertilizers=sorted(used.values(), key=lambda use: (use.name.casefold(), use.fertilizer_id)),
     )
+
+
+def _suggested(plants: Q) -> dict[int, float | None]:
+    """Each plant's suggested watering in litres, from its built-in watering schedule if it
+    has one, else another kind of watering's."""
+    suggested: dict[int, float | None] = {}
+    for plant_id, custom, factors in (
+        CareSchedule.objects.filter(plants, care_type__counts_as_watering=True)
+        .order_by("pk")
+        .values_list("plant_id", "care_type__household_id", "factors")
+    ):
+        if plant_id not in suggested or custom is None:
+            suggested[plant_id] = suggested_litres(factors)
+    return suggested
 
 
 def _use(fertilizer: Fertilizer, months: list[date]) -> FertilizerUse:
@@ -169,3 +175,84 @@ def _add_feed(
         month.measured += amount_ml / 1000 / per_litres * dose * share
     elif suggested_litres:
         month.estimated += suggested_litres / per_litres * dose * share
+
+
+# How long a bottle lasts is worked out at the pace of the last 3 months (or since it was
+# opened, if that's sooner), once it's been open for 2 weeks.
+PACE_DAYS = 90
+MIN_PACE_DAYS = 14
+DAYS_PER_MONTH = 30.44
+
+
+@dataclass(frozen=True)
+class Bottle:
+    """A fertilizer's bottle: how much it holds, how much has been used since it was opened
+    (measured and estimated, in the dose's unit), and what's left. `months_left` is about how
+    long that lasts, or None while it's too soon to say or nothing was used lately."""
+
+    amount: float
+    opened_on: date
+    used: float
+    left: float
+    months_left: float | None
+
+
+def bottles(fertilizers: list[Fertilizer], today: date) -> dict[int, Bottle]:
+    """The bottles of these fertilizers (of one household), by fertilizer: in two queries
+    however many there are."""
+    with_bottle = {
+        fertilizer.pk: fertilizer
+        for fertilizer in fertilizers
+        if fertilizer.bottle_amount and fertilizer.bottle_opened_on and fertilizer.dose_unit
+    }
+    if not with_bottle:
+        return {}
+    first = min(fertilizer.bottle_opened_on or today for fertilizer in with_bottle.values())
+    rows = list(
+        CareEvent.objects.filter(
+            fertilizer_id__in=with_bottle,
+            skipped=False,
+            estimated=False,
+            performed_at__gte=datetime.combine(first - timedelta(days=1), time.min, tzinfo=UTC),
+        ).values_list(
+            "fertilizer_id",
+            "plant_id",
+            "performed_at",
+            "amount_ml",
+            "strength",
+            "plant__location__site__timezone",
+        )
+    )
+    suggested = _suggested(Q(plant_id__in={row[1] for row in rows}))
+    since_opened = {pk: FertilizerMonth(today) for pk in with_bottle}
+    recently = {pk: FertilizerMonth(today) for pk in with_bottle}
+    for fertilizer_id, plant_id, at, amount, strength, zone in rows:
+        fertilizer = with_bottle[fertilizer_id]
+        opened_on = fertilizer.bottle_opened_on or today
+        day = at.astimezone(zone_named(zone)).date()
+        if day < opened_on or day > today:
+            continue
+        litres = suggested.get(plant_id)
+        _add_feed(since_opened[fertilizer_id], fertilizer, amount, litres, strength)
+        if (today - day).days < PACE_DAYS:
+            _add_feed(recently[fertilizer_id], fertilizer, amount, litres, strength)
+    return {
+        pk: _bottle(fertilizer, since_opened[pk], recently[pk], today)
+        for pk, fertilizer in with_bottle.items()
+    }
+
+
+def _bottle(
+    fertilizer: Fertilizer, since_opened: FertilizerMonth, recently: FertilizerMonth, today: date
+) -> Bottle:
+    amount = fertilizer.bottle_amount or 0.0
+    opened_on = fertilizer.bottle_opened_on or today
+    used = since_opened.measured + since_opened.estimated
+    left = max(amount - used, 0.0)
+    open_days = (today - opened_on).days + 1
+    pace_days = min(PACE_DAYS, open_days)
+    per_day = (recently.measured + recently.estimated) / pace_days
+    months_left = None
+    if open_days >= MIN_PACE_DAYS and per_day > 0:
+        months_left = round(left / per_day / DAYS_PER_MONTH, 1)
+    return Bottle(amount, opened_on, round(used, 1), round(left, 1), months_left)

@@ -198,6 +198,50 @@
         "title": "BedType",
         "type": "string"
       },
+      "BottleOut": {
+        "properties": {
+          "amount": {
+            "description": "How much it holds, in the fertilizer's `dose_unit`.",
+            "title": "Amount",
+            "type": "number"
+          },
+          "left": {
+            "title": "Left",
+            "type": "number"
+          },
+          "months_left": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "About how many months what's left lasts, at the pace of the last 3 months; null while it's too soon to say (2 weeks) or nothing was used lately.",
+            "title": "Months Left"
+          },
+          "opened_on": {
+            "format": "date",
+            "title": "Opened On",
+            "type": "string"
+          },
+          "used": {
+            "description": "Used since it was opened: mixed in water logged, or estimated from the suggested watering when not.",
+            "title": "Used",
+            "type": "number"
+          }
+        },
+        "required": [
+          "amount",
+          "opened_on",
+          "used",
+          "left",
+          "months_left"
+        ],
+        "title": "BottleOut",
+        "type": "object"
+      },
       "BrightestSpotOut": {
         "properties": {
           "direction": {
@@ -1855,6 +1899,20 @@
       },
       "FertilizerIn": {
         "properties": {
+          "bottle_amount": {
+            "anyOf": [
+              {
+                "maximum": 100000.0,
+                "minimum": 0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Liquid or soluble with a dose only: how much the bottle holds, in `dose_unit`. Leave out to keep it as it is; 0 removes it. Given for the first time, the bottle is taken as opened today.",
+            "title": "Bottle Amount"
+          },
           "dose_amount": {
             "anyOf": [
               {
@@ -2029,6 +2087,17 @@
       },
       "FertilizerOut": {
         "properties": {
+          "bottle": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BottleOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Its bottle, if its size was given."
+          },
           "dose_amount": {
             "anyOf": [
               {
@@ -2132,7 +2201,8 @@
           "dose_unit",
           "dose_water_litres",
           "lasts_weeks",
-          "notes"
+          "notes",
+          "bottle"
         ],
         "title": "FertilizerOut",
         "type": "object"
@@ -10735,6 +10805,44 @@
           }
         ],
         "summary": "Update Fertilizer",
+        "tags": [
+          "care"
+        ]
+      }
+    },
+    "/api/v1/fertilizers/{fertilizer_id}/new-bottle": {
+      "post": {
+        "description": "A new bottle of the same size was opened today.",
+        "operationId": "sunfleck_care_api_new_bottle",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "fertilizer_id",
+            "required": true,
+            "schema": {
+              "title": "Fertilizer Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FertilizerOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "New Bottle",
         "tags": [
           "care"
         ]

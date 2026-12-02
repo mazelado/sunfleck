@@ -10,6 +10,7 @@ import { PageHeader } from "../../components/PageHeader";
 import { useCanEdit } from "../../lib/useCanEdit";
 import { AboutNpk } from "./AboutNpk";
 import { FertilizerDialog } from "./FertilizerDialog";
+import { BottleLine } from "./BottleLine";
 import { FertilizerSummary } from "./FertilizerSummary";
 import { formatNpk } from "./dose";
 
@@ -72,6 +73,7 @@ export function FertilizersPage() {
                     )}
                   </Group>
                   <FertilizerSummary fertilizer={fertilizer} />
+                  <BottleLine fertilizer={fertilizer} canEdit={canEdit} />
                 </Stack>
                 {canEdit && (
                   <ActionIcon

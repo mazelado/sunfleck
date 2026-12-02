@@ -202,6 +202,8 @@ def filled(household: Household, ada: Membership) -> Household:
         dose_unit=DoseUnit.MILLILITRES,
         dose_water_litres=4.5,
         notes="Once the first fruit has set",
+        bottle_amount=500,
+        bottle_opened_on=date(2026, 3, 1),
     )
     Fertilizer.objects.create(
         household=household, name="Granules", form=FertilizerForm.SLOW_RELEASE, lasts_weeks=12
@@ -623,6 +625,29 @@ def test_exports_from_before_fertilizers_import(filled: Household) -> None:
     assert not Fertilizer.objects.filter(household=target).exists()
     fertilized = CareEvent.objects.get(plant__household=target, care_type=builtin("fertilize"))
     assert (fertilized.fertilizer, fertilized.strength) == (None, "")
+
+
+def test_a_fertilizers_bottle_is_kept(filled: Household) -> None:
+    target = new_household()
+
+    importer.import_into(target, io.BytesIO(export_bytes(filled)))
+
+    feed = Fertilizer.objects.get(household=target, name="Tomato feed")
+    assert (feed.bottle_amount, feed.bottle_opened_on) == (500, date(2026, 3, 1))
+
+
+def test_exports_from_before_bottles_import(filled: Household) -> None:
+    target = new_household()
+
+    def drop_bottles(exported: dict[str, Any]) -> None:
+        for fertilizer in exported["fertilizers"]:
+            del fertilizer["bottle_amount"]
+            del fertilizer["bottle_opened_on"]
+
+    importer.import_into(target, io.BytesIO(rewrite(export_bytes(filled), drop_bottles)))
+
+    feed = Fertilizer.objects.get(household=target, name="Tomato feed")
+    assert (feed.bottle_amount, feed.bottle_opened_on) == (None, None)
 
 
 def test_a_sitters_care_and_note_are_kept(filled: Household) -> None:

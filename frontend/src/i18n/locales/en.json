@@ -2049,7 +2049,14 @@
       "full": "full strength",
       "half": "half strength",
       "quarter": "quarter strength"
-    }
+    },
+    "bottle": "Bottle size ({{unit}})",
+    "bottleHelp": "Optional. How much the bottle or box holds, as on its label, to see how long it lasts.",
+    "bottleLeft": "Bottle opened {{opened}}: about {{left}} left.",
+    "bottleLasts_one": "Bottle opened {{opened}}: about {{left}} left, for about {{months}} more month.",
+    "bottleLasts_other": "Bottle opened {{opened}}: about {{left}} left, for about {{months}} more months.",
+    "bottleEmpty": "Bottle opened {{opened}}: probably used up.",
+    "newBottle": "New bottle"
   },
   "sitter": {
     "hello": "Hi {{name}}!",

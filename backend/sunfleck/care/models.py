@@ -99,6 +99,7 @@ STRENGTH_FRACTION = {Strength.FULL: 1.0, Strength.HALF: 0.5, Strength.QUARTER: 0
 MAX_DOSE_AMOUNT = 1000.0  # ml or g
 MAX_DOSE_WATER_LITRES = 1000.0
 MAX_LASTS_WEEKS = 52
+MAX_BOTTLE_AMOUNT = 100_000.0  # ml or g: 100 litres or kilograms, a large sack or drum
 
 
 class Fertilizer(models.Model):
@@ -152,6 +153,15 @@ class Fertilizer(models.Model):
         blank=True,
         validators=[MinValueValidator(1), MaxValueValidator(MAX_LASTS_WEEKS)],
     )
+    # Liquid or soluble with a dose only (since 2.2): how much the bottle (or box) holds, in
+    # the dose's unit, and the day it was opened, for how long it lasts.
+    bottle_amount = models.FloatField(
+        _("bottle size"),
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(1), MaxValueValidator(MAX_BOTTLE_AMOUNT)],
+    )
+    bottle_opened_on = models.DateField(_("bottle opened on"), null=True, blank=True)
     notes = models.TextField(_("notes"), blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

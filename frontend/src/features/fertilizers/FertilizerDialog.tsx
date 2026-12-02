@@ -26,7 +26,7 @@ import { ErrorAlert } from "../../components/ErrorAlert";
 import { useUnits } from "../../lib/useUnits";
 import { useApplyFieldErrors } from "../auth/serverErrors";
 import { DoseFields } from "./DoseFields";
-import { doseIncomplete, initialValues, toInput } from "./fertilizerForm";
+import { bottleUnit, doseIncomplete, initialValues, toInput } from "./fertilizerForm";
 
 interface FertilizerDialogProps {
   /** The fertilizer to change; leave out to add one. */
@@ -68,7 +68,7 @@ export function FertilizerDialog({ fertilizer, onClose }: FertilizerDialogProps)
       await save.mutateAsync({ id: fertilizer?.id, body: toInput(submitted) });
       onClose();
     } catch (error) {
-      applyFieldErrors(form, error);
+      applyFieldErrors(form, error, { bottle_amount: "bottle" });
     }
   });
 
@@ -122,6 +122,17 @@ export function FertilizerDialog({ fertilizer, onClose }: FertilizerDialogProps)
               onChange={(dose) => {
                 form.setFieldValue("dose", dose);
               }}
+            />
+          )}
+          {values.form === "liquid" && (
+            <NumberInput
+              label={t("fertilizers.bottle", { unit: bottleUnit(values) })}
+              description={t("fertilizers.bottleHelp")}
+              min={1}
+              max={100000}
+              allowNegative={false}
+              inputMode="decimal"
+              {...form.getInputProps("bottle")}
             />
           )}
           {values.form === "slow_release" && (

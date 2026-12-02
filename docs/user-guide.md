@@ -313,6 +313,12 @@ lists the latest harvests. Exports include them.
   [advice on fertilisers](https://www.rhs.org.uk/advice/profile?pid=304). Sunfleck doesn't
   recommend a ratio for each plant: its advice is about how often to fertilize, and when to
   stop for the winter.
+- **How long a bottle lasts**: for a liquid or soluble fertilizer with its dose, you can add
+  how much the bottle (or box) holds, in ml or grams like its dose. Sunfleck counts what you've
+  used since it was opened, from the water you mixed it with (or the plant's suggested
+  watering, when you didn't say) and the strength, and shows about how much is left and, after
+  two weeks, how many more months that lasts at the pace of the last 3 months. When you open a
+  new one, tap **New bottle**.
 - **Which fertilizer, and how strong**: when you log fertilizing with details, choose the
   fertilizer you used and, for a liquid or soluble one, its strength (full, half or quarter).
   Sunfleck says how much that is, e.g. "Half strength: 10 ml in 4.5 litres of water". Both

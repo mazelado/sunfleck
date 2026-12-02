@@ -458,6 +458,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/fertilizers/{fertilizer_id}/new-bottle": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * New Bottle
+         * @description A new bottle of the same size was opened today.
+         */
+        post: operations["sunfleck_care_api_new_bottle"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/hardening-off": {
         parameters: {
             query?: never;
@@ -2354,6 +2374,31 @@ export interface components {
          * @enum {string}
          */
         BedType: "raised" | "in_ground";
+        /** BottleOut */
+        BottleOut: {
+            /**
+             * Amount
+             * @description How much it holds, in the fertilizer's `dose_unit`.
+             */
+            amount: number;
+            /** Left */
+            left: number;
+            /**
+             * Months Left
+             * @description About how many months what's left lasts, at the pace of the last 3 months; null while it's too soon to say (2 weeks) or nothing was used lately.
+             */
+            months_left: number | null;
+            /**
+             * Opened On
+             * Format: date
+             */
+            opened_on: string;
+            /**
+             * Used
+             * @description Used since it was opened: mixed in water logged, or estimated from the suggested watering when not.
+             */
+            used: number;
+        };
         /** BrightestSpotOut */
         BrightestSpotOut: {
             direction: components["schemas"]["Direction"] | null;
@@ -3082,6 +3127,11 @@ export interface components {
         /** FertilizerIn */
         FertilizerIn: {
             /**
+             * Bottle Amount
+             * @description Liquid or soluble with a dose only: how much the bottle holds, in `dose_unit`. Leave out to keep it as it is; 0 removes it. Given for the first time, the bottle is taken as opened today.
+             */
+            bottle_amount?: number | null;
+            /**
              * Dose Amount
              * @description Liquid or soluble only: the label's full-strength dose, in `dose_unit`, for `dose_water_litres` of water. All three, or none.
              */
@@ -3155,6 +3205,8 @@ export interface components {
         };
         /** FertilizerOut */
         FertilizerOut: {
+            /** @description Its bottle, if its size was given. */
+            bottle: components["schemas"]["BottleOut"] | null;
             /** Dose Amount */
             dose_amount: number | null;
             dose_unit: components["schemas"]["DoseUnit"] | null;
@@ -6829,6 +6881,28 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    sunfleck_care_api_new_bottle: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fertilizer_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FertilizerOut"];
+                };
             };
         };
     };

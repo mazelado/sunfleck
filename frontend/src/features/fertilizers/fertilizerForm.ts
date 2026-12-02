@@ -13,6 +13,8 @@ export interface FertilizerValues {
   dose: DoseValues;
   lasts_weeks: number | string;
   notes: string;
+  /** How much the bottle holds, in ml (or g for a dose in grams); "" for none. */
+  bottle: number | string;
 }
 
 export function initialValues(
@@ -34,6 +36,7 @@ export function initialValues(
     },
     lasts_weeks: fertilizer?.lasts_weeks ?? "",
     notes: fertilizer?.notes ?? "",
+    bottle: fertilizer?.bottle?.amount ?? "",
   };
 }
 
@@ -41,6 +44,11 @@ export function initialValues(
 function entered(value: number | string): number | null {
   const number = Number(value);
   return value !== "" && Number.isFinite(number) ? number : null;
+}
+
+/** The unit a bottle is measured in: the dose's, by volume (ml) or by weight (g). */
+export function bottleUnit(values: FertilizerValues): "ml" | "g" {
+  return values.dose.unit === "g" ? "g" : "ml";
 }
 
 /** Whether a liquid feed's dose has an amount or the water, but not both. */
@@ -69,5 +77,7 @@ export function toInput(values: FertilizerValues): FertilizerInput {
     ...dose,
     lasts_weeks: values.form === "slow_release" ? entered(values.lasts_weeks) : null,
     notes: values.notes,
+    // 0 removes it: a bottle is measured in the dose's unit, so it needs a dose.
+    bottle_amount: dose.dose_unit ? (entered(values.bottle) ?? 0) : 0,
   };
 }

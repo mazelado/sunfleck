@@ -20,6 +20,9 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   skipped, month by month; the plants whose watering Sunfleck predicts best and worst; and
   the plants that keep getting "too dry" or "still wet"; and the plants added, given away and
   lost each year. No streaks, scores or badges (#338, #339).
+- **How long a fertilizer bottle lasts:** a liquid or soluble fertilizer can have its bottle
+  size, and **Settings → Fertilizers** shows about how much is left and how many more months
+  it lasts, with **New bottle** to start again. In exports (#343).
 - **The care log as a spreadsheet:** any member can download every care logged as a CSV file,
   in their language and units, from **Looking back**, to make their own graphs (#342).
 - **What you use:** water given and fertilizer used in the last 12 months, month by month on
