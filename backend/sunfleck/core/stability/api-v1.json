@@ -673,6 +673,13 @@
       "name": "string"
     }
   },
+  "GET /api/v1/household/care-log.csv": {
+    "request": {
+      "fields": {},
+      "required": []
+    },
+    "response": {}
+  },
   "GET /api/v1/household/invitations": {
     "request": {
       "fields": {},

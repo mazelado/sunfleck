@@ -10921,6 +10921,27 @@
         ]
       }
     },
+    "/api/v1/household/care-log.csv": {
+      "get": {
+        "description": "The household's whole care log as a spreadsheet (CSV), oldest first, in the person's\nlanguage and units: for making your own graphs. Any member may download it, as any member\ncan read the care log. Not a backup: use the export for that.",
+        "operationId": "sunfleck_care_api_care_log_csv",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Care Log Csv",
+        "tags": [
+          "care"
+        ]
+      }
+    },
     "/api/v1/household/invitations": {
       "get": {
         "operationId": "sunfleck_accounts_api_list_invitations",

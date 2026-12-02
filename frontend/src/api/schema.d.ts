@@ -537,6 +537,28 @@ export interface paths {
         patch: operations["sunfleck_accounts_api_update_household"];
         trace?: never;
     };
+    "/api/v1/household/care-log.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Care Log Csv
+         * @description The household's whole care log as a spreadsheet (CSV), oldest first, in the person's
+         *     language and units: for making your own graphs. Any member may download it, as any member
+         *     can read the care log. Not a backup: use the export for that.
+         */
+        get: operations["sunfleck_care_api_care_log_csv"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/household/invitations": {
         parameters: {
             query?: never;
@@ -6925,6 +6947,24 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["HouseholdOut"];
                 };
+            };
+        };
+    };
+    sunfleck_care_api_care_log_csv: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

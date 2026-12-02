@@ -1314,3 +1314,104 @@ msgstr "género o especie"
 #: sunfleck/taxonomy/models.py:102
 msgid "genera and species"
 msgstr "géneros y especies"
+
+#: sunfleck/care/care_log.py
+msgctxt "care type"
+msgid "Water"
+msgstr "Regar"
+
+#: sunfleck/care/care_log.py
+msgctxt "care type"
+msgid "Fertilize"
+msgstr "Abonar"
+
+#: sunfleck/care/care_log.py
+msgctxt "care type"
+msgid "Repot"
+msgstr "Trasplantar"
+
+#: sunfleck/care/care_log.py
+msgctxt "care type"
+msgid "Prune"
+msgstr "Podar"
+
+#: sunfleck/care/care_log.py
+msgctxt "care type"
+msgid "Mist"
+msgstr "Pulverizar"
+
+#: sunfleck/care/care_log.py
+msgctxt "care type"
+msgid "Rotate"
+msgstr "Girar"
+
+#: sunfleck/care/care_log.py
+msgctxt "care type"
+msgid "Clean leaves"
+msgstr "Limpiar las hojas"
+
+#: sunfleck/care/care_log.py
+msgctxt "care type"
+msgid "Check for pests"
+msgstr "Revisar si hay plagas"
+
+#: sunfleck/care/care_log.py
+msgid "Date"
+msgstr "Fecha"
+
+#: sunfleck/care/care_log.py
+msgid "Time"
+msgstr "Hora"
+
+#: sunfleck/care/care_log.py
+msgid "Plant"
+msgstr "Planta"
+
+#: sunfleck/care/care_log.py
+msgid "Care"
+msgstr "Cuidado"
+
+#: sunfleck/care/care_log.py
+msgid "Skipped"
+msgstr "Saltado"
+
+#: sunfleck/care/care_log.py
+msgid "Estimated"
+msgstr "Estimado"
+
+#: sunfleck/care/care_log.py
+msgid "Water (fl oz)"
+msgstr "Agua (fl oz)"
+
+#: sunfleck/care/care_log.py
+msgid "Water (ml)"
+msgstr "Agua (ml)"
+
+#: sunfleck/care/care_log.py
+msgid "Fertilizer"
+msgstr "Abono"
+
+#: sunfleck/care/care_log.py
+msgid "Strength"
+msgstr "Concentración"
+
+#: sunfleck/care/care_log.py
+msgid "Soil"
+msgstr "Tierra"
+
+#: sunfleck/care/care_log.py
+msgid "Who"
+msgstr "Quién"
+
+#: sunfleck/care/care_log.py
+msgid "Notes"
+msgstr "Notas"
+
+#: sunfleck/care/care_log.py
+#, python-format
+msgid "%(name)s (plant sitter)"
+msgstr "%(name)s (cuidando las plantas)"
+
+#: sunfleck/care/care_log.py
+msgid "yes"
+msgstr "sí"
