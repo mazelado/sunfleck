@@ -1723,6 +1723,30 @@
       "site_id": "integer|null"
     }
   },
+  "GET /api/v1/plants/{plant_id}/symptoms": {
+    "request": {
+      "fields": {
+        "path:plant_id": "integer",
+        "query:symptom": "null|string"
+      },
+      "required": [
+        "path:plant_id"
+      ]
+    },
+    "response": {
+      "(body)": "object",
+      "ranking": "null|object",
+      "ranking.causes": "array",
+      "ranking.causes[].key": "string",
+      "ranking.causes[].signals": "array",
+      "ranking.causes[].signals[].code": "string",
+      "ranking.causes[].signals[].details": "object",
+      "ranking.most_likely": "null|string",
+      "ranking.symptom": "string",
+      "ranking.unchecked": "array",
+      "symptoms": "array"
+    }
+  },
   "GET /api/v1/plants/{plant_id}/timeline": {
     "request": {
       "fields": {

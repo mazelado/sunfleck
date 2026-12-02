@@ -1870,6 +1870,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/plants/{plant_id}/symptoms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Plant Symptoms
+         * @description What's wrong? The symptoms in the guide, and for the one asked about, its likely causes,
+         *     ranked by the plant's own data, with the facts behind each.
+         */
+        get: operations["sunfleck_care_api_plant_symptoms"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/plants/{plant_id}/timeline": {
         parameters: {
             query?: never;
@@ -5425,6 +5446,21 @@ export interface components {
             /** Needs Setup */
             needs_setup: boolean;
         };
+        /** SignalOut */
+        SignalOut: {
+            /**
+             * Code
+             * @description e.g. `soil_still_wet`; see the content review.
+             */
+            code: string;
+            /**
+             * Details
+             * @description The facts behind it, to show with it.
+             */
+            details: {
+                [key: string]: unknown;
+            };
+        };
         /** SiteConditionsOut */
         SiteConditionsOut: {
             /** Alerts */
@@ -6172,6 +6208,51 @@ export interface components {
              * @description Suggested for this plant, rather than just offered.
              */
             recommended: boolean;
+        };
+        /** SymptomCauseOut */
+        SymptomCauseOut: {
+            /** Key */
+            key: string;
+            /**
+             * Signals
+             * @description Its signals that are true for the plant.
+             */
+            signals: components["schemas"]["SignalOut"][];
+        };
+        /** SymptomGuideOut */
+        SymptomGuideOut: {
+            /** @description For the `symptom` asked about. */
+            ranking: components["schemas"]["SymptomRankingOut"] | null;
+            /**
+             * Symptoms
+             * @description Every symptom in the guide, by key, in order.
+             */
+            symptoms: string[];
+        };
+        /** SymptomQuery */
+        SymptomQuery: {
+            /** Symptom */
+            symptom?: string | null;
+        };
+        /** SymptomRankingOut */
+        SymptomRankingOut: {
+            /**
+             * Causes
+             * @description The causes with more signals first.
+             */
+            causes: components["schemas"]["SymptomCauseOut"][];
+            /**
+             * Most Likely
+             * @description The first cause, when the plant's data clearly points to it: null when Sunfleck can't tell.
+             */
+            most_likely: string | null;
+            /** Symptom */
+            symptom: string;
+            /**
+             * Unchecked
+             * @description Signals that could point to a cause but couldn't be worked out (no soil answers, no light estimate, ...).
+             */
+            unchecked: string[];
         };
         /** TaskOut */
         TaskOut: {
@@ -9427,6 +9508,30 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SpotsOut"];
+                };
+            };
+        };
+    };
+    sunfleck_care_api_plant_symptoms: {
+        parameters: {
+            query?: {
+                symptom?: string | null;
+            };
+            header?: never;
+            path: {
+                plant_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SymptomGuideOut"];
                 };
             };
         };

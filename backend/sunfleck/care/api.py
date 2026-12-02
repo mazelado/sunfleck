@@ -25,6 +25,7 @@ from sunfleck.care import (
     schedules,
     selectors,
     services,
+    symptoms,
     usage,
     warnings,
     year,
@@ -49,7 +50,7 @@ from sunfleck.care.models import (
 )
 from sunfleck.core.errors import ApiError
 from sunfleck.core.pagination import ListQuery, paginate
-from sunfleck.places.models import Site
+from sunfleck.places.models import LocationKind, Site
 from sunfleck.places.time import site_today
 from sunfleck.plants.api import PhotoOut, PlantLocationOut, location_out, photo_out
 from sunfleck.plants.models import ContainerMaterial, Plant, PlantStatus, SoilType
@@ -57,6 +58,8 @@ from sunfleck.plants.selectors import get_plant
 from sunfleck.plants.time import plant_today
 from sunfleck.plugins.registry import registry
 from sunfleck.plugins.types import SiteConditions
+from sunfleck.prediction.symptoms import rank, signals_of
+from sunfleck.taxonomy.selectors import symptom_guide
 
 router = Router(tags=["care"], auth=django_auth)
 
@@ -625,6 +628,38 @@ class LookBackOut(Schema):
     soil: LookBackSoilOut | None = Field(description="Every soil answer; null without any.")
     light: LookBackLightOut | None = Field(description="Null without a light estimate.")
     last_care: LookBackCareOut | None
+
+
+class SignalOut(Schema):
+    code: str = Field(description="e.g. `soil_still_wet`; see the content review.")
+    details: dict[str, Any] = Field(description="The facts behind it, to show with it.")
+
+
+class SymptomCauseOut(Schema):
+    key: str
+    signals: list[SignalOut] = Field(description="Its signals that are true for the plant.")
+
+
+class SymptomRankingOut(Schema):
+    symptom: str
+    most_likely: str | None = Field(
+        description="The first cause, when the plant's data clearly points to it: null when "
+        "Sunfleck can't tell."
+    )
+    causes: list[SymptomCauseOut] = Field(description="The causes with more signals first.")
+    unchecked: list[str] = Field(
+        description="Signals that could point to a cause but couldn't be worked out (no soil "
+        "answers, no light estimate, ...)."
+    )
+
+
+class SymptomGuideOut(Schema):
+    symptoms: list[str] = Field(description="Every symptom in the guide, by key, in order.")
+    ranking: SymptomRankingOut | None = Field(description="For the `symptom` asked about.")
+
+
+class SymptomQuery(Schema):
+    symptom: str | None = None
 
 
 class WarningIn(Schema):
@@ -1431,6 +1466,48 @@ def plant_look_back(request: HttpRequest, plant_id: int) -> LookBackOut:
         if facts.last_care
         else None,
     )
+
+
+# --- The symptom guide ------------------------------------------------------------------------
+
+
+@router.get("/plants/{plant_id}/symptoms", response=SymptomGuideOut)
+def plant_symptoms(
+    request: HttpRequest, plant_id: int, query: Query[SymptomQuery]
+) -> SymptomGuideOut:
+    """What's wrong? The symptoms in the guide, and for the one asked about, its likely causes,
+    ranked by the plant's own data, with the facts behind each."""
+    household = require_role(request, Role.VIEWER).household
+    plant = get_plant(household, plant_id)
+    guide = symptom_guide()
+    ranking = None
+    if query.symptom is not None:
+        symptom = next((item for item in guide if item.key == query.symptom), None)
+        if symptom is None:
+            raise ApiError(404, "symptom_not_found", "There's no such symptom in the guide.")
+        site = plant.location.site if plant.location else None
+        forecast = None
+        if site is not None and plant.location and plant.location.kind == LocationKind.OUTDOOR:
+            answer = registry.call_first("site_conditions", household, SiteConditions, site=site)
+            forecast = answer.result if answer else None
+        found = symptoms.plant_signals(plant, forecast)
+        ranked = rank(symptom, found.true)
+        ranking = SymptomRankingOut(
+            symptom=symptom.key,
+            most_likely=ranked.most_likely,
+            causes=[
+                SymptomCauseOut(
+                    key=cause.key,
+                    signals=[
+                        SignalOut(code=code, details=found.true[code].details)
+                        for code in cause.signals
+                    ],
+                )
+                for cause in ranked.causes
+            ],
+            unchecked=[code for code in signals_of(symptom) if code in found.unchecked],
+        )
+    return SymptomGuideOut(symptoms=[item.key for item in guide], ranking=ranking)
 
 
 # --- Early warnings ---------------------------------------------------------------------------

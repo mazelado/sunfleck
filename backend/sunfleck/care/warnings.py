@@ -163,36 +163,41 @@ def weather_warnings(
     )
     warnings = []
     for plant in plants:
-        profile = plant.effective_care_profile
-        temperature = profile.profile.get("temperature_c") if profile else None
-        if not temperature or plant.location is None:
-            continue
-        site = plant.location.site
-        today = site_today(site)
-        days = [
-            day
-            for day in conditions[site.pk].days
-            if today <= day.date < today + timedelta(days=WEATHER_DAYS)
-        ]
-        low, high = temperature.get("min"), temperature.get("max")
-        cold = next(
-            (d for d in days if low is not None and d.min_c is not None and d.min_c < low), None
+        if plant.location is not None:
+            warnings += plant_weather(plant, conditions[plant.location.site_id])
+    return sorted(warnings, key=lambda w: (w.on or date.min, w.kind))
+
+
+def plant_weather(plant: Plant, conditions: SiteConditions) -> list[EarlyWarning]:
+    """Too cold or too hot for this plant outside, on its first such day in the next few, from
+    its site's forecast. Nothing for a plant without a profile's temperatures."""
+    profile = plant.effective_care_profile
+    temperature = profile.profile.get("temperature_c") if profile else None
+    if not temperature or plant.location is None:
+        return []
+    today = site_today(plant.location.site)
+    days = [
+        day for day in conditions.days if today <= day.date < today + timedelta(days=WEATHER_DAYS)
+    ]
+    warnings = []
+    low, high = temperature.get("min"), temperature.get("max")
+    cold = next(
+        (d for d in days if low is not None and d.min_c is not None and d.min_c < low), None
+    )
+    if cold is not None:
+        warnings.append(
+            EarlyWarning("cold", plant, on=cold.date, temperature_c=cold.min_c, limit_c=low)
         )
-        if cold is not None and cold.min_c is not None:
-            warnings.append(
-                EarlyWarning("cold", plant, on=cold.date, temperature_c=cold.min_c, limit_c=low)
-            )
-        # In the ground, roots stay cooler and moister: the heat warning is for pots.
-        if plant.container_material == ContainerMaterial.IN_GROUND:
-            continue
+    # In the ground, roots stay cooler and moister: the heat warning is for pots.
+    if plant.container_material != ContainerMaterial.IN_GROUND:
         hot = next(
             (d for d in days if high is not None and d.max_c is not None and d.max_c > high), None
         )
-        if hot is not None and hot.max_c is not None:
+        if hot is not None:
             warnings.append(
                 EarlyWarning("hot", plant, on=hot.date, temperature_c=hot.max_c, limit_c=high)
             )
-    return sorted(warnings, key=lambda w: (w.on or date.min, w.kind))
+    return warnings
 
 
 def put_aside(plant: Plant, kind: WarningKind, today: date) -> WarningDismissal:

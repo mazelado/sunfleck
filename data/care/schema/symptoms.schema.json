@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/mazelado/sunfleck/data/care/schema/symptoms.schema.json",
+  "title": "Symptoms",
+  "description": "The symptom guide: what can be seen on a plant, its likely causes in order, and which of the plant's data points to each. See ../README.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["symptoms"],
+  "properties": {
+    "symptoms": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["key", "causes", "sources"],
+        "properties": {
+          "key": { "$ref": "#/$defs/key" },
+          "causes": {
+            "description": "Most common first, as the sources put them.",
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["key", "signals"],
+              "properties": {
+                "key": { "$ref": "#/$defs/key" },
+                "signals": {
+                  "description": "The plant's data that points to this cause.",
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": { "$ref": "#/$defs/signal" }
+                }
+              }
+            }
+          },
+          "sources": {
+            "type": "array",
+            "minItems": 2,
+            "items": { "type": "string", "format": "uri", "pattern": "^https://" }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "key": { "type": "string", "pattern": "^[a-z][a-z_]*[a-z]$" },
+    "signal": {
+      "enum": [
+        "soil_still_wet",
+        "soil_too_dry",
+        "watered_often",
+        "watered_late",
+        "low_light",
+        "high_light",
+        "dry_air",
+        "cold",
+        "hot",
+        "new_plant",
+        "not_fed",
+        "fed_often",
+        "resting"
+      ]
+    }
+  }
+}

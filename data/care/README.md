@@ -17,6 +17,7 @@ under the same license. Why we write our own data rather than copy it is explain
 | `archetypes/*.yaml` | One care profile per file, named after its `key` |
 | `genera.yaml` | Genera and common species, each linked to a care profile, with common names and older names (synonyms) |
 | `seedlings.yaml` | Rules for raising seedlings indoors and planting them out, the same for every crop sown indoors |
+| `symptoms.yaml` | The symptom guide: what can be seen on a plant, its likely causes in order, and which of the plant's data points to each cause |
 | `schema/*.json` | [JSON Schema](https://json-schema.org/) that the files must match. The test suite checks them on every pull request |
 
 ## Care profiles (`archetypes/*.yaml`)
@@ -176,6 +177,27 @@ The rules for every crop sown indoors, between sowing and planting out. Each sec
 
 The words people read (the hardening-off guide, the advice on grow lights) are the app's own
 text, translated with the app: only the values are here.
+
+## Symptoms (`symptoms.yaml`)
+
+The symptom guide behind **What's wrong?** on a plant. Each symptom has its `sources`; they were
+checked in the [Uvularia content review](../../docs/care-review-2026-12-uvularia.md).
+
+| Field | Meaning |
+|---|---|
+| `key` | The symptom, e.g. `yellow_lower_leaves`. Never changed once released |
+| `causes` | Its likely causes, **most common first** as the sources put them. Each has a `key` (e.g. `too_much_water`) and `signals` |
+| `causes[].signals` | Which of the plant's data points to the cause. Sunfleck moves a cause up when more of its signals are true for the plant, and shows them |
+
+The signals are worked out by Sunfleck; the schema lists them. In short: `soil_still_wet` and
+`soil_too_dry` (2 of the last 3 soil answers), `watered_often` and `watered_late` (against the
+"on time" margin), `low_light` and `high_light` (against the profile's `dli_min` and `dli_max`),
+`dry_air` (the room's humidity against the profile's), `cold` and `hot` (the forecast outside,
+or the room's entered temperatures, against the profile's `temperature_c`), `new_plant` (the
+last 4 weeks), `not_fed` and `fed_often`, and `resting` (dormant, or winter).
+
+The words people read (each symptom, cause, and what to do) are the app's own text, translated
+with the app: only the structure is here.
 
 ## Contributing
 

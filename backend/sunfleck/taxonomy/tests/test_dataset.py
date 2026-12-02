@@ -287,6 +287,35 @@ def _set(path: list[str], value: Any) -> Callable[[Any], None]:
             "seedlings.yaml: warm_nights: 'sources' is a required property",
         ),
         (
+            lambda root: _edit_yaml(
+                root / "symptoms.yaml",
+                lambda data: data["symptoms"].append(dict(data["symptoms"][0])),
+            ),
+            "symptoms.yaml: symptom yellow_lower_leaves appears twice",
+        ),
+        (
+            lambda root: _edit_yaml(
+                root / "symptoms.yaml",
+                lambda data: data["symptoms"][0]["causes"].append(
+                    dict(data["symptoms"][0]["causes"][0])
+                ),
+            ),
+            "symptoms.yaml: yellow_lower_leaves: cause too_much_water appears twice",
+        ),
+        (
+            lambda root: _edit_yaml(
+                root / "symptoms.yaml",
+                lambda data: data["symptoms"][0]["causes"][0].update(signals=["moon_phase"]),
+            ),
+            "symptoms.yaml: symptoms/0/causes/0/signals/0: 'moon_phase' is not one of",
+        ),
+        (
+            lambda root: _edit_yaml(
+                root / "symptoms.yaml", lambda data: data["symptoms"][0].update(sources=[])
+            ),
+            "symptoms.yaml: symptoms/0/sources: [] is too short",
+        ),
+        (
             lambda root: (root / "seedlings.yaml").unlink(),
             "seedlings.yaml: can't be read",
         ),

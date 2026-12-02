@@ -35,6 +35,8 @@ class Dataset:
     genera: list[dict[str, Any]]
     # Rules for raising seedlings, as in seedlings.yaml.
     seedlings: dict[str, Any]
+    # The symptom guide, as in symptoms.yaml.
+    symptoms: dict[str, Any]
 
 
 def load_dataset(path: Path) -> Dataset:
@@ -84,10 +86,27 @@ def load_dataset(path: Path) -> Dataset:
         seedlings = seedlings_data
         problems += [f"seedlings.yaml: {problem}" for problem in _check_seedlings(seedlings)]
 
+    symptoms_data = _read_yaml(path / "symptoms.yaml", path, problems)
+    symptoms: dict[str, Any] = {}
+    if _matches_schema(
+        _validator(path / "schema" / "symptoms.schema.json"),
+        symptoms_data,
+        "symptoms.yaml",
+        problems,
+    ):
+        symptoms = symptoms_data
+        problems += [f"symptoms.yaml: {problem}" for problem in _check_symptoms(symptoms)]
+
     problems += _check_examples(archetypes, genera)
     if problems:
         raise DatasetError(problems)
-    return Dataset(version=version, archetypes=archetypes, genera=genera, seedlings=seedlings)
+    return Dataset(
+        version=version,
+        archetypes=archetypes,
+        genera=genera,
+        seedlings=seedlings,
+        symptoms=symptoms,
+    )
 
 
 def _name(file: Path, root: Path) -> str:
@@ -194,6 +213,20 @@ def _check_seedlings(seedlings: dict[str, Any]) -> list[str]:
     hardening = seedlings["hardening_off"]
     if hardening["first_hours_outside"][1] > hardening["last_hours_outside"][0]:
         problems.append("hardening_off: first_hours_outside must be fewer than last_hours_outside")
+    return problems
+
+
+def _check_symptoms(symptoms: dict[str, Any]) -> list[str]:
+    problems = []
+    seen: set[str] = set()
+    for symptom in symptoms["symptoms"]:
+        key = symptom["key"]
+        if key in seen:
+            problems.append(f"symptom {key} appears twice")
+        seen.add(key)
+        causes = [cause["key"] for cause in symptom["causes"]]
+        for cause in sorted({cause for cause in causes if causes.count(cause) > 1}):
+            problems.append(f"{key}: cause {cause} appears twice")
     return problems
 
 

@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 
+from sunfleck.prediction.symptoms import Symptom, symptoms_from
 from sunfleck.taxonomy.models import CareDataset, Taxon, fold
 
 MIN_QUERY_LENGTH = 2
@@ -92,3 +93,9 @@ def seedling_rules() -> SeedlingRules | None:
 
 def _pair(values: list[int]) -> tuple[int, int]:
     return values[0], values[1]
+
+
+def symptom_guide() -> list[Symptom]:
+    """The loaded dataset's symptom guide (symptoms.yaml), in its order; empty if none."""
+    dataset = CareDataset.objects.first()
+    return symptoms_from(dataset.symptoms) if dataset else []
