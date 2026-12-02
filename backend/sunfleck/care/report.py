@@ -14,6 +14,7 @@ from sunfleck.accounts.models import Household
 from sunfleck.care.models import CareEvent, Feedback
 from sunfleck.care.punctuality import punctuality
 from sunfleck.care.selectors import SOIL_PERIOD_DAYS, household_care_history
+from sunfleck.care.usage import Usage, household_usage
 from sunfleck.care.year import year_months
 from sunfleck.places.time import site_today, site_zone
 from sunfleck.plants.models import CARED_FOR, Plant
@@ -79,6 +80,7 @@ class Report:
     trouble: list[SoilTrouble] = field(default_factory=list)
     trouble_count: int = 0
     plants: PlantYears = field(default_factory=lambda: PlantYears([], 0, 0))
+    usage: Usage = field(default_factory=lambda: Usage([], []))
 
     @property
     def ready(self) -> bool:
@@ -117,7 +119,11 @@ def household_report(household: Household) -> Report:
             for at, month in enumerate(months)
         ],
     )
-    report = replace(report, plants=plants_by_year(household, zone))
+    report = replace(
+        report,
+        plants=plants_by_year(household, zone),
+        usage=household_usage(household, months, today),
+    )
     return _with_answers(household, report, zone)
 
 

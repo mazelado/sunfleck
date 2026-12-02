@@ -52,10 +52,13 @@ export const server = setupServer(
       worst: [],
       trouble: { items: [], count: 0 },
       plants: { years: [], unknown_given_away: 0, unknown_lost: 0 },
+      usage: { water: [], fertilizers: [] },
     }),
   ),
   // No year of watering to show, unless a test says so.
-  http.get("*/api/v1/care-schedules/:id/year", () => HttpResponse.json({ months: [] })),
+  http.get("*/api/v1/care-schedules/:id/year", () =>
+    HttpResponse.json({ months: [], usage: { water: [], fertilizers: [] } }),
+  ),
   // Nothing to start now, unless a test says so.
   http.get("*/api/v1/calendar/start-now", () =>
     HttpResponse.json({

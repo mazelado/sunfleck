@@ -966,6 +966,24 @@
       "givenAway": "Regaladas",
       "lost": "Perdidas",
       "unknown": "Cambiaron antes de la 2.2, así que no se sabe el año: {{givenAway}} regaladas, {{lost}} perdidas."
+    },
+    "usage": {
+      "title": "Lo que usas",
+      "water": "{{amount}} de agua en los últimos 12 meses.",
+      "waterAbout": "Unos {{amount}} de agua en los últimos 12 meses, {{measured}} de ellos medidos.",
+      "waterEstimated": "Unos {{amount}} de agua en los últimos 12 meses, según las cantidades que sugiere Sunfleck.",
+      "withoutAmount_one": "{{count}} riego no tenía cantidad ni nada con qué estimarla.",
+      "withoutAmount_other": "{{count}} riegos no tenían cantidad ni nada con qué estimarla.",
+      "fertilizer": "{{name}}: {{amount}}.",
+      "fertilizerAbout": "{{name}}: unos {{amount}}, {{measured}} de ellos medidos.",
+      "fertilizerEstimated": "{{name}}: unos {{amount}}, estimados.",
+      "feeds_one": "{{name}}: {{count}} vez.",
+      "feeds_other": "{{name}}: {{count}} veces.",
+      "table": "Agua dada, mes a mes",
+      "month": "Mes",
+      "given": "Agua dada",
+      "measured": "Medida",
+      "note": "Las cantidades que no registraste son estimadas: el agua, según la cantidad que Sunfleck sugiere ahora para cada planta, y el abono, según la dosis de su etiqueta y la concentración con que lo mezclaste."
     }
   },
   "crop": {
