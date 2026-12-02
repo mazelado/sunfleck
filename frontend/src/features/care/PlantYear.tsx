@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 
 import { type Schedule, useScheduleYear } from "../../api/schedules";
 import { Chart } from "../../components/chart/Chart";
+import { UsageText } from "../report/UsageText";
 import { commonAnswer, describeYear, hasYear, monthName } from "./yearText";
 
 const ANSWER_COLOR = { too_dry: "yellow", just_right: "leaf", still_wet: "blue" } as const;
@@ -15,7 +16,7 @@ const ANSWER_COLOR = { too_dry: "yellow", just_right: "leaf", still_wet: "blue" 
 export function PlantYear({ schedule }: { schedule: Schedule }) {
   const { t, i18n } = useTranslation();
   const year = useScheduleYear(schedule);
-  const months = year.data ?? [];
+  const months = year.data?.months ?? [];
   if (!hasYear(months)) {
     return null;
   }
@@ -94,6 +95,7 @@ export function PlantYear({ schedule }: { schedule: Schedule }) {
       <Text size="xs" c="dimmed">
         {t("schedules.year.legend")}
       </Text>
+      {year.data && <UsageText usage={year.data.usage} />}
     </Stack>
   );
 }

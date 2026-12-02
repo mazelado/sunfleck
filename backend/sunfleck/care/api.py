@@ -15,7 +15,7 @@ from pydantic import Field
 from sunfleck.accounts.api import avatar_url
 from sunfleck.accounts.models import Household, Role, User
 from sunfleck.accounts.permissions import require_role
-from sunfleck.care import learning, report, schedules, selectors, services, year
+from sunfleck.care import learning, report, schedules, selectors, services, usage, year
 from sunfleck.care.models import (
     MAX_DOSE_AMOUNT,
     MAX_DOSE_WATER_LITRES,
@@ -258,10 +258,44 @@ class MonthOut(Schema):
     still_wet: int
 
 
+class WaterMonthOut(Schema):
+    month: date
+    measured_ml: int = Field(description="Water given with an amount logged.")
+    estimated_ml: int = Field(
+        description="Waterings without an amount, at the amount suggested now."
+    )
+    without_amount: int = Field(description="Waterings with no amount logged or suggested.")
+
+
+class FertilizerMonthOut(Schema):
+    month: date
+    measured: float = Field(description="In the fertilizer's dose unit: mixed in water logged.")
+    estimated: float = Field(description="The same, for feeds without an amount of water.")
+    feeds: int
+
+
+class FertilizerUseOut(Schema):
+    fertilizer_id: int
+    name: str
+    unit: str = Field(
+        description="Its dose unit, ml or g; empty if it isn't mixed in water (counted in "
+        "feeds) or its dose isn't known."
+    )
+    months: list[FertilizerMonthOut]
+
+
+class UsageOut(Schema):
+    water: list[WaterMonthOut] = Field(description="Each month, oldest first.")
+    fertilizers: list[FertilizerUseOut] = Field(
+        description="The fertilizers used in these months, by name."
+    )
+
+
 class ScheduleYearOut(Schema):
     months: list[MonthOut] = Field(
         description="The last 12 months, oldest first, ending with this one where the plant grows."
     )
+    usage: UsageOut = Field(description="The plant's water and fertilizer in those months.")
 
 
 class MonthOnTimeOut(Schema):
@@ -323,6 +357,7 @@ class ReportOut(Schema):
         description="Plants whose last answers keep saying 'too dry' or 'still wet'."
     )
     plants: PlantYearsOut = Field(description="Plants added, given away and lost, by year.")
+    usage: UsageOut = Field(description="The household's water and fertilizer, by month.")
 
 
 class HistoryQuery(Schema):
@@ -897,13 +932,18 @@ def soil_summary(request: HttpRequest, schedule_id: int) -> SoilSummaryOut:
 @router.get("/care-schedules/{schedule_id}/year", response=ScheduleYearOut)
 def schedule_year(request: HttpRequest, schedule_id: int) -> ScheduleYearOut:
     """A plant's year: how often it was watered month by month, next to what Sunfleck
-    predicted, with the soil answers. Watering schedules only."""
+    predicted, with the soil answers, and the water and fertilizer it was given. Watering
+    schedules only."""
     household = require_role(request, Role.VIEWER).household
     schedule = _get_schedule(household, schedule_id)
     if not schedule.care_type.counts_as_watering:
         raise ApiError(422, "not_watering", "Only watering has a year to show.")
-    months = year.schedule_year(schedule, plant_today(schedule.plant))
+    today = plant_today(schedule.plant)
+    months = year.schedule_year(schedule, today)
     return ScheduleYearOut(
+        usage=_usage_out(
+            usage.plant_usage(schedule.plant, [month.month for month in months], today)
+        ),
         months=[
             MonthOut(
                 month=month.month,
@@ -915,7 +955,38 @@ def schedule_year(request: HttpRequest, schedule_id: int) -> ScheduleYearOut:
                 still_wet=month.still_wet,
             )
             for month in months
-        ]
+        ],
+    )
+
+
+def _usage_out(found: usage.Usage) -> UsageOut:
+    return UsageOut(
+        water=[
+            WaterMonthOut(
+                month=month.month,
+                measured_ml=month.measured_ml,
+                estimated_ml=month.estimated_ml,
+                without_amount=month.without_amount,
+            )
+            for month in found.water
+        ],
+        fertilizers=[
+            FertilizerUseOut(
+                fertilizer_id=use.fertilizer_id,
+                name=use.name,
+                unit=use.unit,
+                months=[
+                    FertilizerMonthOut(
+                        month=month.month,
+                        measured=round(month.measured, 1),
+                        estimated=round(month.estimated, 1),
+                        feeds=month.feeds,
+                    )
+                    for month in use.months
+                ],
+            )
+            for use in found.fertilizers
+        ],
     )
 
 
@@ -971,6 +1042,7 @@ def household_report(request: HttpRequest) -> ReportOut:
             unknown_given_away=found.plants.unknown_given_away,
             unknown_lost=found.plants.unknown_lost,
         ),
+        usage=_usage_out(found.usage),
     )
 
 

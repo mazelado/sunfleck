@@ -8,6 +8,7 @@ import { PageHeader } from "../../components/PageHeader";
 import { OnTimeCard } from "./OnTimeCard";
 import { PlantsByYearCard } from "./PlantsByYearCard";
 import { SoilAnswersCard } from "./SoilAnswersCard";
+import { UsageCard } from "./UsageCard";
 
 /**
  * Looking back: the household's care over the last 12 months, as plain facts. No streaks,
@@ -33,6 +34,7 @@ export function LookingBackPage() {
           <>
             <OnTimeCard months={report.data.months} />
             <SoilAnswersCard report={report.data} />
+            <UsageCard usage={report.data.usage} />
             <PlantsByYearCard plants={report.data.plants} />
           </>
         )}

@@ -384,6 +384,11 @@ can see it. It's plain facts: no streaks, scores or badges, and nothing about wh
   90 days: the plants it predicts best and worst (each needs at least 4 answers), and the
   plants whose last answers keep saying "too dry" or "still wet" (3 of the last 5). Each
   links to the plant, where **Why?** and **History** help you see what to change.
+- **What you use**: the water you gave each month, and each fertilizer you used in the last 12
+  months. Amounts you logged are measured; for the rest, Sunfleck estimates the water from the
+  amount it suggests for each plant now, and a liquid fertilizer from its label's dose and
+  the strength you mixed it at, and says "about". Slow-release and other fertilizers are
+  counted in feeds. A plant's **The last 12 months** ends with the same for that plant.
 - **Plants, year by year**: how many plants you added (by the day you got them, or added them
   to Sunfleck), gave away and lost each year. Plants given away or lost before 2.2 are counted
   apart, as Sunfleck didn't keep the day then; adding a day under **Since** on the plant puts

@@ -1978,6 +1978,37 @@
         "title": "FertilizerIn",
         "type": "object"
       },
+      "FertilizerMonthOut": {
+        "properties": {
+          "estimated": {
+            "description": "The same, for feeds without an amount of water.",
+            "title": "Estimated",
+            "type": "number"
+          },
+          "feeds": {
+            "title": "Feeds",
+            "type": "integer"
+          },
+          "measured": {
+            "description": "In the fertilizer's dose unit: mixed in water logged.",
+            "title": "Measured",
+            "type": "number"
+          },
+          "month": {
+            "format": "date",
+            "title": "Month",
+            "type": "string"
+          }
+        },
+        "required": [
+          "month",
+          "measured",
+          "estimated",
+          "feeds"
+        ],
+        "title": "FertilizerMonthOut",
+        "type": "object"
+      },
       "FertilizerNameOut": {
         "properties": {
           "id": {
@@ -2126,6 +2157,38 @@
           "count"
         ],
         "title": "FertilizerPage",
+        "type": "object"
+      },
+      "FertilizerUseOut": {
+        "properties": {
+          "fertilizer_id": {
+            "title": "Fertilizer Id",
+            "type": "integer"
+          },
+          "months": {
+            "items": {
+              "$ref": "#/components/schemas/FertilizerMonthOut"
+            },
+            "title": "Months",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "unit": {
+            "description": "Its dose unit, ml or g; empty if it isn't mixed in water (counted in feeds) or its dose isn't known.",
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "fertilizer_id",
+          "name",
+          "unit",
+          "months"
+        ],
+        "title": "FertilizerUseOut",
         "type": "object"
       },
       "FertilizingOut": {
@@ -6096,6 +6159,10 @@
             "$ref": "#/components/schemas/SoilTroubleList",
             "description": "Plants whose last answers keep saying 'too dry' or 'still wet'."
           },
+          "usage": {
+            "$ref": "#/components/schemas/UsageOut",
+            "description": "The household's water and fertilizer, by month."
+          },
           "worst": {
             "description": "Up to 3 it predicts worst, worst first.",
             "items": {
@@ -6112,7 +6179,8 @@
           "best",
           "worst",
           "trouble",
-          "plants"
+          "plants",
+          "usage"
         ],
         "title": "ReportOut",
         "type": "object"
@@ -6472,10 +6540,15 @@
             },
             "title": "Months",
             "type": "array"
+          },
+          "usage": {
+            "$ref": "#/components/schemas/UsageOut",
+            "description": "The plant's water and fertilizer in those months."
           }
         },
         "required": [
-          "months"
+          "months",
+          "usage"
         ],
         "title": "ScheduleYearOut",
         "type": "object"
@@ -9184,6 +9257,64 @@
         "title": "UnitSystem",
         "type": "string"
       },
+      "UsageOut": {
+        "properties": {
+          "fertilizers": {
+            "description": "The fertilizers used in these months, by name.",
+            "items": {
+              "$ref": "#/components/schemas/FertilizerUseOut"
+            },
+            "title": "Fertilizers",
+            "type": "array"
+          },
+          "water": {
+            "description": "Each month, oldest first.",
+            "items": {
+              "$ref": "#/components/schemas/WaterMonthOut"
+            },
+            "title": "Water",
+            "type": "array"
+          }
+        },
+        "required": [
+          "water",
+          "fertilizers"
+        ],
+        "title": "UsageOut",
+        "type": "object"
+      },
+      "WaterMonthOut": {
+        "properties": {
+          "estimated_ml": {
+            "description": "Waterings without an amount, at the amount suggested now.",
+            "title": "Estimated Ml",
+            "type": "integer"
+          },
+          "measured_ml": {
+            "description": "Water given with an amount logged.",
+            "title": "Measured Ml",
+            "type": "integer"
+          },
+          "month": {
+            "format": "date",
+            "title": "Month",
+            "type": "string"
+          },
+          "without_amount": {
+            "description": "Waterings with no amount logged or suggested.",
+            "title": "Without Amount",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "month",
+          "measured_ml",
+          "estimated_ml",
+          "without_amount"
+        ],
+        "title": "WaterMonthOut",
+        "type": "object"
+      },
       "WateringOut": {
         "properties": {
           "interval_days": {
@@ -10130,7 +10261,7 @@
     },
     "/api/v1/care-schedules/{schedule_id}/year": {
       "get": {
-        "description": "A plant's year: how often it was watered month by month, next to what Sunfleck\npredicted, with the soil answers. Watering schedules only.",
+        "description": "A plant's year: how often it was watered month by month, next to what Sunfleck\npredicted, with the soil answers, and the water and fertilizer it was given. Watering\nschedules only.",
         "operationId": "sunfleck_care_api_schedule_year",
         "parameters": [
           {

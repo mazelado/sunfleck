@@ -305,7 +305,8 @@ export interface paths {
         /**
          * Schedule Year
          * @description A plant's year: how often it was watered month by month, next to what Sunfleck
-         *     predicted, with the soil answers. Watering schedules only.
+         *     predicted, with the soil answers, and the water and fertilizer it was given. Watering
+         *     schedules only.
          */
         get: operations["sunfleck_care_api_schedule_year"];
         put?: never;
@@ -3103,6 +3104,26 @@ export interface components {
              */
             potassium?: number | null;
         };
+        /** FertilizerMonthOut */
+        FertilizerMonthOut: {
+            /**
+             * Estimated
+             * @description The same, for feeds without an amount of water.
+             */
+            estimated: number;
+            /** Feeds */
+            feeds: number;
+            /**
+             * Measured
+             * @description In the fertilizer's dose unit: mixed in water logged.
+             */
+            measured: number;
+            /**
+             * Month
+             * Format: date
+             */
+            month: string;
+        };
         /** FertilizerNameOut */
         FertilizerNameOut: {
             /** Id */
@@ -3142,6 +3163,20 @@ export interface components {
             count: number;
             /** Items */
             items: components["schemas"]["FertilizerOut"][];
+        };
+        /** FertilizerUseOut */
+        FertilizerUseOut: {
+            /** Fertilizer Id */
+            fertilizer_id: number;
+            /** Months */
+            months: components["schemas"]["FertilizerMonthOut"][];
+            /** Name */
+            name: string;
+            /**
+             * Unit
+             * @description Its dose unit, ml or g; empty if it isn't mixed in water (counted in feeds) or its dose isn't known.
+             */
+            unit: string;
         };
         /** FertilizingOut */
         FertilizingOut: {
@@ -4614,6 +4649,8 @@ export interface components {
             today: string;
             /** @description Plants whose last answers keep saying 'too dry' or 'still wet'. */
             trouble: components["schemas"]["SoilTroubleList"];
+            /** @description The household's water and fertilizer, by month. */
+            usage: components["schemas"]["UsageOut"];
             /**
              * Worst
              * @description Up to 3 it predicts worst, worst first.
@@ -4754,6 +4791,8 @@ export interface components {
              * @description The last 12 months, oldest first, ending with this one where the plant grows.
              */
             months: components["schemas"]["MonthOut"][];
+            /** @description The plant's water and fertilizer in those months. */
+            usage: components["schemas"]["UsageOut"];
         };
         /** SearchQuery */
         SearchQuery: {
@@ -5928,6 +5967,42 @@ export interface components {
          * @enum {string}
          */
         UnitSystem: "metric" | "imperial";
+        /** UsageOut */
+        UsageOut: {
+            /**
+             * Fertilizers
+             * @description The fertilizers used in these months, by name.
+             */
+            fertilizers: components["schemas"]["FertilizerUseOut"][];
+            /**
+             * Water
+             * @description Each month, oldest first.
+             */
+            water: components["schemas"]["WaterMonthOut"][];
+        };
+        /** WaterMonthOut */
+        WaterMonthOut: {
+            /**
+             * Estimated Ml
+             * @description Waterings without an amount, at the amount suggested now.
+             */
+            estimated_ml: number;
+            /**
+             * Measured Ml
+             * @description Water given with an amount logged.
+             */
+            measured_ml: number;
+            /**
+             * Month
+             * Format: date
+             */
+            month: string;
+            /**
+             * Without Amount
+             * @description Waterings with no amount logged or suggested.
+             */
+            without_amount: number;
+        };
         /** WateringOut */
         WateringOut: {
             /** @description Typical days between waterings; null: only in long dry spells, or not while dormant. */

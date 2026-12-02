@@ -902,6 +902,24 @@
       "givenAway": "Given away",
       "lost": "Lost",
       "unknown": "Changed before 2.2, so the year isn't known: {{givenAway}} given away, {{lost}} lost."
+    },
+    "usage": {
+      "title": "What you use",
+      "water": "{{amount}} of water in the last 12 months.",
+      "waterAbout": "About {{amount}} of water in the last 12 months, {{measured}} of it measured.",
+      "waterEstimated": "About {{amount}} of water in the last 12 months, from the amounts Sunfleck suggests.",
+      "withoutAmount_one": "{{count}} watering had no amount, and nothing to estimate it from.",
+      "withoutAmount_other": "{{count}} waterings had no amount, and nothing to estimate them from.",
+      "fertilizer": "{{name}}: {{amount}}.",
+      "fertilizerAbout": "{{name}}: about {{amount}}, {{measured}} of it measured.",
+      "fertilizerEstimated": "{{name}}: about {{amount}}, estimated.",
+      "feeds_one": "{{name}}: {{count}} feed.",
+      "feeds_other": "{{name}}: {{count}} feeds.",
+      "table": "Water given, month by month",
+      "month": "Month",
+      "given": "Water given",
+      "measured": "Measured",
+      "note": "Amounts you didn't log are estimated: water from the amount Sunfleck suggests for each plant now, and a fertilizer from its label's dose and the strength you mixed it at."
     }
   },
   "care": {

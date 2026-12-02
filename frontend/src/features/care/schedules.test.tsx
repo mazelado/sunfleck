@@ -896,7 +896,15 @@ describe("a schedule's history", () => {
       http.get("*/api/v1/care-schedules/1/soil-summary", () =>
         HttpResponse.json({ recent: soil(1, 0, 0), earlier: soil(0, 0, 0) }),
       ),
-      http.get("*/api/v1/care-schedules/1/year", () => HttpResponse.json({ months })),
+      http.get("*/api/v1/care-schedules/1/year", () =>
+        HttpResponse.json({
+          months,
+          usage: {
+            water: [{ month: "2026-04-01", measured_ml: 1500, estimated_ml: 0, without_amount: 0 }],
+            fertilizers: [],
+          },
+        }),
+      ),
     );
     const { user } = renderApp("/plants/7");
 
@@ -918,6 +926,7 @@ describe("a schedule's history", () => {
     // A point for each month watered (no runs of two), and the dot for January's soil.
     expect(chart.querySelectorAll("circle")).toHaveLength(4);
     expect(chart.querySelector("[fill='var(--mantine-color-yellow-6)']")).not.toBeNull();
+    expect(screen.getByText("1.5 L of water in the last 12 months.")).toBeVisible();
     expect(await accessibilityProblems(careCard())).toEqual([]);
   });
 

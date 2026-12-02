@@ -20,6 +20,9 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   skipped, month by month; the plants whose watering Sunfleck predicts best and worst; and
   the plants that keep getting "too dry" or "still wet"; and the plants added, given away and
   lost each year. No streaks, scores or badges (#338, #339).
+- **What you use:** water given and fertilizer used in the last 12 months, month by month on
+  **Looking back** and for each plant under its year. Amounts you didn't log are estimated
+  from what Sunfleck suggests and the fertilizer's label, and shown as "about" (#341).
 - **How much water a fertilizer was mixed with:** logging fertilizing with a liquid or soluble
   fertilizer can say how much water it was mixed with, as watering can (#340).
 - **When a plant's status changed:** changing a plant to given away, died or any other status

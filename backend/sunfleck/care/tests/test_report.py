@@ -132,7 +132,8 @@ def test_any_member_sees_the_report_in_a_few_queries(
     _answers(PlantFactory.create(nickname="Elsewhere"), *["too_dry"] * 4)
     client: Client = client_as(Role.VIEWER)
 
-    with django_assert_max_num_queries(10):
+    # The same however many plants: 12 with 20 plants, and with 40.
+    with django_assert_max_num_queries(12):
         response = client.get("/api/v1/household/report")
 
     assert response.status_code == 200

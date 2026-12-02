@@ -34,6 +34,7 @@ function withReport(report: Partial<Report>) {
           unknown_given_away: 0,
           unknown_lost: 0,
         },
+        usage: { water: [], fertilizers: [] },
         ...report,
       }),
     ),
@@ -125,6 +126,47 @@ describe("looking back", () => {
     expect(
       screen.getByText("Changed before 2.2, so the year isn't known: 1 given away, 2 lost."),
     ).toBeVisible();
+  });
+
+  it("says how much water and fertilizer were used", async () => {
+    signInAs({ ...ada, role: "viewer" });
+    const water = months().map((month) => ({
+      month: month.month,
+      measured_ml: 0,
+      estimated_ml: 0,
+      without_amount: 0,
+    }));
+    Object.assign(water[11] ?? {}, { measured_ml: 2000, estimated_ml: 1000 });
+    withReport({
+      usage: {
+        water,
+        fertilizers: [
+          {
+            fertilizer_id: 3,
+            name: "Tomato feed",
+            unit: "ml",
+            months: water.map((month) => ({
+              month: month.month,
+              measured: month.measured_ml ? 4 : 0,
+              estimated: 0,
+              feeds: month.measured_ml ? 1 : 0,
+            })),
+          },
+        ],
+      },
+    });
+
+    renderApp("/plants/looking-back");
+
+    expect(
+      await screen.findByText(
+        "About 3 L of water in the last 12 months, 2 L of it measured. Tomato feed: 4 ml.",
+      ),
+    ).toBeVisible();
+    const table = screen.getByRole("table", { name: "Water given, month by month" });
+    expect(within(table).getAllByRole("row").at(-1)).toHaveTextContent("April 20263 L2 L");
+    expect(screen.getByTestId("usage-chart").querySelectorAll("rect")).toHaveLength(1);
+    expect(await accessibilityProblems()).toEqual([]);
   });
 
   it("asks to come back after a month of care", async () => {
