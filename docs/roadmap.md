@@ -457,7 +457,8 @@ The values for starting seeds were checked against sources in
 
 ### Sunflower: looking back (planned)
 
-Graphs and reports, which appear once there's care to show.
+Graphs and reports, which appear once there's care to show. How Sunflower is built is in
+[its plan](sunflower-plan-2026-12.md), as decided.
 
 - **A shared chart,** grown from the sensor chart: no chart library, a summary in words, and a
   table for screen readers.

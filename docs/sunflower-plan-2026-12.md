@@ -5,7 +5,7 @@ This plan is for the maintainer to decide on before any code is written, as the
 be changed later. Three parts can't be changed easily once they ship, because they go into
 every export from then on: **when a plant was given away or died** (decision 3), **how much
 fertilizer was mixed** (decision 5) and **a fertilizer's bottle** (decision 6). The decisions
-will be recorded at the end.
+are recorded [at the end](#decided).
 
 What the [roadmap](roadmap.md#sunflower-looking-back-planned) promises for 2.2, from
 [the plan after Peony](next-releases-plan-2026-11.md#graphs-and-reports):
@@ -249,4 +249,18 @@ ones to move to 2.3 if 2.2 grows too big: nothing else depends on them.
 
 ## Decided
 
-Not yet: for the maintainer.
+On 2026-12-02, by the maintainer: **decisions 1 to 7 as recommended.**
+
+- [1](#1-what-how-often-means-in-a-plants-year-a2): **A,** the typical days between waterings
+  each month, next to the predicted interval in force.
+- [2](#2-what-on-time-means-a3): **A,** a margin that grows with the interval; early counts as
+  on time.
+- [3](#3-when-a-plant-was-given-away-or-died-a3-and-c3-in-24): **A,** `status_since` on
+  `Plant`; plants from before 2.2 have no date.
+- [4](#4-working-out-the-report-on-each-visit-or-storing-it): **A,** worked out on each visit
+  with an index, and stored each night (B) only if the timing test is too slow.
+- [5](#5-how-much-fertilizer-was-used-a4): **B,** fertilizing takes an amount of water,
+  estimated when it's not given.
+- [6](#6-a-fertilizers-bottle-a4-the-optional-part): **A,** two fields on `Fertilizer` and
+  **New bottle**, as the last PR but one, so it can move to 2.3.
+- [7](#7-the-growth-time-lapse-a6): **A,** a player in the browser.
