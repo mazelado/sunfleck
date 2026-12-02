@@ -7,7 +7,7 @@ then on: **what is kept when a plant dies** (decision 3) and **how a warning is 
 it can change in a later release; everything else is worked out, not stored. The decisions are
 recorded [at the end](#decided).
 
-What the [roadmap](roadmap.md#uvularia-when-things-go-wrong-planned) promises for 2.4, from
+What the [roadmap](roadmap.md#uvularia-when-things-go-wrong-released) promises for 2.4, from
 [the plan after Peony](next-releases-plan-2026-11.md#help-people-dont-know-they-want-yet):
 
 - **A symptom guide, without AI** (B5): yellow leaves, crispy tips, leggy growth and more, with
@@ -219,3 +219,20 @@ reviewed in the PRs: **decisions 1 to 5 as recommended.**
   days, in exports.
 - [5](#5-heat-and-cold-for-plants-outside-c4): **B,** each plant outside against its own
   profile's temperature range; no plugin change.
+
+## Released
+
+2.4 Uvularia was released on 2026-12-02, with PRs 1 to 8 as planned (#355 to #362). What differs
+from the plan, for later releases:
+
+- **The order of the PRs:** the early warnings each shipped with their Today notes (#357, #358),
+  rather than the backend first; the look back and the symptom guide shipped API first, then the
+  page.
+- **Cold and hot in the symptom guide** also use a room's lowest and highest temperatures, when
+  they were entered, not only the forecast outside (the content review had said indoor
+  temperature isn't known).
+- **The symptom guide** is a button on the plant page, not in its menu, and **Diagnose from a
+  photo** moved under it, so a plant has one **What's wrong?** for everyone.
+- **The weather warnings** are worked out per plant in `care/warnings.py` and shared with the
+  symptom guide; they aren't put aside, as planned.
+- **No screenshots** of the new pages were made for 2.4.

@@ -79,7 +79,7 @@ ships in one release or a few, and when plans change, only the release plan belo
 | **2.1 Rose** | [The right place and the right time](#rose-the-right-place-and-the-right-time-released) | Released 2026-12-01 |
 | **2.2 Sunflower** | [Looking back](#sunflower-looking-back-released) | Released 2026-12-02 |
 | **2.3 Tulip** | [The next step](#tulip-the-next-step-released) | Released 2026-12-02 |
-| **2.4 Uvularia** | [When things go wrong](#uvularia-when-things-go-wrong-planned) | Planned |
+| **2.4 Uvularia** | [When things go wrong](#uvularia-when-things-go-wrong-released) | Released 2026-12-02 |
 
 Not yet scheduled: [more integrations](#more-integrations), split from Fuchsia,
 [more gardening](#more-gardening), split from Gardenia, and
@@ -497,20 +497,28 @@ against sources in [its content review](care-review-2026-12-tulip.md).
 - **Not checked with people yet:** a short usability check of the going-away page would be
   worth doing before 2.4, as the plan suggests.
 
-### Uvularia: when things go wrong (planned)
+### Uvularia: when things go wrong (released)
 
 How Uvularia is built is in [its plan](uvularia-plan-2026-12.md), as decided, and its content is
 checked against sources in [its content review](care-review-2026-12-uvularia.md).
 
-- **A symptom guide, without AI:** yellow leaves, crispy tips, leggy growth and more, with
-  likely causes ranked by the plant's own data, and each cause's reasons. Its content is
-  reviewed in `docs/` first, like the care profiles.
-- **A gentle look back when a plant dies:** offered, never shown unasked; the facts from its
-  history next to what was suggested, never a verdict.
-- **Early warnings from patterns:** a plant that keeps drying out, one not cared for in a long
-  time ("Is Fern still with you?"), and heat and cold in the forecast for plants outside, each
-  against its own care profile's temperatures (a heatwave for outdoor pots, the first frost
-  for tender plants), rather than one temperature for every plant.
+- **A symptom guide, without AI:** **What's wrong?** on every plant that's looked after, for
+  everyone. Pick one of 12 symptoms, and see its likely causes ranked by the plant's own data
+  (soil answers, watering next to what was suggested, light, air, temperature, a new arrival,
+  feeding, the season), each with the facts behind it and what to do. "Most likely" only when
+  one cause clearly leads. The structure is open data in the care dataset (`symptoms.yaml`).
+  Diagnosing from a photo with AI moved underneath it.
+- **A gentle look back when a plant dies:** offered on a plant marked Died, never shown unasked:
+  how long it was with you, its watering next to what was suggested, soil answers, light, pot and
+  last care, with no verdict, and an optional cause noted for yourself (in exports).
+- **Early warnings:** on Today for Gardeners and Admins, a plant whose last 3 soil answers were
+  too dry, and "Is Fern still with you?" after three watering intervals with nothing logged; each
+  can be put aside for 30 days. With the weather plugin on, days in the next three too cold for
+  plants outside, or too hot for those in pots, each against its own care profile's temperatures,
+  on Today and in the digest.
+- **Not checked with people yet:** a short usability check of the symptom guide (can people find
+  the cause the data points to, and trust it the right amount?) would be worth doing, with the
+  one still open for the going-away page.
 
 ### More platform
 

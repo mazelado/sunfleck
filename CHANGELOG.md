@@ -9,6 +9,25 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 
 ## [Unreleased]
 
+## [2.4.0] - 2026-12-02
+
+**Uvularia.** When things go wrong: a symptom guide for everyone, without AI, that ranks the
+likely causes of what you see by the plant's own data; early warnings on Today (a plant that
+keeps drying out, one nothing was logged for in a long while, and days too cold or too hot for
+plants outside, each against its own care profile); and a gentle look back when a plant dies,
+offered, never shown unasked, with facts and no verdict. Everything it teaches was checked
+against at least two gardening sources ([the content review](docs/care-review-2026-12-uvularia.md)).
+
+**It breaks nothing:** the API is still `/api/v1` and only gains fields and endpoints, and the
+plugin interface is still version 1 (the `Plant` it passes gains `loss_cause`). The weather
+warnings use the forecast weather plugins already give, so no plugin needs to change. Upgrade
+from 2.3 as before, with a backup ([how to upgrade](docs/install.md#upgrading)); the database is
+updated, and the care dataset (now 2026.12.3, with `symptoms.yaml`) reloaded, when Sunfleck
+starts.
+
+**Not in 2.4:** diagnosing from a photo without AI, the pests and diseases of outdoor crops, and
+a cause of death suggested by Sunfleck (see [the plan](docs/uvularia-plan-2026-12.md)).
+
 ### Added
 
 - **Early warnings on Today,** for Gardeners and Admins: a plant whose soil was too dry the last 3
@@ -1140,7 +1159,8 @@ plants between locations, and finding plants without a care routine.
 - **Docker image** for `linux/amd64` and `linux/arm64`, with SQLite by default, PostgreSQL and
   Redis optional, and a background worker.
 
-[Unreleased]: https://github.com/mazelado/sunfleck/compare/v2.3.0...HEAD
+[Unreleased]: https://github.com/mazelado/sunfleck/compare/v2.4.0...HEAD
+[2.4.0]: https://github.com/mazelado/sunfleck/compare/v2.3.0...v2.4.0
 [2.3.0]: https://github.com/mazelado/sunfleck/compare/v2.2.0...v2.3.0
 [2.2.0]: https://github.com/mazelado/sunfleck/compare/v2.1.0...v2.2.0
 [2.1.0]: https://github.com/mazelado/sunfleck/compare/v2.0.0...v2.1.0

@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Sunfleck\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-02 04:31+0000\n"
+"POT-Creation-Date: 2026-12-02 18:12+0000\n"
 "PO-Revision-Date: 2026-11-28 19:45+0000\n"
 "Last-Translator: Sunfleck contributors\n"
 "Language-Team: Spanish\n"
@@ -121,7 +121,7 @@ msgstr "usuarios"
 #: sunfleck/care/models.py:111 sunfleck/garden/models.py:26
 #: sunfleck/notifications/models.py:19 sunfleck/places/models.py:31
 #: sunfleck/places/models.py:95 sunfleck/places/models.py:157
-#: sunfleck/plants/models.py:73 sunfleck/plants/models.py:238
+#: sunfleck/plants/models.py:87 sunfleck/plants/models.py:256
 #: sunfleck/sensors/models.py:25 sunfleck/taxonomy/models.py:48
 msgid "name"
 msgstr "nombre"
@@ -366,7 +366,8 @@ msgid "Slow-release"
 msgstr "Liberación lenta"
 
 #: sunfleck/care/models.py:77 sunfleck/plants/models.py:37
-#: sunfleck/plants/models.py:49 sunfleck/plants/models.py:62
+#: sunfleck/plants/models.py:49 sunfleck/plants/models.py:64
+#: sunfleck/plants/models.py:76
 msgid "Other"
 msgstr "Otro"
 
@@ -424,15 +425,15 @@ msgstr "dura (semanas)"
 
 #: sunfleck/care/models.py:159
 msgid "bottle size"
-msgstr ""
+msgstr "tamaño del envase"
 
 #: sunfleck/care/models.py:164
 msgid "bottle opened on"
-msgstr ""
+msgstr "envase abierto el"
 
 #: sunfleck/care/models.py:165 sunfleck/care/models.py:215
 #: sunfleck/garden/models.py:31 sunfleck/garden/models.py:117
-#: sunfleck/plants/models.py:127 sunfleck/plants/models.py:249
+#: sunfleck/plants/models.py:145 sunfleck/plants/models.py:267
 msgid "notes"
 msgstr "notas"
 
@@ -553,8 +554,32 @@ msgstr "ajuste de la pauta"
 msgid "schedule adjustments"
 msgstr "ajustes de la pauta"
 
-#: sunfleck/garden/models.py:24 sunfleck/plants/models.py:80
-#: sunfleck/plants/models.py:245
+#: sunfleck/care/models.py:359
+msgid "Keeps drying out"
+msgstr "Se sigue secando"
+
+#: sunfleck/care/models.py:360
+msgid "Still with you?"
+msgstr "¿Sigue contigo?"
+
+#: sunfleck/care/models.py:368
+msgid "warning"
+msgstr "aviso"
+
+#: sunfleck/care/models.py:369
+msgid "put aside on"
+msgstr "dejado para más tarde el"
+
+#: sunfleck/care/models.py:372
+msgid "warning put aside"
+msgstr "aviso dejado para más tarde"
+
+#: sunfleck/care/models.py:373
+msgid "warnings put aside"
+msgstr "avisos dejados para más tarde"
+
+#: sunfleck/garden/models.py:24 sunfleck/plants/models.py:94
+#: sunfleck/plants/models.py:263
 msgid "species"
 msgstr "especie"
 
@@ -658,20 +683,24 @@ msgstr "cosechas"
 msgid "Plant care"
 msgstr "Cuidado de las plantas"
 
-#: sunfleck/notifications/digest.py:44
+#: sunfleck/notifications/digest.py:49
 #, python-format
 msgid "Open Sunfleck: %(url)s/"
 msgstr "Abre Sunfleck: %(url)s/"
 
-#: sunfleck/notifications/digest.py:51
+#: sunfleck/notifications/digest.py:57
 msgid "Frost warning"
 msgstr "Aviso de helada"
 
-#: sunfleck/notifications/digest.py:51
+#: sunfleck/notifications/digest.py:59
+msgid "Plants outside: too cold or too hot"
+msgstr "Plantas de fuera: demasiado frío o calor"
+
+#: sunfleck/notifications/digest.py:60
 msgid "In the garden today"
 msgstr "Hoy en el huerto"
 
-#: sunfleck/notifications/digest.py:54
+#: sunfleck/notifications/digest.py:63
 #, python-format
 msgid "Still to do today: %(count)d plant"
 msgid_plural "Still to do today: %(count)d plants"
@@ -679,7 +708,7 @@ msgstr[0] "Aún pendiente hoy: %(count)d planta"
 msgstr[1] "Aún pendiente hoy: %(count)d plantas"
 msgstr[2] "Aún pendiente hoy: %(count)d plantas"
 
-#: sunfleck/notifications/digest.py:59
+#: sunfleck/notifications/digest.py:68
 #, python-format
 msgid "%(count)d plant needs care today"
 msgid_plural "%(count)d plants need care today"
@@ -687,11 +716,11 @@ msgstr[0] "%(count)d planta necesita cuidados hoy"
 msgstr[1] "%(count)d plantas necesitan cuidados hoy"
 msgstr[2] "%(count)d plantas necesitan cuidados hoy"
 
-#: sunfleck/notifications/digest.py:67
+#: sunfleck/notifications/digest.py:76
 msgid "No location"
 msgstr "Sin habitación"
 
-#: sunfleck/notifications/digest.py:72
+#: sunfleck/notifications/digest.py:81
 #, python-format
 msgid "%(days)d day overdue"
 msgid_plural "%(days)d days overdue"
@@ -699,17 +728,17 @@ msgstr[0] "%(days)d día de retraso"
 msgstr[1] "%(days)d días de retraso"
 msgstr[2] "%(days)d días de retraso"
 
-#: sunfleck/notifications/digest.py:84
+#: sunfleck/notifications/digest.py:93
 #, python-format
 msgid "Time to sow %(name)s indoors, until %(until)s."
 msgstr "Es hora de sembrar %(name)s en interior, hasta el %(until)s."
 
-#: sunfleck/notifications/digest.py:86
+#: sunfleck/notifications/digest.py:95
 #, python-format
 msgid "Time to sow %(name)s outdoors, until %(until)s."
 msgstr "Es hora de sembrar %(name)s en exterior, hasta el %(until)s."
 
-#: sunfleck/notifications/digest.py:89
+#: sunfleck/notifications/digest.py:98
 #, python-format
 msgid "%(count)d packet"
 msgid_plural "%(count)d packets"
@@ -717,14 +746,14 @@ msgstr[0] "%(count)d sobre"
 msgstr[1] "%(count)d sobres"
 msgstr[2] "%(count)d sobres"
 
-#: sunfleck/notifications/digest.py:94
+#: sunfleck/notifications/digest.py:103
 #, python-format
 msgid "On your wishlist: %(name)s is planted out from today. Time to buy it."
 msgstr ""
 "En tu lista de deseos: %(name)s se trasplanta al exterior desde hoy. Es hora "
 "de comprarla."
 
-#: sunfleck/notifications/digest.py:97
+#: sunfleck/notifications/digest.py:106
 #, python-format
 msgid ""
 "On your wishlist: %(name)s is sown outdoors from today. Time to buy the "
@@ -733,7 +762,7 @@ msgstr ""
 "En tu lista de deseos: %(name)s se siembra en exterior desde hoy. Es hora de "
 "comprar las semillas."
 
-#: sunfleck/notifications/digest.py:101
+#: sunfleck/notifications/digest.py:110
 #, python-format
 msgid ""
 "On your wishlist: %(name)s is sown indoors from today. Time to buy the seeds."
@@ -741,7 +770,7 @@ msgstr ""
 "En tu lista de deseos: %(name)s se siembra en interior desde hoy. Es hora de "
 "comprar las semillas."
 
-#: sunfleck/notifications/digest.py:106
+#: sunfleck/notifications/digest.py:115
 #, python-format
 msgid ""
 "Start hardening off %(name)s: a little longer outside each day, for %(days)d "
@@ -750,27 +779,56 @@ msgstr ""
 "Empieza a aclimatar %(name)s: un poco más de tiempo fuera cada día, durante "
 "%(days)d días antes de trasplantar al exterior."
 
-#: sunfleck/notifications/digest.py:109
+#: sunfleck/notifications/digest.py:118
 #, python-format
 msgid "Time to plant out %(name)s, typically from today until %(until)s."
 msgstr ""
 "Es hora de trasplantar %(name)s al exterior, normalmente desde hoy hasta el "
 "%(until)s."
 
-#: sunfleck/notifications/digest.py:128
+#: sunfleck/notifications/digest.py:158
+msgid "and"
+msgstr "y"
+
+#: sunfleck/notifications/digest.py:163
+#, python-format
+msgid "Too cold %(when)s at %(site)s for %(plants)s (a low of %(low)s)."
+msgstr ""
+"Demasiado frío %(when)s en %(site)s para %(plants)s (mínima de %(low)s)."
+
+#: sunfleck/notifications/digest.py:167
+#, python-format
+msgid "Too hot %(when)s at %(site)s for %(plants)s (a high of %(high)s)."
+msgstr ""
+"Demasiado calor %(when)s en %(site)s para %(plants)s (máxima de %(high)s)."
+
+#: sunfleck/notifications/digest.py:175
 msgid "tonight"
 msgstr "esta noche"
 
-#: sunfleck/notifications/digest.py:130
+#: sunfleck/notifications/digest.py:177
 msgid "tomorrow night"
 msgstr "mañana por la noche"
 
-#: sunfleck/notifications/digest.py:132
+#: sunfleck/notifications/digest.py:178
 #, python-format
 msgid "on %(day)s night"
 msgstr "el %(day)s por la noche"
 
-#: sunfleck/notifications/digest.py:133
+#: sunfleck/notifications/digest.py:183
+msgid "today"
+msgstr "hoy"
+
+#: sunfleck/notifications/digest.py:185
+msgid "tomorrow"
+msgstr "mañana"
+
+#: sunfleck/notifications/digest.py:186
+#, python-format
+msgid "on %(day)s"
+msgstr "el %(day)s"
+
+#: sunfleck/notifications/digest.py:191
 #, python-format
 msgid "Frost likely %(when)s at %(site)s (low of %(low)s)."
 msgstr "Probable helada %(when)s en %(site)s (mínima de %(low)s)."
@@ -1105,149 +1163,185 @@ msgstr "Metal"
 msgid "Wood"
 msgstr "Madera"
 
-#: sunfleck/plants/models.py:54
+#: sunfleck/plants/models.py:56
+msgid "Not sure"
+msgstr "No estoy seguro"
+
+#: sunfleck/plants/models.py:57
+msgid "Too much water"
+msgstr "Demasiada agua"
+
+#: sunfleck/plants/models.py:58
+msgid "Too little water"
+msgstr "Poca agua"
+
+#: sunfleck/plants/models.py:59
+msgid "Light"
+msgstr "La luz"
+
+#: sunfleck/plants/models.py:60
+msgid "Cold or heat"
+msgstr "Frío o calor"
+
+#: sunfleck/plants/models.py:61
+msgid "Pests or disease"
+msgstr "Plagas o enfermedad"
+
+#: sunfleck/plants/models.py:62
+msgid "Old age"
+msgstr "La edad"
+
+#: sunfleck/plants/models.py:63
+msgid "An accident"
+msgstr "Un accidente"
+
+#: sunfleck/plants/models.py:68
 msgid "Potting mix"
 msgstr "Sustrato universal"
 
-#: sunfleck/plants/models.py:55
+#: sunfleck/plants/models.py:69
 msgid "Chunky aroid mix"
 msgstr "Mezcla gruesa para aráceas"
 
-#: sunfleck/plants/models.py:56
+#: sunfleck/plants/models.py:70
 msgid "Cactus and succulent mix"
 msgstr "Mezcla para cactus y suculentas"
 
-#: sunfleck/plants/models.py:57
+#: sunfleck/plants/models.py:71
 msgid "Orchid bark"
 msgstr "Corteza para orquídeas"
 
-#: sunfleck/plants/models.py:58
+#: sunfleck/plants/models.py:72
 msgid "Sphagnum moss"
 msgstr "Musgo esfagno"
 
-#: sunfleck/plants/models.py:59
+#: sunfleck/plants/models.py:73
 msgid "Semi-hydro (LECA, pon)"
 msgstr "Semihidroponía (arcilla expandida, pon)"
 
-#: sunfleck/plants/models.py:60
+#: sunfleck/plants/models.py:74
 msgid "Water"
 msgstr "Agua"
 
-#: sunfleck/plants/models.py:61
+#: sunfleck/plants/models.py:75
 msgid "Garden soil"
 msgstr "Tierra de jardín"
 
-#: sunfleck/plants/models.py:89 sunfleck/taxonomy/models.py:52
+#: sunfleck/plants/models.py:103 sunfleck/taxonomy/models.py:52
 #: sunfleck/taxonomy/models.py:94
 msgid "care profile"
 msgstr "perfil de cuidados"
 
-#: sunfleck/plants/models.py:92
+#: sunfleck/plants/models.py:106
 msgid "status"
 msgstr "estado"
 
-#: sunfleck/plants/models.py:96
+#: sunfleck/plants/models.py:110
 msgid "since"
-msgstr ""
+msgstr "desde"
 
-#: sunfleck/plants/models.py:98
+#: sunfleck/plants/models.py:113
+msgid "what happened"
+msgstr "qué pasó"
+
+#: sunfleck/plants/models.py:116
 msgid "pot diameter (cm)"
 msgstr "diámetro de la maceta (cm)"
 
-#: sunfleck/plants/models.py:104
+#: sunfleck/plants/models.py:122
 msgid "pot height (cm)"
 msgstr "altura de la maceta (cm)"
 
-#: sunfleck/plants/models.py:110
+#: sunfleck/plants/models.py:128
 msgid "pot material"
 msgstr "material de la maceta"
 
-#: sunfleck/plants/models.py:112
+#: sunfleck/plants/models.py:130
 msgid "soil"
 msgstr "sustrato"
 
-#: sunfleck/plants/models.py:113
+#: sunfleck/plants/models.py:131
 msgid "acquired on"
 msgstr "conseguida el"
 
-#: sunfleck/plants/models.py:122
+#: sunfleck/plants/models.py:140
 msgid "grown from"
 msgstr "obtenida de"
 
-#: sunfleck/plants/models.py:125
+#: sunfleck/plants/models.py:143
 msgid "how it was grown"
 msgstr "cómo se obtuvo"
 
-#: sunfleck/plants/models.py:131
+#: sunfleck/plants/models.py:149
 msgid "tips for its first weeks"
 msgstr "consejos para sus primeras semanas"
 
-#: sunfleck/plants/models.py:133
+#: sunfleck/plants/models.py:151
 msgid "note for a plant sitter"
 msgstr "nota para quien cuide las plantas"
 
-#: sunfleck/plants/models.py:144
+#: sunfleck/plants/models.py:162
 msgid "plant"
 msgstr "planta"
 
-#: sunfleck/plants/models.py:145
+#: sunfleck/plants/models.py:163
 msgid "plants"
 msgstr "plantas"
 
-#: sunfleck/plants/models.py:170
+#: sunfleck/plants/models.py:188
 msgid "distance from the light (cm)"
 msgstr "distancia a la luz (cm)"
 
-#: sunfleck/plants/models.py:177
+#: sunfleck/plants/models.py:195
 msgid "light reaching a plant"
 msgstr "luz que le llega a una planta"
 
-#: sunfleck/plants/models.py:178
+#: sunfleck/plants/models.py:196
 msgid "light reaching plants"
 msgstr "luz que les llega a las plantas"
 
-#: sunfleck/plants/models.py:203
+#: sunfleck/plants/models.py:221
 msgid "image"
 msgstr "imagen"
 
-#: sunfleck/plants/models.py:204
+#: sunfleck/plants/models.py:222
 msgid "thumbnail"
 msgstr "miniatura"
 
-#: sunfleck/plants/models.py:207
+#: sunfleck/plants/models.py:225
 msgid "taken at"
 msgstr "tomada el"
 
-#: sunfleck/plants/models.py:208
+#: sunfleck/plants/models.py:226
 msgid "caption"
 msgstr "pie de foto"
 
-#: sunfleck/plants/models.py:218
+#: sunfleck/plants/models.py:236
 msgid "photo"
 msgstr "foto"
 
-#: sunfleck/plants/models.py:219
+#: sunfleck/plants/models.py:237
 msgid "photos"
 msgstr "fotos"
 
-#: sunfleck/plants/models.py:248
+#: sunfleck/plants/models.py:266
 msgid "link"
 msgstr "enlace"
 
-#: sunfleck/plants/models.py:254
+#: sunfleck/plants/models.py:272
 msgid "wish"
 msgstr "deseo"
 
-#: sunfleck/plants/models.py:255
+#: sunfleck/plants/models.py:273
 msgid "wishlist"
 msgstr "lista de deseos"
 
-#: sunfleck/plants/services.py:258
+#: sunfleck/plants/services.py:274
 #, python-format
 msgid "%(name)s (%(method)s)"
 msgstr "%(name)s (%(method)s)"
 
-#: sunfleck/plants/services.py:259
+#: sunfleck/plants/services.py:275
 #, python-format
 msgid "%(name)s (%(method)s %(number)d)"
 msgstr "%(name)s (%(method)s %(number)d)"
@@ -1298,7 +1392,7 @@ msgstr "medida el"
 
 #: sunfleck/sensors/models.py:32
 msgid "calibrated since"
-msgstr ""
+msgstr "calibrado desde"
 
 #: sunfleck/sensors/models.py:35
 msgid "plant sensor"
