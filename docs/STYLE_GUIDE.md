@@ -295,6 +295,10 @@ Project conventions (on top of PEP 8):
     `Paper` (`radius="md"`) inside a card keeps its border.
   - One green, `leaf`: shade 7 for filled buttons in light mode (white text) and shade 4 in
     dark mode (near-black text), shade 6 for icons and graphics, shade 8 for links.
+  - Charts use `Chart` (`components/chart/Chart.tsx`), drawn by Sunfleck itself, with no
+    chart library: lines, bands, bars and dots over days or months, a gap where there's no
+    value. It needs a summary in words and a table for screen readers; the drawing is hidden
+    from them. No tooltips: the summary and table carry the numbers, and phones can't hover.
   - Coloured text uses the colour's text shade, e.g. `var(--mantine-color-orange-light-color)`,
     never a plain shade such as `orange` or `yellow.8`, which are too faint on white.
 - **Every user-visible string goes through the translation function** (`t("plants.add")`).
