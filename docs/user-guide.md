@@ -194,6 +194,21 @@ right. Every page also has a link back above its title on a wider screen.
   bottom", "the one on the left"). A plant sitter sees it with the plant's care (see
   [Plant sitters](#plant-sitters)).
 
+### A new plant's first weeks
+
+A plant you add that arrived in the last four weeks (by **Acquired on**, or the day you add it)
+gets a small card at the top of its page, with one tip for each week:
+
+1. **Settling in:** a few yellow or dropped leaves are normal at first; keep it away from your
+   other plants for 2 to 3 weeks, and don't fertilize it yet.
+2. **When to water:** how dry its soil should get before watering, from its care profile, and
+   how to check with a finger.
+3. **A look for pests:** where to look, with **Log a check for pests**.
+4. **What Sunfleck has learned** from your answers to "How was the soil?".
+
+The tips were checked against gardening sources. **Close for good** hides them for that plant
+(a Gardener or an Admin). Plants grown from another plant, sown, or imported don't get them.
+
 ## Wishlist
 
 The wishlist is part of [Collection](#parts-of-the-app).

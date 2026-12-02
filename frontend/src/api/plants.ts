@@ -296,6 +296,20 @@ export function useDeletePhoto() {
   });
 }
 
+/** Close the plant's tips for its first weeks for good. */
+export function useCloseFirstWeeks(plantId: number) {
+  const invalidate = useInvalidatePlants();
+  return useMutation({
+    mutationFn: async () =>
+      unwrap(
+        await api.DELETE("/api/v1/plants/{plant_id}/first-weeks", {
+          params: { path: { plant_id: plantId } },
+        }),
+      ),
+    onSuccess: invalidate,
+  });
+}
+
 export function useSetCoverPhoto(plantId: number) {
   const invalidate = useInvalidatePlants();
   return useMutation({

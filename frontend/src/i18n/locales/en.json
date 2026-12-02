@@ -998,6 +998,32 @@
     },
     "link": "Going away? See which plants will be fine"
   },
+  "firstWeeks": {
+    "title": "{{name}}'s first weeks",
+    "week": "Week {{week}} of {{weeks}}",
+    "close": "Close for good",
+    "closeLabel": "Close the tips for {{name}}'s first weeks for good",
+    "settling": {
+      "title": "Settling in",
+      "text": "A new home has less light and drier air than a greenhouse, so a few yellow or dropped leaves in the first weeks are normal. Keep {{name}} away from your other plants for 2 to 3 weeks, in case it brought pests, and hold off fertilizing for now: it was fed well before you got it."
+    },
+    "soil": {
+      "title": "When to water",
+      "text": "Before watering, push a finger into the soil. {{name}}'s care profile says to water {{when}}. Then answer “How was the soil?”: Sunfleck learns from it.",
+      "general": "Before watering, push a finger into the soil up to the second knuckle: if it still feels moist, wait. Then answer “How was the soil?”: Sunfleck learns from it."
+    },
+    "pests": {
+      "title": "A look for pests",
+      "text": "Look closely at the stems and under the leaves, where most pests hide: for tiny insects, webbing, sticky spots or eggs. Doing it now catches anything that came with {{name}} before it spreads.",
+      "log": "Log a check for pests"
+    },
+    "learned": {
+      "title": "What Sunfleck has learned",
+      "answers_one": "{{count}} answer to “How was the soil?” so far: {{justRight}} just right, {{tooDry}} too dry, {{stillWet}} still wet. Each answer moves {{name}}'s next watering a little.",
+      "answers_other": "{{count}} answers to “How was the soil?” so far: {{justRight}} just right, {{tooDry}} too dry, {{stillWet}} still wet. Each answer moves {{name}}'s next watering a little.",
+      "none": "No answers to “How was the soil?” yet. They're how Sunfleck learns {{name}}'s watering."
+    }
+  },
   "care": {
     "addCareType": "Add a care type",
     "types": {

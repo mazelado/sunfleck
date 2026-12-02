@@ -16,6 +16,7 @@ import { HarmToPeopleNotice } from "../taxonomy/HarmToPeople";
 import { ToxicityNotice } from "../taxonomy/Toxicity";
 import { BestSpotCard } from "../places/BestSpotCard";
 import { DiagnosePlant } from "./DiagnosePlant";
+import { FirstWeeksCard } from "./FirstWeeksCard";
 import { LightCard } from "./LightCard";
 import { PhotoViewer } from "./PhotoViewer";
 import { PlantAbout } from "./PlantAbout";
@@ -61,6 +62,7 @@ export function PlantPage() {
   );
   const care = (
     <>
+      <FirstWeeksCard plant={data} canEdit={canEdit} />
       <CareCard plant={data} />
       {canEdit && <DiagnosePlant plantId={data.id} plantName={data.nickname} />}
       <PlantConversations plantId={data.id} plantName={data.nickname} canEdit={canEdit} />
