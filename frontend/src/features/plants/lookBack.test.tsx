@@ -16,7 +16,7 @@ const died = montyPlant({
   status_since: "2026-04-10",
   acquired_on: "2025-09-01",
   last_repotted_at: "2025-10-01T09:00:00Z",
-  care_profile: { key: "tropical_aroid", name: "Tropical aroid", chosen: false } as never,
+  care_profile: { key: "tropical_aroid", name: "Tropical aroid", chosen: false },
 });
 
 const facts: LookBack = {
