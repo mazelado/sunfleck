@@ -679,6 +679,50 @@
       "name": "string"
     }
   },
+  "GET /api/v1/household/away": {
+    "request": {
+      "fields": {
+        "query:first_day": "string",
+        "query:last_day": "string"
+      },
+      "required": [
+        "query:first_day",
+        "query:last_day"
+      ]
+    },
+    "response": {
+      "(body)": "object",
+      "back_on": "string",
+      "first_day": "string",
+      "last_day": "string",
+      "last_day_home": "string",
+      "plants": "array",
+      "plants[].can_wait": "array",
+      "plants[].group": "string",
+      "plants[].interval_days": "integer|null",
+      "plants[].plant": "object",
+      "plants[].plant.cover_thumbnail_url": "null|string",
+      "plants[].plant.id": "integer",
+      "plants[].plant.location": "null|object",
+      "plants[].plant.location.id": "integer",
+      "plants[].plant.location.kind": "string",
+      "plants[].plant.location.name": "string",
+      "plants[].plant.location.site_id": "integer",
+      "plants[].plant.location.site_name": "string",
+      "plants[].plant.nickname": "string",
+      "plants[].watering": "null|object",
+      "plants[].watering.care_type": "object",
+      "plants[].watering.care_type.affects_prediction": "boolean",
+      "plants[].watering.care_type.counts_as_watering": "boolean",
+      "plants[].watering.care_type.icon": "string",
+      "plants[].watering.care_type.id": "integer",
+      "plants[].watering.care_type.is_builtin": "boolean",
+      "plants[].watering.care_type.key": "null|string",
+      "plants[].watering.care_type.name": "string",
+      "plants[].watering.due_on": "string",
+      "plants[].watering.schedule_id": "integer"
+    }
+  },
   "GET /api/v1/household/care-log.csv": {
     "request": {
       "fields": {},

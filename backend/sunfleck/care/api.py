@@ -16,7 +16,17 @@ from pydantic import Field
 from sunfleck.accounts.api import avatar_url
 from sunfleck.accounts.models import Household, Role, User
 from sunfleck.accounts.permissions import require_role
-from sunfleck.care import care_log, learning, report, schedules, selectors, services, usage, year
+from sunfleck.care import (
+    away,
+    care_log,
+    learning,
+    report,
+    schedules,
+    selectors,
+    services,
+    usage,
+    year,
+)
 from sunfleck.care.models import (
     MAX_BOTTLE_AMOUNT,
     MAX_DOSE_AMOUNT,
@@ -548,6 +558,47 @@ class TodayQuery(Schema):
     days_ahead: int = Field(default=7, ge=0, le=31)
 
 
+class AwayQuery(Schema):
+    first_day: date = Field(description="The first day away: today or later.")
+    last_day: date = Field(
+        description=f"The last day away; up to {away.MAX_DAYS} days from the first."
+    )
+
+
+class AwayCareOut(Schema):
+    schedule_id: int
+    care_type: CareTypeOut
+    due_on: date
+
+
+class AwayPlantOut(Schema):
+    plant: TaskPlantOut
+    group: Literal["fine", "water_before", "needs_someone", "unknown"] = Field(
+        description="`fine`: watering it on the day you're back is on time. `water_before`: "
+        "watering it on `last_day_home` makes it so. `needs_someone`: neither. `unknown`: no "
+        "watering schedule in use."
+    )
+    watering: AwayCareOut | None = Field(
+        description="The watering that decided the group, if one is due."
+    )
+    interval_days: int | None = Field(description="How often it's watered now, in days.")
+    can_wait: list[AwayCareOut] = Field(
+        description="Other care due by the last day away, which can wait until you're back."
+    )
+
+
+class AwayOut(Schema):
+    first_day: date
+    last_day: date
+    last_day_home: date = Field(
+        description="The day before the first day away, or today if that's already past."
+    )
+    back_on: date = Field(description="The day after the last day away.")
+    plants: list[AwayPlantOut] = Field(
+        description="Every plant that's looked after, by name: one per plant, so not paginated."
+    )
+
+
 # --- Conversions ------------------------------------------------------------------------------
 
 
@@ -670,19 +721,22 @@ def _routine_suggestion_out(schedule: CareSchedule) -> RoutineSuggestionOut | No
     )
 
 
+def _task_plant_out(plant: Plant) -> TaskPlantOut:
+    return TaskPlantOut(
+        id=plant.pk,
+        nickname=plant.nickname,
+        cover_thumbnail_url=(
+            photo_out(plant.cover_photo).thumbnail_url if plant.cover_photo else None
+        ),
+        location=location_out(plant),
+    )
+
+
 def _task_out(task: schedules.Task) -> TaskOut:
     schedule = task.schedule
-    plant = schedule.plant
     return TaskOut(
         schedule_id=schedule.pk,
-        plant=TaskPlantOut(
-            id=plant.pk,
-            nickname=plant.nickname,
-            cover_thumbnail_url=(
-                photo_out(plant.cover_photo).thumbnail_url if plant.cover_photo else None
-            ),
-            location=location_out(plant),
-        ),
+        plant=_task_plant_out(schedule.plant),
         care_type=_care_type_out(schedule.care_type),
         mode=ScheduleMode(schedule.mode),
         interval_days=schedule.interval_days,
@@ -1117,6 +1171,41 @@ def household_report(request: HttpRequest) -> ReportOut:
             unknown_lost=found.plants.unknown_lost,
         ),
         usage=_usage_out(found.usage),
+    )
+
+
+def _away_care_out(schedule: CareSchedule) -> AwayCareOut | None:
+    due_on = schedule.due_on
+    if due_on is None:
+        return None
+    return AwayCareOut(
+        schedule_id=schedule.pk, care_type=_care_type_out(schedule.care_type), due_on=due_on
+    )
+
+
+@router.get("/household/away", response=AwayOut)
+def going_away(request: HttpRequest, query: Query[AwayQuery]) -> AwayOut:
+    """Going away: for these days, which plants will be fine, which to water well before
+    leaving, and which need someone. An estimate, from the predictions as they are today."""
+    household = require_role(request, Role.VIEWER).household
+    found = away.away(household, query.first_day, query.last_day)
+    return AwayOut(
+        first_day=found.first_day,
+        last_day=found.last_day,
+        last_day_home=found.last_day_home,
+        back_on=found.back_on,
+        plants=[
+            AwayPlantOut(
+                plant=_task_plant_out(item.plant),
+                group=item.group.value,
+                watering=_away_care_out(item.watering) if item.watering else None,
+                interval_days=item.watering.interval_days if item.watering else None,
+                can_wait=[
+                    care for each in item.can_wait if (care := _away_care_out(each)) is not None
+                ],
+            )
+            for item in found.plants
+        ],
     )
 
 
