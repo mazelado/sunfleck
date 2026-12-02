@@ -860,7 +860,14 @@
     "addPhotoTile": "Add a photo",
     "changePhoto": "Choose another photo instead of {{name}}",
     "removePhoto": "Remove the photo",
-    "views": "Plants, seeds and wishlist"
+    "views": "Plants, seeds and wishlist",
+    "timeLapse": {
+      "open": "Time-lapse",
+      "title": "{{name}}, photo by photo",
+      "play": "Play",
+      "pause": "Pause",
+      "which": "Photo"
+    }
   },
   "report": {
     "title": "Looking back",

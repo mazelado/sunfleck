@@ -20,6 +20,9 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   skipped, month by month; the plants whose watering Sunfleck predicts best and worst; and
   the plants that keep getting "too dry" or "still wet"; and the plants added, given away and
   lost each year. No streaks, scores or badges (#338, #339).
+- **A growth time-lapse:** once a plant has 3 photos taken over at least 4 weeks,
+  **Time-lapse** on its Photos card plays them oldest first, with each one's date and a slider
+  (#344).
 - **How long a fertilizer bottle lasts:** a liquid or soluble fertilizer can have its bottle
   size, and **Settings → Fertilizers** shows about how much is left and how many more months
   it lasts, with **New bottle** to start again. In exports (#343).
