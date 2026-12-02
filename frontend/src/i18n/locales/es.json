@@ -937,6 +937,19 @@
       "play": "Reproducir",
       "pause": "Pausa",
       "which": "Foto"
+    },
+    "repotting": {
+      "last": "Último trasplante",
+      "notYet": "Aún no registrado",
+      "when": "¿Cuándo trasplantar?",
+      "signs": "Señales de que toca:",
+      "roots": "Raíces que salen por los agujeros de drenaje o asoman sobre la tierra.",
+      "circling": "Raíces que dan vueltas apretadas dentro de la maceta, con poca tierra.",
+      "driesFast": "La tierra se seca mucho más rápido que antes, o la planta se mustia entre riegos.",
+      "smallLeaves": "Las hojas nuevas salen más pequeñas que antes.",
+      "noSigns": "Sin señales, no hace falta: algunas plantas necesitan maceta nueva cada año y otras no en muchos años. Mejor en primavera, cuando la planta empieza a crecer.",
+      "biggerPot": "Elige una maceta solo un poco más grande: unos {{size}} más ancha.",
+      "log": "Registrar un trasplante"
     }
   },
   "report": {

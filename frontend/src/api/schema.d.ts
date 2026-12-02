@@ -4439,6 +4439,11 @@ export interface components {
             glance: components["schemas"]["GlanceOut"];
             /** Id */
             id: number;
+            /**
+             * Last Repotted At
+             * @description When it was last repotted (the built-in `repot` care).
+             */
+            last_repotted_at?: string | null;
             /** Last Watered At */
             last_watered_at: string | null;
             /** Light Sources */

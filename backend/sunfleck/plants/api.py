@@ -292,6 +292,9 @@ class PlantOut(Schema):
     cover_photo: PhotoOut | None
     light_sources: list[PlantLightOut]
     last_watered_at: datetime | None
+    last_repotted_at: datetime | None = Field(
+        default=None, description="When it was last repotted (the built-in `repot` care)."
+    )
     species: PlantSpeciesOut | None
     care_profile: PlantCareProfileOut | None = Field(
         description="The care profile that applies: chosen for it, or its species'."
@@ -398,6 +401,11 @@ def _last_watered_at(plant: Plant) -> datetime | None:
     return value if isinstance(value, datetime) else None
 
 
+def _last_repotted_at(plant: Plant) -> datetime | None:
+    value = getattr(plant, "last_repotted_at", None)  # see _get_plant
+    return value if isinstance(value, datetime) else None
+
+
 def _species_out(plant: Plant, lang: str) -> PlantSpeciesOut | None:
     return _taxon_out(plant.taxon, lang)
 
@@ -474,6 +482,7 @@ def _plant_out(plant: Plant, lang: str) -> PlantOut:
             for link in plant.light_links.all()
         ],
         last_watered_at=_last_watered_at(plant),
+        last_repotted_at=_last_repotted_at(plant),
         species=_species_out(plant, lang),
         care_profile=_care_profile_out(plant, lang),
         created_at=plant.created_at,
@@ -554,7 +563,16 @@ def _plants(household: Household) -> QuerySet[Plant]:
 
 def _get_plant(household: Household, plant_id: int) -> Plant:
     """The plant, with what its page shows."""
-    plants = _plants(household).select_related("cover_photo", "parent")
+    # When it was last repotted: the built-in type only (a household's own types have no key).
+    last_repotted_at = Max(
+        "care_events__performed_at",
+        filter=Q(care_events__care_type__key="repot", care_events__skipped=False),
+    )
+    plants = (
+        _plants(household)
+        .select_related("cover_photo", "parent")
+        .annotate(last_repotted_at=last_repotted_at)
+    )
     return selectors.get_plant(household, plant_id, plants)
 
 

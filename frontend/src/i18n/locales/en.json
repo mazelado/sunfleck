@@ -867,6 +867,19 @@
       "play": "Play",
       "pause": "Pause",
       "which": "Photo"
+    },
+    "repotting": {
+      "last": "Last repotted",
+      "notYet": "Not logged yet",
+      "when": "When to repot?",
+      "signs": "Signs it's time:",
+      "roots": "Roots coming out of the drainage holes, or showing on top of the soil.",
+      "circling": "Roots circling tightly inside the pot, with little soil left.",
+      "driesFast": "The soil dries out much faster than it used to, or the plant wilts between waterings.",
+      "smallLeaves": "New leaves come out smaller than before.",
+      "noSigns": "No signs, no need: some plants need a new pot every year, others not for many years. It's best done in spring, as the plant starts growing.",
+      "biggerPot": "Choose a pot only a little bigger: about {{size}} wider.",
+      "log": "Log a repot"
     }
   },
   "report": {
