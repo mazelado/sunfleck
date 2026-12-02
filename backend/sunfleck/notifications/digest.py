@@ -12,10 +12,12 @@ from datetime import date, timedelta
 
 from django.conf import settings
 from django.utils import formats, translation
+from django.utils.text import get_text_list
 from django.utils.translation import gettext, ngettext
 
 from sunfleck.accounts.models import Household, UnitSystem, User
 from sunfleck.care.schedules import Task, due_tasks
+from sunfleck.care.warnings import EarlyWarning, weather_warnings
 from sunfleck.garden.reminders import Reminder, reminders
 from sunfleck.notifications.models import NotificationKind
 from sunfleck.places.models import Site
@@ -35,20 +37,27 @@ def compose(user: User, household: Household, kind: NotificationKind) -> Message
     with translation.override(user.locale or settings.LANGUAGE_CODE):
         tasks = due_tasks(household, days_ahead=0)
         digest = kind == NotificationKind.DIGEST
-        frost = _frost_lines(user, household) if digest else []
+        forecasts = _forecasts(household) if digest else {}
+        frost = _frost_lines(user, forecasts)
+        by_id = {site.pk: conditions for site, conditions in forecasts.items()}
+        weather = _weather_warning_lines(user, household, by_id) if digest else []
         garden = [_garden_line(item) for item in reminders(household)] if digest else []
-        if not tasks and not frost and not garden:
+        if not tasks and not frost and not weather and not garden:
             return None
-        lines = [*_task_lines(tasks), *garden, *frost]
+        lines = [*_task_lines(tasks), *garden, *frost, *weather]
         if settings.PUBLIC_URL:
             lines.append(gettext("Open Sunfleck: %(url)s/") % {"url": settings.PUBLIC_URL})
-        return Message(_title(tasks, kind, bool(frost)), "\n".join(lines))
+        return Message(_title(tasks, kind, bool(frost), bool(weather)), "\n".join(lines))
 
 
-def _title(tasks: list[Task], kind: NotificationKind, frost: bool) -> str:
+def _title(tasks: list[Task], kind: NotificationKind, frost: bool, weather: bool) -> str:
     plants = len({task.schedule.plant_id for task in tasks})
     if not plants:
-        return gettext("Frost warning") if frost else gettext("In the garden today")
+        if frost:
+            return gettext("Frost warning")
+        if weather:
+            return gettext("Plants outside: too cold or too hot")
+        return gettext("In the garden today")
     if kind == NotificationKind.REMINDER:
         return ngettext(
             "Still to do today: %(count)d plant",
@@ -112,24 +121,73 @@ def _garden_line(item: Reminder) -> str:
     }
 
 
-def _frost_lines(user: User, household: Household) -> list[str]:
-    lines = []
+def _forecasts(household: Household) -> dict[Site, SiteConditions]:
+    """Each site's conditions, from the first plugin that gives them, by site name."""
+    forecasts = {}
     for site in Site.objects.filter(household=household).order_by("name"):
+        answers = registry.call("site_conditions", household, SiteConditions, site=site)
+        if answers:
+            forecasts[site] = answers[0].result
+    return forecasts
+
+
+def _frost_lines(user: User, forecasts: dict[Site, SiteConditions]) -> list[str]:
+    lines = []
+    for site, conditions in forecasts.items():
         today = site_today(site)
-        for answer in registry.call("site_conditions", household, SiteConditions, site=site):
-            for alert in answer.result.alerts:
-                if alert.kind == "frost":
-                    lines.append(_frost_line(user, site, alert, today))
+        for alert in conditions.alerts:
+            if alert.kind == "frost":
+                lines.append(_frost_line(user, site, alert, today))
     return lines
 
 
+def _weather_warning_lines(
+    user: User, household: Household, forecasts: dict[int, SiteConditions]
+) -> list[str]:
+    """Too cold or too hot for plants outside, one line per site, day and kind, e.g. "Too cold
+    on Thursday night at Home for Basil and Lemon (a low of 6°C)."
+    """
+    groups: dict[tuple[date, str, Site], list[EarlyWarning]] = {}
+    for warning in weather_warnings(household, forecasts):
+        site = warning.plant.location.site if warning.plant.location else None
+        if site is None or warning.on is None:  # pragma: no cover - always outside, on a day
+            continue
+        groups.setdefault((warning.on, warning.kind, site), []).append(warning)
+    lines = []
+    for (on, kind, site), warnings in groups.items():
+        names = get_text_list([w.plant.nickname for w in warnings], gettext("and"))
+        today = site_today(site)
+        values = {"site": site.name, "plants": names}
+        if kind == "cold":
+            values["low"] = _temperature(user, min(float(w.temperature_c or 0) for w in warnings))
+            line = gettext("Too cold %(when)s at %(site)s for %(plants)s (a low of %(low)s).")
+            values["when"] = _night(on, today)
+        else:
+            values["high"] = _temperature(user, max(float(w.temperature_c or 0) for w in warnings))
+            line = gettext("Too hot %(when)s at %(site)s for %(plants)s (a high of %(high)s).")
+            values["when"] = _day(on, today)
+        lines.append(line % values)
+    return lines
+
+
+def _night(on: date, today: date) -> str:
+    if on <= today:
+        return gettext("tonight")
+    if on == today + timedelta(days=1):
+        return gettext("tomorrow night")
+    return gettext("on %(day)s night") % {"day": formats.date_format(on, "l")}
+
+
+def _day(on: date, today: date) -> str:
+    if on <= today:
+        return gettext("today")
+    if on == today + timedelta(days=1):
+        return gettext("tomorrow")
+    return gettext("on %(day)s") % {"day": formats.date_format(on, "l")}
+
+
 def _frost_line(user: User, site: Site, alert: Alert, today: date) -> str:
-    if alert.on <= today:
-        when = gettext("tonight")
-    elif alert.on == today + timedelta(days=1):
-        when = gettext("tomorrow night")
-    else:
-        when = gettext("on %(day)s night") % {"day": formats.date_format(alert.on, "l")}
+    when = _night(alert.on, today)
     return gettext("Frost likely %(when)s at %(site)s (low of %(low)s).") % {
         "when": when,
         "site": site.name,

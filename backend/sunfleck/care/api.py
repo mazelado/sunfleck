@@ -805,6 +805,9 @@ def _warning_out(warning: warnings.EarlyWarning) -> WarningOut:
         plant=_task_plant_out(warning.plant),
         can_put_aside=warning.kind in WarningKind.values,
         days=warning.days,
+        on=warning.on,
+        temperature_c=warning.temperature_c,
+        limit_c=warning.limit_c,
     )
 
 
@@ -1380,18 +1383,25 @@ def today(request: HttpRequest, query: Query[TodayQuery]) -> TodayOut:
     membership = require_role(request, Role.VIEWER)
     household = membership.household
     # Conditions first: new weather can change today's predictions.
-    sites = [
-        _conditions_out(site, answer.plugin_id, answer.result)
-        for site in Site.objects.filter(household=household)
-        for answer in registry.call("site_conditions", household, SiteConditions, site=site)
-    ]
+    sites: list[SiteConditionsOut] = []
+    forecasts: dict[int, SiteConditions] = {}
+    for site in Site.objects.filter(household=household):
+        for answer in registry.call("site_conditions", household, SiteConditions, site=site):
+            sites.append(_conditions_out(site, answer.plugin_id, answer.result))
+            forecasts.setdefault(site.pk, answer.result)
     unscheduled = list(schedules.unscheduled_plants(household).values_list("pk", flat=True))
     in_use, todays = schedules.household_schedules(household)
     can_act = Role(membership.role).includes(Role.GARDENER)
     return TodayOut(
         sites=sites,
         tasks=[_task_out(task) for task in schedules.tasks_due(in_use, todays, query.days_ahead)],
-        warnings=[_warning_out(w) for w in warnings.pattern_warnings(in_use, todays)]
+        warnings=[
+            _warning_out(warning)
+            for warning in [
+                *warnings.weather_warnings(household, forecasts),
+                *warnings.pattern_warnings(in_use, todays),
+            ]
+        ]
         if can_act
         else [],
         unscheduled_plants=len(unscheduled),
