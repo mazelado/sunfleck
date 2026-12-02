@@ -10,9 +10,14 @@ from django.utils import timezone
 from sunfleck.places.models import Site
 
 
+def zone_named(name: str | None) -> ZoneInfo:
+    """A site's time zone from its name, or the server's without a site (None)."""
+    return ZoneInfo(name or settings.TIME_ZONE)
+
+
 def site_zone(site: Site | None) -> ZoneInfo:
     """The site's time zone, or the server's without a site."""
-    return ZoneInfo(site.timezone if site else settings.TIME_ZONE)
+    return zone_named(site.timezone if site else None)
 
 
 def site_today(site: Site | None) -> date:
