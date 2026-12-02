@@ -21,7 +21,7 @@ say, each is checked against at least two sources that can be cited, written in 
 and approved by the maintainer. They're proposed in their own document,
 [the Tulip content review](care-review-2026-12-tulip.md), before the code that shows them.
 
-What is **not** in 2.3: anything from [Uvularia](roadmap.md#uvularia-when-things-go-wrong-planned)
+What is **not** in 2.3: anything from [Uvularia](roadmap.md#uvularia-when-things-go-wrong-released)
 (the symptom guide, early warnings, looking back when a plant dies); a pause in fertilizing
 after a repot ([decision 5](#5-a-pause-in-fertilizing-after-a-repot-c5)); storing trips; pausing
 notifications while away; a repot schedule; repotting outdoor beds.
