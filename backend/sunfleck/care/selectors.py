@@ -2,11 +2,12 @@
 
 import math
 from dataclasses import dataclass
-from datetime import date, datetime, time, timedelta
-from typing import Any, Literal
+from datetime import UTC, date, datetime, time, timedelta
+from typing import TYPE_CHECKING, Any, Literal, TypedDict
 
 from django.db.models import Count, Max, OuterRef, Q, QuerySet, Subquery
 
+from sunfleck.accounts.models import Household
 from sunfleck.care.models import (
     CareEvent,
     CareSchedule,
@@ -14,6 +15,7 @@ from sunfleck.care.models import (
     ScheduleAdjustment,
     ScheduleMode,
 )
+from sunfleck.places.time import zone_named
 from sunfleck.plants.models import Photo, Plant
 from sunfleck.plants.time import plant_zone
 
@@ -127,39 +129,135 @@ class HistoryEntry:
         return (self.done_on - self.predicted_due).days
 
 
-def schedule_history(schedule: CareSchedule, limit: int = 20) -> list[HistoryEntry]:
-    """The care given for this schedule, newest first, each with the prediction in force just
-    before it was done.
+class _Prediction(TypedDict):
+    """What `_with_prediction` adds to each care event."""
+
+    prediction_id: int | None
+    predicted_due: date | None
+    predicted_interval_days: int | None
+
+
+if TYPE_CHECKING:
+    from django_stubs_ext import WithAnnotations
+
+    _Predicted = WithAnnotations[CareEvent, _Prediction]
+
+
+def _with_prediction(events: QuerySet[CareEvent], schedule: Any) -> "QuerySet[_Predicted]":
+    """`events` with the prediction in force just before each was done, for `schedule` (one,
+    or an `OuterRef` to each event's own): its id, due date and interval.
 
     The prediction is the latest one made before the care was done, so care logged late, or
-    imported, is still compared with what Sunfleck said at the time. Any kind of watering
-    counts for a watering schedule, as for predictions. Care estimated when the plant was added
-    is left out: no one did it on a day to compare.
+    imported, is still compared with what Sunfleck said at the time.
     """
     before = ScheduleAdjustment.objects.filter(
         schedule=schedule, calculated_at__lt=OuterRef("performed_at")
     ).order_by("-calculated_at", "-pk")
-    events = (
-        _care_for(schedule)
-        .select_related("care_type", "performed_by", "fertilizer")
-        .annotate(
-            prediction_id=Subquery(before.values("pk")[:1]),
-            predicted_due=Subquery(before.values("next_due")[:1]),
-            predicted_interval_days=Subquery(before.values("interval_days")[:1]),
-        )
-        .order_by("-performed_at", "-pk")[:limit]
+    return events.annotate(
+        prediction_id=Subquery(before.values("pk")[:1]),
+        predicted_due=Subquery(before.values("next_due")[:1]),
+        predicted_interval_days=Subquery(before.values("interval_days")[:1]),
     )
+
+
+def _entry(event: "_Predicted", done_on: date) -> HistoryEntry:
+    """A history entry from an event annotated by `_with_prediction`."""
+    return HistoryEntry(
+        event=event,
+        done_on=done_on,
+        predicted=event.prediction_id is not None,
+        predicted_due=event.predicted_due,
+        predicted_interval_days=event.predicted_interval_days,
+    )
+
+
+def schedule_history(schedule: CareSchedule, limit: int = 20) -> list[HistoryEntry]:
+    """The care given for this schedule, newest first, each with the prediction in force just
+    before it was done (see `_with_prediction`).
+
+    Any kind of watering counts for a watering schedule, as for predictions. Care estimated
+    when the plant was added is left out: no one did it on a day to compare.
+    """
+    events = _with_prediction(
+        _care_for(schedule).select_related("care_type", "performed_by", "fertilizer"), schedule
+    ).order_by("-performed_at", "-pk")[:limit]
     zone = plant_zone(schedule.plant)
-    return [
-        HistoryEntry(
-            event=event,
-            done_on=event.performed_at.astimezone(zone).date(),
-            predicted=event.prediction_id is not None,
-            predicted_due=event.predicted_due,
-            predicted_interval_days=event.predicted_interval_days,
+    return [_entry(event, event.performed_at.astimezone(zone).date()) for event in events]
+
+
+@dataclass(frozen=True)
+class ScheduledCare:
+    """Care done for a schedule, next to the prediction in force just before it: the plain
+    facts a report counts, without the care event itself (there can be thousands)."""
+
+    plant_id: int
+    schedule_id: int
+    done_on: date
+    skipped: bool
+    feedback: str
+    predicted_due: date | None
+    predicted_interval_days: int | None
+
+    @property
+    def days_from_due(self) -> int | None:
+        """Days after the predicted due date (negative: before it); None without one."""
+        if self.predicted_due is None:
+            return None
+        return (self.done_on - self.predicted_due).days
+
+
+def household_care_history(household: Household, since: date, until: date) -> list[ScheduledCare]:
+    """The household's care done from `since` to `until` (days where each plant grows) that
+    belongs to a schedule, oldest first, each with the prediction in force just before it.
+
+    As for one schedule's history: any kind of watering belongs to a watering schedule, and
+    estimated care is left out. Care with no schedule (a one-off pruning) isn't here. One
+    query however many plants, found through the index on a schedule's predictions by time,
+    and read as plain values: a year of a large household is over ten thousand rows.
+    """
+    # The plant's schedule for this care: the same care type, or any watering for a watering
+    # schedule. A plant has one schedule per care type; with two kinds of watering scheduled
+    # (rare), a watering is compared with the older schedule.
+    same_care = Q(care_type=OuterRef("care_type")) | (
+        Q(care_type__counts_as_watering=True)
+        & Q(care_type__counts_as_watering=OuterRef("care_type__counts_as_watering"))
+    )
+    schedule = CareSchedule.objects.filter(same_care, plant=OuterRef("plant")).order_by("pk")
+    # A day either side, for plants whose day starts before or after UTC's.
+    start = datetime.combine(since - timedelta(days=1), time.min, tzinfo=UTC)
+    end = datetime.combine(until + timedelta(days=2), time.min, tzinfo=UTC)
+    events = (
+        CareEvent.objects.filter(
+            plant__household=household,
+            estimated=False,
+            performed_at__gte=start,
+            performed_at__lt=end,
         )
-        for event in events
-    ]
+        .annotate(matched_schedule=Subquery(schedule.values("pk")[:1]))
+        .filter(matched_schedule__isnull=False)
+    )
+    rows = (
+        _with_prediction(events, OuterRef("matched_schedule"))
+        .order_by("performed_at", "pk")
+        .values_list(
+            "plant_id",
+            "matched_schedule",
+            "performed_at",
+            "skipped",
+            "feedback",
+            "predicted_due",
+            "predicted_interval_days",
+            "plant__location__site__timezone",
+        )
+    )
+    entries = []
+    for plant_id, schedule_id, performed_at, skipped, feedback, due, interval, zone in rows:
+        done_on = performed_at.astimezone(zone_named(zone)).date()
+        if since <= done_on <= until:
+            entries.append(
+                ScheduledCare(plant_id, schedule_id, done_on, skipped, feedback, due, interval)
+            )
+    return entries
 
 
 # A change of interval worth explaining: smaller ones come and go with the weather.

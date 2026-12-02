@@ -333,6 +333,10 @@ class ScheduleAdjustment(models.Model):
         verbose_name = _("schedule adjustment")
         verbose_name_plural = _("schedule adjustments")
         ordering = ["-calculated_at", "-id"]
+        # The prediction in force when care was done, for every care in a year (Sunflower).
+        indexes = [
+            models.Index(fields=["schedule", "calculated_at"], name="schedule_adjustment_time")
+        ]
 
     def __str__(self) -> str:
         return f"{self.schedule} ({self.calculated_at:%Y-%m-%d})"
