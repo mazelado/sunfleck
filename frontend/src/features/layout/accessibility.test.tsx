@@ -47,6 +47,34 @@ describe("accessibility", () => {
     expect(await accessibilityProblems()).toEqual([]);
   });
 
+  it("the symptom guide, with a ranking, has no problems axe can find", async () => {
+    signInAs(ada);
+    withPlant(montyPlant());
+    server.use(
+      http.get("*/api/v1/plants/7/symptoms", () =>
+        HttpResponse.json({
+          symptoms: ["yellow_lower_leaves", "brown_tips"],
+          ranking: {
+            symptom: "yellow_lower_leaves",
+            most_likely: "too_much_water",
+            causes: [
+              {
+                key: "too_much_water",
+                signals: [{ code: "soil_still_wet", details: { count: 2, of: 3 } }],
+              },
+              { key: "old_leaves", signals: [] },
+            ],
+            unchecked: ["low_light"],
+          },
+        }),
+      ),
+    );
+    renderApp("/plants/7/symptoms?symptom=yellow_lower_leaves");
+    await screen.findByRole("heading", { level: 2, name: "Most likely for Monty" });
+
+    expect(await accessibilityProblems()).toEqual([]);
+  });
+
   it("looking back at a plant that died has no problems axe can find", async () => {
     signInAs(ada);
     withPlant(montyPlant({ status: "deceased", status_since: "2026-04-10" }));

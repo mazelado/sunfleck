@@ -1929,7 +1929,7 @@
     "saved": "Thumbnail updated."
   },
   "diagnosis": {
-    "button": "What's wrong?",
+    "button": "Diagnose from a photo",
     "title": "What's wrong with {{name}}?",
     "intro": "Take or choose a photo that shows the problem. The AI looks at it together with this plant's care, place and history, and suggests likely causes and what to do.",
     "photo": "Take or choose a photo",
@@ -2309,5 +2309,146 @@
     },
     "closing": "Losing a plant happens to every gardener.",
     "profileLink": "If you'd like another, the {{profile}} profile is still here."
+  },
+  "symptomGuide": {
+    "button": "What's wrong?",
+    "title": "What's wrong with {{plant}}?",
+    "intro": "Pick what you see. Sunfleck lists the likely causes, starting with the ones {{plant}}'s own data points to.",
+    "symptoms": {
+      "yellow_lower_leaves": "Yellow lower leaves",
+      "brown_tips": "Brown, crispy tips or edges",
+      "wilting": "Drooping or wilting",
+      "leggy": "Long, thin stems, leaning to the light",
+      "leaf_drop": "Leaves dropping",
+      "soft_stem": "A soft, dark stem at the soil",
+      "scorched": "Pale, bleached or scorched patches",
+      "sticky": "Sticky, shiny leaves",
+      "white_fluff": "White, cottony fluff",
+      "webs": "Fine webs or tiny pale dots",
+      "small_flies": "Small dark flies around the soil",
+      "not_growing": "Not growing"
+    },
+    "notes": {
+      "brown_tips": "Brown tips won't turn green again. Fix the cause, and new leaves will grow without them.",
+      "wilting": "A plant can wilt in wet soil when its roots are rotting. Feel the soil before watering a drooping plant.",
+      "leggy": "Light is almost always the cause.",
+      "soft_stem": "Rot spreads, and a soft stem rarely firms up again: act soon."
+    },
+    "mostLikely": "Most likely for {{plant}}",
+    "alsoPossible": "Also possible",
+    "cantTell": "Sunfleck can't tell from {{plant}}'s data. The usual causes, most common first:",
+    "theCause": "The usual cause",
+    "pointsToIt": "What points to it, from {{plant}}'s data:",
+    "whatToDo": "What to do:",
+    "couldntCheck": "Sunfleck couldn't check {{what, list}}, so they don't count here.",
+    "sources": "Each cause was checked against gardening sources. It's a guide, not a diagnosis: look at the plant too.",
+    "unchecked": {
+      "soil": "soil answers",
+      "watering": "how often it's watered",
+      "light": "its light",
+      "air": "the air in its room",
+      "temperature": "the temperature",
+      "feeding": "its feeding"
+    },
+    "signals": {
+      "soil_still_wet_one": "{{count}} of the last {{of}} soil answers was still wet.",
+      "soil_still_wet_other": "{{count}} of the last {{of}} soil answers were still wet.",
+      "soil_too_dry_one": "{{count}} of the last {{of}} soil answers was too dry.",
+      "soil_too_dry_other": "{{count}} of the last {{of}} soil answers were too dry.",
+      "watered": "Watered about every {{every}} days; Sunfleck suggested every {{suggested}}.",
+      "low_light": "Less light at its spot in {{location}} than plants like it need.",
+      "high_light": "More light at its spot in {{location}} than plants like it take.",
+      "dry_air": "The air in {{location}} is drier than it likes.",
+      "coldOutside": "A low of {{temperature}} on {{day}}; plants like it need {{limit}} or more.",
+      "coldInside": "{{location}} gets down to {{temperature}}; plants like it need {{limit}} or more.",
+      "hotOutside": "A high of {{temperature}} on {{day}}; plants like it take up to {{limit}}.",
+      "hotInside": "{{location}} gets up to {{temperature}}; plants like it take up to {{limit}}.",
+      "new_plant_one": "Arrived {{count}} day ago.",
+      "new_plant_other": "Arrived {{count}} days ago.",
+      "not_fed_one": "Last fertilized {{count}} day ago; suggested every {{suggested}} days.",
+      "not_fed_other": "Last fertilized {{count}} days ago; suggested every {{suggested}} days.",
+      "fed_often_one": "{{count}} of its last {{of}} fertilizings came earlier than suggested.",
+      "fed_often_other": "{{count}} of its last {{of}} fertilizings came earlier than suggested.",
+      "dormant": "It's dormant.",
+      "winter": "It's winter, when most plants rest."
+    },
+    "causes": {
+      "too_much_water": {
+        "title": "Too much water",
+        "todo": "Let the top of the soil dry before watering again, and empty any water left in the saucer. If it doesn't recover, look at the roots: healthy roots are pale and firm, rotten ones dark and soft."
+      },
+      "settling_in": {
+        "title": "Settling in",
+        "todo": "A new home has less light and drier air than a greenhouse. A few yellow or dropped leaves in the first weeks are normal and should stop."
+      },
+      "too_little_light": {
+        "title": "Too little light",
+        "todo": "Move {{plant}} closer to a window, or to a brighter one, or add a grow light. In winter, most plants are better nearer the glass."
+      },
+      "too_little_water": {
+        "title": "Too little water",
+        "todo": "Water thoroughly when the soil is dry to its profile's depth, until water runs from the bottom."
+      },
+      "needs_feeding": {
+        "title": "Hungry",
+        "todo": "If light and water are right, it may need feeding. Fertilize while it's growing, at the strength on the label."
+      },
+      "old_leaves": {
+        "title": "Old leaves",
+        "todo": "One lower leaf now and then, on a plant that's otherwise growing well, is just an old leaf making way. Nothing to do."
+      },
+      "dry_air": {
+        "title": "Dry air",
+        "todo": "Keep {{plant}} away from radiators and heating vents. Grouping plants together, or a tray of wet pebbles under the pot, raises the humidity around them."
+      },
+      "too_much_fertilizer": {
+        "title": "Too much fertilizer",
+        "todo": "Fertilizer salts build up in the soil, sometimes as a white crust. Flush the pot: water slowly until plenty runs out of the bottom, a few times over. Feed less often, at the label's strength."
+      },
+      "root_bound": {
+        "title": "Outgrown its pot",
+        "todo": "Check for roots through the drainage holes or circling the pot. If so, repot in spring into a pot a little bigger."
+      },
+      "cold": {
+        "title": "Cold",
+        "todo": "Keep {{plant}} away from cold windows and draughts, and from the glass on cold nights. Cold damage can show days later; cut it off once you see what has recovered."
+      },
+      "heat": {
+        "title": "Heat",
+        "todo": "Move {{plant}} out of the hottest sun, and check the soil: heat alone can make a plant droop even when it's moist."
+      },
+      "rot": {
+        "title": "Rot, from too much water",
+        "todo": "Take {{plant}} out of its pot: cut away dark, mushy roots and stems, and repot what's healthy in fresh mix, or root a healthy cutting. Then water less."
+      },
+      "too_much_sun": {
+        "title": "Too much sun",
+        "todo": "Move {{plant}} back from the glass, or to a window with less midday sun. When moving a plant into more sun, or outside, do it a little at a time."
+      },
+      "sap_suckers": {
+        "title": "Sap-sucking insects",
+        "todo": "Aphids, scale insects and mealybugs leave a sticky, shiny honeydew. Look under the leaves and along the stems for small green or black insects, brown bumps or white fluff. Keep {{plant}} away from your other plants, and wipe or rinse the leaves."
+      },
+      "mealybugs": {
+        "title": "Mealybugs",
+        "todo": "Mealybugs hide in the joints of stems and under leaves. Keep {{plant}} apart from your other plants, and dab each one off with a cotton swab dipped in rubbing alcohol. Check again every week: they come back from eggs."
+      },
+      "powdery_mildew": {
+        "title": "Powdery mildew",
+        "todo": "A white, dusty coating on the leaves (not fluff) is a fungus. Pick off the worst leaves and give {{plant}} more air around it."
+      },
+      "spider_mites": {
+        "title": "Spider mites",
+        "todo": "Spider mites are almost too small to see; they leave tiny pale dots and fine webs, often under the leaves. Rinse {{plant}} under the shower, every few days for a few weeks, and raise the humidity: they like it hot and dry."
+      },
+      "fungus_gnats": {
+        "title": "Fungus gnats",
+        "todo": "A nuisance, not a danger: their larvae live in soil that stays wet. Let the top of the soil dry out between waterings, and empty saucers. Yellow sticky cards catch the adults."
+      },
+      "resting": {
+        "title": "Resting season",
+        "todo": "Most plants grow slowly or not at all in winter, and need less water then. Growth starts again in spring."
+      }
+    }
   }
 }

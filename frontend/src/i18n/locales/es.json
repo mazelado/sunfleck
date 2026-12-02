@@ -2309,5 +2309,146 @@
     },
     "closing": "Perder una planta le pasa a todo el que cultiva.",
     "profileLink": "Si quieres otra, el perfil {{profile}} sigue aquí."
+  },
+  "symptomGuide": {
+    "button": "¿Qué le pasa?",
+    "title": "¿Qué le pasa a {{plant}}?",
+    "intro": "Elige lo que ves. Sunfleck muestra las causas probables, empezando por las que señalan los datos de {{plant}}.",
+    "symptoms": {
+      "yellow_lower_leaves": "Hojas de abajo amarillas",
+      "brown_tips": "Puntas o bordes marrones y secos",
+      "wilting": "Lacia o mustia",
+      "leggy": "Tallos largos y finos, inclinados hacia la luz",
+      "leaf_drop": "Se le caen las hojas",
+      "soft_stem": "Tallo blando y oscuro junto a la tierra",
+      "scorched": "Manchas pálidas, descoloridas o quemadas",
+      "sticky": "Hojas pegajosas y brillantes",
+      "white_fluff": "Pelusa blanca como algodón",
+      "webs": "Telarañas finas o puntitos pálidos",
+      "small_flies": "Mosquitas oscuras alrededor de la tierra",
+      "not_growing": "No crece"
+    },
+    "notes": {
+      "brown_tips": "Las puntas marrones no vuelven a ponerse verdes. Corrige la causa y las hojas nuevas saldrán sin ellas.",
+      "wilting": "Una planta puede ponerse mustia con la tierra húmeda si se le pudren las raíces. Toca la tierra antes de regar una planta lacia.",
+      "leggy": "Casi siempre es por la luz.",
+      "soft_stem": "La podredumbre se extiende, y un tallo blando rara vez se endurece: actúa pronto."
+    },
+    "mostLikely": "Lo más probable para {{plant}}",
+    "alsoPossible": "También puede ser",
+    "cantTell": "Sunfleck no puede saberlo con los datos de {{plant}}. Las causas habituales, de la más común a la menos:",
+    "theCause": "La causa habitual",
+    "pointsToIt": "Lo que la señala, según los datos de {{plant}}:",
+    "whatToDo": "Qué hacer:",
+    "couldntCheck": "Sunfleck no pudo comprobar {{what, list}}, así que no cuentan aquí.",
+    "sources": "Cada causa se comprobó con fuentes de jardinería. Es una guía, no un diagnóstico: mira también la planta.",
+    "unchecked": {
+      "soil": "las respuestas sobre la tierra",
+      "watering": "cada cuánto se riega",
+      "light": "su luz",
+      "air": "el aire de su habitación",
+      "temperature": "la temperatura",
+      "feeding": "su abonado"
+    },
+    "signals": {
+      "soil_still_wet_one": "{{count}} de las últimas {{of}} respuestas sobre la tierra fue «aún húmeda».",
+      "soil_still_wet_other": "{{count}} de las últimas {{of}} respuestas sobre la tierra fueron «aún húmeda».",
+      "soil_too_dry_one": "{{count}} de las últimas {{of}} respuestas sobre la tierra fue «demasiado seca».",
+      "soil_too_dry_other": "{{count}} de las últimas {{of}} respuestas sobre la tierra fueron «demasiado seca».",
+      "watered": "Regada más o menos cada {{every}} días; Sunfleck sugería cada {{suggested}}.",
+      "low_light": "Menos luz en su sitio en {{location}} de la que necesitan las plantas como ella.",
+      "high_light": "Más luz en su sitio en {{location}} de la que aguantan las plantas como ella.",
+      "dry_air": "El aire en {{location}} es más seco de lo que le gusta.",
+      "coldOutside": "Una mínima de {{temperature}} el {{day}}; las plantas como ella necesitan {{limit}} o más.",
+      "coldInside": "{{location}} baja hasta {{temperature}}; las plantas como ella necesitan {{limit}} o más.",
+      "hotOutside": "Una máxima de {{temperature}} el {{day}}; las plantas como ella aguantan hasta {{limit}}.",
+      "hotInside": "{{location}} sube hasta {{temperature}}; las plantas como ella aguantan hasta {{limit}}.",
+      "new_plant_one": "Llegó hace {{count}} día.",
+      "new_plant_other": "Llegó hace {{count}} días.",
+      "not_fed_one": "Abonada por última vez hace {{count}} día; se sugería cada {{suggested}} días.",
+      "not_fed_other": "Abonada por última vez hace {{count}} días; se sugería cada {{suggested}} días.",
+      "fed_often_one": "{{count}} de sus últimos {{of}} abonados fue antes de lo sugerido.",
+      "fed_often_other": "{{count}} de sus últimos {{of}} abonados fueron antes de lo sugerido.",
+      "dormant": "Está en reposo.",
+      "winter": "Es invierno, cuando la mayoría de las plantas descansan."
+    },
+    "causes": {
+      "too_much_water": {
+        "title": "Demasiada agua",
+        "todo": "Deja que se seque la parte de arriba de la tierra antes de volver a regar, y vacía el agua que quede en el plato. Si no mejora, mira las raíces: las sanas son claras y firmes; las podridas, oscuras y blandas."
+      },
+      "settling_in": {
+        "title": "Adaptándose",
+        "todo": "Una casa tiene menos luz y el aire más seco que un invernadero. Algunas hojas amarillas o caídas en las primeras semanas son normales y deberían parar."
+      },
+      "too_little_light": {
+        "title": "Poca luz",
+        "todo": "Acerca {{plant}} a una ventana, o llévala a una más luminosa, o añade una lámpara de cultivo. En invierno, casi todas las plantas están mejor cerca del cristal."
+      },
+      "too_little_water": {
+        "title": "Poca agua",
+        "todo": "Riega a fondo cuando la tierra esté seca hasta la profundidad de su perfil, hasta que el agua salga por abajo."
+      },
+      "needs_feeding": {
+        "title": "Le falta abono",
+        "todo": "Si la luz y el riego están bien, puede que necesite abono. Abona mientras crece, a la concentración de la etiqueta."
+      },
+      "old_leaves": {
+        "title": "Hojas viejas",
+        "todo": "Una hoja de abajo de vez en cuando, en una planta que por lo demás crece bien, es solo una hoja vieja que deja sitio. No hay que hacer nada."
+      },
+      "dry_air": {
+        "title": "Aire seco",
+        "todo": "Aleja {{plant}} de radiadores y salidas de calefacción. Agrupar plantas, o poner una bandeja con piedras mojadas bajo la maceta, sube la humedad a su alrededor."
+      },
+      "too_much_fertilizer": {
+        "title": "Demasiado abono",
+        "todo": "Las sales del abono se acumulan en la tierra, a veces como una costra blanca. Lava la maceta: riega despacio hasta que salga mucha agua por abajo, varias veces. Abona menos a menudo, a la concentración de la etiqueta."
+      },
+      "root_bound": {
+        "title": "La maceta se le ha quedado pequeña",
+        "todo": "Mira si salen raíces por los agujeros de drenaje o si dan vueltas a la maceta. Si es así, trasplántala en primavera a una maceta un poco más grande."
+      },
+      "cold": {
+        "title": "Frío",
+        "todo": "Aleja {{plant}} de ventanas frías y corrientes, y del cristal en las noches frías. El daño del frío puede verse días después; córtalo cuando veas qué se ha recuperado."
+      },
+      "heat": {
+        "title": "Calor",
+        "todo": "Aparta {{plant}} del sol más fuerte y toca la tierra: el calor por sí solo puede ponerla lacia aunque la tierra esté húmeda."
+      },
+      "rot": {
+        "title": "Podredumbre, por demasiada agua",
+        "todo": "Saca {{plant}} de la maceta: corta las raíces y tallos oscuros y blandos, y trasplanta lo sano a sustrato nuevo, o enraíza un esqueje sano. Después, riega menos."
+      },
+      "too_much_sun": {
+        "title": "Demasiado sol",
+        "todo": "Aparta {{plant}} del cristal, o llévala a una ventana con menos sol a mediodía. Para pasar una planta a más sol, o al exterior, hazlo poco a poco."
+      },
+      "sap_suckers": {
+        "title": "Insectos chupadores",
+        "todo": "Los pulgones, las cochinillas y los cotonetes dejan una melaza pegajosa y brillante. Busca bajo las hojas y en los tallos insectos verdes o negros, bultitos marrones o pelusa blanca. Aleja {{plant}} de tus otras plantas y limpia o enjuaga las hojas."
+      },
+      "mealybugs": {
+        "title": "Cochinilla algodonosa",
+        "todo": "Se esconden en las uniones de los tallos y bajo las hojas. Aparta {{plant}} de tus otras plantas y quítalas una a una con un bastoncillo mojado en alcohol. Vuelve a mirar cada semana: salen de nuevo de los huevos."
+      },
+      "powdery_mildew": {
+        "title": "Oídio",
+        "todo": "Una capa blanca como polvo sobre las hojas (no pelusa) es un hongo. Quita las hojas peores y deja más aire alrededor de {{plant}}."
+      },
+      "spider_mites": {
+        "title": "Araña roja",
+        "todo": "Son casi demasiado pequeñas para verlas; dejan puntitos pálidos y telarañas finas, a menudo bajo las hojas. Enjuaga {{plant}} en la ducha cada pocos días durante unas semanas, y sube la humedad: les gusta el calor seco."
+      },
+      "fungus_gnats": {
+        "title": "Mosquitas del sustrato",
+        "todo": "Molestan, pero no son un peligro: sus larvas viven en tierra que sigue húmeda. Deja secar la parte de arriba de la tierra entre riegos y vacía los platos. Las trampas adhesivas amarillas atrapan a los adultos."
+      },
+      "resting": {
+        "title": "Época de reposo",
+        "todo": "La mayoría de las plantas crecen poco o nada en invierno, y entonces necesitan menos agua. Vuelven a crecer en primavera."
+      }
+    }
   }
 }

@@ -88,6 +88,10 @@ export const routes: RouteObject[] = [
                 ...page(() => import("./features/plants/ConversationPage"), "ConversationPage"),
               },
               {
+                path: "/plants/:plantId/symptoms",
+                ...page(() => import("./features/symptoms/SymptomGuidePage"), "SymptomGuidePage"),
+              },
+              {
                 path: "/plants/:plantId/looking-back",
                 ...page(() => import("./features/plants/LookBackPage"), "LookBackPage"),
               },

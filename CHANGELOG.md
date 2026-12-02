@@ -23,6 +23,16 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   suggested, the soil answers, its light, its pot and its last care, with no verdict. You can note
   what you think happened, for yourself, from a short list starting with "Not sure"; it goes with
   the plant in exports (#359, #360).
+- **What's wrong? A symptom guide, without AI,** on every plant you look after: pick what you
+  see from 12 common symptoms, and get the likely causes ranked by the plant's own data (soil
+  answers, watering, light, air, temperature, a new arrival, feeding, the season), each with the
+  facts behind it and what to do, checked against gardening sources. The care dataset gains
+  `symptoms.yaml` (#361, #362).
+
+### Changed
+
+- **Diagnosing from a photo with AI** is now under the symptom guide, as **Diagnose from a
+  photo**, so a plant's page has one **What's wrong?** for everyone (#362).
 
 ## [2.3.0] - 2026-12-02
 

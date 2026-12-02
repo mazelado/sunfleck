@@ -182,6 +182,15 @@ function lightCard(): HTMLElement {
   return heading.closest("div.mantine-Paper-root") as HTMLElement;
 }
 
+/** The symptom guide's list, where photo diagnosis is offered. */
+function withSymptoms() {
+  server.use(
+    http.get("*/api/v1/plants/:plantId/symptoms", () =>
+      HttpResponse.json({ symptoms: ["yellow_lower_leaves"], ranking: null }),
+    ),
+  );
+}
+
 describe("plant list", () => {
   it("says on each card, in words, what the plant needs next", async () => {
     signInAs(viewer);
@@ -876,9 +885,10 @@ describe("plant page", () => {
       photo: null,
     };
     diagnosePlant.mockResolvedValue(diagnosis);
-    const { user } = renderApp("/plants/7");
+    withSymptoms();
+    const { user } = renderApp("/plants/7/symptoms");
 
-    await user.click(await screen.findByRole("button", { name: "What's wrong?" }));
+    await user.click(await screen.findByRole("button", { name: "Diagnose from a photo" }));
     const dialog = await screen.findByRole("dialog", { name: "What's wrong with Monty?" });
     expect(await accessibilityProblems(dialog)).toEqual([]);
     const ask = within(dialog).getByRole("button", { name: "Ask the AI" });
@@ -925,9 +935,10 @@ describe("plant page", () => {
       http.get("*/api/v1/care-profile-suggestions", () => HttpResponse.json({ available: true })),
     );
     diagnosePlant.mockRejectedValue(new ApiError(502, "ai_unsupported", "No.", {}));
-    const { user } = renderApp("/plants/7");
+    withSymptoms();
+    const { user } = renderApp("/plants/7/symptoms");
 
-    await user.click(await screen.findByRole("button", { name: "What's wrong?" }));
+    await user.click(await screen.findByRole("button", { name: "Diagnose from a photo" }));
     const dialog = await screen.findByRole("dialog");
     const fileInput = dialog.querySelector<HTMLInputElement>('input[type="file"]');
     if (!fileInput) throw new Error("No file input");
@@ -940,18 +951,19 @@ describe("plant page", () => {
   it("has no diagnosis without an AI plugin, or for viewers", async () => {
     signInAs(gardener);
     withPlant(plant());
-    const { unmount } = renderApp("/plants/7");
-    expect(await screen.findByRole("heading", { name: "Monty" })).toBeVisible();
-    expect(screen.queryByRole("button", { name: "What's wrong?" })).not.toBeInTheDocument();
+    withSymptoms();
+    const { unmount } = renderApp("/plants/7/symptoms");
+    expect(await screen.findByRole("heading", { name: "What's wrong with Monty?" })).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Diagnose from a photo" })).not.toBeInTheDocument();
     unmount();
 
     signInAs(viewer);
     server.use(
       http.get("*/api/v1/care-profile-suggestions", () => HttpResponse.json({ available: true })),
     );
-    renderApp("/plants/7");
-    expect(await screen.findByRole("heading", { name: "Monty" })).toBeVisible();
-    expect(screen.queryByRole("button", { name: "What's wrong?" })).not.toBeInTheDocument();
+    renderApp("/plants/7/symptoms");
+    expect(await screen.findByRole("heading", { name: "What's wrong with Monty?" })).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Diagnose from a photo" })).not.toBeInTheDocument();
   });
 
   it("warns, near the top, when its species is known to harm people", async () => {

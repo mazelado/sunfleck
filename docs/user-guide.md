@@ -124,9 +124,19 @@ right. Every page also has a link back above its title on a wider screen.
 - **No care profile for its species?** If an Admin turned on an AI plugin, **Suggest with AI**
   asks which of the built-in care profiles fits it best, and why. It only suggests: check the
   profile in the Care guide, then use it or choose another.
-- **What's wrong?** On a plant's page, if an Admin turned on an AI plugin: take or choose a
-  photo that shows the problem, and add a few words if you like ("lower leaves turning yellow
-  since last week"). The AI looks at it together with the plant's care, place and recent
+- **What's wrong?** On the page of a plant you look after, for everyone: pick what you see
+  (yellow lower leaves, brown tips, drooping, long thin stems, dropping leaves, a soft stem,
+  scorched patches, sticky leaves, white fluff, webs, small flies, or not growing), and see the
+  likely causes, starting with the ones the plant's own data points to: its soil answers, how
+  often it's watered next to what Sunfleck suggests, its light, the air and temperature where it
+  is, whether it just arrived, its feeding and the season. Each cause shows the facts behind it
+  and what to do. "Most likely" is only said when one cause clearly leads; otherwise the causes
+  are in the usual order, most common first. The guide and its causes were checked against
+  gardening sources ([the content review](care-review-2026-12-uvularia.md)); it's a guide, not a
+  diagnosis.
+- **Diagnose from a photo:** under the symptom guide, if an Admin turned on an AI plugin: take
+  or choose a photo that shows the problem, and add a few words if you like ("lower leaves
+  turning yellow since last week"). The AI looks at it together with the plant's care, place and recent
   history, and suggests likely causes and what to do, and says when to act soon. They're
   suggestions: check them against the plant. The photo can be kept on the plant, with your
   words as its caption, to compare later.
