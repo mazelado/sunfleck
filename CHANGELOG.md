@@ -15,6 +15,10 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   the typical days between waterings each month, next to what Sunfleck predicted, with the
   soil answers, and the same in words ("Watered about every 6 days in July, and every 11 in
   January"). Shown once the plant has been watered in two different months (#336).
+- **Looking back:** a new page, in the **⋯** menu on the Plants page and in the account menu,
+  with the household's last 12 months as plain facts: how much care was on time, late or
+  skipped, month by month; the plants whose watering Sunfleck predicts best and worst; and
+  the plants that keep getting "too dry" or "still wet". No streaks, scores or badges (#338).
 - **When a plant's status changed:** changing a plant to given away, died or any other status
   remembers the day, today or one you choose, and its **About** card shows it ("Given away
   on..."). It's in exports. Plants whose status changed before 2.2 have no day until one is

@@ -688,6 +688,37 @@
       "[].user_id": "integer"
     }
   },
+  "GET /api/v1/household/report": {
+    "request": {
+      "fields": {},
+      "required": []
+    },
+    "response": {
+      "(body)": "object",
+      "best": "array",
+      "best[].just_right": "integer",
+      "best[].nickname": "string",
+      "best[].plant_id": "integer",
+      "best[].still_wet": "integer",
+      "best[].too_dry": "integer",
+      "months": "array",
+      "months[].late": "integer",
+      "months[].month": "string",
+      "months[].on_time": "integer",
+      "months[].skipped": "integer",
+      "ready": "boolean",
+      "today": "string",
+      "trouble": "object",
+      "trouble.count": "integer",
+      "trouble.items": "array",
+      "trouble.items[].answer": "string",
+      "trouble.items[].nickname": "string",
+      "trouble.items[].of": "integer",
+      "trouble.items[].plant_id": "integer",
+      "trouble.items[].times": "integer",
+      "worst": "array"
+    }
+  },
   "GET /api/v1/household/sitter-links": {
     "request": {
       "fields": {

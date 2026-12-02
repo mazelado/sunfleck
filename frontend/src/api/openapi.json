@@ -3984,6 +3984,36 @@
         "title": "MonthLightOut",
         "type": "object"
       },
+      "MonthOnTimeOut": {
+        "properties": {
+          "late": {
+            "title": "Late",
+            "type": "integer"
+          },
+          "month": {
+            "description": "The month's first day.",
+            "format": "date",
+            "title": "Month",
+            "type": "string"
+          },
+          "on_time": {
+            "title": "On Time",
+            "type": "integer"
+          },
+          "skipped": {
+            "title": "Skipped",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "month",
+          "on_time",
+          "late",
+          "skipped"
+        ],
+        "title": "MonthOnTimeOut",
+        "type": "object"
+      },
       "MonthOut": {
         "properties": {
           "just_right": {
@@ -4426,6 +4456,39 @@
           "too_late"
         ],
         "title": "PlaceSowingDatesOut",
+        "type": "object"
+      },
+      "PlantAnswersOut": {
+        "properties": {
+          "just_right": {
+            "title": "Just Right",
+            "type": "integer"
+          },
+          "nickname": {
+            "title": "Nickname",
+            "type": "string"
+          },
+          "plant_id": {
+            "title": "Plant Id",
+            "type": "integer"
+          },
+          "still_wet": {
+            "title": "Still Wet",
+            "type": "integer"
+          },
+          "too_dry": {
+            "title": "Too Dry",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "plant_id",
+          "nickname",
+          "too_dry",
+          "just_right",
+          "still_wet"
+        ],
+        "title": "PlantAnswersOut",
         "type": "object"
       },
       "PlantCareProfileOut": {
@@ -5965,6 +6028,59 @@
           "question"
         ],
         "title": "QuestionIn",
+        "type": "object"
+      },
+      "ReportOut": {
+        "properties": {
+          "best": {
+            "description": "Up to 3 plants whose watering Sunfleck predicts best: the most 'just right' answers in the last 90 days, with at least 4 answers.",
+            "items": {
+              "$ref": "#/components/schemas/PlantAnswersOut"
+            },
+            "title": "Best",
+            "type": "array"
+          },
+          "months": {
+            "description": "The last 12 months, oldest first: scheduled care done on time, late or skipped, compared with the prediction in force when it was done.",
+            "items": {
+              "$ref": "#/components/schemas/MonthOnTimeOut"
+            },
+            "title": "Months",
+            "type": "array"
+          },
+          "ready": {
+            "description": "Whether care has been logged for a month or more.",
+            "title": "Ready",
+            "type": "boolean"
+          },
+          "today": {
+            "description": "The day it is at the household's first place.",
+            "format": "date",
+            "title": "Today",
+            "type": "string"
+          },
+          "trouble": {
+            "$ref": "#/components/schemas/SoilTroubleList",
+            "description": "Plants whose last answers keep saying 'too dry' or 'still wet'."
+          },
+          "worst": {
+            "description": "Up to 3 it predicts worst, worst first.",
+            "items": {
+              "$ref": "#/components/schemas/PlantAnswersOut"
+            },
+            "title": "Worst",
+            "type": "array"
+          }
+        },
+        "required": [
+          "today",
+          "ready",
+          "months",
+          "best",
+          "worst",
+          "trouble"
+        ],
+        "title": "ReportOut",
         "type": "object"
       },
       "Role": {
@@ -7632,6 +7748,64 @@
           "earlier"
         ],
         "title": "SoilSummaryOut",
+        "type": "object"
+      },
+      "SoilTroubleList": {
+        "properties": {
+          "count": {
+            "description": "How many plants there are in all.",
+            "title": "Count",
+            "type": "integer"
+          },
+          "items": {
+            "description": "At most 10, by name.",
+            "items": {
+              "$ref": "#/components/schemas/SoilTroubleOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items",
+          "count"
+        ],
+        "title": "SoilTroubleList",
+        "type": "object"
+      },
+      "SoilTroubleOut": {
+        "properties": {
+          "answer": {
+            "$ref": "#/components/schemas/Feedback",
+            "description": "too_dry or still_wet."
+          },
+          "nickname": {
+            "title": "Nickname",
+            "type": "string"
+          },
+          "of": {
+            "description": "...of how many (at most 5).",
+            "title": "Of",
+            "type": "integer"
+          },
+          "plant_id": {
+            "title": "Plant Id",
+            "type": "integer"
+          },
+          "times": {
+            "description": "How many of its last answers said so...",
+            "title": "Times",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "plant_id",
+          "nickname",
+          "answer",
+          "times",
+          "of"
+        ],
+        "title": "SoilTroubleOut",
         "type": "object"
       },
       "SoilType": {
@@ -10790,6 +10964,34 @@
         "summary": "Create Password Reset Link",
         "tags": [
           "accounts"
+        ]
+      }
+    },
+    "/api/v1/household/report": {
+      "get": {
+        "description": "Looking back: the household's care over the last 12 months, as plain facts.",
+        "operationId": "sunfleck_care_api_household_report",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Household Report",
+        "tags": [
+          "care"
         ]
       }
     },

@@ -925,6 +925,40 @@
     "removePhoto": "Quitar la foto",
     "views": "Plantas, semillas y lista de deseos"
   },
+  "report": {
+    "title": "Mirando atrás",
+    "intro": "Los cuidados de tu hogar en los últimos 12 meses: qué se hizo y cómo se compara con lo que predijo Sunfleck.",
+    "notYet": "Aún no hay nada que mirar. Vuelve después de un mes de cuidados.",
+    "onTime": {
+      "title": "Cuidados a tiempo",
+      "none": "No se registraron cuidados programados en los últimos 12 meses.",
+      "summary": "En los últimos 12 meses, el {{share}} de los cuidados fue a tiempo: {{onTime}} de {{total}}. {{late}} tarde, {{skipped}} saltados.",
+      "table": "Cuidados a tiempo, mes a mes",
+      "month": "Mes",
+      "onTime": "A tiempo",
+      "late": "Tarde",
+      "skipped": "Saltados",
+      "rule": "A tiempo quiere decir el día que tocaba o hasta un día después (dos días para cuidados cada una o dos semanas, y una quinta parte del tiempo entre ellos para cuidados menos frecuentes). Saltados son los cuidados que saltaste, como regar cuando la tierra aún estaba húmeda. Los cuidados que no se registraron no cuentan."
+    },
+    "soil": {
+      "title": "Qué tan bien predice Sunfleck el riego",
+      "intro": "Según tus respuestas a \"¿Cómo estaba la tierra?\" en los últimos 90 días.",
+      "none": "Aún no hay suficientes respuestas: Sunfleck necesita al menos 4 por planta.",
+      "best": "Mejor predichas",
+      "worst": "Peor predichas",
+      "justRight_one": "perfecta {{right}} de {{count}} vez",
+      "justRight_other": "perfecta {{right}} de {{count}} veces",
+      "trouble": "Siempre la misma respuesta",
+      "keeps": {
+        "tooDry_one": "demasiado seca en {{times}} de su última {{count}} respuesta",
+        "tooDry_other": "demasiado seca en {{times}} de sus últimas {{count}} respuestas",
+        "stillWet_one": "aún húmeda en {{times}} de su última {{count}} respuesta",
+        "stillWet_other": "aún húmeda en {{times}} de sus últimas {{count}} respuestas"
+      },
+      "more_one": "Y {{count}} planta más.",
+      "more_other": "Y {{count}} plantas más."
+    }
+  },
   "crop": {
     "title": "Cultivo desde semilla",
     "lastFrost": "la última helada",

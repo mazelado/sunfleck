@@ -367,6 +367,22 @@ lists the latest harvests. Exports include them.
 - **Snooze or skip**: on Today, the ⋯ menu skips a task this time, or snoozes it for a day,
   three days or a week.
 
+## Looking back
+
+**Looking back**, in the **⋯** menu on the Plants page and in your account menu, shows your
+household's care over the last 12 months, once care has been logged for a month. Any member
+can see it. It's plain facts: no streaks, scores or badges, and nothing about who did what.
+
+- **Care on time**: how much scheduled care was done on time, late or skipped, with a bar for
+  each month. On time means by the day it was due, or up to a day after; two days for care
+  every one or two weeks, and a fifth of the time between for care less often (6 days for
+  care every 30). Skipped is care you skipped, such as watering when the soil was still wet.
+  Care that wasn't logged isn't counted: the next time it's done shows as late.
+- **How well Sunfleck predicts watering**, from your "How was the soil?" answers in the last
+  90 days: the plants it predicts best and worst (each needs at least 4 answers), and the
+  plants whose last answers keep saying "too dry" or "still wet" (3 of the last 5). Each
+  links to the plant, where **Why?** and **History** help you see what to change.
+
 ## Sensors
 
 If you have plant sensors in Home Assistant (a soil moisture sensor such as a Mi Flora, or a

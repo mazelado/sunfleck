@@ -12,9 +12,10 @@ import {
 } from "@mantine/core";
 import {
   IconBook,
+  IconChartLine,
+  IconChecklist,
   IconDeviceMobileDown,
   IconInfoCircle,
-  IconChecklist,
   IconLogout,
   IconMapPin,
   IconPlant2,
@@ -141,6 +142,13 @@ export function AppLayout() {
                 </Menu.Item>
                 <Menu.Item component={Link} to="/settings" leftSection={<IconSettings size={16} />}>
                   {t("nav.settings")}
+                </Menu.Item>
+                <Menu.Item
+                  component={Link}
+                  to="/plants/looking-back"
+                  leftSection={<IconChartLine size={16} />}
+                >
+                  {t("report.title")}
                 </Menu.Item>
                 <Menu.Divider />
                 <Menu.Item component={Link} to="/about" leftSection={<IconInfoCircle size={16} />}>
