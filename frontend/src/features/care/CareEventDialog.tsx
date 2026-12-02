@@ -21,9 +21,11 @@ import { useApplyFieldErrors } from "../auth/serverErrors";
 import { FertilizingFields, type FertilizingValue } from "../fertilizers/FertilizingFields";
 import { useStartingFertilizing } from "../fertilizers/useStartingFertilizing";
 import { CareTypeDialog } from "./CareTypeDialog";
+import { RepotFields } from "./RepotFields";
 import { suggestedLitres } from "./scheduleText";
 import { SoilQuestion } from "./SoilQuestion";
 import { useCareTypeName } from "./useCareTypeName";
+import { useRepot } from "./useRepot";
 import { WaterAmountInput, type WaterAmountValue } from "./WaterAmountInput";
 
 interface CareEventDialogProps {
@@ -95,6 +97,10 @@ export function CareEventDialog({ plantId, event, careTypeId, onClose }: CareEve
     }
   }, [starting, form]);
   const isWatering = selectedType?.counts_as_watering ?? false;
+  // Logging a repot (not correcting one): the new pot.
+  const isRepot = !event && selectedType?.key === "repot" && selectedType.is_builtin;
+  const repot = useRepot(plantId, isRepot);
+  const newPot = isRepot && !values.skipped;
   // Fertilizing with a fertilizer mixed in water (or one not named): how much was mixed.
   const chosenFertilizer = fertilizers.find(
     (each) => String(each.id) === values.fertilizing.fertilizerId,
@@ -128,12 +134,14 @@ export function CareEventDialog({ plantId, event, careTypeId, onClose }: CareEve
           : Number(formValues.fertilizing.fertilizerId) || null,
         strength: formValues.skipped ? null : formValues.fertilizing.strength,
       }),
+      ...(newPot && { pot: repot.pot() }),
     };
     try {
       if (event) {
         await updateEvent.mutateAsync({ id: event.id, body });
       } else {
         await logCare.mutateAsync(body);
+        if (newPot) await repot.afterLogged();
       }
       onClose();
     } catch (error) {
@@ -207,6 +215,14 @@ export function CareEventDialog({ plantId, event, careTypeId, onClose }: CareEve
               onChange={(fertilizing) => {
                 form.setFieldValue("fertilizing", fertilizing);
               }}
+            />
+          )}
+          {newPot && (
+            <RepotFields
+              value={repot.value}
+              onChange={repot.setValue}
+              units={repot.units}
+              hasSoilSensor={repot.hasSoilSensor}
             />
           )}
           <Checkbox

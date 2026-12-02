@@ -305,6 +305,12 @@ lists the latest harvests. Exports include them.
   or another day…** to add how much water you gave, the soil, notes, or the day it was really
   done. To log care you did earlier, you can also use **Add earlier care**.
   The **timeline** on the plant's page shows everything, with its photos.
+- **Logging a repot**: choose **Repot** under **Add earlier care** or **More care**, and the
+  dialog asks for the new pot: its diameter, height, material and soil, starting from the
+  plant's pot now. Saving it changes the plant's pot too, so how much water to give, and how
+  fast it dries, are worked out for the new one. If the plant has a soil sensor, **Start
+  learning again** is ticked, for the reason below. Correcting a logged repot doesn't change
+  the pot: change it on the plant instead.
 - **Care types**: water, fertilize, repot, prune, mist, rotate, clean leaves and check for
   pests are built in. Add your own under **Care types**, e.g. "Bottom water" (which you can
   mark as a kind of watering), or with **Add a care type** while logging care or adding a
@@ -463,7 +469,8 @@ many it has. If some answers contradict others, the card says it's a rough guess
 it's learning, logging a watering says that your answer teaches it.
 
 After repotting a plant, or moving the sensor in the pot, the old answers no longer fit:
-choose **Start learning again** in the **⋯** menu (a Gardener or an Admin). Only answers
+choose **Start learning again** in the **⋯** menu (a Gardener or an Admin), or leave it
+ticked when you log the repot. Only answers
 from then on count; the earlier ones stay in the plant's care history. Choosing a different
 sensor starts learning again too.
 

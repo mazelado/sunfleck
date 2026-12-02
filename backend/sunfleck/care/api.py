@@ -49,7 +49,7 @@ from sunfleck.core.pagination import ListQuery, paginate
 from sunfleck.places.models import Site
 from sunfleck.places.time import site_today
 from sunfleck.plants.api import PhotoOut, PlantLocationOut, location_out, photo_out
-from sunfleck.plants.models import Plant
+from sunfleck.plants.models import ContainerMaterial, Plant, SoilType
 from sunfleck.plants.selectors import get_plant
 from sunfleck.plants.time import plant_today
 from sunfleck.plugins.registry import registry
@@ -197,6 +197,21 @@ class CareEventOut(Schema):
     )
 
 
+class PotIn(Schema):
+    container_diameter_cm: int | None = Field(default=None, ge=1, le=500)
+    container_height_cm: int | None = Field(default=None, ge=1, le=500)
+    container_material: ContainerMaterial | None = None
+    soil_type: SoilType | None = None
+
+    def to_data(self) -> "services.Pot":
+        return services.Pot(
+            diameter_cm=self.container_diameter_cm,
+            height_cm=self.container_height_cm,
+            material=self.container_material or "",
+            soil_type=self.soil_type or "",
+        )
+
+
 class CareEventIn(Schema):
     care_type_id: int
     performed_at: datetime | None = Field(default=None, description="Leave out for now.")
@@ -227,11 +242,17 @@ class CareEventIn(Schema):
     skipped: bool = Field(
         default=False, description="Checked, but decided not to (e.g. the soil was still wet)."
     )
+    pot: PotIn | None = Field(
+        default=None,
+        description="Logging repotting (the built-in `repot` type) only, not skipped: the new "
+        "pot, which replaces the plant's pot size, material and soil. Not for corrections.",
+    )
 
     def to_data(self) -> "services.CareEventData":
         given = self.model_fields_set & {"fertilizer_id", "strength"}
-        fields = self.model_dump(exclude={"plant_ids"})
-        return services.CareEventData(**fields, fertilizer_not_given=not given)
+        fields = self.model_dump(exclude={"plant_ids", "pot"})
+        pot = self.pot.to_data() if self.pot else None
+        return services.CareEventData(**fields, pot=pot, fertilizer_not_given=not given)
 
 
 class TimelineItemOut(Schema):
