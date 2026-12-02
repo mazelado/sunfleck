@@ -15,6 +15,8 @@ export interface PlantFormValues {
   /** Keyed by light source id. */
   lights: Record<string, LightChoice>;
   status: PlantStatus;
+  /** The day the status changed; "" lets the server use today when it changes. */
+  statusSince: string;
   potDiameter: number | "";
   potHeight: number | "";
   potMaterial: ContainerMaterial | null;
@@ -57,6 +59,7 @@ export function plantBody(
     nickname: formValues.nickname,
     location_id: location ? location.id : null,
     status: formValues.status,
+    status_since: formValues.statusSince || null,
     container_diameter_cm:
       formValues.potDiameter === "" ? null : displayToCm(formValues.potDiameter, units),
     container_height_cm:
@@ -91,6 +94,7 @@ export function plantFormValues(
     locationId: plant ? (plant.location ? String(plant.location.id) : null) : locationId,
     lights: initialLights(plant, units),
     status: plant?.status ?? "active",
+    statusSince: plant?.status_since ?? "",
     potDiameter:
       plant?.container_diameter_cm == null ? "" : cmToDisplay(plant.container_diameter_cm, units),
     potHeight:

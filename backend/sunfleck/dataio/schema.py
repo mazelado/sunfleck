@@ -276,6 +276,8 @@ class Plant(Model):
     sitter_note: str = ""
     # Added in 2.1.
     sowing: Sowing | None = None
+    # Added in 2.2: the day its status last changed.
+    status_since: date | None = None
 
 
 class PluginSettings(Model):

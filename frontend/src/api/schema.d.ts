@@ -4032,6 +4032,11 @@ export interface components {
             /** @default active */
             status: components["schemas"]["PlantStatus"];
             /**
+             * Status Since
+             * @description The day the status changed. Leave out to set it to today when the status changes, and to keep it otherwise.
+             */
+            status_since?: string | null;
+            /**
              * Taxon Id
              * @description Its genus or species.
              */
@@ -4106,6 +4111,11 @@ export interface components {
             soil_type?: components["schemas"]["SoilType"] | null;
             /** @default active */
             status: components["schemas"]["PlantStatus"];
+            /**
+             * Status Since
+             * @description The day the status changed. Leave out to set it to today when the status changes, and to keep it otherwise.
+             */
+            status_since?: string | null;
             /**
              * Taxon Id
              * @description Its genus or species.
@@ -4188,6 +4198,11 @@ export interface components {
             soil_type: components["schemas"]["SoilType"] | null;
             species: components["schemas"]["PlantSpeciesOut"] | null;
             status: components["schemas"]["PlantStatus"];
+            /**
+             * Status Since
+             * @description The day its status last changed; null if it hasn't since it was added (or not since before 2.2).
+             */
+            status_since: string | null;
         };
         /** PlantPage */
         PlantPage: {

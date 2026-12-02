@@ -83,6 +83,11 @@ class PlantIn(Schema):
     nickname: str = Field(min_length=1, max_length=100)
     location_id: int | None = None
     status: PlantStatus = PlantStatus.ACTIVE
+    status_since: date | None = Field(
+        default=None,
+        description="The day the status changed. Leave out to set it to today when the "
+        "status changes, and to keep it otherwise.",
+    )
     container_diameter_cm: int | None = Field(default=None, ge=1, le=500)
     container_height_cm: int | None = Field(default=None, ge=1, le=500)
     container_material: ContainerMaterial | None = None
@@ -272,6 +277,10 @@ class PlantOut(Schema):
     id: int
     nickname: str
     status: PlantStatus
+    status_since: date | None = Field(
+        description="The day its status last changed; null if it hasn't since it was added "
+        "(or not since before 2.2)."
+    )
     location: PlantLocationOut | None
     container_diameter_cm: int | None
     container_height_cm: int | None
@@ -446,6 +455,7 @@ def _plant_out(plant: Plant, lang: str) -> PlantOut:
         id=plant.pk,
         nickname=plant.nickname,
         status=PlantStatus(plant.status),
+        status_since=plant.status_since,
         location=location_out(plant),
         container_diameter_cm=plant.container_diameter_cm,
         container_height_cm=plant.container_height_cm,

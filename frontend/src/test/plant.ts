@@ -9,6 +9,7 @@ export function montyPlant(overrides: Partial<Plant> = {}): Plant {
     id: 7,
     nickname: "Monty",
     status: "active",
+    status_since: null,
     location: { id: 10, name: "Living room", kind: "indoor", site_id: 1, site_name: "Home" },
     container_diameter_cm: 20,
     container_height_cm: null,

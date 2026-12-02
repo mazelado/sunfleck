@@ -1,6 +1,6 @@
 import io
 from collections.abc import Callable
-from datetime import UTC, datetime, time
+from datetime import UTC, date, datetime, time
 from typing import Any
 
 import pytest
@@ -358,3 +358,45 @@ def test_implausible_date_sent_is_ignored() -> None:
     )
 
     assert photo.taken_at == datetime(2026, 6, 1, 9, tzinfo=UTC)
+
+
+# --- When the status changed ------------------------------------------------------------------
+
+
+@pytest.mark.django_db
+def test_a_new_plant_has_no_status_day_unless_given(household: Household) -> None:
+    plant = services.create_plant(household, _data())
+    given = services.create_plant(household, _data(status="gifted", status_since=date(2026, 5, 1)))
+
+    assert plant.status_since is None
+    assert given.status_since == date(2026, 5, 1)
+
+
+@pytest.mark.django_db
+@time_machine.travel(datetime(2026, 6, 1, 22, 30, tzinfo=UTC), tick=False)
+def test_changing_the_status_remembers_the_day_where_the_plant_grows(
+    household: Household, location: Location
+) -> None:
+    plant = services.create_plant(household, _data(location_id=location.pk))
+
+    services.update_plant(plant, _data(location_id=location.pk, notes="Repotted"))
+    unchanged = plant.status_since
+    services.update_plant(plant, _data(location_id=location.pk, status="deceased"))
+
+    assert unchanged is None
+    # Already 2 June in Amsterdam.
+    assert plant.status_since == date(2026, 6, 2)
+
+
+@pytest.mark.django_db
+@time_machine.travel(datetime(2026, 6, 1, 9, tzinfo=UTC), tick=False)
+def test_the_day_can_be_given_but_not_in_the_future(household: Household) -> None:
+    plant = services.create_plant(household, _data())
+
+    services.update_plant(plant, _data(status="gifted", status_since=date(2026, 5, 20)))
+    with pytest.raises(services.PlantsError) as error:
+        services.update_plant(plant, _data(status="gifted", status_since=date(2026, 6, 2)))
+
+    assert error.value.code == "status_since_in_future"
+    plant.refresh_from_db()
+    assert plant.status_since == date(2026, 5, 20)

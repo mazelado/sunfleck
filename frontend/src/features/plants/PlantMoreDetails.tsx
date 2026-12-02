@@ -4,11 +4,24 @@ import { IconChevronDown, IconChevronUp } from "@tabler/icons-react";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { CONTAINER_MATERIALS, PLANT_STATUSES, SOIL_TYPES } from "../../api/plants";
+import {
+  CONTAINER_MATERIALS,
+  PLANT_STATUSES,
+  type PlantStatus,
+  SOIL_TYPES,
+} from "../../api/plants";
 import type { PlantFormValues } from "./plantForm";
 
 // The fields under "More details".
-const DETAIL_FIELDS = ["status", "potMaterial", "soil", "acquiredOn", "notes", "sitterNote"];
+const DETAIL_FIELDS = [
+  "status",
+  "statusSince",
+  "potMaterial",
+  "soil",
+  "acquiredOn",
+  "notes",
+  "sitterNote",
+];
 
 interface PlantMoreDetailsProps {
   form: UseFormReturnType<PlantFormValues>;
@@ -53,7 +66,20 @@ export function PlantMoreDetails({ form, editing }: PlantMoreDetailsProps) {
                   label: t(`plants.statuses.${value}`),
                 }))}
                 {...form.getInputProps("status")}
+                onChange={(value) => {
+                  form.setFieldValue("status", value as PlantStatus);
+                  // A new status starts today, unless another day is chosen below.
+                  form.setFieldValue("statusSince", "");
+                }}
               />
+              {form.values.status !== "active" && (
+                <TextInput
+                  type="date"
+                  label={t("plants.statusSince")}
+                  description={t("plants.statusSinceHelp")}
+                  {...form.getInputProps("statusSince")}
+                />
+              )}
             </>
           )}
           <Select

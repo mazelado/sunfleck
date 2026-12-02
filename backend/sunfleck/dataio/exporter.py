@@ -112,6 +112,7 @@ def _plant(plant: Plant) -> schema.Plant:
         species=plant.taxon.scientific_name if plant.taxon else None,
         care_profile=plant.care_profile.key if plant.care_profile else None,
         status=plant.status,
+        status_since=plant.status_since,
         container_diameter_cm=plant.container_diameter_cm,
         container_height_cm=plant.container_height_cm,
         container_material=plant.container_material,

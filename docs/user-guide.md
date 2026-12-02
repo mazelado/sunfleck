@@ -155,7 +155,9 @@ right. Every page also has a link back above its title on a wider screen.
   slider (or pinch, or the arrow keys). The whole photo is always kept, so you can change the
   crop later, or choose **Show the whole photo**.
 - **Status**: Active, Dormant, Propagating, Given away, or Died. Only active, dormant and
-  propagating plants need care.
+  propagating plants need care. When you change it, Sunfleck remembers the day (today, or
+  another day you choose under **Since**), and the plant's **About** card shows it: "Given
+  away on 15 April 2026". Plants whose status changed before 2.2 have no day until you add one.
 - **Propagation**: **Propagate**, in the **⋯** menu at the top of a plant's page, adds the cuttings, divisions, offsets or
   seedlings you've taken as plants of their own: with its species, care profile and (unless
   you choose another) its room and lights, named after it ("Monty (cutting 2)"). They're

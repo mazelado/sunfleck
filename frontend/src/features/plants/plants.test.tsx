@@ -118,6 +118,7 @@ function plant(overrides: Partial<Plant> = {}): Plant {
     id: 7,
     nickname: "Monty",
     status: "active",
+    status_since: null,
     location: {
       id: 10,
       name: "Living room",
@@ -366,6 +367,7 @@ describe("plant form", () => {
       nickname: "Monty",
       location_id: 10,
       status: "active",
+      status_since: null,
       container_diameter_cm: 17,
       container_height_cm: 12,
       container_material: null,
@@ -792,6 +794,50 @@ describe("plant form", () => {
     await waitFor(() => {
       expect(sent.sitter_note).toBe("Water from the bottom");
     });
+  });
+
+  it("remembers since when a plant has its status", async () => {
+    signInAs(gardener);
+    withSites([home]);
+    withPlant(plant({ status: "dormant", status_since: "2026-01-10" }));
+    const sent: Record<string, unknown>[] = [];
+    server.use(
+      http.put("*/api/v1/plants/7", async ({ request }) => {
+        const body = (await request.json()) as Record<string, unknown>;
+        sent.push(body);
+        return HttpResponse.json(
+          plant({
+            status: body.status as Plant["status"],
+            status_since: (body.status_since as string | null) ?? "2026-04-15",
+          }),
+        );
+      }),
+    );
+    const { user } = renderApp("/plants/7/edit");
+
+    expect(await screen.findByLabelText(/^Since/)).toHaveValue("2026-01-10");
+    const status = screen.getByRole("combobox", { name: "Status" });
+    await user.click(status);
+    const listbox = document.getElementById(status.getAttribute("aria-controls") ?? "");
+    if (!listbox) throw new Error("The status dropdown didn't open");
+    await user.click(within(listbox).getByRole("option", { name: "Given away", hidden: true }));
+    // A new status starts on the day it's saved, unless another day is chosen.
+    expect(screen.getByLabelText(/^Since/)).toHaveValue("");
+    await user.click(screen.getByRole("button", { name: "Save" }));
+
+    await waitFor(() => {
+      expect(sent).toEqual([expect.objectContaining({ status: "gifted", status_since: null })]);
+    });
+  });
+
+  it("shows on the plant's page when it was given away", async () => {
+    signInAs(gardener);
+    withPlant(plant({ status: "gifted", status_since: "2026-04-15" }));
+
+    renderApp("/plants/7");
+
+    const label = await screen.findByText("Given away on");
+    expect(label.nextElementSibling).toHaveTextContent("Apr 15, 2026");
   });
 
   it("sends viewers back to the plant", async () => {

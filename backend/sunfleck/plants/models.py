@@ -91,6 +91,9 @@ class Plant(models.Model):
     status = models.CharField(
         _("status"), max_length=16, choices=PlantStatus.choices, default=PlantStatus.ACTIVE
     )
+    # The day its status last changed (given away, died, ...), where it grows. None if it
+    # hasn't changed since it was added, or not since before 2.2, which didn't keep it.
+    status_since = models.DateField(_("since"), null=True, blank=True)
     container_diameter_cm = models.PositiveIntegerField(
         _("pot diameter (cm)"),
         null=True,

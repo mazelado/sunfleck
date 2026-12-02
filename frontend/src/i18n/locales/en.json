@@ -726,6 +726,15 @@
     "addPlaceAndLocation": "Add your home and a room",
     "addLocation": "Add a room or spot",
     "status": "Status",
+    "statusSince": "Since",
+    "statusSinceHelp": "Optional. Left empty, the day you save the change.",
+    "statusSinceRow": {
+      "active": "Active since",
+      "dormant": "Dormant since",
+      "propagating": "Propagating since",
+      "gifted": "Given away on",
+      "deceased": "Died on"
+    },
     "statuses": {
       "active": "Active",
       "dormant": "Dormant",
