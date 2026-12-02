@@ -499,14 +499,18 @@ against sources in [its content review](care-review-2026-12-tulip.md).
 
 ### Uvularia: when things go wrong (planned)
 
+How Uvularia is built is in [its plan](uvularia-plan-2026-12.md), as decided, and its content is
+checked against sources in [its content review](care-review-2026-12-uvularia.md).
+
 - **A symptom guide, without AI:** yellow leaves, crispy tips, leggy growth and more, with
   likely causes ranked by the plant's own data, and each cause's reasons. Its content is
   reviewed in `docs/` first, like the care profiles.
 - **A gentle look back when a plant dies:** offered, never shown unasked; the facts from its
   history next to what was suggested, never a verdict.
 - **Early warnings from patterns:** a plant that keeps drying out, one not cared for in a long
-  time ("Is Fern still with you?"), a heatwave for outdoor pots, the first frost for tender
-  plants still outside.
+  time ("Is Fern still with you?"), and heat and cold in the forecast for plants outside, each
+  against its own care profile's temperatures (a heatwave for outdoor pots, the first frost
+  for tender plants), rather than one temperature for every plant.
 
 ### More platform
 
