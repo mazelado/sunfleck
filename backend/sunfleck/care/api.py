@@ -7,7 +7,8 @@ Everyone in the household can see care; Gardeners and Admins can log and change 
 from datetime import date, datetime
 from typing import Any, Literal
 
-from django.http import HttpRequest
+from django.http import HttpRequest, StreamingHttpResponse
+from django.utils import timezone
 from ninja import Query, Router, Schema, Status
 from ninja.security import django_auth
 from pydantic import Field
@@ -15,7 +16,7 @@ from pydantic import Field
 from sunfleck.accounts.api import avatar_url
 from sunfleck.accounts.models import Household, Role, User
 from sunfleck.accounts.permissions import require_role
-from sunfleck.care import learning, report, schedules, selectors, services, usage, year
+from sunfleck.care import care_log, learning, report, schedules, selectors, services, usage, year
 from sunfleck.care.models import (
     MAX_DOSE_AMOUNT,
     MAX_DOSE_WATER_LITRES,
@@ -998,6 +999,21 @@ def _answers_out(plant: report.PlantAnswers) -> PlantAnswersOut:
         just_right=plant.just_right,
         still_wet=plant.still_wet,
     )
+
+
+@router.get("/household/care-log.csv", response={200: None})
+def care_log_csv(request: HttpRequest) -> StreamingHttpResponse:
+    """The household's whole care log as a spreadsheet (CSV), oldest first, in the person's
+    language and units: for making your own graphs. Any member may download it, as any member
+    can read the care log. Not a backup: use the export for that."""
+    membership = require_role(request, Role.VIEWER)
+    response = StreamingHttpResponse(
+        care_log.care_log_rows(membership.household, membership.user),
+        content_type="text/csv; charset=utf-8",
+    )
+    day = timezone.localdate().isoformat()
+    response["Content-Disposition"] = f'attachment; filename="{care_log.filename(day)}"'
+    return response
 
 
 @router.get("/household/report", response=ReportOut)

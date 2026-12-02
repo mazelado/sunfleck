@@ -984,6 +984,12 @@
       "given": "Agua dada",
       "measured": "Medida",
       "note": "Las cantidades que no registraste son estimadas: el agua, según la cantidad que Sunfleck sugiere ahora para cada planta, y el abono, según la dosis de su etiqueta y la concentración con que lo mezclaste."
+    },
+    "careLog": {
+      "title": "Tu registro de cuidados",
+      "intro": "Todos los cuidados registrados en tu hogar, como hoja de cálculo (CSV): el día, la planta, el cuidado, el agua, el abono, la respuesta sobre la tierra y quién lo hizo. Para hacer tus propios gráficos.",
+      "download": "Descargar el registro (CSV)",
+      "notBackup": "No es una copia de seguridad: para guardar o mover tu hogar, usa Exportar e importar en Ajustes."
     }
   },
   "crop": {

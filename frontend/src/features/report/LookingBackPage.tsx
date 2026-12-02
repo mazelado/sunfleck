@@ -5,6 +5,7 @@ import { useHouseholdReport } from "../../api/report";
 import { EmptyState } from "../../components/EmptyState";
 import { ErrorAlert } from "../../components/ErrorAlert";
 import { PageHeader } from "../../components/PageHeader";
+import { CareLogCard } from "./CareLogCard";
 import { OnTimeCard } from "./OnTimeCard";
 import { PlantsByYearCard } from "./PlantsByYearCard";
 import { SoilAnswersCard } from "./SoilAnswersCard";
@@ -38,6 +39,7 @@ export function LookingBackPage() {
             <PlantsByYearCard plants={report.data.plants} />
           </>
         )}
+        {report.data && <CareLogCard />}
       </Stack>
     </Container>
   );

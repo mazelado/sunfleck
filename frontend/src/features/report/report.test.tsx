@@ -180,6 +180,17 @@ describe("looking back", () => {
     expect(screen.queryByRole("heading", { name: "Care on time" })).not.toBeInTheDocument();
   });
 
+  it("offers the care log as a spreadsheet, even before there's a month to look back on", async () => {
+    signInAs({ ...ada, role: "viewer" });
+
+    renderApp("/plants/looking-back");
+
+    const download = await screen.findByRole("link", { name: "Download the care log (CSV)" });
+    expect(download).toHaveAttribute("href", "/api/v1/household/care-log.csv");
+    expect(download).toHaveAttribute("download");
+    expect(screen.getByText(/^It's not a backup/)).toBeVisible();
+  });
+
   it("is reached from the plant list", async () => {
     signInAs({ ...ada, role: "viewer" });
     server.use(http.get("*/api/v1/plants", () => HttpResponse.json(listOf([]))));

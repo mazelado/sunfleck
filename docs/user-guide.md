@@ -389,6 +389,8 @@ can see it. It's plain facts: no streaks, scores or badges, and nothing about wh
   amount it suggests for each plant now, and a liquid fertilizer from its label's dose and
   the strength you mixed it at, and says "about". Slow-release and other fertilizers are
   counted in feeds. A plant's **The last 12 months** ends with the same for that plant.
+- **Your care log**: every care logged, to download as a spreadsheet (see
+  [Export and import](#export-and-import)).
 - **Plants, year by year**: how many plants you added (by the day you got them, or added them
   to Sunfleck), gave away and lost each year. Plants given away or lost before 2.2 are counted
   apart, as Sunfleck didn't keep the day then; adding a day under **Since** on the plant puts
@@ -600,3 +602,9 @@ profile pictures, notification addresses and API keys aren't included, so people
 lists anything else that needs doing after an import. Questions to the AI are included with
 their plants. Plant sitter links aren't included, like calendar addresses: their care, with
 the sitter's name, is.
+
+Any member can also download the **care log as a spreadsheet** (CSV), at the bottom of
+**Looking back**: one row for every care logged, with the day and time where the plant grows,
+the plant, the care, whether it was skipped or estimated, the water given (in your units), the
+fertilizer and strength, the soil answer, who did it, and the notes. Headings and words are in
+your language. It's for making your own graphs, not a backup: it can't be imported.
