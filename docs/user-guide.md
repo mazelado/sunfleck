@@ -154,6 +154,11 @@ right. Every page also has a link back above its title on a wider screen.
   thumbnails and the plant's cover show: drag the photo under the frame and zoom with the
   slider (or pinch, or the arrow keys). The whole photo is always kept, so you can change the
   crop later, or choose **Show the whole photo**.
+- **Time-lapse**: once a plant has 3 photos taken over at least 4 weeks, **Time-lapse** on its
+  Photos card shows them one after another, oldest first, with each one's date. **Play** goes
+  through them and stops at the newest, and the slider goes to any one. It never starts on
+  its own; with "reduce motion" on in your device's settings, it shows one photo a second.
+  Photos taken from the same spot, with the same crop, line up best.
 - **Status**: Active, Dormant, Propagating, Given away, or Died. Only active, dormant and
   propagating plants need care. When you change it, Sunfleck remembers the day (today, or
   another day you choose under **Since**), and the plant's **About** card shows it: "Given

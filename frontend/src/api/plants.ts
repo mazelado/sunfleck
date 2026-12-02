@@ -217,6 +217,34 @@ export function usePhotos(plantId: number) {
   });
 }
 
+// The most photos the API sends at once.
+const MOST_PHOTOS = 100;
+
+/** All of the plant's photos, oldest first, for the time-lapse; only fetched when `enabled`. */
+export function useAllPhotos(plantId: number, enabled: boolean) {
+  return useQuery({
+    queryKey: [...PLANTS, plantId, "photos", "all"],
+    enabled,
+    queryFn: async () => {
+      const photos: Photo[] = [];
+      for (;;) {
+        const page = unwrap(
+          await api.GET("/api/v1/plants/{plant_id}/photos", {
+            params: {
+              path: { plant_id: plantId },
+              query: { limit: MOST_PHOTOS, offset: photos.length },
+            },
+          }),
+        );
+        photos.push(...page.items);
+        if (page.items.length === 0 || photos.length >= page.count) {
+          return photos.reverse();
+        }
+      }
+    },
+  });
+}
+
 export function useUploadPhoto(plantId: number) {
   const invalidate = useInvalidatePlants();
   return useMutation({

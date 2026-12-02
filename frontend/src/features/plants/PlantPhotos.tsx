@@ -10,12 +10,16 @@ import {
   Title,
   UnstyledButton,
 } from "@mantine/core";
+import { IconPlayerPlay } from "@tabler/icons-react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { type Photo, type Plant, usePhotos } from "../../api/plants";
 import { ErrorAlert } from "../../components/ErrorAlert";
 import { AddPhotoButton } from "./AddPhotoButton";
 import { formatDateTime } from "./dates";
+import { hasTimeLapse } from "./timeLapse";
+import { TimeLapseDialog } from "./TimeLapseDialog";
 
 interface PlantPhotosProps {
   plant: Plant;
@@ -30,6 +34,7 @@ export function PlantPhotos({ plant, canEdit, onOpen, onCrop }: PlantPhotosProps
   const { t, i18n } = useTranslation();
   const photos = usePhotos(plant.id);
   const items = photos.data?.pages.flatMap((page) => page.items) ?? [];
+  const [timeLapse, setTimeLapse] = useState(false);
 
   return (
     <Paper withBorder radius="lg" p="lg">
@@ -38,7 +43,21 @@ export function PlantPhotos({ plant, canEdit, onOpen, onCrop }: PlantPhotosProps
           <Title order={2} fz="h4">
             {t("plants.photos")}
           </Title>
-          {canEdit && <AddPhotoButton plantId={plant.id} onCrop={onCrop} />}
+          <Group gap="xs">
+            {hasTimeLapse(items, photos.data?.pages[0]?.count ?? 0) && (
+              <Button
+                size="xs"
+                variant="light"
+                leftSection={<IconPlayerPlay size={14} />}
+                onClick={() => {
+                  setTimeLapse(true);
+                }}
+              >
+                {t("plants.timeLapse.open")}
+              </Button>
+            )}
+            {canEdit && <AddPhotoButton plantId={plant.id} onCrop={onCrop} />}
+          </Group>
         </Group>
         <ErrorAlert error={photos.error} />
         {!photos.isPending && items.length === 0 && (
@@ -75,6 +94,14 @@ export function PlantPhotos({ plant, canEdit, onOpen, onCrop }: PlantPhotosProps
           </Center>
         )}
       </Stack>
+      <TimeLapseDialog
+        plantId={plant.id}
+        plantName={plant.nickname}
+        opened={timeLapse}
+        onClose={() => {
+          setTimeLapse(false);
+        }}
+      />
     </Paper>
   );
 }
