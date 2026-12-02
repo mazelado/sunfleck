@@ -129,6 +129,7 @@ def filled(household: Household, ada: Membership) -> Household:
         nickname="Mystery",
         care_profile=CareArchetype.objects.get(key="tropical_aroid"),
         status="dormant",
+        status_since=date(2025, 11, 1),
         parent=monty,
         propagation_method="cutting",
     )
@@ -651,6 +652,28 @@ def test_exports_from_before_plant_sitters_import(filled: Household) -> None:
     monty = Plant.objects.get(household=target, nickname="Monty")
     assert monty.sitter_note == ""
     assert not CareEvent.objects.filter(plant=monty).exclude(sitter_name="").exists()
+
+
+def test_when_a_plants_status_changed_is_kept(filled: Household) -> None:
+    target = new_household()
+
+    importer.import_into(target, io.BytesIO(export_bytes(filled)))
+
+    mystery = Plant.objects.get(household=target, nickname="Mystery")
+    assert mystery.status_since == date(2025, 11, 1)
+
+
+def test_exports_from_before_status_days_import(filled: Household) -> None:
+    target = new_household()
+
+    def drop_status_days(exported: dict[str, Any]) -> None:
+        for plant in exported["plants"]:
+            plant.pop("status_since")
+
+    importer.import_into(target, io.BytesIO(rewrite(export_bytes(filled), drop_status_days)))
+
+    mystery = Plant.objects.get(household=target, nickname="Mystery")
+    assert (mystery.status, mystery.status_since) == ("dormant", None)
 
 
 def test_exports_from_before_the_wishlist_import(filled: Household) -> None:

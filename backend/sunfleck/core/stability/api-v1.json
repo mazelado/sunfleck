@@ -1075,7 +1075,8 @@
       "species.toxicity.dogs": "boolean",
       "species.toxicity.note": "null|string",
       "species.toxicity.sources": "array",
-      "status": "string"
+      "status": "string",
+      "status_since": "null|string"
     }
   },
   "GET /api/v1/plants/{plant_id}/conversations": {
@@ -2633,6 +2634,7 @@
         "sitter_note": "null|string",
         "soil_type": "null|string",
         "status": "object",
+        "status_since": "null|string",
         "taxon_id": "integer|null"
       },
       "required": [
@@ -2724,7 +2726,8 @@
       "species.toxicity.dogs": "boolean",
       "species.toxicity.note": "null|string",
       "species.toxicity.sources": "array",
-      "status": "string"
+      "status": "string",
+      "status_since": "null|string"
     }
   },
   "POST /api/v1/plants/move": {
@@ -3911,6 +3914,7 @@
         "sitter_note": "null|string",
         "soil_type": "null|string",
         "status": "object",
+        "status_since": "null|string",
         "taxon_id": "integer|null"
       },
       "required": [
@@ -4003,7 +4007,8 @@
       "species.toxicity.dogs": "boolean",
       "species.toxicity.note": "null|string",
       "species.toxicity.sources": "array",
-      "status": "string"
+      "status": "string",
+      "status_since": "null|string"
     }
   },
   "PUT /api/v1/plants/{plant_id}/cover": {
@@ -4102,7 +4107,8 @@
       "species.toxicity.dogs": "boolean",
       "species.toxicity.note": "null|string",
       "species.toxicity.sources": "array",
-      "status": "string"
+      "status": "string",
+      "status_since": "null|string"
     }
   },
   "PUT /api/v1/plants/{plant_id}/sensors/{kind}": {

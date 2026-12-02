@@ -346,6 +346,7 @@ class _Importer:
             taxon=taxon,
             care_profile=care_profile,
             status=item.status,
+            status_since=item.status_since,
             container_diameter_cm=item.container_diameter_cm,
             container_height_cm=item.container_height_cm,
             container_material=item.container_material,

@@ -36,6 +36,12 @@ export function PlantAbout({ plant, canEdit }: { plant: Plant; canEdit: boolean 
   // test, people looked for it here and in the care guide before finding Edit at the top.
   const showPot = pot.length > 0 || canEdit;
   if (plant.soil_type) rows.push([t("plants.soil"), t(`plants.soils.${plant.soil_type}`)]);
+  if (plant.status_since) {
+    rows.push([
+      t(`plants.statusSinceRow.${plant.status}`),
+      formatDate(plant.status_since, i18n.language),
+    ]);
+  }
   if (plant.acquired_on) {
     // A plant grown from another one was started, not bought.
     const label = plant.lineage.propagation_method ? t("plants.startedOn") : t("plants.acquiredOn");

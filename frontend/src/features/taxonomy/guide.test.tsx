@@ -466,6 +466,7 @@ describe("species and care profile of a plant", () => {
       id: 7,
       nickname: "Monty",
       status: "active",
+      status_since: null,
       location: { id: 10, name: "Living room", kind: "indoor", site_id: 1, site_name: "Home" },
       container_diameter_cm: null,
       container_height_cm: null,

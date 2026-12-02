@@ -27,7 +27,7 @@ from sunfleck.plants.models import (
     SoilType,
     Wish,
 )
-from sunfleck.plants.time import plant_local
+from sunfleck.plants.time import plant_local, plant_today
 from sunfleck.plugins.registry import registry
 from sunfleck.taxonomy.models import CareArchetype, Taxon
 
@@ -67,6 +67,8 @@ class PlantData:
     container_material: ContainerMaterial | None = None
     soil_type: SoilType | None = None
     acquired_on: date | None = None
+    # The day the status changed. None: today when the status changes, else as it is.
+    status_since: date | None = None
     notes: str = ""
     light_sources: list[PlantLightData] = field(default_factory=list)
     # None keeps it as it is, so an app that doesn't know the field doesn't clear it.
@@ -132,12 +134,25 @@ def _care_profile(key: str | None) -> CareArchetype | None:
     return profile
 
 
+def _apply_status(plant: Plant, data: PlantData) -> None:
+    """Set the status, and the day it changed: the one given, or today where the plant grows
+    when it changes without one. A new plant has no day unless one is given."""
+    changed = plant.pk is not None and plant.status != data.status
+    if data.status_since is not None:
+        if data.status_since > plant_today(plant):
+            raise PlantsError("status_since_in_future", "This day hasn't come yet.", "status_since")
+        plant.status_since = data.status_since
+    elif changed:
+        plant.status_since = plant_today(plant)
+    plant.status = data.status
+
+
 def _apply_plant(plant: Plant, data: PlantData) -> None:
     """Copy `data` onto `plant`, save it, and set which light sources reach it."""
     location = _location(plant.household, data.location_id)
     plant.location = location
     plant.nickname = data.nickname.strip()
-    plant.status = data.status
+    _apply_status(plant, data)
     plant.container_diameter_cm = data.container_diameter_cm
     plant.container_height_cm = data.container_height_cm
     plant.container_material = data.container_material or ""

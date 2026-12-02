@@ -5,6 +5,7 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import pytest
+import time_machine
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import Client
 from django.utils import timezone
@@ -364,6 +365,30 @@ def test_update_and_delete_a_plant(client_as: ClientAs, plant: Plant) -> None:
     assert updated.json()["location"] is None  # not sent, so the plant has no location now
     assert send(client, "DELETE", url).status_code == 204
     assert client.get(url).status_code == 404
+
+
+@pytest.mark.django_db
+@time_machine.travel(datetime(2026, 6, 1, 9, tzinfo=UTC), tick=False)
+def test_a_plant_says_since_when_it_has_its_status(client_as: ClientAs, plant: Plant) -> None:
+    client = client_as(Role.GARDENER)
+    url = f"/api/v1/plants/{plant.pk}"
+
+    before = client.get(url).json()["status_since"]
+    gifted = send(client, "PUT", url, {"nickname": "Monty", "status": "gifted"}).json()
+    corrected = send(
+        client, "PUT", url, {"nickname": "Monty", "status": "gifted", "status_since": "2026-05-28"}
+    ).json()
+    future = send(
+        client, "PUT", url, {"nickname": "Monty", "status": "gifted", "status_since": "2026-06-05"}
+    )
+
+    assert (before, gifted["status_since"], corrected["status_since"]) == (
+        None,
+        "2026-06-01",
+        "2026-05-28",
+    )
+    assert future.status_code == 422
+    assert future.json()["error"]["code"] == "status_since_in_future"
 
 
 # --- Photos -----------------------------------------------------------------------------------

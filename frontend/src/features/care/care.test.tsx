@@ -25,6 +25,7 @@ const plant: Plant = {
   id: 7,
   nickname: "Monty",
   status: "active",
+  status_since: null,
   location: null,
   container_diameter_cm: null,
   container_height_cm: null,

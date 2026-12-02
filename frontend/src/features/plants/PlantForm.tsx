@@ -97,6 +97,7 @@ export function PlantForm({ sites, plant, wish }: { sites: Site[]; plant?: Plant
         container_material: "potMaterial",
         soil_type: "soil",
         acquired_on: "acquiredOn",
+        status_since: "statusSince",
         light_sources: "lights",
         taxon_id: "species",
         care_profile_key: "careProfileKey",

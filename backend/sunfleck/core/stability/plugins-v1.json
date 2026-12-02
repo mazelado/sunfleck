@@ -156,6 +156,7 @@
       "sitter_note",
       "soil_type",
       "status",
+      "status_since",
       "taxon",
       "updated_at"
     ]

@@ -789,6 +789,15 @@
     "addPlaceAndLocation": "Añadir tu casa y una habitación",
     "addLocation": "Añadir una habitación o un espacio",
     "status": "Estado",
+    "statusSince": "Desde",
+    "statusSinceHelp": "Opcional. Si lo dejas vacío, el día en que guardes el cambio.",
+    "statusSinceRow": {
+      "active": "Activa desde",
+      "dormant": "En reposo desde",
+      "propagating": "En propagación desde",
+      "gifted": "Regalada el",
+      "deceased": "Murió el"
+    },
     "statuses": {
       "active": "Activa",
       "dormant": "En reposo",

@@ -4619,6 +4619,19 @@
             ],
             "default": "active"
           },
+          "status_since": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The day the status changed. Leave out to set it to today when the status changes, and to keep it otherwise.",
+            "title": "Status Since"
+          },
           "taxon_id": {
             "anyOf": [
               {
@@ -4836,6 +4849,19 @@
               }
             ],
             "default": "active"
+          },
+          "status_since": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The day the status changed. Leave out to set it to today when the status changes, and to keep it otherwise.",
+            "title": "Status Since"
           },
           "taxon_id": {
             "anyOf": [
@@ -5115,12 +5141,26 @@
           },
           "status": {
             "$ref": "#/components/schemas/PlantStatus"
+          },
+          "status_since": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The day its status last changed; null if it hasn't since it was added (or not since before 2.2).",
+            "title": "Status Since"
           }
         },
         "required": [
           "id",
           "nickname",
           "status",
+          "status_since",
           "location",
           "container_diameter_cm",
           "container_height_cm",
