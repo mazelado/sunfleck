@@ -5596,6 +5596,35 @@
         "title": "PlantSummaryOut",
         "type": "object"
       },
+      "PlantYearsOut": {
+        "properties": {
+          "unknown_given_away": {
+            "description": "Plants given away before 2.2, which didn't keep the day.",
+            "title": "Unknown Given Away",
+            "type": "integer"
+          },
+          "unknown_lost": {
+            "description": "Plants that died before 2.2, the same.",
+            "title": "Unknown Lost",
+            "type": "integer"
+          },
+          "years": {
+            "description": "Each year with any, newest first.",
+            "items": {
+              "$ref": "#/components/schemas/YearOfPlantsOut"
+            },
+            "title": "Years",
+            "type": "array"
+          }
+        },
+        "required": [
+          "years",
+          "unknown_given_away",
+          "unknown_lost"
+        ],
+        "title": "PlantYearsOut",
+        "type": "object"
+      },
       "PlantedOutIn": {
         "properties": {
           "location_id": {
@@ -6048,6 +6077,10 @@
             "title": "Months",
             "type": "array"
           },
+          "plants": {
+            "$ref": "#/components/schemas/PlantYearsOut",
+            "description": "Plants added, given away and lost, by year."
+          },
           "ready": {
             "description": "Whether care has been logged for a month or more.",
             "title": "Ready",
@@ -6078,7 +6111,8 @@
           "months",
           "best",
           "worst",
-          "trouble"
+          "trouble",
+          "plants"
         ],
         "title": "ReportOut",
         "type": "object"
@@ -9324,6 +9358,35 @@
           "ends_on"
         ],
         "title": "WishSowingEntryOut",
+        "type": "object"
+      },
+      "YearOfPlantsOut": {
+        "properties": {
+          "added": {
+            "description": "By the day acquired, else the day added to Sunfleck.",
+            "title": "Added",
+            "type": "integer"
+          },
+          "given_away": {
+            "title": "Given Away",
+            "type": "integer"
+          },
+          "lost": {
+            "title": "Lost",
+            "type": "integer"
+          },
+          "year": {
+            "title": "Year",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "year",
+          "added",
+          "given_away",
+          "lost"
+        ],
+        "title": "YearOfPlantsOut",
         "type": "object"
       }
     },

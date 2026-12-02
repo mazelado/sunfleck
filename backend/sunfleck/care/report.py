@@ -6,7 +6,7 @@ plants the household has.
 """
 
 from collections import Counter, defaultdict
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date, datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
@@ -17,6 +17,7 @@ from sunfleck.care.selectors import SOIL_PERIOD_DAYS, household_care_history
 from sunfleck.care.year import year_months
 from sunfleck.places.time import site_today, site_zone
 from sunfleck.plants.models import CARED_FOR, Plant
+from sunfleck.plants.selectors import PlantYears, plants_by_year
 
 # Care logged for at least this long before there's anything to look back on.
 FIRST_DAYS = 28
@@ -77,6 +78,7 @@ class Report:
     worst: list[PlantAnswers] = field(default_factory=list)
     trouble: list[SoilTrouble] = field(default_factory=list)
     trouble_count: int = 0
+    plants: PlantYears = field(default_factory=lambda: PlantYears([], 0, 0))
 
     @property
     def ready(self) -> bool:
@@ -88,8 +90,9 @@ class Report:
 
 def household_report(household: Household) -> Report:
     """The household's last 12 months: care on time, late or skipped by month; the plants
-    Sunfleck predicts best and worst; and the plants that keep getting "too dry" or "still
-    wet". Days are where each plant grows; the months end with this one at the first site."""
+    Sunfleck predicts best and worst; the plants that keep getting "too dry" or "still
+    wet"; and the plants added, given away and lost, by year. Days are where each plant
+    grows; the months end with this one at the first site."""
     site = household.sites.order_by("pk").first()
     today = site_today(site)
     zone = site_zone(site)
@@ -114,6 +117,7 @@ def household_report(household: Household) -> Report:
             for at, month in enumerate(months)
         ],
     )
+    report = replace(report, plants=plants_by_year(household, zone))
     return _with_answers(household, report, zone)
 
 
@@ -169,10 +173,8 @@ def _with_answers(household: Household, report: Report, zone: ZoneInfo) -> Repor
                     )
                 )
     trouble.sort(key=lambda plant: (plant.nickname.casefold(), plant.plant_id))
-    return Report(
-        today=report.today,
-        first_care_on=report.first_care_on,
-        months=report.months,
+    return replace(
+        report,
         best=best,
         worst=worst[:RANKED],
         trouble=trouble[:MAX_TROUBLE],

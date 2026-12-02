@@ -51,6 +51,7 @@ export const server = setupServer(
       best: [],
       worst: [],
       trouble: { items: [], count: 0 },
+      plants: { years: [], unknown_given_away: 0, unknown_lost: 0 },
     }),
   ),
   // No year of watering to show, unless a test says so.

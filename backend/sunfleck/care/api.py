@@ -288,6 +288,21 @@ class SoilTroubleList(Schema):
     count: int = Field(description="How many plants there are in all.")
 
 
+class YearOfPlantsOut(Schema):
+    year: int
+    added: int = Field(description="By the day acquired, else the day added to Sunfleck.")
+    given_away: int
+    lost: int
+
+
+class PlantYearsOut(Schema):
+    years: list[YearOfPlantsOut] = Field(description="Each year with any, newest first.")
+    unknown_given_away: int = Field(
+        description="Plants given away before 2.2, which didn't keep the day."
+    )
+    unknown_lost: int = Field(description="Plants that died before 2.2, the same.")
+
+
 class ReportOut(Schema):
     today: date = Field(description="The day it is at the household's first place.")
     ready: bool = Field(description="Whether care has been logged for a month or more.")
@@ -303,6 +318,7 @@ class ReportOut(Schema):
     trouble: SoilTroubleList = Field(
         description="Plants whose last answers keep saying 'too dry' or 'still wet'."
     )
+    plants: PlantYearsOut = Field(description="Plants added, given away and lost, by year.")
 
 
 class HistoryQuery(Schema):
@@ -940,6 +956,16 @@ def household_report(request: HttpRequest) -> ReportOut:
                 for plant in found.trouble
             ],
             count=found.trouble_count,
+        ),
+        plants=PlantYearsOut(
+            years=[
+                YearOfPlantsOut(
+                    year=year.year, added=year.added, given_away=year.given_away, lost=year.lost
+                )
+                for year in found.plants.years
+            ],
+            unknown_given_away=found.plants.unknown_given_away,
+            unknown_lost=found.plants.unknown_lost,
         ),
     )
 

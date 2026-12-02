@@ -142,3 +142,33 @@ def test_any_member_sees_the_report_in_a_few_queries(
     assert body["trouble"]["count"] == 20
     assert len(body["trouble"]["items"]) == 10
     assert "Elsewhere" not in {item["nickname"] for item in body["trouble"]["items"]}
+
+
+def test_plants_added_given_away_and_lost_by_year(household: Household) -> None:
+    _plant(household, "Monty", acquired_on=date(2024, 3, 1))
+    _plant(
+        household,
+        "Fern",
+        acquired_on=date(2025, 6, 1),
+        status="gifted",
+        status_since=date(2026, 2, 1),
+    )
+    _plant(
+        household,
+        "Ivy",
+        acquired_on=date(2025, 7, 1),
+        status="deceased",
+        status_since=date(2025, 12, 30),
+    )
+    _plant(household, "Basil", status="deceased")  # before 2.2: no day; added today
+    _plant(household, "Old gift", acquired_on=date(2024, 5, 1), status="gifted")
+    PlantFactory.create(nickname="Elsewhere", status="deceased", status_since=date(2026, 1, 1))
+
+    plants = household_report(household).plants
+
+    assert [(y.year, y.added, y.given_away, y.lost) for y in plants.years] == [
+        (2026, 1, 1, 0),
+        (2025, 2, 0, 1),
+        (2024, 2, 0, 0),
+    ]
+    assert (plants.unknown_given_away, plants.unknown_lost) == (1, 1)
