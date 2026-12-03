@@ -24,7 +24,7 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 - **Plant sitter and calendar addresses in your logs.** The install guide now says that these
   addresses, which work without signing in, end up in your proxy's access log and in Sunfleck's
   own when `SUNFLECK_ACCESS_LOG` is on, and what to do about it
-  ([links that work without signing in](docs/install.md#reach-it-from-your-phone-https)).
+  ([links that work without signing in](docs/install.md#reach-it-from-your-phone-https)) (#367).
 
 ## [2.4.0] - 2026-12-02
 
