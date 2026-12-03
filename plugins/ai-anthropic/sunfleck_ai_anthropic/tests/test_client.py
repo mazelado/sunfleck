@@ -294,3 +294,12 @@ def test_photos_go_before_the_question_with_more_thought(api: FakeApi) -> None:
         }
     ]
     assert body["output_config"]["effort"] == "medium"
+
+
+def test_a_service_that_stops_answering_is_given_up_on_within_four_minutes() -> None:
+    sdk = client.new_client("sk-ant-test")
+    attempts = sdk.max_retries + 1
+
+    assert sdk.timeout == client.TIMEOUT_SECONDS
+    assert attempts == 2  # a brief error is still tried again once
+    assert attempts * client.TIMEOUT_SECONDS < 4 * 60
