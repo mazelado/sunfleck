@@ -4,6 +4,7 @@ All deployment-specific values come from environment variables, so the same code
 development, tests, and production. See docs/technical-plan.md (section 3, Configuration).
 """
 
+import logging
 from pathlib import Path
 from typing import Any
 
@@ -12,7 +13,7 @@ import django_stubs_ext
 from django.core.exceptions import ImproperlyConfigured
 from django.utils.csp import CSP
 
-from sunfleck.config.env import env_bool, env_list, env_str, parse_email_url
+from sunfleck.config.env import env_bool, env_list, env_str, parse_email_url, public_address
 from sunfleck.plugins.discovery import plugin_apps
 
 # Lets Django classes take type parameters at runtime (e.g. admin.ModelAdmin[Plant]), which
@@ -38,9 +39,21 @@ PUBLIC_URL = env_str("SUNFLECK_PUBLIC_URL", "").rstrip("/")
 # comma-separated, the first one encrypting. Generate one with:  python manage.py encryption_key
 ENCRYPTION_KEYS = env_list("SUNFLECK_ENCRYPTION_KEY")
 
+# The public address is allowed, and trusted for signing in, without being written again in
+# ALLOWED_HOSTS and CSRF_TRUSTED_ORIGINS, which add more (e.g. an address used only at home).
 # localhost is always allowed so that health checks from inside the container keep working.
-ALLOWED_HOSTS = [*env_list("ALLOWED_HOSTS"), "localhost", "127.0.0.1"]
-CSRF_TRUSTED_ORIGINS = env_list("CSRF_TRUSTED_ORIGINS")
+try:
+    _public = public_address(PUBLIC_URL)
+except ValueError as error:  # it started before this was checked, so it still starts
+    logging.getLogger(__name__).warning("%s. It's ignored for ALLOWED_HOSTS.", error)
+    _public = None
+ALLOWED_HOSTS = [
+    *env_list("ALLOWED_HOSTS"),
+    *([_public[0]] if _public else []),
+    "localhost",
+    "127.0.0.1",
+]
+CSRF_TRUSTED_ORIGINS = [*env_list("CSRF_TRUSTED_ORIGINS"), *([_public[1]] if _public else [])]
 
 # Behind a reverse proxy (Caddy, Traefik, ...) that terminates HTTPS, trust its headers so that
 # links in emails and invitations use the public https:// address.

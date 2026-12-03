@@ -9,6 +9,14 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 
 ## [Unreleased]
 
+### Changed
+
+- **Your address once, not three times.** `SUNFLECK_PUBLIC_URL` is now enough: Sunfleck accepts
+  that address and lets you sign in through it, without it also in `ALLOWED_HOSTS` and
+  `CSRF_TRUSTED_ORIGINS`. Those two still add more addresses, such as one used only at home.
+  Nothing changes for an install that sets all three
+  ([the plan](docs/verbena-plan-2026-12.md#2-the-address)).
+
 ## [2.4.1] - 2026-12-03
 
 **Uvularia.** Fixes from the second security and code review of 2.4: a household with years
