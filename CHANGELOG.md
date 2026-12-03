@@ -9,6 +9,12 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 
 ## [Unreleased]
 
+## [2.4.1] - 2026-12-03
+
+**Uvularia.** Fixes from the second security and code review of 2.4: a household with years
+of care can export again on SQLite, the plant list stays quick, and four changes for security.
+If you use SQLite (the default) and an export failed for you, it works after upgrading.
+
 ### Security
 
 - **A Home Assistant access token goes only to the server it was saved with.** With sharing
@@ -1207,7 +1213,8 @@ plants between locations, and finding plants without a care routine.
 - **Docker image** for `linux/amd64` and `linux/arm64`, with SQLite by default, PostgreSQL and
   Redis optional, and a background worker.
 
-[Unreleased]: https://github.com/mazelado/sunfleck/compare/v2.4.0...HEAD
+[Unreleased]: https://github.com/mazelado/sunfleck/compare/v2.4.1...HEAD
+[2.4.1]: https://github.com/mazelado/sunfleck/compare/v2.4.0...v2.4.1
 [2.4.0]: https://github.com/mazelado/sunfleck/compare/v2.3.0...v2.4.0
 [2.3.0]: https://github.com/mazelado/sunfleck/compare/v2.2.0...v2.3.0
 [2.2.0]: https://github.com/mazelado/sunfleck/compare/v2.1.0...v2.2.0
