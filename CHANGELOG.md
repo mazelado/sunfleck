@@ -20,7 +20,7 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   took a name of only spaces, and a link without a name could take back care logged in the last
   ten minutes by a member who had since been removed. Now the API refuses such a name, and a
   link without a name, made before, can't take back anyone's care
-  ([security review](docs/security-review-2.4.md#t2-a-sitter-link-with-a-blank-name-can-take-back-care-it-didnt-log-1)).
+  ([security review](docs/security-review-2.4.md#t2-a-sitter-link-with-a-blank-name-can-take-back-care-it-didnt-log-1)) (#366).
 
 ## [2.4.0] - 2026-12-02
 
