@@ -83,10 +83,13 @@ def share(
         gone = [key for key in _sent if key[0] == household_id and key[1] not in current]
         for key in gone:
             last = _sent[key]
-            unavailable = {"state": "unavailable", "attributes": last.state["attributes"]}
-            client.set_state(last.base_url, token, entity_id(key[1]), unavailable)
+            # A server the Admin has since moved away from is left as it is: the token is only
+            # ever sent to the server it was saved with.
+            if last.base_url == base_url:
+                unavailable = {"state": "unavailable", "attributes": last.state["attributes"]}
+                client.set_state(base_url, token, entity_id(key[1]), unavailable)
+                sent += 1
             del _sent[key]
-            sent += 1
     return sent
 
 
