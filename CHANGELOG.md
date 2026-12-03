@@ -32,7 +32,7 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   than 3 hours old isn't used, but when a sensor sent nothing at all (a flat battery, Home
   Assistant down), its last reading kept a plant's watering put off, or brought forward, until
   the next day. Now the date is worked out without it as soon as the reading is too old
-  ([code review](docs/code-review-2.4.md#r1-a-soil-sensor-that-goes-quiet-keeps-deciding-watering-until-the-next-day-2)).
+  ([code review](docs/code-review-2.4.md#r1-a-soil-sensor-that-goes-quiet-keeps-deciding-watering-until-the-next-day-2)) (#370).
 
 ## [2.4.0] - 2026-12-02
 
