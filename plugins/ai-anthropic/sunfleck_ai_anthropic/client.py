@@ -22,7 +22,12 @@ from sunfleck.plugins import AiAnswer, AiTask
 
 logger = logging.getLogger(__name__)
 
-TIMEOUT_SECONDS = 120
+# How long one attempt may take, and how many times a failed attempt is tried again. The
+# longest someone waits is (MAX_RETRIES + 1) x TIMEOUT_SECONDS: just under four minutes, so a
+# service that has stopped answering gives an answer sooner than it did (three tries of two
+# minutes each), while a brief error is still tried again once.
+TIMEOUT_SECONDS = 110
+MAX_RETRIES = 1
 # A ceiling, not what's used. On the current models thinking can't be turned off, and it
 # counts towards it: a diagnosis from a photo can think more than a short answer needs.
 MAX_TOKENS = 16_000
@@ -38,7 +43,7 @@ def attribution(model: str) -> str:
 
 def new_client(api_key: str) -> anthropic.Anthropic:
     """The SDK's client. Replaced in tests, to answer without the network."""
-    return anthropic.Anthropic(api_key=api_key, timeout=TIMEOUT_SECONDS, max_retries=2)
+    return anthropic.Anthropic(api_key=api_key, timeout=TIMEOUT_SECONDS, max_retries=MAX_RETRIES)
 
 
 def request(task: AiTask, model: str, without: frozenset[str] = frozenset()) -> dict[str, Any]:

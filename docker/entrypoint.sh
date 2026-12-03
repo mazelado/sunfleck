@@ -40,7 +40,7 @@ case "$1" in
     # model thinking, a notification server that doesn't answer) don't stop the app for
     # everyone. Threads share a worker's memory, which matters on a Raspberry Pi.
     # The timeout restarts a worker that stops answering altogether; it's long enough for an
-    # AI model that has to load first (up to 2 x 120 s), which Gunicorn's 30 s default wasn't.
+    # AI model that has to load first (up to 2 x 110 s), which Gunicorn's 30 s default wasn't.
     exec gunicorn sunfleck.config.wsgi \
       --bind 0.0.0.0:8000 \
       --workers "${WEB_CONCURRENCY:-2}" \
