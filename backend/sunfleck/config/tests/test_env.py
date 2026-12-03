@@ -1,6 +1,10 @@
+import os
+import subprocess
+import sys
+
 import pytest
 
-from sunfleck.config.env import env_bool, env_list, env_str, parse_email_url
+from sunfleck.config.env import env_bool, env_list, env_str, parse_email_url, public_address
 
 
 def test_env_str_returns_value_when_set(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -87,3 +91,64 @@ def test_parse_email_url_decodes_credentials() -> None:
 def test_parse_email_url_rejects_invalid_urls(url: str) -> None:
     with pytest.raises(ValueError, match="EMAIL_URL"):
         parse_email_url(url)
+
+
+@pytest.mark.parametrize(
+    ("url", "expected"),
+    [
+        ("https://plants.example.com", ("plants.example.com", "https://plants.example.com")),
+        ("https://Plants.Example.com/", ("plants.example.com", "https://plants.example.com")),
+        ("http://pi.local:8000", ("pi.local", "http://pi.local:8000")),
+        ("https://home.example.com/sunfleck", ("home.example.com", "https://home.example.com")),
+        ("http://[fd00::1]:8000", ("[fd00::1]", "http://[fd00::1]:8000")),
+        ("", None),
+    ],
+)
+def test_the_public_address_gives_its_host_and_origin(
+    url: str, expected: tuple[str, str] | None
+) -> None:
+    assert public_address(url) == expected
+
+
+@pytest.mark.parametrize("url", ["plants.example.com", "ftp://plants.example.com", "https://"])
+def test_a_public_address_that_isnt_one_is_refused(url: str) -> None:
+    with pytest.raises(ValueError, match="SUNFLECK_PUBLIC_URL"):
+        public_address(url)
+
+
+def test_the_public_address_alone_is_allowed_and_trusted_for_signing_in() -> None:
+    script = (
+        "from sunfleck.config import settings;"
+        "print(settings.ALLOWED_HOSTS, settings.CSRF_TRUSTED_ORIGINS)"
+    )
+    environment = {
+        **os.environ,
+        "SECRET_KEY": "test-only",
+        "SUNFLECK_PUBLIC_URL": "https://plants.example.com",
+        "ALLOWED_HOSTS": "pi.local",
+        "CSRF_TRUSTED_ORIGINS": "http://pi.local:8000",
+    }
+    environment.pop("DJANGO_SETTINGS_MODULE", None)
+
+    printed = subprocess.run(  # noqa: S603 - this test's own script
+        [sys.executable, "-c", script], env=environment, capture_output=True, text=True, check=True
+    ).stdout
+
+    assert printed.strip() == (
+        "['pi.local', 'plants.example.com', 'localhost', '127.0.0.1'] "
+        "['http://pi.local:8000', 'https://plants.example.com']"
+    )
+
+
+def test_a_public_address_that_isnt_one_still_starts_with_a_warning() -> None:
+    script = "from sunfleck.config import settings; print(settings.ALLOWED_HOSTS)"
+    environment = {**os.environ, "SECRET_KEY": "test-only", "SUNFLECK_PUBLIC_URL": "example.com"}
+    environment.pop("DJANGO_SETTINGS_MODULE", None)
+    environment.pop("ALLOWED_HOSTS", None)
+
+    done = subprocess.run(  # noqa: S603 - this test's own script
+        [sys.executable, "-c", script], env=environment, capture_output=True, text=True, check=True
+    )
+
+    assert done.stdout.strip() == "['localhost', '127.0.0.1']"
+    assert "SUNFLECK_PUBLIC_URL must be an address" in done.stderr

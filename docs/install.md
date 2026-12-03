@@ -35,9 +35,9 @@ database and plant photos, is in one volume. It runs fine on a Raspberry Pi 4 or
    ```
 
 2. Edit `.env`. At least:
-   - `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS` and `SUNFLECK_PUBLIC_URL`: the address you'll
-     open Sunfleck at (see [All settings](#all-settings)). Just trying it on this computer?
-     Leave them; `localhost` always works.
+   - `SUNFLECK_PUBLIC_URL`: the address you'll open Sunfleck at, e.g.
+     `https://plants.example.com`. Just trying it on this computer? Leave it; `localhost`
+     always works.
 
 3. Start it:
 
@@ -60,14 +60,12 @@ follows what it's doing (Ctrl+C stops following, not Sunfleck).
 
 Sunfleck listens on port 8000 without HTTPS, reachable only from the computer it runs on.
 Phones on your home network can open `http://<your-computer>:8000` once you set
-`SUNFLECK_LISTEN_ADDRESS=0.0.0.0` in `.env` (and add that address to `ALLOWED_HOSTS` and, with
-`http://`, to `CSRF_TRUSTED_ORIGINS`), but browsers only let you install it as an app over
+`SUNFLECK_LISTEN_ADDRESS=0.0.0.0` in `.env` (and that address as `SUNFLECK_PUBLIC_URL`, or, next
+to another one, in `ALLOWED_HOSTS` and `CSRF_TRUSTED_ORIGINS`), but browsers only let you install it as an app over
 HTTPS, and it should never be reachable from the internet without it. The usual way is a **reverse proxy**
 in front of it that provides HTTPS. Then set, in `.env` (with your own address):
 
 ```
-ALLOWED_HOSTS=plants.example.com
-CSRF_TRUSTED_ORIGINS=https://plants.example.com
 SUNFLECK_PUBLIC_URL=https://plants.example.com
 SUNFLECK_BEHIND_PROXY=true
 ```
@@ -296,9 +294,9 @@ Set in `.env`; run `docker compose up -d` after changing them.
 |---|---|---|
 | `SECRET_KEY` | *(made on the first start)* | Signs sessions and links. Kept in the volume unless set ([keeping it out of backups](#keeping-the-keys-out-of-backups)). Once set, don't change it |
 | `SUNFLECK_ENCRYPTION_KEY` | *(made from `SECRET_KEY`)* | Encrypts stored secrets. Several, comma-separated, to replace a key: the first encrypts, all decrypt ([replacing a key](#replacing-the-encryption-key)) |
-| `ALLOWED_HOSTS` | `localhost` | The host names you reach Sunfleck at, comma-separated |
-| `CSRF_TRUSTED_ORIGINS` | *(none)* | Those addresses with `https://`, needed for signing in through them |
-| `SUNFLECK_PUBLIC_URL` | *(none)* | The address notifications, calendar entries, QR labels and NFC tags link to |
+| `SUNFLECK_PUBLIC_URL` | *(none)* | The address you open Sunfleck at. It's accepted and trusted for signing in, and notifications, calendar entries, QR labels and NFC tags link to it |
+| `ALLOWED_HOSTS` | `localhost` and `SUNFLECK_PUBLIC_URL`'s | More host names you reach Sunfleck at, comma-separated |
+| `CSRF_TRUSTED_ORIGINS` | `SUNFLECK_PUBLIC_URL`'s | Those addresses with `http://` or `https://`, needed for signing in through them |
 | `SUNFLECK_LISTEN_ADDRESS` | `127.0.0.1` | Who can reach port 8000: only this computer, or `0.0.0.0` for every network it's on. Read by Compose |
 | `SUNFLECK_BEHIND_PROXY` | `false` | `true` behind a reverse proxy with HTTPS. Cookies are then only sent over HTTPS, so plain `http://` addresses can't be used to sign in |
 | `TIME_ZONE` | the first place's | The time zone for plants without a place. Each place has its own, from the browser that made it. Set it only when the first place's is wrong for them |
@@ -321,12 +319,14 @@ Set in `.env`; run `docker compose up -d` after changing them.
 - **"dependency failed to start: container … is unhealthy"**: the app stopped while starting.
   `docker compose logs sunfleck` says why, for example a setting that's wrong or a data folder
   that isn't writable (see below).
-- **"Bad Request (400)"**: the address you use isn't in `ALLOWED_HOSTS`.
+- **"Bad Request (400)"**: the address you use isn't `SUNFLECK_PUBLIC_URL`'s, or in
+  `ALLOWED_HOSTS`.
 - **"Request Entity Too Large" (413)**: the reverse proxy, or Sunfleck, refuses anything over
   25 MB. Photos are up to 20 MB. To import an export larger than the proxy allows, use the
   `import_household` command.
-- **"CSRF verification failed" or signing in fails**: add the address, with `https://`, to
-  `CSRF_TRUSTED_ORIGINS`; behind a reverse proxy, also set `SUNFLECK_BEHIND_PROXY=true`.
+- **"CSRF verification failed" or signing in fails**: set the address you use, with
+  `https://`, as `SUNFLECK_PUBLIC_URL` (or, for a second address, add it to
+  `CSRF_TRUSTED_ORIGINS`); behind a reverse proxy, also set `SUNFLECK_BEHIND_PROXY=true`.
 - **"Sunfleck can't be reached"** in the installed app: the server isn't running or the phone
   has no connection. `docker compose ps` shows whether it's up.
 - **No reminders arrive**: check the worker is running and healthy (`docker compose ps`), then
