@@ -260,7 +260,10 @@ LANGUAGE_CODE = "en"
 LANGUAGES = [("en", "English"), ("es", "Español")]
 # The server's translations (emails, notifications): sunfleck/locale/<language>/LC_MESSAGES.
 LOCALE_PATHS = [BASE_DIR / "sunfleck" / "locale"]
+# Where there's no place to take a time zone from (a plant without a location): TIME_ZONE when
+# it's set, otherwise the first place's (see sunfleck/places/time.py), and UTC before there's one.
 TIME_ZONE = env_str("TIME_ZONE", "UTC")
+TIME_ZONE_FROM_PLACES = not env_str("TIME_ZONE")
 USE_I18N = True
 USE_TZ = True
 

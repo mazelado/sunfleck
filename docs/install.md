@@ -39,7 +39,6 @@ database and plant photos, is in one volume. It runs fine on a Raspberry Pi 4 or
    - `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS` and `SUNFLECK_PUBLIC_URL`: the address you'll
      open Sunfleck at (see [All settings](#all-settings)). Just trying it on this computer?
      Leave them; `localhost` always works.
-   - `TIME_ZONE`, e.g. `Europe/Berlin` or `America/Chicago`.
 
 3. Start it:
 
@@ -275,7 +274,7 @@ Set in `.env`; run `docker compose up -d` after changing them.
 | `SUNFLECK_PUBLIC_URL` | *(none)* | The address notifications, calendar entries, QR labels and NFC tags link to |
 | `SUNFLECK_LISTEN_ADDRESS` | `127.0.0.1` | Who can reach port 8000: only this computer, or `0.0.0.0` for every network it's on. Read by Compose |
 | `SUNFLECK_BEHIND_PROXY` | `false` | `true` behind a reverse proxy with HTTPS. Cookies are then only sent over HTTPS, so plain `http://` addresses can't be used to sign in |
-| `TIME_ZONE` | `UTC` | The server's time zone; each site has its own |
+| `TIME_ZONE` | the first place's | The time zone for plants without a place. Each place has its own, from the browser that made it. Set it only when the first place's is wrong for them |
 | `EMAIL_URL`, `EMAIL_FROM` | *(log only)* | Sending emails ([above](#email)) |
 | `DATABASE_URL` | SQLite in the volume | PostgreSQL ([above](#postgresql-and-redis-optional)) |
 | `HUEY_REDIS_URL` | *(file in the volume)* | Redis for the job queue |

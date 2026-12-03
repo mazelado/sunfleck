@@ -257,7 +257,7 @@ build the image from your code instead:
 
 ```bash
 cd docker
-cp env.example .env       # then edit .env: set SECRET_KEY and TIME_ZONE
+cp env.example .env       # then edit .env: set SECRET_KEY
 docker compose -f compose.yaml -f compose.build.yaml up -d --build
 ```
 
