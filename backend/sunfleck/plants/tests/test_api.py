@@ -7,7 +7,9 @@ from typing import Any
 import pytest
 import time_machine
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.db import connection
 from django.test import Client
+from django.test.utils import CaptureQueriesContext
 from django.utils import timezone
 
 from sunfleck.accounts.models import Household, Role
@@ -352,6 +354,28 @@ def test_listing_plants_uses_a_fixed_number_of_queries(
 
     assert all(p["cover_thumbnail_url"] for p in response.json()["items"])
     assert all(p["glance"]["water"] and p["glance"]["light"] for p in response.json()["items"])
+
+
+@pytest.mark.django_db
+def test_listing_plants_doesnt_group_the_whole_care_log(
+    client_as: ClientAs, household: Household, plant: Plant
+) -> None:
+    """Second review after 2.4, V2: when each plant was last watered came from a join with
+    every care event (and every schedule), grouped before the page was taken, so the list got
+    slower with every care ever logged. Now each plant's is looked up on its own."""
+    CareEventFactory.create(plant=plant, care_type=builtin("water"))
+    client = client_as(Role.VIEWER)
+
+    with CaptureQueriesContext(connection) as queries:
+        response = client.get("/api/v1/plants?limit=1")
+
+    assert response.json()["items"][0]["last_watered_at"] is not None
+    joined = [
+        q["sql"]
+        for q in queries
+        if 'JOIN "care_careevent"' in q["sql"] or 'JOIN "care_careschedule"' in q["sql"]
+    ]
+    assert joined == []
 
 
 @pytest.mark.django_db
