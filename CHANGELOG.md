@@ -17,6 +17,11 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   says how to keep it apart ([keeping the keys out of
   backups](docs/install.md#keeping-the-keys-out-of-backups)). Nothing changes where
   `SECRET_KEY` is already set ([the plan](docs/verbena-plan-2026-12.md#1-the-secret-key)) (#382).
+- **Your address once, not three times.** `SUNFLECK_PUBLIC_URL` is now enough: Sunfleck accepts
+  that address and lets you sign in through it, without it also in `ALLOWED_HOSTS` and
+  `CSRF_TRUSTED_ORIGINS`. Those two still add more addresses, such as one used only at home.
+  Nothing changes for an install that sets all three
+  ([the plan](docs/verbena-plan-2026-12.md#2-the-address)) (#383).
 
 ## [2.4.1] - 2026-12-03
 
