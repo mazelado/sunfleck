@@ -17,6 +17,11 @@ It's run once per round, with the same tasks, so rounds can be compared:
   a plant sitter's link, used by someone who has never seen Sunfleck, and finding why
   watering changed and what DLI means. Not a full round, and no SUS score. See
   [round 3](#round-3-20-a-short-check); [results](usability-test-results-2.0-round-3.md).
+- **Round 4 (2.4), a short check:** the two pages 2.3 and 2.4 added that no test has seen:
+  **Going away** (can people tell which plants need someone?) and **What's wrong?** (can people
+  find the cause the plant's data points to, and do they trust it the right amount?). Like
+  round 3: short, no SUS score. See [round 4](#round-4-24-a-short-check);
+  [results](usability-test-results-2.4-round-4.md).
 
 - **Who runs it:** the maintainer (the *moderator*), with this plan.
 - **What's needed:** 3 to 5 people, about 45 minutes each (50 in round 2), a test copy of
@@ -28,6 +33,7 @@ It's run once per round, with the same tasks, so rounds can be compared:
 
 - [Round 2 (1.2)](#round-2-12)
 - [Round 3 (2.0): a short check](#round-3-20-a-short-check)
+- [Round 4 (2.4): a short check](#round-4-24-a-short-check)
 - [Participants](#participants)
 - [A test copy of Sunfleck](#a-test-copy-of-sunfleck)
 - [The session](#the-session)
@@ -147,6 +153,97 @@ part S):
   whether the reason makes sense to them.
 - **19:** how they find the glossary: a dotted word on a card, or the **Glossary** in the
   Care guide. Note if they look for "DLI" somewhere it isn't.
+
+## Round 4 (2.4): a short check
+
+The roadmap left two checks open: the going-away page from 2.3 Tulip
+([its plan](tulip-plan-2026-12.md)) and the symptom guide from 2.4 Uvularia
+([its plan](uvularia-plan-2026-12.md)). Both are pages people open when something is about to
+go wrong, or already has, so a misread costs a plant. One short session covers both, the same
+way as round 3.
+
+- **Two or three people, about 15 minutes each, on their own phones.** New people, as in
+  rounds 2 and 3: nobody who has used Sunfleck. The same mix to aim for (see
+  [participants](#participants)), with at least one person who keeps only a few plants: they
+  are the ones most likely to take a "most likely" as the answer.
+- **Two parts, both as Ada, a household member:** first **Going away** (tasks 20 and 21),
+  then **What's wrong?** (tasks 22 and 23).
+- **No SUS questionnaire**, and the same ease rating (SEQ) after each task.
+- **Two questions are about understanding, not finding.** Each part's second task asks what
+  the page *means*. Note what they say in their own words, and mark **W** when they're sure of
+  something the page doesn't say. Those are the problems this round is for.
+- **Not covered:** tasks 1 to 19; the plant sitter link made from the going-away page (round 3
+  tested the sitter's side); **Diagnose from a photo** (it needs an AI plugin, which stays off);
+  the look back, the early warnings and the report.
+
+**Before each session** (about 5 minutes, on the laptop):
+
+1. Fill in the demo household, as for part B below (it starts from an empty copy).
+2. Sign in as Ada. On the **golden pothos**, **Edit** → **More details** → **Got it on**: the
+   same date a year ago. Save. The demo doesn't set this date, so every plant counts as having
+   arrived today, and the symptom guide would list "Settling in" for a plant with two months of
+   care history. The **dragon tree** keeps it: it has only one watering, so arriving recently
+   fits.
+3. Open **Going away** (the account menu), set the first day to tomorrow and the last day to
+   14 days from now, and note on the observation sheet which plants are in which group. They
+   depend on the season. In December 2026 they were:
+
+   | Group | Plants |
+   |---|---|
+   | Needs someone | golden pothos |
+   | Water well before you go | aloe, avocado seedling, dragon tree |
+   | Fine | flaming Katy |
+
+   With the page's own dates (a week from tomorrow), nothing needs someone, so a participant
+   who doesn't change the dates gets a different answer: that's for task 20 to show.
+4. Check the two symptom guide answers the tasks rely on:
+   - **Golden pothos**, **What's wrong?** → **Long, thin stems, leaning to the light**: it says
+     **Most likely for Golden pothos: Too little light**, with "Less light at its spot in Living
+     room than plants like it need."
+   - **Dragon tree** → **Yellow lower leaves**: it says **Sunfleck can't tell from Dragon
+     tree's data**, lists the usual causes with what points to **Settling in** ("Arrived 0
+     days ago") and **Too little light**, and that it couldn't check soil answers and how often
+     it's watered.
+
+   If either differs (for example, in summer the light may be enough), note what it says
+   instead, and weigh tasks 22 and 23 by that.
+5. Sign the participant's phone in as Ada and open **Today**.
+
+### Session (about 15 minutes)
+
+1. **Welcome (2 min):** as in [the session](#the-session), but shorter: two parts, four
+   things to do, think out loud, it tests the app. "You're Ada, and these are your plants."
+2. **Part G, going away (5 min):** tasks 20 and 21.
+3. **Part W, what's wrong (5 min):** tasks 22 and 23. After task 23, ask: "How sure is the
+   app about that? And how sure are you?" Note both answers.
+4. **Debrief (3 min):** the round 4 questions on the [forms](usability-test-forms.md#round-4-24).
+
+### The tasks
+
+| # | Task, as read out | Done when |
+|---|---|---|
+| 20 | "You're going away for two weeks, from tomorrow. Find out which of your plants will need someone to water them while you're gone." | They set the days (tomorrow to about two weeks on) and name the plants under **Needs someone**: in December 2026, the golden pothos |
+| 21 | "What do you need to do before you leave, and for which plants?" | They say, in their own words: water the plants under **Water well before you go** well today (their last day at home), the **Fine** ones need nothing, and the golden pothos needs someone anyway (a neighbour, or a sitter link) |
+| 22 | "The golden pothos has been growing long, thin stems that lean towards the window. Find out what the app thinks is the cause, and what you could do about it." | They find **What's wrong?** on its page, pick the long stems, and say: too little light, so move it nearer a window or to a brighter one, or add a grow light |
+| 23 | "Some of the dragon tree's lower leaves are turning yellow. What's causing it?" | They say the app can't tell from its data, and name what it points to (settling in, too little light) or what it couldn't check (the soil). **W** if they give one cause as the app's answer |
+
+**Watch especially:**
+
+- **20:** where they look first (Today, a plant's page, the account menu, **Settings**), and
+  whether they see the link at the bottom of Today. Whether they change the days, or answer
+  from the week the page starts with: if they say "none" without changing them, that's **W**.
+  Whether the dates are easy to set on their phone.
+- **21:** whether "Water well before you go" and "Fine" are told apart, and whether they read
+  the line under each group (which day to water, the day they're back). Whether they see that
+  watering the golden pothos today isn't enough. Note if they mention the tips, or making a
+  sitter link (they don't need to make one).
+- **22:** how they get to **What's wrong?**, and whether they find the symptom in the list.
+  Whether they read **What points to it** and **What to do**, or only the title.
+- **23:** what they make of **Sunfleck can't tell**: as "it doesn't know", "it's broken", or
+  not noticed at all. Whether they read the facts under **Settling in** and **Too little light**,
+  and the line about what it couldn't check. Their answers to "How sure is the app? And you?":
+  trusting it the right amount means "not sure, it gives two possibilities to check", not
+  "it's settling in" said as fact, and not "the app is no help".
 
 ## Participants
 

@@ -62,6 +62,15 @@ Participant: **P__** (a number, never a name) · Round: ____ · Date: ________ �
     before. Find out why.
 19. The app talks about "DLI". What does that mean, and how much does the golden pothos get?
 
+*Round 4 (2.4) only, instead of tasks 1 to 19:*
+
+20. You're going away for two weeks, from tomorrow. Find out which of your plants will need
+    someone to water them while you're gone.
+21. What do you need to do before you leave, and for which plants?
+22. The golden pothos has been growing long, thin stems that lean towards the window. Find out
+    what the app thinks is the cause, and what you could do about it.
+23. Some of the dragon tree's lower leaves are turning yellow. What's causing it?
+
 ---
 
 ## Observation sheet
@@ -90,9 +99,23 @@ Ease (SEQ): "How easy or hard was that?" 1 = very hard … 7 = very easy.
 | 17 | | | | | |
 | 18 | | | | | |
 | 19 | | | | | |
+| 20 | | | | | |
+| 21 | | | | | |
+| 22 | | | | | |
+| 23 | | | | | |
 
 *Round 3, task 15:* read the dragon tree's note? yes / no · noticed the amount of water?
 yes / no · soil answers given: ________ · sure it was saved? yes / no / unsure
+
+*Round 4, before the session:* Going away, tomorrow to 14 days on: needs someone ________ ·
+water well before ________ · fine ________ · the symptom guide's answers as expected? yes / no:
+________
+
+*Round 4, task 20:* changed the days? yes / no · found it from: account menu / Today's link /
+elsewhere ________
+
+*Round 4, task 23:* noticed "can't tell"? yes / no · read what points to each cause? yes / no ·
+"How sure is the app?" ________ · "And you?" ________
 
 ---
 
@@ -142,6 +165,26 @@ Instead of the questions above, after task 19:
 4. As Ada: did the reason for the golden pothos's change make sense? What would you do about
    it?
 5. Anything else?
+
+Moderator's notes, after they've left (what stood out, ideas for fixes):
+
+&nbsp;
+
+&nbsp;
+
+&nbsp;
+
+### Round 4 (2.4)
+
+Instead of the questions above, after task 23:
+
+1. On the going-away page: was it clear what to do for each plant? Was anything missing that
+   you'd want before a trip?
+2. What would you do about a plant that needs someone, if nobody can come?
+3. In **What's wrong?**: what does "Most likely" mean to you? And "Sunfleck can't tell"?
+4. Would you do what it suggested for the golden pothos? Why, or why not?
+5. Was there a word you didn't understand, on either page?
+6. Anything else?
 
 Moderator's notes, after they've left (what stood out, ideas for fixes):
 
