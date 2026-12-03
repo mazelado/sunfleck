@@ -13,10 +13,11 @@ from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 
 from django.db import transaction
+from django.db.models import Q
 from django.utils import timezone
 
 from sunfleck.accounts.models import Household
-from sunfleck.care.models import CareEvent
+from sunfleck.care.models import CareEvent, CareSchedule
 from sunfleck.plants.time import plant_zone
 from sunfleck.plugins.registry import registry
 from sunfleck.plugins.services import remembered_states
@@ -41,7 +42,8 @@ class Collected:
     sensors: int  # plant sensors that got a new reading
     days: int  # daily summaries that took one in
     # Plants whose soil crossed their watering point (either way), or whose soil reading
-    # started or stopped counting: their watering is due on another day now.
+    # started or stopped counting, including by going quiet (`quiet_soil`): their watering is
+    # due on another day now.
     crossed: frozenset[int] = frozenset()
 
 
@@ -169,7 +171,38 @@ def collect_readings() -> Collected:
         if sensor.pk in sides
         and selectors.watering_side(sensor, sides[sensor.pk][0], now) != sides[sensor.pk][1]
     )
-    return Collected(sensors=len(updated), days=days, crossed=crossed)
+    return Collected(sensors=len(updated), days=days, crossed=crossed | quiet_soil(now))
+
+
+# The factors a soil reading leaves on a watering schedule when it moved the date.
+SOIL_DECISIONS = ("soil_moist", "soil_dry")
+
+
+def quiet_soil(now: datetime) -> frozenset[int]:
+    """Plants whose watering date a soil reading moved, but whose reading no longer counts:
+    the sensor went quiet (Home Assistant is down, the plugin was turned off, a battery died),
+    so it sent nothing new to notice. Their watering is due on another day now.
+
+    Found from what the schedules say, not from the last round, so a round the worker missed
+    doesn't hide it. One query.
+    """
+    rows = (
+        CareSchedule.objects.filter(
+            Q(plant__sensors__measured_at__lt=now - selectors.SOIL_READING_MAX_AGE)
+            | Q(plant__sensors__measured_at=None)
+            | Q(plant__sensors__value=None),
+            plant__sensors__kind=kinds.SOIL_MOISTURE,
+            care_type__counts_as_watering=True,
+            enabled=True,
+        )
+        .exclude(calculated_on=None)
+        .values_list("plant_id", "factors")
+    )
+    return frozenset(
+        plant_id
+        for plant_id, factors in rows
+        if any(factor.get("code") in SOIL_DECISIONS for factor in factors)
+    )
 
 
 def keep_soil_reading(event: CareEvent) -> CareReading | None:

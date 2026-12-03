@@ -533,7 +533,9 @@ rest; the sensor only moves the day:
   old isn't used, and **Why?** says so.
 
 Sunfleck notices when the soil crosses the watering point, at the next reading (every 15
-minutes), and moves the date then: Today shows it at once. Reminders are still sent once a
+minutes), and moves the date then: Today shows it at once. The same goes for a sensor that goes
+quiet (a flat battery, Home Assistant down): once its last reading is 3 hours old, the date is
+worked out without it. Reminders are still sent once a
 day, so a plant that turns dry after today's reminder is in tomorrow's.
 
 **A light sensor measures the light the plant gets**, as the same daily total the estimates

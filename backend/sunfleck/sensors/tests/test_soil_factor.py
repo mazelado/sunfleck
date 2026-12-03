@@ -18,9 +18,9 @@ from sunfleck.plants.models import Plant
 from sunfleck.plants.tests.factories import PlantFactory
 from sunfleck.plugins import PluginInfo, SensorReading, hookimpl, services
 from sunfleck.plugins.registry import registry
-from sunfleck.sensors import choosing, tasks
+from sunfleck.sensors import choosing, kinds, tasks
 from sunfleck.sensors.models import PlantSensor
-from sunfleck.sensors.services import collect_readings
+from sunfleck.sensors.services import collect_readings, quiet_soil
 from sunfleck.sensors.tests.factories import CareReadingFactory, PlantSensorFactory
 from sunfleck.taxonomy.models import CareArchetype
 
@@ -259,3 +259,56 @@ def test_reading_sensors_moves_the_date_when_the_soil_dries(monty: Plant, gauge:
     assert before is not None
     assert schedule.next_due < before
     assert "soil_dry" in codes(schedule)
+
+
+def test_a_sensor_that_goes_quiet_stops_deciding_within_the_hour(
+    monty: Plant, gauge: Gauge
+) -> None:
+    sensor = soil_sensor(monty, value=42)
+    answered(monty, *CALIBRATED)
+    schedule = watering(monty)  # due today by the interval, put off by the moist soil
+    assert schedule.next_due == date(2026, 4, 16)
+    assert "soil_moist" in codes(schedule)
+    # It sends nothing more (Home Assistant is down, or its battery died).
+    gauge.readings.pop(sensor.sensor_id, None)
+
+    with time_machine.travel(NOW + timedelta(hours=3, minutes=15), tick=False):
+        tasks.read_sensors.call_local()
+
+    schedule.refresh_from_db()
+    assert schedule.next_due == date(2026, 4, 15)
+    assert "soil_moist" not in codes(schedule)
+    assert "soil_sensor_stale" in codes(schedule)
+
+
+def test_a_quiet_sensor_that_decided_nothing_changes_nothing(monty: Plant) -> None:
+    sensor = soil_sensor(monty, value=42)
+    answered(monty, *CALIBRATED)
+    watering(monty, last_watered_days_ago=1)  # not due yet: the moist soil changed nothing
+    set_reading(sensor, 42, minutes_ago=4 * 60)
+
+    assert quiet_soil(NOW) == frozenset()
+
+
+def test_a_quiet_sensor_is_noticed_once(monty: Plant, gauge: Gauge) -> None:
+    sensor = soil_sensor(monty, value=42)
+    answered(monty, *CALIBRATED)
+    watering(monty)
+    set_reading(sensor, 42, minutes_ago=4 * 60)
+    assert quiet_soil(NOW) == {monty.pk}
+
+    tasks.read_sensors.call_local()
+
+    # Worked out again without the reading: nothing more to notice.
+    assert quiet_soil(NOW) == frozenset()
+
+
+def test_only_the_soil_sensor_counts(monty: Plant) -> None:
+    sensor = soil_sensor(monty, value=42)
+    answered(monty, *CALIBRATED)
+    watering(monty)
+    # A light sensor that went quiet long ago, next to a soil sensor that's still reading.
+    PlantSensorFactory.create(plant=monty, kind=kinds.ILLUMINANCE, value=None, measured_at=None)
+    set_reading(sensor, 42, minutes_ago=10)
+
+    assert quiet_soil(NOW) == frozenset()
