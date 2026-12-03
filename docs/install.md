@@ -35,7 +35,6 @@ database and plant photos, is in one volume. It runs fine on a Raspberry Pi 4 or
    ```
 
 2. Edit `.env`. At least:
-   - `SECRET_KEY`: a long random string. Make one with `openssl rand -base64 48`.
    - `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS` and `SUNFLECK_PUBLIC_URL`: the address you'll
      open Sunfleck at (see [All settings](#all-settings)). Just trying it on this computer?
      Leave them; `localhost` always works.
@@ -47,15 +46,11 @@ database and plant photos, is in one volume. It runs fine on a Raspberry Pi 4 or
    docker compose up -d
    ```
 
-4. Make the key that encrypts stored secrets (such as notification addresses and plugins' API
-   keys), put it in `.env` as `SUNFLECK_ENCRYPTION_KEY`, and restart:
+   On its first start, Sunfleck makes its secret key and keeps it in the data volume. A backup
+   of the volume then holds the key too: to keep it apart, see
+   [Keeping the keys out of backups](#keeping-the-keys-out-of-backups).
 
-   ```bash
-   docker compose run --rm sunfleck manage encryption_key
-   docker compose up -d
-   ```
-
-5. Open <http://localhost:8000> (or your address). The first visit shows the **setup page**:
+4. Open <http://localhost:8000> (or your address). The first visit shows the **setup page**:
    create your account, which becomes the household's Admin. Then invite the others from
    **Settings → Household** (the gear at the top).
 
@@ -212,6 +207,38 @@ Two ways, best used together:
   it. To restore, stop Sunfleck and unpack the archive into the volume the same way
   (`tar xzf` instead of `tar czf`).
 
+  Unless you [keep the keys apart](#keeping-the-keys-out-of-backups), the volume holds
+  Sunfleck's secret key, which can decrypt the stored secrets (notification addresses, API
+  keys). Keep such a backup as private as the server itself.
+
+### Keeping the keys out of backups
+
+When `SECRET_KEY` isn't set in `.env`, Sunfleck makes one on its first start and keeps it in
+the volume, in a file called `secret_key`. Without `SUNFLECK_ENCRYPTION_KEY`, the stored
+secrets are encrypted with a key made from it. So anyone with a backup of the volume can read
+them. To keep the keys in `.env` instead, outside the volume:
+
+1. Show the key, and put it after `SECRET_KEY=` in `.env`:
+
+   ```bash
+   docker compose exec sunfleck cat /data/secret_key
+   ```
+
+   Then delete the file, and start Sunfleck again, in that order (without the file and
+   without `SECRET_KEY`, a new key would be made):
+
+   ```bash
+   docker compose exec sunfleck rm /data/secret_key
+   docker compose up -d
+   ```
+
+2. Optionally, also give the stored secrets a key of their own, so `SECRET_KEY` can change
+   later without losing them: follow [Replacing the encryption key](#replacing-the-encryption-key).
+
+Keep `.env` as safe as the backups: without the key, stored secrets can't be read (everything
+else can, and the secrets can be entered again). Once `SECRET_KEY` is set, don't change or
+remove it: signed-in people would be signed out, and secrets encrypted with it lost.
+
 ## Upgrading
 
 ```bash
@@ -268,8 +295,8 @@ Set in `.env`; run `docker compose up -d` after changing them.
 
 | Setting | Default | What it does |
 |---|---|---|
-| `SECRET_KEY` | *(required)* | Signs sessions and links. Keep it secret |
-| `SUNFLECK_ENCRYPTION_KEY` | *(made from `SECRET_KEY`)* | Encrypts stored secrets; recommended. Several, comma-separated, to replace a key: the first encrypts, all decrypt ([replacing a key](#replacing-the-encryption-key)) |
+| `SECRET_KEY` | *(made on the first start)* | Signs sessions and links. Kept in the volume unless set ([keeping it out of backups](#keeping-the-keys-out-of-backups)). Once set, don't change it |
+| `SUNFLECK_ENCRYPTION_KEY` | *(made from `SECRET_KEY`)* | Encrypts stored secrets. Several, comma-separated, to replace a key: the first encrypts, all decrypt ([replacing a key](#replacing-the-encryption-key)) |
 | `ALLOWED_HOSTS` | `localhost` | The host names you reach Sunfleck at, comma-separated |
 | `CSRF_TRUSTED_ORIGINS` | *(none)* | Those addresses with `https://`, needed for signing in through them |
 | `SUNFLECK_PUBLIC_URL` | *(none)* | The address notifications, calendar entries, QR labels and NFC tags link to |
@@ -287,8 +314,11 @@ Set in `.env`; run `docker compose up -d` after changing them.
 
 ## Troubleshooting
 
-- **"required variable SECRET_KEY is missing a value"** when starting: `SECRET_KEY` in `.env`
-  is empty. Set it to a long random string (`openssl rand -base64 48`).
+- **"/data/secret_key is empty"** when starting: the file with Sunfleck's key was emptied. If
+  you have the key (in a backup, or in `.env` elsewhere), set it as `SECRET_KEY`; otherwise
+  delete the file to have a new key made. With a new key, everyone signs in again, and
+  notification addresses and API keys must be entered again unless `SUNFLECK_ENCRYPTION_KEY`
+  is set.
 - **"dependency failed to start: container … is unhealthy"**: the app stopped while starting.
   `docker compose logs sunfleck` says why, for example a setting that's wrong or a data folder
   that isn't writable (see below).

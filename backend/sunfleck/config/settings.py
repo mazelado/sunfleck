@@ -9,10 +9,10 @@ from typing import Any
 
 import dj_database_url
 import django_stubs_ext
-from django.core.exceptions import ImproperlyConfigured
 from django.utils.csp import CSP
 
 from sunfleck.config.env import env_bool, env_list, env_str, parse_email_url
+from sunfleck.config.secret_key import secret_key
 from sunfleck.plugins.discovery import plugin_apps
 
 # Lets Django classes take type parameters at runtime (e.g. admin.ModelAdmin[Plant]), which
@@ -24,11 +24,8 @@ DATA_DIR = Path(env_str("SUNFLECK_DATA_DIR", str(BASE_DIR / "data")))
 
 DEBUG = env_bool("DEBUG", default=False)
 
-SECRET_KEY = env_str("SECRET_KEY")
-if not SECRET_KEY:
-    if not DEBUG:
-        raise ImproperlyConfigured("The SECRET_KEY environment variable must be set.")
-    SECRET_KEY = "django-insecure-development-only"  # noqa: S105 - only used with DEBUG on
+# Set in the environment, or made on the first start and kept in the data folder.
+SECRET_KEY = secret_key(env_str("SECRET_KEY"), debug=DEBUG, data_dir=DATA_DIR)
 
 # The address people open Sunfleck at (e.g. https://plants.example.com), for links in
 # notifications, which the worker sends without a web request to take it from. Optional.

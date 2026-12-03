@@ -53,7 +53,7 @@ With Docker:
 mkdir sunfleck && cd sunfleck
 curl -fsSLO https://raw.githubusercontent.com/mazelado/sunfleck/main/docker/compose.yaml
 curl -fsSL https://raw.githubusercontent.com/mazelado/sunfleck/main/docker/env.example -o .env
-# edit .env: at least SECRET_KEY (openssl rand -base64 48)
+# edit .env: the address you'll open it at, and your time zone
 docker compose up -d
 ```
 

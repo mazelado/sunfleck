@@ -64,7 +64,8 @@ Run `make help` for the full list. The essentials:
 | `make migrations` | after changing a model |
 | `make e2e` / `make screenshots` | Playwright against a production build |
 
-- Running `manage.py` directly needs `DEBUG=true` (otherwise: "SECRET_KEY must be set"):
+- Run `manage.py` directly with `DEBUG=true` for development settings (without it, it uses
+  production settings and keeps a made-up key in `backend/data/secret_key`):
   `cd backend && DEBUG=true uv run python manage.py <cmd>`.
 - A single backend test: `cd backend && uv run pytest sunfleck/care/tests/test_x.py -k name`.
   A single frontend test: `cd frontend && npx vitest run src/features/care`.
