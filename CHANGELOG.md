@@ -36,7 +36,7 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 - **A plant grown from another one starts on the day where it grows.** A cutting, division or
   other plant added from its parent without a start date was given the server's day, which far
   from UTC could be the day before or after
-  ([code review](docs/code-review-2.4.md#r2-a-cuttings-start-date-is-the-servers-day-not-the-plants-1)).
+  ([code review](docs/code-review-2.4.md#r2-a-cuttings-start-date-is-the-servers-day-not-the-plants-1)) (#371).
 
 ## [2.4.0] - 2026-12-02
 
