@@ -1,0 +1,43 @@
+# HTTPS included: Caddy in front of Sunfleck, with a certificate for your domain, made and
+# renewed automatically (see "Reach it from your phone" in docs/install.md). Used together with
+# compose.yaml. In .env, set your address and have Compose read both files:
+#
+#   SUNFLECK_PUBLIC_URL=https://plants.example.com
+#   COMPOSE_FILE=compose.yaml:compose.https.yaml
+#
+# Then `docker compose up -d` starts all three. Your domain must point at this computer, and
+# ports 80 and 443 must reach it from the internet (for the certificate, and for your phone).
+services:
+  sunfleck:
+    environment:
+      # Caddy provides HTTPS and says so in its headers: trust them.
+      SUNFLECK_BEHIND_PROXY: "true"
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    # Forwards everything to Sunfleck. It keeps the Host header, sets X-Forwarded-For to the
+    # visitor's own address (replacing any they sent), and doesn't limit uploads, as Sunfleck
+    # needs (photos are up to 20 MB, and it refuses more than 25 MB itself).
+    command:
+      - caddy
+      - reverse-proxy
+      - --from
+      - ${SUNFLECK_PUBLIC_URL:?Set SUNFLECK_PUBLIC_URL in .env to your address, e.g. https://plants.example.com}
+      - --to
+      - sunfleck:8000
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      # Its certificates, kept across restarts so they aren't requested again each time.
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      sunfleck:
+        condition: service_healthy
+
+volumes:
+  caddy-data:
+  caddy-config:
