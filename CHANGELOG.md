@@ -16,7 +16,7 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   certificate by itself: download it, add two lines to `.env`, and start again. Without a
   domain, the install guide now walks through Tailscale, for your own devices only
   ([reach it from your phone](docs/install.md#reach-it-from-your-phone-https),
-  [the plan](docs/verbena-plan-2026-12.md#4-https)).
+  [the plan](docs/verbena-plan-2026-12.md#4-https)) (#385).
 
 ## [2.4.1] - 2026-12-03
 
