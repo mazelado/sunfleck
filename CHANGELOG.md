@@ -25,6 +25,11 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   addresses, which work without signing in, end up in your proxy's access log and in Sunfleck's
   own when `SUNFLECK_ACCESS_LOG` is on, and what to do about it
   ([links that work without signing in](docs/install.md#reach-it-from-your-phone-https)) (#367).
+- **At most 5 downloads of the whole household a minute, per member.** The export and the care
+  log spreadsheet are the heaviest things Sunfleck does, and they weren't limited like asking
+  the AI is: a script signed in as any member could keep the server busy with them. Now each
+  member can download them 5 times a minute, together
+  ([second review](docs/review-2.4-second-pass.md#v4-exports-and-the-care-log-download-have-no-limit-per-member-1)) (#379).
 
 ### Fixed
 
