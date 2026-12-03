@@ -16,9 +16,8 @@ the ones with the most history to lose. Nothing is lost or changed, but those ho
 back up or move their data, which Sunfleck promises they always can.
 
 One finding is **minor (2)**: the plant list gets slower with every care event ever logged,
-because of how it works out when each plant was last watered (V2). Another is **minor (2)**: a
-question to the AI can take longer than the web server waits, if the AI service hangs (V3). The
-other two are small (1). **No security problem was found**: no request reached data it
+because of how it works out when each plant was last watered (V2). The other three are small
+(1). **No security problem was found**: no request reached data it
 shouldn't, and nothing is sent to an outside service that its documentation doesn't say.
 
 | | |
@@ -46,7 +45,7 @@ Severity uses the scale of [heuristic-review.md](heuristic-review.md): 4 critica
 |---|---|---|---|---|---|
 | V1 | The export fails on SQLite after 32,766 care events | 3 | Export | `backend/sunfleck/dataio/exporter.py:271` | Confirmed |
 | V2 | The plant list gets slower with every care event ever logged | 2 | Plants, performance | `backend/sunfleck/plants/api.py:550` | Confirmed |
-| V3 | A question to the AI can outlast the web server's limit | 2 | AI plugins | `plugins/ai-anthropic/sunfleck_ai_anthropic/client.py:41` | Confirmed |
+| V3 | A hung AI service keeps people waiting over six minutes | 1 | AI plugins | `plugins/ai-anthropic/sunfleck_ai_anthropic/client.py:41` | Confirmed |
 | V4 | Exports and the care log download have no limit per member | 1 | Limits | `backend/sunfleck/dataio/api.py:48`, `care/api.py:449` | Confirmed (by timing) |
 | V5 | Most of the symptom guide's facts have no frontend test | 1 | Frontend tests | `frontend/src/features/symptoms/signalText.ts` | Confirmed |
 
@@ -113,31 +112,36 @@ it, and every year makes it slower.
 
 **Recommended: A.**
 
-### V3. A question to the AI can outlast the web server's limit (2)
+### V3. A hung AI service keeps people waiting over six minutes (1)
 
 **What's wrong.** Asking the AI (a question, **Diagnose from a photo**, a suggested care
-profile) waits for the answer inside the web request. The web server ends a request after 250
-seconds (`WEB_TIMEOUT`, `docker/entrypoint.sh`). The Claude plugin waits up to 120 seconds for
-an answer and, through its client, tries twice more after a timeout: up to six minutes. (The
-OpenAI-compatible plugin asks a second time only after a quick refusal, so it stays near 120
-seconds.)
+profile) waits for the answer inside the web request. The Claude plugin waits up to 120 seconds
+for an answer and, through its client, tries twice more after a timeout: more than six minutes
+in all. (The OpenAI-compatible plugin asks a second time only after a quick refusal, so it
+stays near 120 seconds.)
 
 **Tried.** The Anthropic client the plugin uses, with the plugin's settings scaled down
 (a 0.5 second timeout, two retries), against a local server that never answers: it gave up
 after three attempts and 2.8 seconds. At 120 seconds, that's more than 360.
 
-**Why it matters.** When the AI service hangs, which happens, the web server stops the request
-at 250 seconds. The person sees a broken page instead of the plugin's own message ("couldn't
-be reached"), and the worker that was waiting is restarted. Until then, one of the two web
-workers (`WEB_CONCURRENCY=2`) is busy waiting, so everyone else shares the other one.
+The web server doesn't cut this short. Each of its 2 workers answers in 4 threads
+(`WEB_THREADS`), and with threads Gunicorn's `--timeout` (250 s) restarts only a worker that
+stops answering altogether, not a slow request: a Gunicorn worker with a 3-second timeout
+answered a request that took 6 seconds. (A first version of this report said the request was
+cut off at 250 seconds. It isn't.)
+
+**Why it matters.** When the AI service hangs, which happens, the person watches a spinner for
+more than six minutes before the plugin's own message ("couldn't be reached"), unless their
+browser or proxy gives up first, with a less helpful error. One of the 8 request threads waits
+with them. Nothing is lost.
 
 **Fix.**
 
 | | Option | Scope | Risk |
 |---|---|---|---|
-| **A** | Keep the Claude plugin's attempts together under the server's limit: one retry at most, with a timeout of 110 seconds (2 × 110 = 220) | Two constants in `sunfleck_ai_anthropic/client.py`, a test that the total stays under `WEB_TIMEOUT`'s default | Low: an answer that took 110 to 120 seconds now fails, with the plugin's own message |
-| B | Ask the AI in the worker (Huey), and have the page wait for the answer | A task, an endpoint to poll, frontend changes | No web worker waits at all; much more work and new states to test |
-| C | Raise the server's limit to 400 seconds | One default | The person sees the right message, but a worker waits even longer |
+| **A** | One retry at most, with a timeout of 110 seconds: the longest wait goes from over 6 minutes to under 4, and a brief error is still tried again once | Two constants in `sunfleck_ai_anthropic/client.py`, a test of the longest wait | Low: an answer that takes 110 to 120 seconds now fails, with the plugin's own message |
+| B | Ask the AI in the worker (Huey), and have the page wait for the answer | A task, an endpoint to poll, frontend changes | No web request waits; much more work and new states to test |
+| C | Leave it | None | Rare, and nothing is lost |
 
 **Recommended: A.** B is worth it if AI use grows.
 
@@ -146,8 +150,8 @@ workers (`WEB_CONCURRENCY=2`) is busy waiting, so everyone else shares the other
 The export (Admins) and the care log CSV (any member) are the two heaviest requests: 4.1 and
 2.7 seconds for the large household on PostgreSQL, and the CSV 2.1 seconds on SQLite. Unlike
 the AI, identification and channel tests, they aren't limited per member and minute
-(`core/limits.py`). With two web workers, a script signed in as any member could keep both busy.
-Members are trusted, so it's hardening.
+(`core/limits.py`). With 2 web workers of 4 threads each, a script signed in as any member
+could keep them all busy. Members are trusted, so it's hardening.
 
 **Fix:** a limit per member, say 5 a minute, with `limits.per_member`, as for the others.
 
@@ -197,5 +201,5 @@ One pull request per package, each with the regression test named in its finding
 |---|---|---|---|---|
 | 1 | **A large household can export** | V1 (option A) | `dataio/exporter.py`, `dataio/tests/`, `CHANGELOG.md` | The new test with 32,767 care events on SQLite |
 | 2 | **A quick plant list** | V2 (option A) | `plants/api.py`, `plants/tests/`, `CHANGELOG.md` | The existing tests and query counts; a test that "last watered" ignores skipped care and care that isn't watering |
-| 3 | **The AI answers or says why, in time** | V3 (option A) | `plugins/ai-anthropic/` and its tests, `CHANGELOG.md` | A test that the plugin's attempts together stay under 250 seconds |
+| 3 | **The AI answers or says why, sooner** | V3 (option A) | `plugins/ai-anthropic/` and its tests, `CHANGELOG.md` | A test of the longest wait |
 | 4 | **Limits and tests** | V4, V5 | `core/limits.py`, `dataio/api.py`, `care/api.py`, `signalText.test.ts` | The new tests |
