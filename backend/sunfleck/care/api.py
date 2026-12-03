@@ -4,17 +4,12 @@ and care schedules with the suggested routine.
 Everyone in the household can see care; Gardeners and Admins can log and change it.
 """
 
-from datetime import date, datetime
-from typing import Any, Literal
-
 from django.http import HttpRequest, StreamingHttpResponse
 from django.utils import timezone
-from ninja import Query, Router, Schema, Status
+from ninja import Query, Router, Status
 from ninja.security import django_auth
-from pydantic import Field
 
-from sunfleck.accounts.api import avatar_url
-from sunfleck.accounts.models import Household, Role, User
+from sunfleck.accounts.models import Household, Role
 from sunfleck.accounts.permissions import require_role
 from sunfleck.care import (
     away,
@@ -31,29 +26,83 @@ from sunfleck.care import (
     year,
 )
 from sunfleck.care.models import (
-    MAX_BOTTLE_AMOUNT,
-    MAX_DOSE_AMOUNT,
-    MAX_DOSE_WATER_LITRES,
-    MAX_LASTS_WEEKS,
-    MAX_WATER_ML,
     CareEvent,
     CareSchedule,
     CareType,
-    DoseUnit,
     Feedback,
     Fertilizer,
-    FertilizerForm,
-    ScheduleMode,
-    ScheduleOrigin,
     Strength,
     WarningKind,
+)
+from sunfleck.care.schemas import (
+    AwayCareOut,
+    AwayOut,
+    AwayPlantOut,
+    AwayQuery,
+    BulkCareIn,
+    CareEventIn,
+    CareEventOut,
+    CareTypeIn,
+    CareTypeOut,
+    FertilizerIn,
+    FertilizerMonthOut,
+    FertilizerOut,
+    FertilizerPage,
+    FertilizerUseOut,
+    HistoryEntryOut,
+    HistoryQuery,
+    LastFertilizingOut,
+    LookBackCareOut,
+    LookBackLightOut,
+    LookBackOut,
+    LookBackSoilOut,
+    LookBackWateringOut,
+    MonthOnTimeOut,
+    MonthOut,
+    PlantAnswersOut,
+    PlantYearsOut,
+    ReportOut,
+    RoutineIn,
+    ScheduleChangeIn,
+    ScheduleIn,
+    ScheduleOut,
+    ScheduleYearOut,
+    SignalOut,
+    SiteConditionsOut,
+    SnoozeIn,
+    SoilPeriodOut,
+    SoilSummaryOut,
+    SoilTroubleList,
+    SoilTroubleOut,
+    SuggestionOut,
+    SymptomCauseOut,
+    SymptomGuideOut,
+    SymptomQuery,
+    SymptomRankingOut,
+    TimelineItemOut,
+    TimelinePage,
+    TimelineQuery,
+    TodayOut,
+    TodayQuery,
+    UsageOut,
+    WarningIn,
+    WaterMonthOut,
+    YearOfPlantsOut,
+    care_type_out,
+    conditions_out,
+    event_out,
+    fertilizer_out,
+    schedule_out,
+    suggestion_out,
+    task_out,
+    task_plant_out,
+    warning_out,
 )
 from sunfleck.core.errors import ApiError
 from sunfleck.core.pagination import ListQuery, paginate
 from sunfleck.places.models import LocationKind, Site
-from sunfleck.places.time import site_today
-from sunfleck.plants.api import PhotoOut, PlantLocationOut, location_out, photo_out
-from sunfleck.plants.models import ContainerMaterial, Plant, PlantStatus, SoilType
+from sunfleck.plants.api import photo_out
+from sunfleck.plants.models import Plant, PlantStatus
 from sunfleck.plants.selectors import get_plant
 from sunfleck.plants.time import plant_today
 from sunfleck.plugins.registry import registry
@@ -62,860 +111,6 @@ from sunfleck.prediction.symptoms import rank, signals_of
 from sunfleck.taxonomy.selectors import symptom_guide
 
 router = Router(tags=["care"], auth=django_auth)
-
-# --- Schemas ----------------------------------------------------------------------------------
-
-
-class CareTypeOut(Schema):
-    id: int
-    key: str | None = Field(description="Built-in types only, e.g. `water`; used to translate.")
-    name: str
-    icon: str
-    is_builtin: bool
-    affects_prediction: bool
-    counts_as_watering: bool
-
-
-class CareTypeIn(Schema):
-    name: str = Field(min_length=1, max_length=50)
-    icon: str = Field(default="sparkles", min_length=1, max_length=32, pattern=r"^[a-z0-9-]+$")
-    counts_as_watering: bool = Field(
-        default=False, description="It's a kind of watering, e.g. bottom watering."
-    )
-
-
-class FertilizerIn(Schema):
-    name: str = Field(min_length=1, max_length=100, description="As on the label.")
-    form: FertilizerForm = Field(
-        default=FertilizerForm.LIQUID,
-        description="`liquid` (liquid or soluble, mixed into water), `slow_release` (granules "
-        "or sticks that feed for weeks), or `other` (e.g. compost).",
-    )
-    nitrogen: float | None = Field(
-        default=None, ge=0, le=100, description="N, as on the label (%)."
-    )
-    phosphorus: float | None = Field(
-        default=None, ge=0, le=100, description="P, as on the label (%)."
-    )
-    potassium: float | None = Field(
-        default=None, ge=0, le=100, description="K, as on the label (%)."
-    )
-    dose_amount: float | None = Field(
-        default=None,
-        gt=0,
-        le=MAX_DOSE_AMOUNT,
-        description="Liquid or soluble only: the label's full-strength dose, in `dose_unit`, "
-        "for `dose_water_litres` of water. All three, or none.",
-    )
-    dose_unit: DoseUnit | None = Field(default=None, description="`ml` (by volume) or `g`.")
-    dose_water_litres: float | None = Field(default=None, gt=0, le=MAX_DOSE_WATER_LITRES)
-    lasts_weeks: int | None = Field(
-        default=None,
-        ge=1,
-        le=MAX_LASTS_WEEKS,
-        description="Slow-release only: about how long it feeds for, from its label.",
-    )
-    notes: str = Field(default="", max_length=2000)
-    bottle_amount: float | None = Field(
-        default=None,
-        ge=0,
-        le=MAX_BOTTLE_AMOUNT,
-        description="Liquid or soluble with a dose only: how much the bottle holds, in "
-        "`dose_unit`. Leave out to keep it as it is; 0 removes it. Given for the first time, "
-        "the bottle is taken as opened today.",
-    )
-
-
-class BottleOut(Schema):
-    amount: float = Field(description="How much it holds, in the fertilizer's `dose_unit`.")
-    opened_on: date
-    used: float = Field(
-        description="Used since it was opened: mixed in water logged, or estimated from the "
-        "suggested watering when not."
-    )
-    left: float
-    months_left: float | None = Field(
-        description="About how many months what's left lasts, at the pace of the last 3 "
-        "months; null while it's too soon to say (2 weeks) or nothing was used lately."
-    )
-
-
-class FertilizerOut(Schema):
-    id: int
-    name: str
-    form: FertilizerForm
-    nitrogen: float | None
-    phosphorus: float | None
-    potassium: float | None
-    dose_amount: float | None
-    dose_unit: DoseUnit | None
-    dose_water_litres: float | None
-    lasts_weeks: int | None
-    notes: str
-    bottle: BottleOut | None = Field(description="Its bottle, if its size was given.")
-
-
-class FertilizerPage(Schema):
-    items: list[FertilizerOut]
-    count: int = Field(description="How many fertilizers there are, across all pages.")
-
-
-class FertilizerNameOut(Schema):
-    id: int
-    name: str
-
-
-class LastFertilizingOut(Schema):
-    fertilizer: FertilizerOut | None
-    strength: Strength | None
-
-
-class PersonOut(Schema):
-    id: int
-    display_name: str
-    avatar_url: str | None
-
-
-class CareEventOut(Schema):
-    id: int
-    plant_id: int
-    care_type: CareTypeOut
-    performed_at: datetime
-    performed_by: PersonOut | None
-    sitter_name: str = Field(
-        default="", description="Logged by a plant sitter, through their link: their name."
-    )
-    notes: str
-    feedback: Feedback | None
-    amount_ml: int | None = Field(
-        description="How much water was given, in ml: for watering, or for fertilizing with a "
-        "liquid or soluble fertilizer (how much was mixed)."
-    )
-    fertilizer: FertilizerNameOut | None = Field(
-        description="Fertilizing only: the fertilizer used, if it's known and still there."
-    )
-    strength: Strength | None = Field(
-        description="Fertilizing only: how strong it was mixed, compared with the label's dose."
-    )
-    skipped: bool
-    estimated: bool = Field(
-        description="Estimated when the plant was added, rather than logged as it happened."
-    )
-
-
-class PotIn(Schema):
-    container_diameter_cm: int | None = Field(default=None, ge=1, le=500)
-    container_height_cm: int | None = Field(default=None, ge=1, le=500)
-    container_material: ContainerMaterial | None = None
-    soil_type: SoilType | None = None
-
-    def to_data(self) -> "services.Pot":
-        return services.Pot(
-            diameter_cm=self.container_diameter_cm,
-            height_cm=self.container_height_cm,
-            material=self.container_material or "",
-            soil_type=self.soil_type or "",
-        )
-
-
-class CareEventIn(Schema):
-    care_type_id: int
-    performed_at: datetime | None = Field(default=None, description="Leave out for now.")
-    notes: str = Field(default="", max_length=2000)
-    feedback: Feedback | None = Field(
-        default=None,
-        description="Care types that count as watering only: how the soil was beforehand.",
-    )
-    amount_ml: int | None = Field(
-        default=None,
-        ge=1,
-        le=MAX_WATER_ML,
-        description="Not for skipped care: how much water was given, in millilitres, for care "
-        "types that count as watering; or for fertilizing with a liquid or soluble fertilizer "
-        "(or one not named), how much was mixed.",
-    )
-    fertilizer_id: int | None = Field(
-        default=None,
-        description="Fertilizing only: one of the household's fertilizers. When neither this "
-        "nor `strength` is given, new care uses what was used the last time the plant was "
-        "fertilized, and corrected care keeps what it had.",
-    )
-    strength: Strength | None = Field(
-        default=None,
-        description="Fertilizing only, and not for a slow-release or other fertilizer: how "
-        "strong it was mixed, compared with the label's dose.",
-    )
-    skipped: bool = Field(
-        default=False, description="Checked, but decided not to (e.g. the soil was still wet)."
-    )
-    pot: PotIn | None = Field(
-        default=None,
-        description="Logging repotting (the built-in `repot` type) only, not skipped: the new "
-        "pot, which replaces the plant's pot size, material and soil. Not for corrections.",
-    )
-
-    def to_data(self) -> "services.CareEventData":
-        given = self.model_fields_set & {"fertilizer_id", "strength"}
-        fields = self.model_dump(exclude={"plant_ids", "pot"})
-        pot = self.pot.to_data() if self.pot else None
-        return services.CareEventData(**fields, pot=pot, fertilizer_not_given=not given)
-
-
-class TimelineItemOut(Schema):
-    kind: Literal["care", "photo"]
-    at: datetime
-    care_event: CareEventOut | None
-    photo: PhotoOut | None
-
-
-class TimelinePage(Schema):
-    items: list[TimelineItemOut]
-    next_cursor: str | None = Field(description="Pass as `before` to get the next page.")
-
-
-class HistoryEntryOut(Schema):
-    care_event: CareEventOut
-    done_on: date = Field(description="The day it was done, where the plant grows.")
-    predicted: bool = Field(
-        description="Whether Sunfleck had predicted this care before it was done. Care from "
-        "before its schedule was added, or imported from an export made before 1.2, has "
-        "nothing to compare with."
-    )
-    predicted_due: date | None = Field(
-        description="When the prediction in force just before it was done said it was due; "
-        "none while resting."
-    )
-    predicted_interval_days: int | None
-    days_from_due: int | None = Field(
-        description="Days after the predicted due date; negative: before it."
-    )
-
-
-class SoilPeriodOut(Schema):
-    since: date = Field(description="The first day counted, where the plant grows.")
-    until: date = Field(description="The last day counted.")
-    too_dry: int
-    just_right: int
-    still_wet: int
-
-
-class SoilSummaryOut(Schema):
-    recent: SoilPeriodOut = Field(description="The last 90 days, up to today.")
-    earlier: SoilPeriodOut = Field(description="The 90 days before those.")
-
-
-class MonthOut(Schema):
-    month: date = Field(description="The month's first day.")
-    waterings: int = Field(description="Days watered; skipped waterings aren't counted.")
-    typical_days: float | None = Field(
-        description="The typical (median) days between waterings, for the gaps that ended "
-        "this month; null without one."
-    )
-    predicted_days: float | None = Field(
-        description="The interval Sunfleck predicted, averaged over the month's days; null "
-        "if none had a prediction."
-    )
-    too_dry: int
-    just_right: int
-    still_wet: int
-
-
-class WaterMonthOut(Schema):
-    month: date
-    measured_ml: int = Field(description="Water given with an amount logged.")
-    estimated_ml: int = Field(
-        description="Waterings without an amount, at the amount suggested now."
-    )
-    without_amount: int = Field(description="Waterings with no amount logged or suggested.")
-
-
-class FertilizerMonthOut(Schema):
-    month: date
-    measured: float = Field(description="In the fertilizer's dose unit: mixed in water logged.")
-    estimated: float = Field(description="The same, for feeds without an amount of water.")
-    feeds: int
-
-
-class FertilizerUseOut(Schema):
-    fertilizer_id: int
-    name: str
-    unit: str = Field(
-        description="Its dose unit, ml or g; empty if it isn't mixed in water (counted in "
-        "feeds) or its dose isn't known."
-    )
-    months: list[FertilizerMonthOut]
-
-
-class UsageOut(Schema):
-    water: list[WaterMonthOut] = Field(description="Each month, oldest first.")
-    fertilizers: list[FertilizerUseOut] = Field(
-        description="The fertilizers used in these months, by name."
-    )
-
-
-class ScheduleYearOut(Schema):
-    months: list[MonthOut] = Field(
-        description="The last 12 months, oldest first, ending with this one where the plant grows."
-    )
-    usage: UsageOut = Field(description="The plant's water and fertilizer in those months.")
-
-
-class MonthOnTimeOut(Schema):
-    month: date = Field(description="The month's first day.")
-    on_time: int
-    late: int
-    skipped: int
-
-
-class PlantAnswersOut(Schema):
-    plant_id: int
-    nickname: str
-    too_dry: int
-    just_right: int
-    still_wet: int
-
-
-class SoilTroubleOut(Schema):
-    plant_id: int
-    nickname: str
-    answer: Feedback = Field(description="too_dry or still_wet.")
-    times: int = Field(description="How many of its last answers said so...")
-    of: int = Field(description="...of how many (at most 5).")
-
-
-class SoilTroubleList(Schema):
-    items: list[SoilTroubleOut] = Field(description="At most 10, by name.")
-    count: int = Field(description="How many plants there are in all.")
-
-
-class YearOfPlantsOut(Schema):
-    year: int
-    added: int = Field(description="By the day acquired, else the day added to Sunfleck.")
-    given_away: int
-    lost: int
-
-
-class PlantYearsOut(Schema):
-    years: list[YearOfPlantsOut] = Field(description="Each year with any, newest first.")
-    unknown_given_away: int = Field(
-        description="Plants given away before 2.2, which didn't keep the day."
-    )
-    unknown_lost: int = Field(description="Plants that died before 2.2, the same.")
-
-
-class ReportOut(Schema):
-    today: date = Field(description="The day it is at the household's first place.")
-    ready: bool = Field(description="Whether care has been logged for a month or more.")
-    months: list[MonthOnTimeOut] = Field(
-        description="The last 12 months, oldest first: scheduled care done on time, late or "
-        "skipped, compared with the prediction in force when it was done."
-    )
-    best: list[PlantAnswersOut] = Field(
-        description="Up to 3 plants whose watering Sunfleck predicts best: the most 'just "
-        "right' answers in the last 90 days, with at least 4 answers."
-    )
-    worst: list[PlantAnswersOut] = Field(description="Up to 3 it predicts worst, worst first.")
-    trouble: SoilTroubleList = Field(
-        description="Plants whose last answers keep saying 'too dry' or 'still wet'."
-    )
-    plants: PlantYearsOut = Field(description="Plants added, given away and lost, by year.")
-    usage: UsageOut = Field(description="The household's water and fertilizer, by month.")
-
-
-class HistoryQuery(Schema):
-    limit: int = Field(default=20, ge=1, le=100)
-
-
-class TimelineQuery(Schema):
-    before: str | None = Field(default=None, max_length=100)
-    limit: int = Field(default=30, ge=1, le=100)
-
-
-class FactorOut(Schema):
-    code: str = Field(
-        description="What the factor is, e.g. `season`, `light`, `pot_size`, `feedback`, "
-        "`rest_season`, `fertilize_pause`, `fixed`; the app explains it in words. Two don't "
-        "change the interval but say how much water to give: `water_amount` (`litres` for a "
-        "pot, or `depth_mm` in the ground) and `no_pot_size` (add the pot's size to know)."
-    )
-    multiplier: float = Field(description="How it changes the interval, e.g. 0.9 is 10% sooner.")
-    details: dict[str, Any]
-
-
-class PredictionFields(Schema):
-    interval_days: int | None = Field(
-        description="Days between care; none while it isn't needed (e.g. a resting season)."
-    )
-    next_due: date | None
-    factors: list[FactorOut] = Field(description="Why: the factors behind the prediction.")
-
-
-class RoutineSuggestionOut(Schema):
-    schedule_days: int = Field(description="Days between waterings the schedule says now.")
-    your_days: int = Field(description="Days between the person's recent waterings.")
-
-
-class FactorChangeOut(Schema):
-    code: str
-    before: FactorOut | None = Field(description="The factor before the change; none: it's new.")
-    after: FactorOut | None = Field(
-        description="The factor after the change; none: it no longer applies."
-    )
-
-
-class IntervalChangeOut(Schema):
-    from_days: int = Field(description="Days between care before the change.")
-    to_days: int = Field(description="Days between care since the change.")
-    changed_on: date = Field(description="The day it changed, at the plant.")
-    factor: FactorChangeOut | None = Field(
-        description="The factor that moved it most; none if no single factor did."
-    )
-
-
-class ScheduleOut(PredictionFields):
-    id: int
-    plant_id: int
-    care_type: CareTypeOut
-    mode: ScheduleMode
-    fixed_interval_days: int | None
-    origin: ScheduleOrigin
-    enabled: bool
-    started_on: date
-    snoozed_until: date | None
-    due_on: date | None = Field(description="When it's due, after any snooze; none if paused.")
-    routine_suggestion: RoutineSuggestionOut | None = Field(
-        description="Predicted watering: a suggestion to match how often the person waters."
-    )
-    routine_since: date | None = Field(
-        description="When the person's routine was accepted; none: Sunfleck's own prediction."
-    )
-    change: IntervalChangeOut | None = Field(
-        default=None,
-        description=(
-            "Predicted schedules: the last change of the interval by 2 days or more, until the "
-            "care is next logged."
-        ),
-    )
-
-
-class SuggestionOut(PredictionFields):
-    care_type: CareTypeOut
-    mode: ScheduleMode
-    fixed_interval_days: int | None
-    recommended: bool = Field(description="Suggested for this plant, rather than just offered.")
-
-
-class ScheduleChangeIn(Schema):
-    mode: ScheduleMode
-    fixed_interval_days: int | None = Field(
-        default=None, ge=1, le=365, description="Fixed schedules: every how many days."
-    )
-    enabled: bool = True
-
-
-class ScheduleIn(ScheduleChangeIn):
-    care_type_id: int
-
-
-class RoutineIn(Schema):
-    items: list[ScheduleIn] = Field(min_length=1, max_length=20)
-
-
-class SnoozeIn(Schema):
-    until: date | None = Field(description="Put the care off until this day; null to stop.")
-
-
-class BulkCareIn(CareEventIn):
-    plant_ids: list[int] = Field(min_length=1, max_length=200)
-
-
-class TaskPlantOut(Schema):
-    id: int
-    nickname: str
-    cover_thumbnail_url: str | None
-    location: PlantLocationOut | None
-
-
-class TaskOut(Schema):
-    schedule_id: int
-    plant: TaskPlantOut
-    care_type: CareTypeOut
-    mode: ScheduleMode
-    interval_days: int | None
-    due_on: date = Field(description="When it's due, after any snooze.")
-    days_until: int = Field(
-        description="Days until it's due, in the plant's time zone: 0 today, negative overdue."
-    )
-    snoozed_until: date | None
-
-
-class AlertOut(Schema):
-    kind: str = Field(description="What to look out for, e.g. `frost`.")
-    on: date
-    details: dict[str, Any]
-
-
-class SiteConditionsOut(Schema):
-    site_id: int
-    site_name: str
-    today: date = Field(description="The day it is at the site, in its time zone.")
-    plugin_id: str
-    attribution: str = Field(description="Who the data comes from; show it with the data.")
-    updated_at: datetime
-    temperature_c: float | None
-    today_min_c: float | None
-    today_max_c: float | None
-    precipitation_mm: float | None
-    weather_code: int | None = Field(description="A WMO weather code.")
-    alerts: list[AlertOut]
-
-
-class WarningOut(Schema):
-    kind: Literal["drying_out", "still_here", "cold", "hot"] = Field(
-        description="`drying_out`: its last soil answers were all too dry. `still_here`: "
-        "nothing logged for it in a long while (`days`). `cold` and `hot`: for a plant "
-        "outside, a day in the forecast (`on`) below or above what its care profile takes."
-    )
-    plant: TaskPlantOut
-    can_put_aside: bool = Field(
-        description="Whether it can be put aside for a while (`.../warnings/put-aside`)."
-    )
-    days: int | None = Field(
-        default=None, description="`still_here`: days since anything was logged for it."
-    )
-    on: date | None = Field(default=None, description="`cold` and `hot`: the day.")
-    temperature_c: float | None = Field(
-        default=None, description="`cold` and `hot`: the forecast low or high that day."
-    )
-    limit_c: float | None = Field(
-        default=None,
-        description="`cold` and `hot`: the lowest or highest its care profile takes.",
-    )
-
-
-class LookBackWateringOut(Schema):
-    days: int = Field(description="How many days back from `died_on` this looks.")
-    waterings: int
-    every_days: float = Field(description="The median number of days between waterings.")
-    suggested_days: float | None = Field(
-        description="The median of the intervals Sunfleck predicted at the time."
-    )
-
-
-class LookBackSoilOut(Schema):
-    too_dry: int
-    just_right: int
-    still_wet: int
-
-
-class LookBackLightOut(Schema):
-    dli: float = Field(description="Estimated light at its spot (mol/m²/day).")
-    ideal: float = Field(description="What its care profile likes at that time of year.")
-
-
-class LookBackCareOut(Schema):
-    care_type: CareTypeOut
-    performed_at: datetime
-
-
-class LookBackOut(Schema):
-    arrived_on: date = Field(description="When it arrived, or was added without a day.")
-    died_on: date | None = Field(description="The day it died, if it was given.")
-    watering: LookBackWateringOut | None = Field(
-        description=f"In its last {look_back.WATERING_DAYS} days; null with fewer than "
-        f"{look_back.MIN_WATERINGS} waterings logged."
-    )
-    soil: LookBackSoilOut | None = Field(description="Every soil answer; null without any.")
-    light: LookBackLightOut | None = Field(description="Null without a light estimate.")
-    last_care: LookBackCareOut | None
-
-
-class SignalOut(Schema):
-    code: str = Field(description="e.g. `soil_still_wet`; see the content review.")
-    details: dict[str, Any] = Field(description="The facts behind it, to show with it.")
-
-
-class SymptomCauseOut(Schema):
-    key: str
-    signals: list[SignalOut] = Field(description="Its signals that are true for the plant.")
-
-
-class SymptomRankingOut(Schema):
-    symptom: str
-    most_likely: str | None = Field(
-        description="The first cause, when the plant's data clearly points to it: null when "
-        "Sunfleck can't tell."
-    )
-    causes: list[SymptomCauseOut] = Field(description="The causes with more signals first.")
-    unchecked: list[str] = Field(
-        description="Signals that could point to a cause but couldn't be worked out (no soil "
-        "answers, no light estimate, ...)."
-    )
-
-
-class SymptomGuideOut(Schema):
-    symptoms: list[str] = Field(description="Every symptom in the guide, by key, in order.")
-    ranking: SymptomRankingOut | None = Field(description="For the `symptom` asked about.")
-
-
-class SymptomQuery(Schema):
-    symptom: str | None = None
-
-
-class WarningIn(Schema):
-    kind: Literal["drying_out", "still_here"]
-
-
-class TodayOut(Schema):
-    sites: list[SiteConditionsOut] = Field(
-        description="Conditions at the household's sites, from plugins (e.g. weather)."
-    )
-    tasks: list[TaskOut] = Field(description="Overdue care, then care due soonest.")
-    warnings: list[WarningOut] = Field(
-        description="Early warnings about plants, for Gardeners and Admins (empty for Viewers)."
-    )
-    unscheduled_plants: int = Field(description="Plants being looked after with no schedule.")
-    unscheduled_plant_id: int | None = Field(
-        description="When exactly one plant has no schedule, which one: the app links to it."
-    )
-
-
-class TodayQuery(Schema):
-    days_ahead: int = Field(default=7, ge=0, le=31)
-
-
-class AwayQuery(Schema):
-    first_day: date = Field(description="The first day away: today or later.")
-    last_day: date = Field(
-        description=f"The last day away; up to {away.MAX_DAYS} days from the first."
-    )
-
-
-class AwayCareOut(Schema):
-    schedule_id: int
-    care_type: CareTypeOut
-    due_on: date
-
-
-class AwayPlantOut(Schema):
-    plant: TaskPlantOut
-    group: Literal["fine", "water_before", "needs_someone", "unknown"] = Field(
-        description="`fine`: watering it on the day you're back is on time. `water_before`: "
-        "watering it on `last_day_home` makes it so. `needs_someone`: neither. `unknown`: no "
-        "watering schedule in use."
-    )
-    watering: AwayCareOut | None = Field(
-        description="The watering that decided the group, if one is due."
-    )
-    interval_days: int | None = Field(description="How often it's watered now, in days.")
-    can_wait: list[AwayCareOut] = Field(
-        description="Other care due by the last day away, which can wait until you're back."
-    )
-
-
-class AwayOut(Schema):
-    first_day: date
-    last_day: date
-    last_day_home: date = Field(
-        description="The day before the first day away, or today if that's already past."
-    )
-    back_on: date = Field(description="The day after the last day away.")
-    plants: list[AwayPlantOut] = Field(
-        description="Every plant that's looked after, by name: one per plant, so not paginated."
-    )
-
-
-# --- Conversions ------------------------------------------------------------------------------
-
-
-def _care_type_out(care_type: CareType) -> CareTypeOut:
-    return CareTypeOut(
-        id=care_type.pk,
-        key=care_type.key or None,
-        name=care_type.name,
-        icon=care_type.icon,
-        is_builtin=care_type.is_builtin,
-        affects_prediction=care_type.affects_prediction,
-        counts_as_watering=care_type.counts_as_watering,
-    )
-
-
-def _fertilizer_out(fertilizer: Fertilizer, bottle: usage.Bottle | None = None) -> FertilizerOut:
-    return FertilizerOut(
-        bottle=(
-            BottleOut(
-                amount=bottle.amount,
-                opened_on=bottle.opened_on,
-                used=bottle.used,
-                left=bottle.left,
-                months_left=bottle.months_left,
-            )
-            if bottle
-            else None
-        ),
-        id=fertilizer.pk,
-        name=fertilizer.name,
-        form=FertilizerForm(fertilizer.form),
-        nitrogen=fertilizer.nitrogen,
-        phosphorus=fertilizer.phosphorus,
-        potassium=fertilizer.potassium,
-        dose_amount=fertilizer.dose_amount,
-        dose_unit=DoseUnit(fertilizer.dose_unit) if fertilizer.dose_unit else None,
-        dose_water_litres=fertilizer.dose_water_litres,
-        lasts_weeks=fertilizer.lasts_weeks,
-        notes=fertilizer.notes,
-    )
-
-
-def _person_out(user: User | None) -> PersonOut | None:
-    if user is None:
-        return None
-    return PersonOut(
-        id=user.pk, display_name=user.display_name or user.email, avatar_url=avatar_url(user)
-    )
-
-
-def _event_out(event: CareEvent) -> CareEventOut:
-    return CareEventOut(
-        id=event.pk,
-        plant_id=event.plant_id,
-        care_type=_care_type_out(event.care_type),
-        performed_at=event.performed_at,
-        performed_by=_person_out(event.performed_by),
-        sitter_name=event.sitter_name,
-        notes=event.notes,
-        feedback=Feedback(event.feedback) if event.feedback else None,
-        amount_ml=event.amount_ml,
-        fertilizer=FertilizerNameOut(id=event.fertilizer.pk, name=event.fertilizer.name)
-        if event.fertilizer
-        else None,
-        strength=Strength(event.strength) if event.strength else None,
-        skipped=event.skipped,
-        estimated=event.estimated,
-    )
-
-
-def _factors_out(factors: list[dict[str, Any]]) -> list[FactorOut]:
-    return [FactorOut(**factor) for factor in factors]
-
-
-def _schedule_out(schedule: CareSchedule) -> ScheduleOut:
-    return ScheduleOut(
-        id=schedule.pk,
-        plant_id=schedule.plant_id,
-        care_type=_care_type_out(schedule.care_type),
-        mode=ScheduleMode(schedule.mode),
-        fixed_interval_days=schedule.fixed_interval_days,
-        origin=ScheduleOrigin(schedule.origin),
-        enabled=schedule.enabled,
-        started_on=schedule.started_on,
-        snoozed_until=schedule.snoozed_until,
-        due_on=schedule.due_on,
-        interval_days=schedule.interval_days,
-        next_due=schedule.next_due,
-        factors=_factors_out(schedule.factors),
-        routine_suggestion=_routine_suggestion_out(schedule),
-        routine_since=schedule.routine_set_on,
-        change=_change_out(selectors.interval_change(schedule)),
-    )
-
-
-def _change_out(change: selectors.IntervalChange | None) -> IntervalChangeOut | None:
-    if change is None:
-        return None
-    factor = change.factor
-    return IntervalChangeOut(
-        from_days=change.from_days,
-        to_days=change.to_days,
-        changed_on=change.changed_on,
-        factor=FactorChangeOut(
-            code=factor.code,
-            before=FactorOut(**factor.before) if factor.before else None,
-            after=FactorOut(**factor.after) if factor.after else None,
-        )
-        if factor
-        else None,
-    )
-
-
-def _routine_suggestion_out(schedule: CareSchedule) -> RoutineSuggestionOut | None:
-    suggestion = learning.routine_suggestion(schedule)
-    if suggestion is None:
-        return None
-    return RoutineSuggestionOut(
-        schedule_days=suggestion.schedule_days, your_days=suggestion.your_days
-    )
-
-
-def _task_plant_out(plant: Plant) -> TaskPlantOut:
-    return TaskPlantOut(
-        id=plant.pk,
-        nickname=plant.nickname,
-        cover_thumbnail_url=(
-            photo_out(plant.cover_photo).thumbnail_url if plant.cover_photo else None
-        ),
-        location=location_out(plant),
-    )
-
-
-def _task_out(task: schedules.Task) -> TaskOut:
-    schedule = task.schedule
-    return TaskOut(
-        schedule_id=schedule.pk,
-        plant=_task_plant_out(schedule.plant),
-        care_type=_care_type_out(schedule.care_type),
-        mode=ScheduleMode(schedule.mode),
-        interval_days=schedule.interval_days,
-        due_on=task.due_on,
-        days_until=task.days_until,
-        snoozed_until=schedule.snoozed_until,
-    )
-
-
-def _warning_out(warning: warnings.EarlyWarning) -> WarningOut:
-    return WarningOut(
-        kind=warning.kind,
-        plant=_task_plant_out(warning.plant),
-        can_put_aside=warning.kind in WarningKind.values,
-        days=warning.days,
-        on=warning.on,
-        temperature_c=warning.temperature_c,
-        limit_c=warning.limit_c,
-    )
-
-
-def _conditions_out(site: Site, plugin_id: str, conditions: SiteConditions) -> SiteConditionsOut:
-    return SiteConditionsOut(
-        site_id=site.pk,
-        site_name=site.name,
-        today=site_today(site),
-        plugin_id=plugin_id,
-        attribution=conditions.attribution,
-        updated_at=conditions.updated_at,
-        temperature_c=conditions.temperature_c,
-        today_min_c=conditions.today_min_c,
-        today_max_c=conditions.today_max_c,
-        precipitation_mm=conditions.precipitation_mm,
-        weather_code=conditions.weather_code,
-        alerts=[
-            AlertOut(kind=alert.kind, on=alert.on, details=dict(alert.details))
-            for alert in conditions.alerts
-        ],
-    )
-
-
-def _suggestion_out(suggestion: schedules.Suggestion) -> SuggestionOut:
-    prediction = suggestion.prediction
-    return SuggestionOut(
-        care_type=_care_type_out(suggestion.care_type),
-        mode=suggestion.mode,
-        fixed_interval_days=suggestion.fixed_interval_days,
-        recommended=suggestion.recommended,
-        interval_days=prediction.interval_days,
-        next_due=prediction.next_due,
-        factors=_factors_out(schedules.factors_json(prediction.factors)),
-    )
-
 
 # --- Lookups (always within the user's household) ---------------------------------------------
 
@@ -977,14 +172,14 @@ def _get_event(household: Household, event_id: int) -> CareEvent:
 def list_care_types(request: HttpRequest) -> list[CareTypeOut]:
     """The built-in care types, then the household's own. A short, fixed-size list."""
     household = require_role(request, Role.VIEWER).household
-    return [_care_type_out(care_type) for care_type in services.care_types_for(household)]
+    return [care_type_out(care_type) for care_type in services.care_types_for(household)]
 
 
 @router.post("/care-types", response={201: CareTypeOut})
 def create_care_type(request: HttpRequest, data: CareTypeIn) -> Status[CareTypeOut]:
     household = require_role(request, Role.GARDENER).household
     care_type = services.create_care_type(household, services.CareTypeData(**data.model_dump()))
-    return Status(201, _care_type_out(care_type))
+    return Status(201, care_type_out(care_type))
 
 
 @router.put("/care-types/{care_type_id}", response=CareTypeOut)
@@ -992,7 +187,7 @@ def update_care_type(request: HttpRequest, care_type_id: int, data: CareTypeIn) 
     household = require_role(request, Role.GARDENER).household
     care_type = _get_care_type(household, care_type_id)
     services.update_care_type(care_type, services.CareTypeData(**data.model_dump()))
-    return _care_type_out(care_type)
+    return care_type_out(care_type)
 
 
 @router.delete("/care-types/{care_type_id}", response={204: None})
@@ -1013,7 +208,7 @@ def list_fertilizers(request: HttpRequest, query: Query[ListQuery]) -> Fertilize
     items, count = paginate(household.fertilizers.order_by("name", "id"), query)
     found = _bottles(household, list(items))
     return FertilizerPage(
-        items=[_fertilizer_out(item, found.get(item.pk)) for item in items], count=count
+        items=[fertilizer_out(item, found.get(item.pk)) for item in items], count=count
     )
 
 
@@ -1026,7 +221,7 @@ def _bottles(household: Household, fertilizers: list[Fertilizer]) -> dict[int, u
 
 def _with_bottle(fertilizer: Fertilizer) -> FertilizerOut:
     bottles = _bottles(fertilizer.household, [fertilizer])
-    return _fertilizer_out(fertilizer, bottles.get(fertilizer.pk))
+    return fertilizer_out(fertilizer, bottles.get(fertilizer.pk))
 
 
 @router.post("/fertilizers", response={201: FertilizerOut})
@@ -1070,7 +265,7 @@ def log_care(request: HttpRequest, plant_id: int, data: CareEventIn) -> Status[C
     membership = require_role(request, Role.GARDENER)
     plant = get_plant(membership.household, plant_id)
     event = services.log_care(plant, data.to_data(), membership.user)
-    return Status(201, _event_out(event))
+    return Status(201, event_out(event))
 
 
 @router.post("/care-events/bulk", response={201: list[CareEventOut]})
@@ -1080,7 +275,7 @@ def log_care_for_plants(request: HttpRequest, data: BulkCareIn) -> Status[list[C
     events = services.log_care_for_plants(
         membership.household, data.plant_ids, data.to_data(), membership.user
     )
-    return Status(201, [_event_out(event) for event in events])
+    return Status(201, [event_out(event) for event in events])
 
 
 @router.put("/care-events/{event_id}", response=CareEventOut)
@@ -1088,7 +283,7 @@ def update_care_event(request: HttpRequest, event_id: int, data: CareEventIn) ->
     household = require_role(request, Role.GARDENER).household
     event = _get_event(household, event_id)
     services.update_care_event(event, data.to_data())
-    return _event_out(event)
+    return event_out(event)
 
 
 @router.delete("/care-events/{event_id}", response={204: None})
@@ -1125,7 +320,7 @@ def plant_timeline(request: HttpRequest, plant_id: int, page: Query[TimelineQuer
             TimelineItemOut(
                 kind=item.kind,
                 at=item.at,
-                care_event=_event_out(item.care_event) if item.care_event else None,
+                care_event=event_out(item.care_event) if item.care_event else None,
                 photo=photo_out(item.photo) if item.photo else None,
             )
             for item in items
@@ -1147,7 +342,7 @@ def schedule_history(
     schedule = _get_schedule(household, schedule_id)
     return [
         HistoryEntryOut(
-            care_event=_event_out(entry.event),
+            care_event=event_out(entry.event),
             done_on=entry.done_on,
             predicted=entry.predicted,
             predicted_due=entry.predicted_due,
@@ -1317,7 +512,7 @@ def _away_care_out(schedule: CareSchedule) -> AwayCareOut | None:
     if due_on is None:
         return None
     return AwayCareOut(
-        schedule_id=schedule.pk, care_type=_care_type_out(schedule.care_type), due_on=due_on
+        schedule_id=schedule.pk, care_type=care_type_out(schedule.care_type), due_on=due_on
     )
 
 
@@ -1334,7 +529,7 @@ def going_away(request: HttpRequest, query: Query[AwayQuery]) -> AwayOut:
         back_on=found.back_on,
         plants=[
             AwayPlantOut(
-                plant=_task_plant_out(item.plant),
+                plant=task_plant_out(item.plant),
                 group=item.group.value,
                 watering=_away_care_out(item.watering) if item.watering else None,
                 interval_days=item.watering.interval_days if item.watering else None,
@@ -1352,7 +547,7 @@ def list_schedules(request: HttpRequest, plant_id: int) -> list[ScheduleOut]:
     """The plant's care schedules, each with when it's next due and why."""
     household = require_role(request, Role.VIEWER).household
     plant = _get_plant_for_schedules(household, plant_id)
-    return [_schedule_out(schedule) for schedule in schedules.schedules_for(plant)]
+    return [schedule_out(schedule) for schedule in schedules.schedules_for(plant)]
 
 
 @router.get("/plants/{plant_id}/routine-suggestion", response=list[SuggestionOut])
@@ -1361,7 +556,7 @@ def suggest_routine(request: HttpRequest, plant_id: int) -> list[SuggestionOut]:
     fertilizing predicted from its care profile, and a few reminders every few weeks."""
     household = require_role(request, Role.VIEWER).household
     plant = _get_plant_for_schedules(household, plant_id)
-    return [_suggestion_out(suggestion) for suggestion in schedules.suggest_routine(plant)]
+    return [suggestion_out(suggestion) for suggestion in schedules.suggest_routine(plant)]
 
 
 @router.post("/plants/{plant_id}/routine", response={201: list[ScheduleOut]})
@@ -1374,7 +569,7 @@ def accept_routine(
     added = schedules.accept_routine(
         plant, [schedules.ScheduleData(**item.model_dump()) for item in data.items]
     )
-    return Status(201, [_schedule_out(schedule) for schedule in added])
+    return Status(201, [schedule_out(schedule) for schedule in added])
 
 
 @router.post("/plants/{plant_id}/schedules", response={201: ScheduleOut})
@@ -1382,7 +577,7 @@ def create_schedule(request: HttpRequest, plant_id: int, data: ScheduleIn) -> St
     household = require_role(request, Role.GARDENER).household
     plant = _get_plant_for_schedules(household, plant_id)
     schedule = schedules.create_schedule(plant, schedules.ScheduleData(**data.model_dump()))
-    return Status(201, _schedule_out(schedule))
+    return Status(201, schedule_out(schedule))
 
 
 @router.put("/care-schedules/{schedule_id}", response=ScheduleOut)
@@ -1394,7 +589,7 @@ def update_schedule(request: HttpRequest, schedule_id: int, data: ScheduleChange
         schedule,
         schedules.ScheduleData(care_type_id=schedule.care_type_id, **data.model_dump()),
     )
-    return _schedule_out(schedule)
+    return schedule_out(schedule)
 
 
 @router.delete("/care-schedules/{schedule_id}", response={204: None})
@@ -1410,28 +605,28 @@ def snooze_schedule(request: HttpRequest, schedule_id: int, data: SnoozeIn) -> S
     household = require_role(request, Role.GARDENER).household
     schedule = _get_schedule(household, schedule_id)
     schedules.snooze(schedule, data.until)
-    return _schedule_out(schedule)
+    return schedule_out(schedule)
 
 
 @router.post("/care-schedules/{schedule_id}/routine", response=ScheduleOut)
 def accept_routine_suggestion(request: HttpRequest, schedule_id: int) -> ScheduleOut:
     """Match predicted watering to how often the person waters, as suggested."""
     household = require_role(request, Role.GARDENER).household
-    return _schedule_out(learning.accept_routine(_get_schedule(household, schedule_id)))
+    return schedule_out(learning.accept_routine(_get_schedule(household, schedule_id)))
 
 
 @router.post("/care-schedules/{schedule_id}/routine/dismiss", response=ScheduleOut)
 def dismiss_routine_suggestion(request: HttpRequest, schedule_id: int) -> ScheduleOut:
     """Don't suggest matching the routine for a while."""
     household = require_role(request, Role.GARDENER).household
-    return _schedule_out(learning.dismiss_routine(_get_schedule(household, schedule_id)))
+    return schedule_out(learning.dismiss_routine(_get_schedule(household, schedule_id)))
 
 
 @router.delete("/care-schedules/{schedule_id}/routine", response=ScheduleOut)
 def reset_routine(request: HttpRequest, schedule_id: int) -> ScheduleOut:
     """Go back to Sunfleck's own prediction."""
     household = require_role(request, Role.GARDENER).household
-    return _schedule_out(learning.reset_routine(_get_schedule(household, schedule_id)))
+    return schedule_out(learning.reset_routine(_get_schedule(household, schedule_id)))
 
 
 # --- Looking back at a plant that died ---------------------------------------------------------
@@ -1460,7 +655,7 @@ def plant_look_back(request: HttpRequest, plant_id: int) -> LookBackOut:
         if facts.light
         else None,
         last_care=LookBackCareOut(
-            care_type=_care_type_out(facts.last_care.care_type),
+            care_type=care_type_out(facts.last_care.care_type),
             performed_at=facts.last_care.performed_at,
         )
         if facts.last_care
@@ -1536,16 +731,16 @@ def today(request: HttpRequest, query: Query[TodayQuery]) -> TodayOut:
     forecasts: dict[int, SiteConditions] = {}
     for site in Site.objects.filter(household=household):
         for answer in registry.call("site_conditions", household, SiteConditions, site=site):
-            sites.append(_conditions_out(site, answer.plugin_id, answer.result))
+            sites.append(conditions_out(site, answer.plugin_id, answer.result))
             forecasts.setdefault(site.pk, answer.result)
     unscheduled = list(schedules.unscheduled_plants(household).values_list("pk", flat=True))
     in_use, todays = schedules.household_schedules(household)
     can_act = Role(membership.role).includes(Role.GARDENER)
     return TodayOut(
         sites=sites,
-        tasks=[_task_out(task) for task in schedules.tasks_due(in_use, todays, query.days_ahead)],
+        tasks=[task_out(task) for task in schedules.tasks_due(in_use, todays, query.days_ahead)],
         warnings=[
-            _warning_out(warning)
+            warning_out(warning)
             for warning in [
                 *warnings.weather_warnings(household, forecasts),
                 *warnings.pattern_warnings(in_use, todays),
