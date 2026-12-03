@@ -37,6 +37,10 @@ def create_link(
 ) -> tuple[SitterLink, str]:
     """Make a sitter's link for these days. Returns it and its token, which can't be shown
     again. The days are the household's, and the link can be open for up to MAX_DAYS."""
+    sitter_name = sitter_name.strip()
+    if not sitter_name:
+        # Their care is shown with their name, and only care in their name can be taken back.
+        raise SittersError("name_required", _("Enter the sitter's name."), "sitter_name")
     zone = household_zone(household)
     today = timezone.now().astimezone(ZoneInfo(zone)).date()
     if starts_on < today:
@@ -56,7 +60,7 @@ def create_link(
     token = secrets.token_urlsafe(32)
     link = SitterLink.objects.create(
         household=household,
-        sitter_name=sitter_name.strip(),
+        sitter_name=sitter_name,
         starts_on=starts_on,
         ends_on=ends_on,
         timezone=zone,

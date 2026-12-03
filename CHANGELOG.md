@@ -16,6 +16,11 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   list could be marked unavailable on the old address with the new server's token. Now the old
   server is left as it is
   ([security review](docs/security-review-2.4.md#t1-after-the-home-assistant-address-changes-the-new-token-can-go-to-the-old-address-2)) (#365).
+- **A plant sitter link needs the sitter's name.** The app already asked for it, but the API
+  took a name of only spaces, and a link without a name could take back care logged in the last
+  ten minutes by a member who had since been removed. Now the API refuses such a name, and a
+  link without a name, made before, can't take back anyone's care
+  ([security review](docs/security-review-2.4.md#t2-a-sitter-link-with-a-blank-name-can-take-back-care-it-didnt-log-1)) (#366).
 
 ## [2.4.0] - 2026-12-02
 

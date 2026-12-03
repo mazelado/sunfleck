@@ -20,6 +20,7 @@ from sunfleck.plants import services as plant_services
 from sunfleck.plants.models import Plant
 from sunfleck.plants.tests.factories import image_bytes
 from sunfleck.sitters import services
+from sunfleck.sitters.models import SitterLink
 from sunfleck.taxonomy.models import CareArchetype
 
 pytestmark = pytest.mark.django_db
@@ -172,6 +173,18 @@ def test_a_sitter_cant_take_back_care_they_didnt_log() -> None:
         response = Client().delete(f"/api/v1/sit/{trip.token}/care/{event.pk}")
         assert response.status_code == 404
         assert CareEvent.objects.filter(pk=event.pk).exists()
+
+
+def test_a_link_without_a_name_cant_take_back_a_removed_members_care() -> None:
+    # A link made before names were required, and care by a member who has since left.
+    trip = away()
+    SitterLink.objects.update(sitter_name="")
+    by_removed_member = done(trip.monty, "water", 0, performed_by=None)
+
+    response = Client().delete(f"/api/v1/sit/{trip.token}/care/{by_removed_member.pk}")
+
+    assert response.status_code == 404
+    assert CareEvent.objects.filter(pk=by_removed_member.pk).exists()
 
 
 @pytest.mark.parametrize(
