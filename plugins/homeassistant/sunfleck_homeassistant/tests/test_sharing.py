@@ -152,6 +152,20 @@ def test_a_new_server_address_gets_everything(server: FakeServer) -> None:
     assert len(server.sent) == 2
 
 
+def test_the_token_never_goes_to_a_server_the_admin_moved_away_from(server: FakeServer) -> None:
+    share(status(7), status(8))
+
+    # A new Home Assistant, with its own token; Fern (8) left the list meanwhile.
+    sharing.share(f"{BASE}0", "new-token", HOME, [status(7)], now=NOW + timedelta(minutes=5))
+    # Fern isn't remembered any more, so nothing more is sent anywhere.
+    sharing.share(f"{BASE}0", "new-token", HOME, [status(7)], now=NOW + timedelta(minutes=10))
+
+    after_move = server.sent[2:]
+    assert [(url, token) for url, token, _ in after_move] == [
+        (f"{BASE}0/api/states/binary_sensor.sunfleck_plant_7_needs_water", "new-token")
+    ]
+
+
 def test_what_wasnt_sent_is_sent_next_time(server: FakeServer) -> None:
     server.answer = client.Response(401, b"no")
     with pytest.raises(client.HomeAssistantError) as error:
