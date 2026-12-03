@@ -51,6 +51,8 @@ proposals until each release starts.
 | 2.2 | Sunflower |
 | 2.3 | Tulip |
 | 2.4 | Uvularia |
+| 2.5 | Verbena |
+| 2.6 | Wisteria |
 
 **Phases** group the work by what it's for ("Smarter care"), not by a version number. A phase
 ships in one release or a few, and when plans change, only the release plan below changes.
@@ -80,6 +82,8 @@ ships in one release or a few, and when plans change, only the release plan belo
 | **2.2 Sunflower** | [Looking back](#sunflower-looking-back-released) | Released 2026-12-02 |
 | **2.3 Tulip** | [The next step](#tulip-the-next-step-released) | Released 2026-12-02 |
 | **2.4 Uvularia** | [When things go wrong](#uvularia-when-things-go-wrong-released) | Released 2026-12-02 |
+| **2.5 Verbena** | [Easy to start](#verbena-easy-to-start-planned) | Planned |
+| **2.6 Wisteria** | [Gentle milestones](#wisteria-gentle-milestones-planned) | Planned |
 
 Not yet scheduled: [more integrations](#more-integrations), split from Fuchsia,
 [more gardening](#more-gardening), split from Gardenia, and
@@ -521,6 +525,28 @@ checked against sources in [its content review](care-review-2026-12-uvularia.md)
   the cause the data points to, and trust it the right amount?) would be worth doing, with the
   one still open for the going-away page. Both are planned as
   [round 4](usability-test.md#round-4-24-a-short-check) of the usability test.
+
+### Verbena: easy to start (planned)
+
+How Verbena is built is in [its plan](verbena-plan-2026-12.md), as decided. The goal: download
+one file, write your address once, `docker compose up -d`.
+
+- **No keys to make:** the secret key is made on first start when it isn't set, and kept in the
+  data volume. The install guide says what that means for backups, and how to keep it apart.
+- **One address:** `SUNFLECK_PUBLIC_URL` alone, instead of the same address in three settings.
+- **No server time zone to choose:** where there's no place, Sunfleck uses the household's own.
+- **HTTPS included:** a second Compose file with Caddy, which gets certificates for your domain
+  automatically, and a short way with Tailscale for people without a domain.
+- **Not in Verbena:** apps in the App Store or Google Play (the web app stays the app),
+  self-hosting app stores (later, one at a time, when someone asks), a Home Assistant add-on
+  (Sunfleck can't run under a sub-path yet), and sample plants to try it with.
+
+### Wisteria: gentle milestones (planned)
+
+Rewards that celebrate time and skill, never activity: a year with a plant, a cutting that
+rooted, soil answers that now agree with the predictions. No streaks, points or leaderboards,
+because good care is often to wait, and a streak would reward watering a plant that doesn't
+need it. With a plan of its own, after Verbena.
 
 ### More platform
 
