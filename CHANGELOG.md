@@ -16,7 +16,7 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   for an encryption key. A backup of the volume then holds the key too; the install guide
   says how to keep it apart ([keeping the keys out of
   backups](docs/install.md#keeping-the-keys-out-of-backups)). Nothing changes where
-  `SECRET_KEY` is already set ([the plan](docs/verbena-plan-2026-12.md#1-the-secret-key)).
+  `SECRET_KEY` is already set ([the plan](docs/verbena-plan-2026-12.md#1-the-secret-key)) (#382).
 
 ## [2.4.1] - 2026-12-03
 
