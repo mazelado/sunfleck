@@ -16,7 +16,7 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   the server's (UTC unless `TIME_ZONE` was set), so its "today" is right in the evening.
   `TIME_ZONE` is optional, and still wins when it's set. Installs made from the example
   settings have `TIME_ZONE=UTC` in `.env`: remove that line for the first place's
-  ([the plan](docs/verbena-plan-2026-12.md#3-the-time-zone)).
+  ([the plan](docs/verbena-plan-2026-12.md#3-the-time-zone)) (#384).
 
 ## [2.4.1] - 2026-12-03
 
