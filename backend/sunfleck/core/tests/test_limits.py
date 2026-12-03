@@ -75,7 +75,10 @@ def test_photos_with_too_many_pixels_are_refused(monkeypatch: pytest.MonkeyPatch
 
 def download(client: Client, path: str) -> int:
     response = client.get(path)
-    response.close()  # a download is a file, or a stream: closing it frees it
+    if response.streaming:
+        # Read to the end, which closes it. Closing it unread would close the database
+        # connection too (the test client's request_finished), ending the test's transaction.
+        b"".join(response.streaming_content)  # type: ignore[attr-defined]  # a streaming response
     return response.status_code
 
 
