@@ -44,7 +44,8 @@ The "Project layout" section of `docs/development.md` predates most apps; trust 
 
 Inside a Django app: `models.py` (structure, invariants) · `services.py` (operations that
 change data) · `selectors.py` (reusable reads) · `api.py` (thin: validate, call, return a
-schema) · `tasks.py` (thin Huey jobs) · `tests/`. Domain errors subclass
+schema) · `schemas.py` (a long `api.py`'s schemas, as in `care`) · `tasks.py` (thin Huey
+jobs) · `tests/`. Domain errors subclass
 `core.errors.ServiceError`; don't add per-endpoint `try`/`except` to convert them.
 
 ## Commands

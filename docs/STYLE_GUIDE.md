@@ -154,6 +154,8 @@ Project conventions (on top of PEP 8):
   - `selectors.py`: reusable read queries (`plants_due_today(user)`).
   - `api.py`: thin HTTP layer that validates input, calls a service or selector, and
     returns a schema. No business logic.
+  - `schemas.py` (once `api.py` grows long, as in `care`): the request and response schemas,
+    and the functions that turn models into them.
   - `tasks.py`: background and scheduled jobs. Thin, calling services.
 - Settings come from **environment variables** (12-factor), with safe defaults for local
   development. Never hardcode secrets, hosts, or paths.
