@@ -5,6 +5,7 @@ Account passwords and secrets (notification addresses, plugins' API keys) are le
 
 import shutil
 import zipfile
+from collections import defaultdict
 from pathlib import PurePosixPath
 from typing import IO
 
@@ -105,7 +106,7 @@ def _sowing(plant: Plant) -> schema.Sowing | None:
     )
 
 
-def _plant(plant: Plant) -> schema.Plant:
+def _plant(plant: Plant, readings: dict[int, list[CareReading]]) -> schema.Plant:
     return schema.Plant(
         ref=plant.pk,
         nickname=plant.nickname,
@@ -165,7 +166,7 @@ def _plant(plant: Plant) -> schema.Plant:
                     schema.CareReading(
                         kind=reading.kind, value=reading.value, measured_at=reading.measured_at
                     )
-                    for reading in event.readings.all()
+                    for reading in readings.get(event.pk, [])
                 ],
             )
             for event in plant.care_events.all()  # prefetched by build()
@@ -253,6 +254,21 @@ def _plant(plant: Plant) -> schema.Plant:
     )
 
 
+def _readings_by_event(household: Household) -> dict[int, list[CareReading]]:
+    """The sensor readings kept with the household's care, by care event.
+
+    Read in a query of their own, by household, not prefetched with the care events: a
+    prefetch lists every care event's id in the query, and SQLite takes at most 32,766 values
+    in one, so a household with more care than that couldn't export.
+    """
+    found: dict[int, list[CareReading]] = defaultdict(list)
+    for reading in CareReading.objects.filter(event__plant__household=household).order_by(
+        "event_id", "kind", "pk"
+    ):
+        found[reading.event_id].append(reading)
+    return found
+
+
 def build(household: Household) -> schema.Export:
     """The household's data, as it's written to `sunfleck.json`."""
     dataset = CareDataset.objects.first()
@@ -266,11 +282,9 @@ def build(household: Household) -> schema.Export:
             Prefetch("photos", queryset=Photo.objects.order_by("taken_at", "pk")),
             Prefetch(
                 "care_events",
-                queryset=CareEvent.objects.select_related("care_type")
-                .prefetch_related(
-                    Prefetch("readings", queryset=CareReading.objects.order_by("kind", "pk"))
-                )
-                .order_by("performed_at", "pk"),
+                queryset=CareEvent.objects.select_related("care_type").order_by(
+                    "performed_at", "pk"
+                ),
             ),
             Prefetch("harvests", queryset=Harvest.objects.order_by("harvested_on", "pk")),
             Prefetch("warning_dismissals", queryset=WarningDismissal.objects.order_by("kind")),
@@ -298,6 +312,7 @@ def build(household: Household) -> schema.Export:
         )
         .order_by("pk")
     )
+    readings = _readings_by_event(household)
     states = plugin_services.states(household)
     return schema.Export(
         format=schema.FORMAT,
@@ -346,7 +361,7 @@ def build(household: Household) -> schema.Export:
             for fertilizer in Fertilizer.objects.filter(household=household).order_by("pk")
         ],
         sites=_sites(household),
-        plants=[_plant(plant) for plant in plants],
+        plants=[_plant(plant, readings) for plant in plants],
         seeds=[
             schema.Seed(
                 ref=packet.pk,
