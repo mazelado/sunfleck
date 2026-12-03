@@ -219,11 +219,11 @@ msgstr "mensaje"
 msgid "messages"
 msgstr "mensajes"
 
-#: sunfleck/care/away.py:61 sunfleck/sitters/services.py:44
+#: sunfleck/care/away.py:61 sunfleck/sitters/services.py:48
 msgid "The first day can't be in the past."
 msgstr "El primer día no puede ser en el pasado."
 
-#: sunfleck/care/away.py:64 sunfleck/sitters/services.py:48
+#: sunfleck/care/away.py:64 sunfleck/sitters/services.py:52
 msgid "The last day can't be before the first."
 msgstr "El último día no puede ser antes del primero."
 
@@ -1466,7 +1466,11 @@ msgstr "enlace para cuidar las plantas"
 msgid "plant sitter links"
 msgstr "enlaces para cuidar las plantas"
 
-#: sunfleck/sitters/services.py:53
+#: sunfleck/sitters/services.py:43
+msgid "Enter the sitter's name."
+msgstr "Escribe el nombre de quien cuidará las plantas."
+
+#: sunfleck/sitters/services.py:57
 #, python-format
 msgid "A link can be open for up to %(days)d days."
 msgstr "Un enlace puede estar abierto hasta %(days)d días."

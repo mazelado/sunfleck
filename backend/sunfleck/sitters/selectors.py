@@ -105,6 +105,10 @@ def schedule_for(link: SitterLink, schedule_id: int) -> CareSchedule | None:
 
 def undoable_event(link: SitterLink, event_id: int, now: datetime) -> CareEvent | None:
     """Care this sitter logged in the last UNDO_MINUTES, which they can take back."""
+    if not link.sitter_name:
+        # A link made before names were required: care with no member and no sitter's name is
+        # a removed member's, not theirs.
+        return None
     return CareEvent.objects.filter(
         pk=event_id,
         plant__household=link.household,

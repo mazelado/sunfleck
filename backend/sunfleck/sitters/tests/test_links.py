@@ -98,6 +98,21 @@ def test_links_must_be_for_days_ahead_and_at_most_60_of_them(
     assert not SitterLink.objects.exists()
 
 
+def test_a_link_needs_the_sitters_name(admin: Membership) -> None:
+    response = make(signed_in(admin), sitter_name="   ")
+
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "name_required"
+    assert response.json()["error"]["details"] == {"field": "sitter_name"}
+    assert not SitterLink.objects.exists()
+
+
+def test_the_sitters_name_is_kept_without_spaces_around_it(admin: Membership) -> None:
+    response = make(signed_in(admin), sitter_name="  Ana ")
+
+    assert response.json()["sitter_name"] == "Ana"
+
+
 def test_a_link_can_be_open_for_60_days_from_today(admin: Membership) -> None:
     # Without a place, the server's time zone (UTC in tests), where it's still the 14th.
     response = make(signed_in(admin), starts_on="2026-04-14", ends_on="2026-06-12")
