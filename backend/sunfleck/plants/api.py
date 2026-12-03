@@ -10,7 +10,17 @@ from datetime import date, datetime
 from pathlib import PurePosixPath
 
 from django.db import transaction
-from django.db.models import Count, Max, Prefetch, Q, QuerySet
+from django.db.models import (
+    Count,
+    IntegerField,
+    Max,
+    OuterRef,
+    Prefetch,
+    Q,
+    QuerySet,
+    Subquery,
+)
+from django.db.models.functions import Coalesce
 from django.http import FileResponse, HttpRequest
 from django.urls import reverse
 from ninja import File, Form, Query, Router, Schema, Status
@@ -23,7 +33,7 @@ from sunfleck.accounts.permissions import require_role
 from sunfleck.ai import diagnosis
 from sunfleck.care import services as care_services
 from sunfleck.care.glance import glance
-from sunfleck.care.models import CareSchedule
+from sunfleck.care.models import CareEvent, CareSchedule
 from sunfleck.care.schedules import local_today
 from sunfleck.core import images, limits
 from sunfleck.core.errors import ApiError
@@ -549,20 +559,31 @@ def _plant_data(data: PlantIn) -> services.PlantData:
 
 def _plants(household: Household) -> QuerySet[Plant]:
     # When the plant was last watered, from the care log (sunfleck.care): care of any type
-    # that counts as watering. Skipped waterings don't count.
-    last_watered_at = Max(
-        "care_events__performed_at",
-        filter=Q(care_events__care_type__counts_as_watering=True, care_events__skipped=False),
+    # that counts as watering. Skipped waterings don't count. Both are subqueries per plant,
+    # which use the index on care events by plant and time, rather than aggregates over a
+    # join, which grouped every care event of the household before a page was taken (second
+    # review after 2.4, V2).
+    last_watered_at = (
+        CareEvent.objects.filter(
+            plant=OuterRef("pk"), care_type__counts_as_watering=True, skipped=False
+        )
+        .order_by("-performed_at")
+        .values("performed_at")[:1]
     )
-    # The aggregates drop the model's default ordering, so it's repeated here. Schedules are
-    # counted distinct: the join with care events repeats them.
+    schedule_count = (
+        CareSchedule.objects.filter(plant=OuterRef("pk"))
+        .order_by()
+        .values("plant")
+        .annotate(count=Count("pk"))
+        .values("count")
+    )
     return (
         household.plants.select_related(
             "location__site", "taxon__archetype", "care_profile", "cover_photo"
         )
         .annotate(
-            last_watered_at=last_watered_at,
-            schedule_count=Count("schedules", distinct=True),
+            last_watered_at=Subquery(last_watered_at),
+            schedule_count=Coalesce(Subquery(schedule_count, output_field=IntegerField()), 0),
         )
         # For the care bars: each plant's schedules and the lights that reach it.
         .prefetch_related(

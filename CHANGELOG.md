@@ -41,6 +41,11 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   export failed with an error once a household had logged more than 32,766 care events (about
   five years of weekly watering for 100 plants). Now it works however much care there is
   ([second review](docs/review-2.4-second-pass.md#v1-the-export-fails-on-sqlite-after-32766-care-events-3)) (#376).
+- **The plant list stays quick, however long you've used Sunfleck.** Working out when each
+  plant was last watered went through every care ever logged in the household, so the list got
+  slower every year: about half a second for 300 plants with three years of care on a fast
+  computer, and more on a Raspberry Pi. Now it takes a few milliseconds
+  ([second review](docs/review-2.4-second-pass.md#v2-the-plant-list-gets-slower-with-every-care-event-ever-logged-2)) (#377).
 
 ## [2.4.0] - 2026-12-02
 
