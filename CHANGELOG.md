@@ -20,6 +20,11 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 
 ### Changed
 
+- **Every setting in the example settings.** `env.example`, which becomes your `.env`, now
+  lists every setting, grouped and explained, with only your address in use: the rest are
+  commented out, ready to turn on. Already installed? Your `.env` isn't changed; the
+  [new example](docker/env.example) is worth a look for the settings it didn't have before
+  (HTTPS included, logs, the web server).
 - **No keys to make when installing.** `SECRET_KEY` is now optional: without it, Sunfleck makes
   one on its first start and keeps it in the data volume, and the install guide no longer asks
   for an encryption key. A backup of the volume then holds the key too; the install guide
