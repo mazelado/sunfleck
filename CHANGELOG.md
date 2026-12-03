@@ -41,7 +41,7 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   plant was last watered went through every care ever logged in the household, so the list got
   slower every year: about half a second for 300 plants with three years of care on a fast
   computer, and more on a Raspberry Pi. Now it takes a few milliseconds
-  ([second review](docs/review-2.4-second-pass.md#v2-the-plant-list-gets-slower-with-every-care-event-ever-logged-2)).
+  ([second review](docs/review-2.4-second-pass.md#v2-the-plant-list-gets-slower-with-every-care-event-ever-logged-2)) (#377).
 
 ## [2.4.0] - 2026-12-02
 
