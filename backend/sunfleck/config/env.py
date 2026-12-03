@@ -74,3 +74,24 @@ def parse_email_url(url: str) -> dict[str, Any]:
             "timeout": 15,
         },
     }
+
+
+def public_address(url: str) -> tuple[str, str] | None:
+    """The host and the origin of SUNFLECK_PUBLIC_URL, for ALLOWED_HOSTS and
+    CSRF_TRUSTED_ORIGINS: ("plants.example.com", "https://plants.example.com"). None when
+    it isn't set.
+
+    Raises:
+        ValueError: If it isn't an http:// or https:// address with a host name.
+    """
+    if not url:
+        return None
+    parts = urlsplit(url)
+    if parts.scheme not in {"http", "https"} or not parts.hostname:
+        example = "https://plants.example.com"
+        raise ValueError(f"SUNFLECK_PUBLIC_URL must be an address such as {example}, got {url!r}")
+    host = parts.hostname  # lower case, without the port
+    if ":" in host:  # an IPv6 address, which Django compares in brackets
+        host = f"[{host}]"
+    port = f":{parts.port}" if parts.port else ""
+    return host, f"{parts.scheme}://{host}{port}"

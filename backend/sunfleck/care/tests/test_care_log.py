@@ -131,8 +131,9 @@ def test_any_member_downloads_it_in_a_few_queries(
     client = Client()
     client.force_login(member_of(Role.VIEWER).user)
 
-    # 8 for the log, 7 for counting the download in the shared cache (by default a database table).
-    with django_assert_max_num_queries(15):
+    # 8 for the log, 7 for counting the download in the shared cache (by default a database table),
+    # and 1 for the time zone of a plant without a place (remembered for a minute afterwards).
+    with django_assert_max_num_queries(16):
         response = client.get("/api/v1/household/care-log.csv")
         body = b"".join(response.streaming_content).decode()  # type: ignore[attr-defined]  # a streaming response
 

@@ -194,7 +194,7 @@ credited to members with the same email on the new server; the others are listed
 | `SUNFLECK_PUBLIC_URL` | *(empty)* | The address people open Sunfleck at, e.g. `https://plants.example.com`; notifications link to it |
 | `DATABASE_URL` | `sqlite:////data/db.sqlite3` | Database connection |
 | `ALLOWED_HOSTS` / `CSRF_TRUSTED_ORIGINS` | `localhost` | Hostnames the app is served on |
-| `TIME_ZONE` | `UTC` | Server default; each site has its own time zone |
+| `TIME_ZONE` | the first site's | Where there's no site; each site has its own time zone |
 | `EMAIL_URL` | *(empty)* | SMTP server for password resets and invitations, e.g. `smtp+tls://user:password@mail.example.com:587` (also `smtp://` and `smtps://`). Without it, emails are written to the log |
 | `EMAIL_FROM` | `Sunfleck <sunfleck@localhost>` | Sender address for emails |
 | `SUNFLECK_BEHIND_PROXY` | `false` | Trust `X-Forwarded-Proto`/`-Host` from a reverse proxy, so links in emails use the public `https://` address |
