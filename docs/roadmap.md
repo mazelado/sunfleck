@@ -495,7 +495,8 @@ against sources in [its content review](care-review-2026-12-tulip.md).
   it waits until two reliable ones do (see
   [the plan](tulip-plan-2026-12.md#5-a-pause-in-fertilizing-after-a-repot-c5)).
 - **Not checked with people yet:** a short usability check of the going-away page would be
-  worth doing before 2.4, as the plan suggests.
+  worth doing before 2.4, as the plan suggests. It's planned with the symptom guide's, as
+  [round 4](usability-test.md#round-4-24-a-short-check) of the usability test.
 
 ### Uvularia: when things go wrong (released)
 
@@ -518,7 +519,8 @@ checked against sources in [its content review](care-review-2026-12-uvularia.md)
   on Today and in the digest.
 - **Not checked with people yet:** a short usability check of the symptom guide (can people find
   the cause the data points to, and trust it the right amount?) would be worth doing, with the
-  one still open for the going-away page.
+  one still open for the going-away page. Both are planned as
+  [round 4](usability-test.md#round-4-24-a-short-check) of the usability test.
 
 ### More platform
 
