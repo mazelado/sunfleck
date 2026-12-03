@@ -9,6 +9,16 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 
 ## [Unreleased]
 
+## [2.5.0] - 2026-12-03
+
+**Verbena.** Easy to start: download one file, write your address once, and
+`docker compose up -d`. Sunfleck now makes its own secret key, needs your address only once,
+takes its time zone from your first place, and can get an HTTPS certificate for your domain by
+itself, so it works on your phone without a reverse proxy of your own. Nothing breaks: an
+install that already works keeps working without any change to its `.env`, and the API, the
+plugin interface, the care dataset and the export format are unchanged. Not in 2.5: apps in the
+App Store or Google Play (the web app stays the app), and a Home Assistant add-on.
+
 ### Added
 
 - **HTTPS included.** With a domain of your own, a second Compose file, `compose.https.yaml`,
@@ -1247,7 +1257,8 @@ plants between locations, and finding plants without a care routine.
 - **Docker image** for `linux/amd64` and `linux/arm64`, with SQLite by default, PostgreSQL and
   Redis optional, and a background worker.
 
-[Unreleased]: https://github.com/mazelado/sunfleck/compare/v2.4.1...HEAD
+[Unreleased]: https://github.com/mazelado/sunfleck/compare/v2.5.0...HEAD
+[2.5.0]: https://github.com/mazelado/sunfleck/compare/v2.4.1...v2.5.0
 [2.4.1]: https://github.com/mazelado/sunfleck/compare/v2.4.0...v2.4.1
 [2.4.0]: https://github.com/mazelado/sunfleck/compare/v2.3.0...v2.4.0
 [2.3.0]: https://github.com/mazelado/sunfleck/compare/v2.2.0...v2.3.0
