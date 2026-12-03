@@ -37,6 +37,11 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   other plant added from its parent without a start date was given the server's day, which far
   from UTC could be the day before or after
   ([code review](docs/code-review-2.4.md#r2-a-cuttings-start-date-is-the-servers-day-not-the-plants-1)) (#371).
+- **The plant list stays quick, however long you've used Sunfleck.** Working out when each
+  plant was last watered went through every care ever logged in the household, so the list got
+  slower every year: about half a second for 300 plants with three years of care on a fast
+  computer, and more on a Raspberry Pi. Now it takes a few milliseconds
+  ([second review](docs/review-2.4-second-pass.md#v2-the-plant-list-gets-slower-with-every-care-event-ever-logged-2)).
 
 ## [2.4.0] - 2026-12-02
 
