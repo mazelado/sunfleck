@@ -98,6 +98,7 @@ from sunfleck.care.schemas import (
     task_plant_out,
     warning_out,
 )
+from sunfleck.core import limits
 from sunfleck.core.errors import ApiError
 from sunfleck.core.pagination import ListQuery, paginate
 from sunfleck.places.models import LocationKind, Site
@@ -452,6 +453,7 @@ def care_log_csv(request: HttpRequest) -> StreamingHttpResponse:
     language and units: for making your own graphs. Any member may download it, as any member
     can read the care log. Not a backup: use the export for that."""
     membership = require_role(request, Role.VIEWER)
+    limits.per_member(request, "download", limits.DOWNLOADS_PER_MINUTE)
     response = StreamingHttpResponse(
         care_log.care_log_rows(membership.household, membership.user),
         content_type="text/csv; charset=utf-8",

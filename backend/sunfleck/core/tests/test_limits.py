@@ -71,3 +71,28 @@ def test_photos_with_too_many_pixels_are_refused(monkeypatch: pytest.MonkeyPatch
         images.process_photo(io.BytesIO(buffer.getvalue()))
 
     assert error.value.code == "image_too_large"
+
+
+def download(client: Client, path: str) -> int:
+    response = client.get(path)
+    response.close()  # a download is a file, or a stream: closing it frees it
+    return response.status_code
+
+
+def test_downloading_the_whole_household_is_limited_per_member(
+    client_as: Callable[[Role], Client],
+) -> None:
+    admin = client_as(Role.ADMIN)
+    viewer = client_as(Role.VIEWER)
+
+    # The export and the care log are counted together: each reads the whole household.
+    statuses = [download(admin, "/api/v1/export") for _ in range(3)]
+    statuses += [
+        download(admin, "/api/v1/household/care-log.csv")
+        for _ in range(limits.DOWNLOADS_PER_MINUTE - 3 + 1)
+    ]
+
+    assert statuses[:-1] == [200] * limits.DOWNLOADS_PER_MINUTE
+    assert statuses[-1] == 429
+    assert download(admin, "/api/v1/export") == 429
+    assert download(viewer, "/api/v1/household/care-log.csv") == 200  # each member has their own

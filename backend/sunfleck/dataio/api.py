@@ -16,6 +16,7 @@ from pydantic import Field
 
 from sunfleck.accounts.models import Role
 from sunfleck.accounts.permissions import require_role
+from sunfleck.core import limits
 from sunfleck.core.errors import ApiError
 from sunfleck.dataio import exporter, importer
 
@@ -50,6 +51,7 @@ def export(request: HttpRequest) -> FileResponse:
     """Download the household's data as a ZIP file: places, plants, photos, care history and
     settings. Passwords and secrets (notification addresses, API keys) aren't included."""
     household = require_role(request, Role.ADMIN).household
+    limits.per_member(request, "download", limits.DOWNLOADS_PER_MINUTE)
     out = tempfile.TemporaryFile()  # noqa: SIM115 - FileResponse closes it
     exporter.write(household, out)
     out.seek(0)
