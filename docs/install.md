@@ -116,6 +116,16 @@ the `Host` header, set `X-Forwarded-For` to the visitor's address, and allow upl
 least 25 MB. With the proxy in its own container, leave `SUNFLECK_LISTEN_ADDRESS` as it is and
 have the proxy reach Sunfleck over a shared Docker network (`http://sunfleck:8000`).
 
+**Links that work without signing in, and your logs.** A plant sitter's link
+(`/sit/…`, and its requests to `/api/v1/sit/…`) and the calendar address
+(`/api/v1/calendar/….ics`) work without an account, so the secret part is in the address
+itself. Anyone who can read a log of those addresses can open them while they work. Your
+proxy's access log usually has them (Nginx keeps one by default; Caddy only with a `log`
+directive), and so does Sunfleck's own when `SUNFLECK_ACCESS_LOG` is on. Keep those logs as
+private as your backups, or turn the proxy's access log off for addresses starting with
+`/sit/`, `/api/v1/sit/` and `/api/v1/calendar/`. Ending a sitter's link, or **New address** for
+the calendar in **Settings → Notifications**, stops an old one from working.
+
 **Only at home, without a domain?** [Tailscale](https://tailscale.com/) gives your server an
 HTTPS address only your own devices can reach: `tailscale serve --bg 8000`. Use the address it
 prints in `.env` as above.
@@ -270,7 +280,7 @@ Set in `.env`; run `docker compose up -d` after changing them.
 | `DATABASE_URL` | SQLite in the volume | PostgreSQL ([above](#postgresql-and-redis-optional)) |
 | `HUEY_REDIS_URL` | *(file in the volume)* | Redis for the job queue |
 | `LOG_LEVEL` | `INFO` | How much to log: `DEBUG`, `INFO`, `WARNING`, `ERROR` |
-| `SUNFLECK_ACCESS_LOG` | `false` | `true` logs every request the web server answers, for tracking down a problem |
+| `SUNFLECK_ACCESS_LOG` | `false` | `true` logs every request the web server answers, for tracking down a problem. The log then has plant sitter and calendar addresses in it ([above](#reach-it-from-your-phone-https)) |
 | `SUNFLECK_PUSH_HOSTS` | *(none)* | More push services Web Push may send to, comma-separated ([below](#notifications-and-plugins)) |
 | `WEB_CONCURRENCY`, `WEB_THREADS` | `2`, `4` | Web server processes, and requests each answers at once. More threads let more slow requests (AI answers) wait without holding up the app; more processes use more memory |
 | `WEB_TIMEOUT` | `250` | Seconds a web server process may stop answering before it's restarted. Long enough for an AI model that has to load first |
