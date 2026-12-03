@@ -9,6 +9,15 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 
 ## [Unreleased]
 
+### Added
+
+- **HTTPS included.** With a domain of your own, a second Compose file, `compose.https.yaml`,
+  puts [Caddy](https://caddyserver.com/) in front of Sunfleck, which gets and renews the
+  certificate by itself: download it, add two lines to `.env`, and start again. Without a
+  domain, the install guide now walks through Tailscale, for your own devices only
+  ([reach it from your phone](docs/install.md#reach-it-from-your-phone-https),
+  [the plan](docs/verbena-plan-2026-12.md#4-https)).
+
 ## [2.4.1] - 2026-12-03
 
 **Uvularia.** Fixes from the second security and code review of 2.4: a household with years

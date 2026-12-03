@@ -21,8 +21,9 @@ database and plant photos, is in one volume. It runs fine on a Raspberry Pi 4 or
   cloud server. The images are for `linux/amd64` and `linux/arm64`.
 - [Docker](https://docs.docker.com/engine/install/) with the Compose plugin
   (`docker compose version` should work).
-- For using it on your phone, and installing it as an app: an address with **HTTPS**, e.g.
-  through a reverse proxy (see [below](#reach-it-from-your-phone-https)).
+- For using it on your phone, and installing it as an app: an address with **HTTPS**. Sunfleck
+  can come with it, for a domain of your own, or use Tailscale without one (see
+  [below](#reach-it-from-your-phone-https)).
 
 ## Install
 
@@ -68,8 +69,63 @@ Sunfleck listens on port 8000 without HTTPS, reachable only from the computer it
 Phones on your home network can open `http://<your-computer>:8000` once you set
 `SUNFLECK_LISTEN_ADDRESS=0.0.0.0` in `.env` (and add that address to `ALLOWED_HOSTS` and, with
 `http://`, to `CSRF_TRUSTED_ORIGINS`), but browsers only let you install it as an app over
-HTTPS, and it should never be reachable from the internet without it. The usual way is a **reverse proxy**
-in front of it that provides HTTPS. Then set, in `.env` (with your own address):
+HTTPS, and it should never be reachable from the internet without it. Three ways to give it
+HTTPS, easiest first:
+
+- [**HTTPS included**](#with-your-own-domain-https-included), with a domain of your own;
+- [**Tailscale**](#only-your-own-devices-tailscale), without a domain, for your own devices;
+- [**your own reverse proxy**](#your-own-reverse-proxy), if you have one already.
+
+### With your own domain: HTTPS included
+
+A second Compose file adds [Caddy](https://caddyserver.com/) in front of Sunfleck. Caddy gets a
+certificate for your domain and renews it, with nothing to set up. You need a domain (or a
+subdomain) that points at this computer, and ports 80 and 443 that reach it from the internet
+(on a home network, forwarded by your router).
+
+1. In the folder with `compose.yaml`, download the second file:
+
+   ```bash
+   curl -fsSLO https://raw.githubusercontent.com/mazelado/sunfleck/main/docker/compose.https.yaml
+   ```
+
+2. In `.env`, set your address, and have Compose use both files:
+
+   ```
+   SUNFLECK_PUBLIC_URL=https://plants.example.com
+   ALLOWED_HOSTS=plants.example.com
+   CSRF_TRUSTED_ORIGINS=https://plants.example.com
+   COMPOSE_FILE=compose.yaml:compose.https.yaml
+   ```
+
+3. Start it again: `docker compose up -d`. The first visit to your address can take a few
+   seconds while the certificate is made. `docker compose logs caddy` shows what it's doing.
+
+Sunfleck is told it's behind Caddy (`SUNFLECK_BEHIND_PROXY`), so leave that out of `.env`. The
+other commands in this guide work as they are, as Compose reads `COMPOSE_FILE` from `.env`.
+
+### Only your own devices: Tailscale
+
+[Tailscale](https://tailscale.com/) connects your devices to each other, wherever they are,
+and gives your server an HTTPS address that only they can reach. No domain and no open ports
+are needed.
+
+1. Install Tailscale on the server and on your phone, signed in to the same account. In
+   Tailscale's admin console, turn on MagicDNS and HTTPS certificates (under **DNS**).
+2. On the server, have it serve Sunfleck over HTTPS:
+
+   ```bash
+   sudo tailscale serve --bg 8000
+   ```
+
+   It prints the address, such as `https://myserver.example-tailnet.ts.net`.
+3. Put that address in `.env` as in [your own reverse proxy](#your-own-reverse-proxy) below,
+   with `SUNFLECK_BEHIND_PROXY=true`, and run `docker compose up -d`.
+
+### Your own reverse proxy
+
+A **reverse proxy** in front of Sunfleck provides HTTPS. Then set, in `.env` (with your own
+address):
 
 ```
 ALLOWED_HOSTS=plants.example.com
@@ -125,10 +181,6 @@ directive), and so does Sunfleck's own when `SUNFLECK_ACCESS_LOG` is on. Keep th
 private as your backups, or turn the proxy's access log off for addresses starting with
 `/sit/`, `/api/v1/sit/` and `/api/v1/calendar/`. Ending a sitter's link, or **New address** for
 the calendar in **Settings → Notifications**, stops an old one from working.
-
-**Only at home, without a domain?** [Tailscale](https://tailscale.com/) gives your server an
-HTTPS address only your own devices can reach: `tailscale serve --bg 8000`. Use the address it
-prints in `.env` as above.
 
 ### Installing it on your phone
 

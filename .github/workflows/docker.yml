@@ -31,6 +31,10 @@ jobs:
           export SECRET_KEY=ci-only
           docker compose config --quiet
           docker compose -f compose.yaml -f compose.build.yaml config --quiet
+          # HTTPS included: Caddy for the example's address, and Sunfleck told it's behind it.
+          docker compose -f compose.yaml -f compose.https.yaml config > "$RUNNER_TEMP/https.yaml"
+          grep -q -- "- https://plants.example.com" "$RUNNER_TEMP/https.yaml"
+          grep -q 'SUNFLECK_BEHIND_PROXY: "true"' "$RUNNER_TEMP/https.yaml"
       - name: Build
         run: docker build --file docker/Dockerfile --tag sunfleck:ci .
       # With the same limits as compose.yaml: no capabilities, and no way to gain any.
