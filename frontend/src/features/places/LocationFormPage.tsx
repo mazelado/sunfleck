@@ -1,23 +1,10 @@
-import {
-  Group,
-  NumberInput,
-  Paper,
-  SegmentedControl,
-  Select,
-  Stack,
-  Text,
-  TextInput,
-  Container,
-} from "@mantine/core";
+import { Container, Paper, SegmentedControl, Stack, Text, TextInput } from "@mantine/core";
 import { isNotEmpty, useForm } from "@mantine/form";
 import { notifications } from "@mantine/notifications";
 import { useTranslation } from "react-i18next";
 import { Navigate, useNavigate, useParams } from "react-router";
 
 import {
-  type BedType,
-  type Exposure,
-  type Humidity,
   type Location,
   type Site,
   useCreateLocation,
@@ -32,19 +19,13 @@ import { ConfirmDeleteButton } from "../../components/ConfirmDeleteButton";
 import { LeaveDialog } from "../../components/LeaveDialog";
 import { ErrorAlert } from "../../components/ErrorAlert";
 import { FullPageLoader } from "../../components/FullPageLoader";
-import {
-  celsiusToDisplay,
-  cmToDisplay,
-  displayToCelsius,
-  displayToCm,
-  lengthUnit,
-  temperatureUnit,
-} from "../../lib/units";
+import { celsiusToDisplay, cmToDisplay, displayToCelsius, displayToCm } from "../../lib/units";
 import { useCanEdit } from "../../lib/useCanEdit";
 import { useLeaveGuard } from "../../lib/useLeaveGuard";
 import { useUnits } from "../../lib/useUnits";
-import { useAreas } from "../../lib/useAreas";
 import { useApplyFieldErrors } from "../auth/serverErrors";
+import { LocationConditionsFields } from "./LocationConditionsFields";
+import type { LocationFormValues } from "./locationForm";
 
 /** Create a location (`.../locations/new`) or edit one (`.../locations/:locationId/edit`). */
 export function LocationFormPage() {
@@ -67,21 +48,8 @@ export function LocationFormPage() {
   return <LocationForm site={found.site} location={found.data} />;
 }
 
-interface LocationFormValues {
-  name: string;
-  kind: "indoor" | "outdoor";
-  temperature_min: number | "";
-  temperature_max: number | "";
-  humidity: Humidity | null;
-  exposure: Exposure | null;
-  bed_type: BedType | null;
-  bed_width: number | "";
-  bed_length: number | "";
-}
-
 function LocationForm({ site, location }: { site: Site; location?: Location }) {
   const { t } = useTranslation();
-  const areas = useAreas();
   const navigate = useNavigate();
   const units = useUnits();
   const applyFieldErrors = useApplyFieldErrors();
@@ -110,11 +78,8 @@ function LocationForm({ site, location }: { site: Site; location?: Location }) {
     validate: { name: isNotEmpty(t("validation.required")) },
   });
   const leaveGuard = useLeaveGuard(form.isDirty);
-  const indoor = form.getValues().kind === "indoor";
-  const unit = temperatureUnit(units);
   const toCelsius = (value: number | "") => (value === "" ? null : displayToCelsius(value, units));
   const toCm = (value: number | "") => (value === "" ? null : displayToCm(value, units));
-  const isBed = !indoor && form.getValues().bed_type !== null;
 
   const handleSubmit = form.onSubmit(async (values) => {
     try {
@@ -178,86 +143,7 @@ function LocationForm({ site, location }: { site: Site; location?: Location }) {
                   </Text>
                 )}
               </Stack>
-              {indoor ? (
-                <>
-                  <Stack gap={4}>
-                    <Text size="sm" fw={500}>
-                      {t("places.temperature")} ({unit}){" "}
-                      <Text span c="dimmed" size="xs">
-                        {t("common.optional")}
-                      </Text>
-                    </Text>
-                    <Group grow align="flex-start">
-                      <NumberInput
-                        label={t("places.temperatureMin")}
-                        suffix={unit}
-                        {...form.getInputProps("temperature_min")}
-                      />
-                      <NumberInput
-                        label={t("places.temperatureMax")}
-                        suffix={unit}
-                        {...form.getInputProps("temperature_max")}
-                      />
-                    </Group>
-                  </Stack>
-                  <Select
-                    label={t("places.humidity")}
-                    placeholder={t("common.optional")}
-                    clearable
-                    data={[
-                      { value: "low", label: t("places.humidityLow") },
-                      { value: "medium", label: t("places.humidityMedium") },
-                      { value: "high", label: t("places.humidityHigh") },
-                    ]}
-                    {...form.getInputProps("humidity")}
-                  />
-                </>
-              ) : (
-                <Select
-                  label={t("places.exposure")}
-                  placeholder={t("common.optional")}
-                  clearable
-                  data={[
-                    { value: "full_sun", label: t("places.exposureFullSun") },
-                    { value: "part_shade", label: t("places.exposurePartShade") },
-                    { value: "shade", label: t("places.exposureShade") },
-                  ]}
-                  {...form.getInputProps("exposure")}
-                />
-              )}
-              {/* Garden beds are part of Garden. Off, a bed's details are kept as they are. */}
-              {!indoor && areas.garden && (
-                <Select
-                  label={t("places.bedType")}
-                  description={t("places.bedTypeHelp")}
-                  placeholder={t("places.notABed")}
-                  clearable
-                  data={[
-                    { value: "raised", label: t("places.bedRaised") },
-                    { value: "in_ground", label: t("places.bedInGround") },
-                  ]}
-                  {...form.getInputProps("bed_type")}
-                />
-              )}
-              {isBed && areas.garden && (
-                <Stack gap={4}>
-                  <Group grow align="flex-start">
-                    <NumberInput
-                      label={`${t("places.bedWidth")} (${lengthUnit(units)})`}
-                      min={1}
-                      {...form.getInputProps("bed_width")}
-                    />
-                    <NumberInput
-                      label={`${t("places.bedLength")} (${lengthUnit(units)})`}
-                      min={1}
-                      {...form.getInputProps("bed_length")}
-                    />
-                  </Group>
-                  <Text size="xs" c="dimmed">
-                    {t("places.bedSizeHelp")}
-                  </Text>
-                </Stack>
-              )}
+              <LocationConditionsFields form={form} />
               <FormActions
                 saving={save.isPending}
                 cancelTo={location ? `${sitePath}/locations/${String(location.id)}` : siteHome}
