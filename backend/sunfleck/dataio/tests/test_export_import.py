@@ -2,7 +2,7 @@ import io
 import json
 import zipfile
 from collections.abc import Callable, Iterator
-from datetime import UTC, date, datetime, time
+from datetime import UTC, date, datetime, time, timedelta
 from decimal import Decimal
 from typing import Any
 
@@ -466,6 +466,33 @@ def test_sensors_their_summaries_and_readings_kept_with_care_are_kept(filled: Ho
     assert _care_readings(target) == [
         ("too_dry", "soil_moisture", 12.5, datetime(2026, 5, 1, 8, 45, tzinfo=UTC))
     ]
+
+
+# SQLite takes at most this many values in one query (SQLITE_MAX_VARIABLE_NUMBER).
+SQLITE_MAX_VALUES = 32_766
+
+
+def test_a_household_with_more_care_than_sqlite_lists_in_a_query_exports(
+    household: Household,
+) -> None:
+    """Code review after 2.4, V1: the readings were prefetched with every care event's id in
+    one query, which failed on SQLite past 32,766 care events."""
+    plant = Plant.objects.create(household=household, nickname="Monty")
+    water = builtin("water")
+    start = datetime(2020, 1, 1, 9, tzinfo=UTC)
+    CareEvent.objects.bulk_create(
+        CareEvent(plant=plant, care_type=water, performed_at=start + timedelta(hours=hour))
+        for hour in range(SQLITE_MAX_VALUES + 1)
+    )
+    last = CareEvent.objects.filter(plant=plant).latest("performed_at")
+    CareReadingFactory.create(event=last, value=31.0)
+
+    exported = exporter.build(household)
+
+    events = exported.plants[0].care_events
+    assert len(events) == SQLITE_MAX_VALUES + 1
+    assert [reading.value for reading in events[-1].readings] == [31.0]
+    assert all(not event.readings for event in events[:-1])
 
 
 def test_exports_from_before_sensors_import(filled: Household) -> None:

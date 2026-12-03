@@ -37,6 +37,10 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   other plant added from its parent without a start date was given the server's day, which far
   from UTC could be the day before or after
   ([code review](docs/code-review-2.4.md#r2-a-cuttings-start-date-is-the-servers-day-not-the-plants-1)) (#371).
+- **A household with years of care can export again.** On SQLite, the default database, an
+  export failed with an error once a household had logged more than 32,766 care events (about
+  five years of weekly watering for 100 plants). Now it works however much care there is
+  ([second review](docs/review-2.4-second-pass.md#v1-the-export-fails-on-sqlite-after-32766-care-events-3)) (#376).
 
 ## [2.4.0] - 2026-12-02
 
