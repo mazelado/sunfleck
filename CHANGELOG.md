@@ -11,6 +11,12 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 
 ### Changed
 
+- **No keys to make when installing.** `SECRET_KEY` is now optional: without it, Sunfleck makes
+  one on its first start and keeps it in the data volume, and the install guide no longer asks
+  for an encryption key. A backup of the volume then holds the key too; the install guide
+  says how to keep it apart ([keeping the keys out of
+  backups](docs/install.md#keeping-the-keys-out-of-backups)). Nothing changes where
+  `SECRET_KEY` is already set ([the plan](docs/verbena-plan-2026-12.md#1-the-secret-key)) (#382).
 - **No time zone to choose when installing.** Each place already has its own, from the browser
   that made it. Now a plant without a place uses the first place's time zone too, instead of
   the server's (UTC unless `TIME_ZONE` was set), so its "today" is right in the evening.

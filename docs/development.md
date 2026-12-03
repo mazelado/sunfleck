@@ -312,7 +312,7 @@ To release:
 | Problem | Fix |
 |---|---|
 | `uv: command not found` | Open a new terminal after installing uv, or follow the PATH hint the installer printed |
-| `The SECRET_KEY environment variable must be set` | You ran `manage.py` directly. Use the `make` commands, or prefix the command with `DEBUG=true` |
+| `manage.py` behaves differently from `make dev` (e.g. static files, a `backend/data/secret_key` file appears) | You ran it without `DEBUG=true`, so it used production settings. Use the `make` commands, or prefix the command with `DEBUG=true` |
 | `Error: That port is already in use` | Another `make dev` is still running. Stop it with Ctrl+C in that terminal |
 | The page says "Can't reach the server" | The Django server isn't running or crashed. Check its output in the `make dev` terminal |
 | The Django output shows `Not Found: /health` (or other URLs Sunfleck doesn't use) | Another program on your computer is polling port 8000, usually because it expects its own server there. Sunfleck is unaffected. To find the program, run `sudo ss -tnp 'dport = :8000'` a few times while `make dev` is running |
