@@ -75,7 +75,8 @@ def test_everyone_sees_a_plants_sensors_with_their_latest_readings(
     client = client_as(Role.VIEWER)
 
     # session, user, membership, plant, sensors, plugins, and the soil sensor's answers
-    with django_assert_max_num_queries(7):
+    # One of them, the time zone where there's no place, is remembered for a minute afterwards.
+    with django_assert_max_num_queries(8):
         response = client.get(f"/api/v1/plants/{plant.pk}/sensors")
 
     assert response.status_code == 200

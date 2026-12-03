@@ -133,7 +133,8 @@ def test_any_member_sees_the_report_in_a_few_queries(
     client: Client = client_as(Role.VIEWER)
 
     # The same however many plants: 12 with 20 plants, and with 40.
-    with django_assert_max_num_queries(12):
+    # One of them, the time zone where there's no place, is remembered for a minute afterwards.
+    with django_assert_max_num_queries(13):
         response = client.get("/api/v1/household/report")
 
     assert response.status_code == 200

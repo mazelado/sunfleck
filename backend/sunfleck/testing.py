@@ -10,6 +10,7 @@ from hypothesis import settings
 
 from sunfleck.accounts.models import Household, Membership, Role
 from sunfleck.accounts.tests.factories import HouseholdFactory, MembershipFactory
+from sunfleck.places.time import forget_default_zone
 
 # Property-based tests try 100 random cases each by default; `pytest
 # --hypothesis-profile=thorough` tries many more, e.g. after changing the prediction engine.
@@ -23,6 +24,8 @@ def empty_cache() -> None:
     emptied with the rest of it after each test; one in memory is emptied here."""
     if not isinstance(caches["default"], DatabaseCache):
         caches["default"].clear()
+    # A site from an earlier test was rolled back, not deleted, so nothing told it to forget.
+    forget_default_zone()
 
 
 @pytest.fixture

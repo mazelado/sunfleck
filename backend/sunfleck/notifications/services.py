@@ -6,7 +6,6 @@ from datetime import date, datetime, time, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo, available_timezones
 
-from django.conf import settings
 from django.db import IntegrityError, transaction
 from django.utils import timezone
 from django.utils.translation import gettext
@@ -25,6 +24,7 @@ from sunfleck.notifications.models import (
     NotificationStatus,
 )
 from sunfleck.places.models import Site
+from sunfleck.places.time import default_zone_name
 
 logger = logging.getLogger(__name__)
 
@@ -54,7 +54,7 @@ def preferences_for(user: User) -> NotificationPreferences:
         if membership
         else None
     )
-    zone = site.timezone if site else settings.TIME_ZONE
+    zone = site.timezone if site else default_zone_name()
     preferences, _ = NotificationPreferences.objects.get_or_create(
         user=user, defaults={"timezone": zone}
     )

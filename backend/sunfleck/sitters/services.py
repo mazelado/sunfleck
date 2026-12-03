@@ -5,13 +5,13 @@ import secrets
 from datetime import date, timedelta
 from zoneinfo import ZoneInfo
 
-from django.conf import settings
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
 from sunfleck.accounts.models import Household, User
 from sunfleck.core.errors import ServiceError
 from sunfleck.places.models import Site
+from sunfleck.places.time import default_zone_name
 from sunfleck.sitters.models import SitterLink
 
 # The longest a link can be open, first and last day included.
@@ -27,9 +27,9 @@ def hash_token(token: str) -> str:
 
 
 def household_zone(household: Household) -> str:
-    """The household's time zone: its first place's, or the server's without one."""
+    """The household's time zone: its first place's, or the default zone without one."""
     site = Site.objects.filter(household=household).order_by("pk").first()
-    return site.timezone if site else settings.TIME_ZONE
+    return site.timezone if site else default_zone_name()
 
 
 def create_link(

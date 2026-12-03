@@ -15,7 +15,6 @@ from datetime import UTC, date, datetime, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo
 
-from django.conf import settings
 from django.db import IntegrityError, transaction
 from django.db.models import F, Max, Prefetch, Q, QuerySet
 from django.db.models import Window as OverWindow
@@ -36,6 +35,7 @@ from sunfleck.care.services import CareError, care_types_for
 from sunfleck.places.humidity import location_humidity
 from sunfleck.places.light import grow_light_dli, ppfd_at
 from sunfleck.places.models import BedType, LightSourceKind, LocationKind, Site
+from sunfleck.places.time import default_zone_name
 from sunfleck.plants.models import CARED_FOR, Plant, PlantLight, PlantStatus
 from sunfleck.plants.time import plant_today, plant_zone
 from sunfleck.plugins import services as plugin_services
@@ -457,7 +457,8 @@ def out_of_date() -> QuerySet[CareSchedule]:
     "Today" is each site's own, so a site's schedules become out of date when its day begins.
     """
     now = timezone.now()
-    zones = set(Site.objects.values_list("timezone", flat=True)) | {settings.TIME_ZONE}
+    default = default_zone_name()
+    zones = set(Site.objects.values_list("timezone", flat=True)) | {default}
     stale = Q()
     for zone in zones:
         try:
@@ -465,7 +466,7 @@ def out_of_date() -> QuerySet[CareSchedule]:
         except (ValueError, KeyError):  # pragma: no cover - sites' zones are checked when saved
             continue
         in_zone = Q(plant__location__site__timezone=zone)
-        if zone == settings.TIME_ZONE:
+        if zone == default:
             in_zone |= Q(plant__location__isnull=True)
         stale |= in_zone & (Q(calculated_on__isnull=True) | ~Q(calculated_on=today))
     return CareSchedule.objects.filter(stale)
