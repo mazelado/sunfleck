@@ -15,7 +15,7 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   plants' watering on, after the Home Assistant address was changed, a plant that had left the
   list could be marked unavailable on the old address with the new server's token. Now the old
   server is left as it is
-  ([security review](docs/security-review-2.4.md#t1-after-the-home-assistant-address-changes-the-new-token-can-go-to-the-old-address-2)).
+  ([security review](docs/security-review-2.4.md#t1-after-the-home-assistant-address-changes-the-new-token-can-go-to-the-old-address-2)) (#365).
 
 ## [2.4.0] - 2026-12-02
 
