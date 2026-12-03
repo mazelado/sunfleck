@@ -17,6 +17,7 @@ from sunfleck.care.models import CareType, ScheduleMode
 from sunfleck.care.tests.factories import CareEventFactory, builtin
 from sunfleck.places.models import Location
 from sunfleck.places.tests.factories import LocationFactory, WindowFactory
+from sunfleck.places.time import site_today
 from sunfleck.plants import services
 from sunfleck.plants.models import Photo, Plant, PlantLight, Wish
 from sunfleck.plants.tests.factories import PlantFactory, image_bytes
@@ -569,7 +570,7 @@ def test_cuttings_are_new_plants_grown_from_the_parent(
     assert cutting["care_profile"]["key"] == "tropical_aroid"
     assert cutting["location"]["id"] == location.pk
     assert [light["light_source"]["id"] for light in cutting["light_sources"]] == [window.pk]
-    assert cutting["acquired_on"] == str(timezone.localdate())
+    assert cutting["acquired_on"] == str(site_today(location.site))
     assert cutting["lineage"] == {
         "parent": {"id": parent.pk, "nickname": "Monty"},
         "propagation_method": "cutting",
@@ -612,6 +613,26 @@ def test_a_division_can_go_elsewhere_with_its_own_name(
     # Another location: the parent's lights don't reach it.
     assert (plant.location, plant.light_links.count()) == (elsewhere, 0)
     assert (plant.propagation_method, str(plant.acquired_on)) == ("division", "2026-03-01")
+
+
+@pytest.mark.django_db
+@time_machine.travel(datetime(2026, 4, 14, 21, tzinfo=UTC), tick=False)
+def test_a_cutting_starts_on_the_day_where_it_grows(
+    client_as: ClientAs, household: Household, location: Location
+) -> None:
+    parent = PlantFactory.create(household=household, nickname="Monty", location=location)
+    # 9 in the morning on 15 April in Auckland, while it's still the 14th in UTC.
+    bach = LocationFactory.create(site__household=household, site__timezone="Pacific/Auckland")
+
+    response = send(
+        client_as(Role.GARDENER),
+        "POST",
+        f"/api/v1/plants/{parent.pk}/propagate",
+        {"method": "cutting", "location_id": bach.pk},
+    )
+
+    [cutting] = response.json()
+    assert str(Plant.objects.get(pk=cutting["id"]).acquired_on) == "2026-04-15"
 
 
 @pytest.mark.django_db

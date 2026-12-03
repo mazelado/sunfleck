@@ -26,6 +26,13 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   own when `SUNFLECK_ACCESS_LOG` is on, and what to do about it
   ([links that work without signing in](docs/install.md#reach-it-from-your-phone-https)) (#367).
 
+### Fixed
+
+- **A plant grown from another one starts on the day where it grows.** A cutting, division or
+  other plant added from its parent without a start date was given the server's day, which far
+  from UTC could be the day before or after
+  ([code review](docs/code-review-2.4.md#r2-a-cuttings-start-date-is-the-servers-day-not-the-plants-1)).
+
 ## [2.4.0] - 2026-12-02
 
 **Uvularia.** When things go wrong: a symptom guide for everyone, without AI, that ranks the
