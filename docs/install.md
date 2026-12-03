@@ -265,7 +265,8 @@ the volume, in a file called `secret_key`. Without `SUNFLECK_ENCRYPTION_KEY`, th
 secrets are encrypted with a key made from it. So anyone with a backup of the volume can read
 them. To keep the keys in `.env` instead, outside the volume:
 
-1. Show the key, and put it after `SECRET_KEY=` in `.env`:
+1. Show the key, and put it in `.env`: remove the `#` before `SECRET_KEY=` and put the key
+   after it:
 
    ```bash
    docker compose exec sunfleck cat /data/secret_key
@@ -338,7 +339,9 @@ are: enter those notification addresses and API keys again in the app.
 
 ## All settings
 
-Set in `.env`; run `docker compose up -d` after changing them.
+Set in `.env`; run `docker compose up -d` after changing them. The
+[example settings](../docker/env.example) list every one, ready to use: remove the `#` before
+a line, and change the value.
 
 | Setting | Default | What it does |
 |---|---|---|
@@ -348,14 +351,16 @@ Set in `.env`; run `docker compose up -d` after changing them.
 | `ALLOWED_HOSTS` | `localhost` and `SUNFLECK_PUBLIC_URL`'s | More host names you reach Sunfleck at, comma-separated |
 | `CSRF_TRUSTED_ORIGINS` | `SUNFLECK_PUBLIC_URL`'s | Those addresses with `http://` or `https://`, needed for signing in through them |
 | `SUNFLECK_LISTEN_ADDRESS` | `127.0.0.1` | Who can reach port 8000: only this computer, or `0.0.0.0` for every network it's on. Read by Compose |
+| `COMPOSE_FILE` | `compose.yaml` | The Compose files to use: `compose.yaml:compose.https.yaml` for [HTTPS included](#with-your-own-domain-https-included). Read by Compose |
 | `SUNFLECK_BEHIND_PROXY` | `false` | `true` behind a reverse proxy with HTTPS. Cookies are then only sent over HTTPS, so plain `http://` addresses can't be used to sign in |
 | `TIME_ZONE` | the first place's | The time zone for plants without a place. Each place has its own, from the browser that made it. Set it only when the first place's is wrong for them |
 | `EMAIL_URL`, `EMAIL_FROM` | *(log only)* | Sending emails ([above](#email)) |
 | `DATABASE_URL` | SQLite in the volume | PostgreSQL ([above](#postgresql-and-redis-optional)) |
 | `HUEY_REDIS_URL` | *(file in the volume)* | Redis for the job queue |
+| `SUNFLECK_VERSION` | `latest` | The release to run: `2` for every compatible 2.x release, `2.5` for 2.5's bug fixes only ([upgrading](#upgrading)). Read by Compose |
 | `LOG_LEVEL` | `INFO` | How much to log: `DEBUG`, `INFO`, `WARNING`, `ERROR` |
 | `SUNFLECK_ACCESS_LOG` | `false` | `true` logs every request the web server answers, for tracking down a problem. The log then has plant sitter and calendar addresses in it ([above](#reach-it-from-your-phone-https)) |
-| `SUNFLECK_PUSH_HOSTS` | *(none)* | More push services Web Push may send to, comma-separated ([below](#notifications-and-plugins)) |
+| `SUNFLECK_PUSH_HOSTS` | *(none)* | More push services Web Push may send to, comma-separated ([above](#notifications-and-plugins)) |
 | `WEB_CONCURRENCY`, `WEB_THREADS` | `2`, `4` | Web server processes, and requests each answers at once. More threads let more slow requests (AI answers) wait without holding up the app; more processes use more memory |
 | `WEB_TIMEOUT` | `250` | Seconds a web server process may stop answering before it's restarted. Long enough for an AI model that has to load first |
 
