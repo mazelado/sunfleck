@@ -29,7 +29,7 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   log spreadsheet are the heaviest things Sunfleck does, and they weren't limited like asking
   the AI is: a script signed in as any member could keep the server busy with them. Now each
   member can download them 5 times a minute, together
-  ([review](docs/review-2.4-second-pass.md#v4-exports-and-the-care-log-download-have-no-limit-per-member-1)) (#379).
+  ([second review](docs/review-2.4-second-pass.md#v4-exports-and-the-care-log-download-have-no-limit-per-member-1)) (#379).
 
 ### Fixed
 
