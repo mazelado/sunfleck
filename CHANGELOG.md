@@ -21,6 +21,10 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   ten minutes by a member who had since been removed. Now the API refuses such a name, and a
   link without a name, made before, can't take back anyone's care
   ([security review](docs/security-review-2.4.md#t2-a-sitter-link-with-a-blank-name-can-take-back-care-it-didnt-log-1)) (#366).
+- **Plant sitter and calendar addresses in your logs.** The install guide now says that these
+  addresses, which work without signing in, end up in your proxy's access log and in Sunfleck's
+  own when `SUNFLECK_ACCESS_LOG` is on, and what to do about it
+  ([links that work without signing in](docs/install.md#reach-it-from-your-phone-https)) (#367).
 
 ## [2.4.0] - 2026-12-02
 
