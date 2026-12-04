@@ -1,0 +1,63 @@
+import { screen, within } from "@testing-library/react";
+import { http, HttpResponse } from "msw";
+import { describe, expect, it } from "vitest";
+
+import type { Milestone } from "../../api/milestones";
+import { accessibilityProblems } from "../../test/axe";
+import { montyPlant, withPlant } from "../../test/plant";
+import { renderApp } from "../../test/render";
+import { ada, listOf, server, signInAs } from "../../test/server";
+
+function milestone(fields: Partial<Milestone>): Milestone {
+  return {
+    kind: "year",
+    plant_id: 7,
+    plant_nickname: "Monty",
+    reached_on: "2026-12-04",
+    years: 1,
+    ...fields,
+  };
+}
+
+function withMilestones(items: Milestone[]) {
+  server.use(
+    http.get("*/api/v1/plants/:plantId/sensors", () =>
+      HttpResponse.json({ items: [], count: 0, plugin_on: false }),
+    ),
+    http.get("*/api/v1/plants/7/milestones", () => HttpResponse.json(listOf(items))),
+  );
+}
+
+describe("a plant's milestones", () => {
+  it("lists them, newest first, with their days", async () => {
+    signInAs({ ...ada, role: "viewer" });
+    withPlant(montyPlant());
+    withMilestones([
+      milestone({ reached_on: "2026-12-04", years: 2 }),
+      milestone({ kind: "learned", reached_on: "2026-06-09", years: null }),
+      milestone({ reached_on: "2025-12-04", years: 1 }),
+    ]);
+
+    const { container } = renderApp("/plants/7");
+
+    const card = await screen.findByRole("region", { name: "Milestones" });
+    const items = within(card).getAllByRole("listitem");
+    expect(items.map((item) => item.textContent)).toEqual([
+      "2 years with MontyDec 4, 2026",
+      "Monty's watering, learned togetherThe soil was just right 5 times in a row, after it wasn't.Jun 9, 2026",
+      "A year with MontyDec 4, 2025",
+    ]);
+    expect(await accessibilityProblems(container)).toEqual([]);
+  });
+
+  it("shows nothing before the first", async () => {
+    signInAs(ada);
+    withPlant(montyPlant());
+    withMilestones([]);
+
+    renderApp("/plants/7");
+
+    await screen.findByRole("heading", { name: "Monty", level: 1 });
+    expect(screen.queryByRole("region", { name: "Milestones" })).not.toBeInTheDocument();
+  });
+});

@@ -4472,6 +4472,80 @@
         "title": "MessageRole",
         "type": "string"
       },
+      "MilestoneKind": {
+        "enum": [
+          "year",
+          "took",
+          "learned"
+        ],
+        "title": "MilestoneKind",
+        "type": "string"
+      },
+      "MilestoneOut": {
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/MilestoneKind",
+            "description": "`year`: a year with the plant (or more, see `years`); `took`: a plant grown from another took; `learned`: the soil was just right 5 times in a row, after it wasn't."
+          },
+          "plant_id": {
+            "title": "Plant Id",
+            "type": "integer"
+          },
+          "plant_nickname": {
+            "title": "Plant Nickname",
+            "type": "string"
+          },
+          "reached_on": {
+            "description": "The day, where the plant grows.",
+            "format": "date",
+            "title": "Reached On",
+            "type": "string"
+          },
+          "years": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How many years, for `year`; else null.",
+            "title": "Years"
+          }
+        },
+        "required": [
+          "kind",
+          "plant_id",
+          "plant_nickname",
+          "reached_on",
+          "years"
+        ],
+        "title": "MilestoneOut",
+        "type": "object"
+      },
+      "MilestonePage": {
+        "properties": {
+          "count": {
+            "description": "How many milestones there are, across all pages.",
+            "title": "Count",
+            "type": "integer"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/MilestoneOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items",
+          "count"
+        ],
+        "title": "MilestonePage",
+        "type": "object"
+      },
       "MonthLightOut": {
         "properties": {
           "dli": {
@@ -14451,6 +14525,71 @@
         "summary": "Set Loss Cause",
         "tags": [
           "plants"
+        ]
+      }
+    },
+    "/api/v1/plants/{plant_id}/milestones": {
+      "get": {
+        "description": "The milestones a plant has reached, newest first: none once it died or was given away.",
+        "operationId": "sunfleck_care_api_plant_milestones",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "title": "Plant Id",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "How many to return; everything up to 500 by default.",
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 500,
+              "description": "How many to return; everything up to 500 by default.",
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "How many to skip.",
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "description": "How many to skip.",
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MilestonePage"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Plant Milestones",
+        "tags": [
+          "care"
         ]
       }
     },

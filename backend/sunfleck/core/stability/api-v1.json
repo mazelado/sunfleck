@@ -1458,6 +1458,28 @@
       "watering.waterings": "integer"
     }
   },
+  "GET /api/v1/plants/{plant_id}/milestones": {
+    "request": {
+      "fields": {
+        "path:plant_id": "integer",
+        "query:limit": "integer",
+        "query:offset": "integer"
+      },
+      "required": [
+        "path:plant_id"
+      ]
+    },
+    "response": {
+      "(body)": "object",
+      "count": "integer",
+      "items": "array",
+      "items[].kind": "string",
+      "items[].plant_id": "integer",
+      "items[].plant_nickname": "string",
+      "items[].reached_on": "string",
+      "items[].years": "integer|null"
+    }
+  },
   "GET /api/v1/plants/{plant_id}/photos": {
     "request": {
       "fields": {

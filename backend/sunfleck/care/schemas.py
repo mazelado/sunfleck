@@ -13,6 +13,7 @@ from sunfleck.care import (
     away,
     learning,
     look_back,
+    milestones,
     schedules,
     selectors,
     services,
@@ -37,6 +38,7 @@ from sunfleck.care.models import (
     Strength,
     WarningKind,
 )
+from sunfleck.core.pagination import ListQuery
 from sunfleck.places.models import Site
 from sunfleck.places.time import site_today
 from sunfleck.plants.api import PhotoOut, PlantLocationOut, location_out, photo_out
@@ -608,6 +610,41 @@ class LookBackOut(Schema):
     soil: LookBackSoilOut | None = Field(description="Every soil answer; null without any.")
     light: LookBackLightOut | None = Field(description="Null without a light estimate.")
     last_care: LookBackCareOut | None
+
+
+class MilestoneOut(Schema):
+    kind: milestones.MilestoneKind = Field(
+        description="`year`: a year with the plant (or more, see `years`); `took`: a plant grown "
+        "from another took; `learned`: the soil was just right "
+        f"{milestones.LEARNED_IN_A_ROW} times in a row, after it wasn't."
+    )
+    plant_id: int
+    plant_nickname: str
+    reached_on: date = Field(description="The day, where the plant grows.")
+    years: int | None = Field(description="How many years, for `year`; else null.")
+
+
+class MilestonePage(Schema):
+    items: list[MilestoneOut]
+    count: int = Field(description="How many milestones there are, across all pages.")
+
+
+def milestone_page(found: list[milestones.Milestone], query: ListQuery) -> MilestonePage:
+    """A page of milestones, worked out whole (there are few)."""
+    page = found[query.offset : query.offset + query.limit]
+    return MilestonePage(
+        items=[
+            MilestoneOut(
+                kind=milestone.kind,
+                plant_id=milestone.plant.pk,
+                plant_nickname=milestone.plant.nickname,
+                reached_on=milestone.reached_on,
+                years=milestone.years,
+            )
+            for milestone in page
+        ],
+        count=len(found),
+    )
 
 
 class SignalOut(Schema):

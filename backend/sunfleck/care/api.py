@@ -16,6 +16,7 @@ from sunfleck.care import (
     care_log,
     learning,
     look_back,
+    milestones,
     report,
     schedules,
     selectors,
@@ -57,6 +58,7 @@ from sunfleck.care.schemas import (
     LookBackOut,
     LookBackSoilOut,
     LookBackWateringOut,
+    MilestonePage,
     MonthOnTimeOut,
     MonthOut,
     PlantAnswersOut,
@@ -92,6 +94,7 @@ from sunfleck.care.schemas import (
     conditions_out,
     event_out,
     fertilizer_out,
+    milestone_page,
     schedule_out,
     suggestion_out,
     task_out,
@@ -663,6 +666,17 @@ def plant_look_back(request: HttpRequest, plant_id: int) -> LookBackOut:
         if facts.last_care
         else None,
     )
+
+
+# --- Milestones ---------------------------------------------------------------------------------
+
+
+@router.get("/plants/{plant_id}/milestones", response=MilestonePage)
+def plant_milestones(request: HttpRequest, plant_id: int, query: Query[ListQuery]) -> MilestonePage:
+    """The milestones a plant has reached, newest first: none once it died or was given away."""
+    household = require_role(request, Role.VIEWER).household
+    plant = get_plant(household, plant_id, Plant.objects.select_related("location__site"))
+    return milestone_page(milestones.milestones([plant]), query)
 
 
 # --- The symptom guide ------------------------------------------------------------------------

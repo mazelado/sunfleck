@@ -219,6 +219,22 @@ gets a small card at the top of its page, with one tip for each week:
 The tips were checked against gardening sources. **Close for good** hides them for that plant
 (a Gardener or an Admin). Plants grown from another plant, sown, or imported don't get them.
 
+### Milestones
+
+Some moments are worth noticing. A plant's page has a **Milestones** card once it has reached
+one, newest first:
+
+- **A year with it**, and each year after, counted from **Acquired on** (or the day you added
+  it). Only years reached since you added it to Sunfleck: a plant you've had since 2019 and add
+  today gets its next one, not seven at once.
+- **Its watering, learned together**: the first time the soil was "just right" 5 times in a
+  row, after it was "too dry" or "still wet" at least once. It stays, even if a later answer is
+  different.
+
+They celebrate time and skill, never how much you do: there are no streaks, points or
+reminders, and no milestone is ever shown as something still to reach. Plants that died or
+were given away have none.
+
 ### When a plant dies
 
 When you set a plant's status to **Died**, its page offers, quietly, to **see what happened**.
