@@ -1055,6 +1055,28 @@
     "learned": "{{name}}'s watering, learned together",
     "learnedLine": "The soil was just right 5 times in a row, after it wasn't."
   },
+  "flowering": {
+    "title": "Flowering",
+    "inFlower": "In flower",
+    "finished": "Finished flowering",
+    "since": "In flower since {{date}} ({{length}})",
+    "period": "{{from}} to {{to}} · {{length}}",
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days",
+    "weeks_one": "{{count}} week",
+    "weeks_other": "{{count}} weeks",
+    "stillInFlower": "Still in flower?",
+    "yes": "Yes",
+    "finishedShort": "Finished",
+    "startTitle": "{{name}} in flower",
+    "startedOn": "In flower from",
+    "hasFinished": "It has finished flowering",
+    "endedOn": "Finished flowering on",
+    "notes": "Notes",
+    "finishTitle": "{{name}} finished flowering",
+    "delete": "Delete the time in flower from {{date}}",
+    "deleteTitle": "Delete this time in flower?"
+  },
   "care": {
     "addCareType": "Add a care type",
     "types": {

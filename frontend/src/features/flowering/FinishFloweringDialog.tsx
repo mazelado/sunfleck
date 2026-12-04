@@ -1,0 +1,68 @@
+import { Button, Group, Modal, Stack, TextInput } from "@mantine/core";
+import { useForm } from "@mantine/form";
+import { useTranslation } from "react-i18next";
+
+import { type Flowering, useUpdateFlowering } from "../../api/flowering";
+import { ErrorAlert } from "../../components/ErrorAlert";
+import { useApplyFieldErrors } from "../auth/serverErrors";
+import { todayIso } from "../garden/dates";
+
+interface FinishFloweringDialogProps {
+  plantId: number;
+  plantName: string;
+  flowering: Flowering;
+  onClose: () => void;
+}
+
+/** Finished flowering: on which day, today unless changed. */
+export function FinishFloweringDialog({
+  plantId,
+  plantName,
+  flowering,
+  onClose,
+}: FinishFloweringDialogProps) {
+  const { t } = useTranslation();
+  const applyFieldErrors = useApplyFieldErrors();
+  const update = useUpdateFlowering(plantId);
+  const form = useForm({ initialValues: { ended_on: todayIso() } });
+
+  const handleSubmit = form.onSubmit(async (values) => {
+    try {
+      await update.mutateAsync({
+        id: flowering.id,
+        started_on: flowering.started_on,
+        ended_on: values.ended_on,
+        notes: flowering.notes,
+      });
+      onClose();
+    } catch (error) {
+      applyFieldErrors(form, error);
+    }
+  });
+
+  return (
+    <Modal opened onClose={onClose} title={t("flowering.finishTitle", { name: plantName })}>
+      <form onSubmit={handleSubmit} noValidate>
+        <Stack gap="sm">
+          <ErrorAlert error={update.error} />
+          <TextInput
+            type="date"
+            label={t("flowering.endedOn")}
+            required
+            min={flowering.started_on}
+            max={todayIso()}
+            {...form.getInputProps("ended_on")}
+          />
+          <Group justify="flex-end">
+            <Button variant="default" onClick={onClose}>
+              {t("common.cancel")}
+            </Button>
+            <Button type="submit" loading={update.isPending}>
+              {t("common.save")}
+            </Button>
+          </Group>
+        </Stack>
+      </form>
+    </Modal>
+  );
+}

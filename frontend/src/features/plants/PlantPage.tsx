@@ -9,6 +9,7 @@ import { useCanEdit } from "../../lib/useCanEdit";
 import { useAreas } from "../../lib/useAreas";
 import { CareCard } from "../care/CareCard";
 import { PlantTimeline } from "../care/PlantTimeline";
+import { PlantFlowering } from "../flowering/PlantFlowering";
 import { PlantHarvests } from "../garden/PlantHarvests";
 import { PlantSowing } from "../garden/PlantSowing";
 import { SensorsCard } from "../sensors/SensorsCard";
@@ -80,6 +81,7 @@ export function PlantPage() {
           open(photo, true);
         }}
       />
+      <PlantFlowering plant={data} />
       <PlantMilestones plant={data} />
       <PlantTimeline plantId={data.id} canEdit={canEdit} onOpenPhoto={open} />
       {areas.garden && <PlantSowing plant={data} />}

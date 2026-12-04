@@ -225,6 +225,21 @@ gets a small card at the top of its page, with one tip for each week:
 The tips were checked against gardening sources. **Close for good** hides them for that plant
 (a Gardener or an Admin). Plants grown from another plant, sown, or imported don't get them.
 
+### Flowering
+
+When a plant is in flower, a Gardener or an Admin chooses **In flower** in the **⋯** menu of
+its page (today, or the day it started). A **Flowering** card then says "In flower since 3 Mar
+2026 (2 weeks)", with **Finished flowering** to say when it ended (today, or the day it did).
+After that, the card lists the times it flowered, the latest first ("3 Mar 2026 to 20 Apr 2026 ·
+7 weeks"), so you learn when to expect it. **In flower** can also record a time it flowered
+before: tick **It has finished flowering** and give the day it ended.
+
+Any plant still looked after can flower, whatever its species: Sunfleck doesn't decide what
+counts as a flower, so bracts and spathes count too. A plant that has never flowered has no
+card. After 12 weeks in flower, the card asks **Still in flower?**: **Yes** asks again 12 weeks
+later, **Finished** asks for the day. Sunfleck never closes it for you, and never reminds you:
+flowering isn't something a plant needs from you. Flowering is in exports.
+
 ### Milestones
 
 Some moments are worth noticing. A plant's page has a **Milestones** card once it has reached

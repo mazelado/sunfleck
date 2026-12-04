@@ -45,6 +45,8 @@ export const server = setupServer(
   // No milestones yet, unless a test says so.
   http.get("*/api/v1/milestones", () => HttpResponse.json(listOf([]))),
   http.get("*/api/v1/plants/:plantId/milestones", () => HttpResponse.json(listOf([]))),
+  // Never in flower, unless a test says so.
+  http.get("*/api/v1/plants/:plantId/flowerings", () => HttpResponse.json(listOf([]))),
   // Nothing to look back on yet, unless a test says so.
   http.get("*/api/v1/household/report", () =>
     HttpResponse.json({

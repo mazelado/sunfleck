@@ -1,17 +1,20 @@
 import { Anchor, Box, Button, Group, Menu, Text, UnstyledButton } from "@mantine/core";
-import { IconNfc, IconPencil, IconPlant, IconPrinter } from "@tabler/icons-react";
+import { IconFlower, IconNfc, IconPencil, IconPlant, IconPrinter } from "@tabler/icons-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
+import { useFlowerings } from "../../api/flowering";
 import type { Photo, Plant } from "../../api/plants";
 import { PageHeader } from "../../components/PageHeader";
 import { relativeDay } from "../../lib/relativeTime";
 import { sentenceCase } from "../../lib/text";
 import { useAreas } from "../../lib/useAreas";
+import { InFlowerDialog } from "../flowering/InFlowerDialog";
 import { useNfcWriter } from "../labels/useNfcWriter";
 import { LocationKindBadge } from "../places/LocationKindBadge";
 import { AddPhotoButton } from "./AddPhotoButton";
+import { LOOKED_AFTER } from "./lookedAfter";
 import { PlantCover } from "./PlantImage";
 import { PlantStatusBadge } from "./PlantStatusBadge";
 import { PropagateDialog } from "./PropagateDialog";
@@ -25,14 +28,21 @@ interface PlantHeaderProps {
 
 /**
  * The top of a plant's page: its photo, name, species and room, Edit, and the rarer actions
- * (propagate, print a label, write an NFC tag) in the "⋯" menu.
+ * (in flower, propagate, print a label, write an NFC tag) in the "⋯" menu.
  */
 export function PlantHeader({ plant, canEdit, onOpenPhoto }: PlantHeaderProps) {
   const { t, i18n } = useTranslation();
   const areas = useAreas();
   const nfc = useNfcWriter(plant);
   const [propagating, setPropagating] = useState(false);
+  const [flowering, setFlowering] = useState(false);
   const { cover_photo: cover, location, species } = plant;
+  const flowerings = useFlowerings(plant.id, canEdit);
+  // Not while it's in flower: the Flowering card has Finished flowering then.
+  const canFlower =
+    canEdit &&
+    LOOKED_AFTER.has(plant.status) &&
+    flowerings.data?.items.some((item) => item.ended_on === null) === false;
 
   return (
     <>
@@ -119,9 +129,19 @@ export function PlantHeader({ plant, canEdit, onOpenPhoto }: PlantHeaderProps) {
           )
         }
         menu={
-          areas.collection && (
+          (canFlower || areas.collection) && (
             <>
-              {canEdit && (
+              {canFlower && (
+                <Menu.Item
+                  leftSection={<IconFlower size={16} />}
+                  onClick={() => {
+                    setFlowering(true);
+                  }}
+                >
+                  {t("flowering.inFlower")}
+                </Menu.Item>
+              )}
+              {areas.collection && canEdit && (
                 <Menu.Item
                   leftSection={<IconPlant size={16} />}
                   onClick={() => {
@@ -131,14 +151,16 @@ export function PlantHeader({ plant, canEdit, onOpenPhoto }: PlantHeaderProps) {
                   {t("plants.lineage.propagate")}
                 </Menu.Item>
               )}
-              <Menu.Item
-                component={Link}
-                to={`/plants/labels?plant=${String(plant.id)}`}
-                leftSection={<IconPrinter size={16} />}
-              >
-                {t("labels.printOne")}
-              </Menu.Item>
-              {nfc.available && (
+              {areas.collection && (
+                <Menu.Item
+                  component={Link}
+                  to={`/plants/labels?plant=${String(plant.id)}`}
+                  leftSection={<IconPrinter size={16} />}
+                >
+                  {t("labels.printOne")}
+                </Menu.Item>
+              )}
+              {areas.collection && nfc.available && (
                 <Menu.Item leftSection={<IconNfc size={16} />} onClick={nfc.write}>
                   {t("labels.writeNfc")}
                 </Menu.Item>
@@ -147,6 +169,15 @@ export function PlantHeader({ plant, canEdit, onOpenPhoto }: PlantHeaderProps) {
           )
         }
       />
+      {flowering && (
+        <InFlowerDialog
+          plantId={plant.id}
+          plantName={plant.nickname}
+          onClose={() => {
+            setFlowering(false);
+          }}
+        />
+      )}
       {propagating && (
         <PropagateDialog
           plant={plant}
