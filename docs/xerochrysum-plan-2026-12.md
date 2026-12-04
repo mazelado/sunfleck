@@ -200,4 +200,20 @@ whenever it's decided: it doesn't wait for 2.7.
 
 ## Decided
 
-Not yet: for the maintainer.
+On 2026-12-04, the maintainer asked for 2.7 to go ahead with the recommendations, to be
+reviewed in the PRs: **decisions 1 to 7 as recommended.**
+
+- [1](#1-how-flowering-is-recorded): **A,** a flowering period, with a `Flowering` model.
+- [2](#2-which-milestones): **B,** first flowers, flowered again (183 days after the first
+  flowering started) and first harvest, once per plant.
+- [3](#3-first-harvest-and-garden): **A,** first harvest only while Garden is on.
+- [4](#4-a-period-left-open): **A,** "Still in flower?" on the plant's page after 12 weeks; never
+  closed automatically.
+- [5](#5-flowering-in-a-plants-year): **A,** a row under the chart in a plant's year.
+- [6](#6-usability-round-5): **A,** a short round 5 with 3 people, sowing first, on a build of the
+  release before it's tagged.
+- [7](#7-new-milestone-kinds-in-the-api): **A,** the new values, and a note in
+  `docs/stability.md` that `kind` fields can gain values.
+
+The name stays *Xerochrysum*. Part 2 of the seed-starting review, which the plan expected
+alongside, was decided and applied before 2.7 started (#397 to #400).
