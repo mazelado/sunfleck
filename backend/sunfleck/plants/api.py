@@ -1,4 +1,4 @@
-"""Plants API: plants, the light that reaches them, and their photos.
+"""Plants API: plants, the light that reaches them, their photos, and when they flowered.
 
 Everyone in the household can see plants; Gardeners and Admins can change them.
 """
@@ -51,6 +51,7 @@ from sunfleck.plants import selectors, services
 from sunfleck.plants.models import (
     CARED_FOR,
     ContainerMaterial,
+    Flowering,
     LossCause,
     Photo,
     Plant,
@@ -60,6 +61,7 @@ from sunfleck.plants.models import (
     SoilType,
     Wish,
 )
+from sunfleck.plants.time import plant_today
 from sunfleck.taxonomy.api import (
     HarmToPeopleOut,
     ToxicityOut,
@@ -922,6 +924,108 @@ def get_photo_image(request: HttpRequest, photo_id: int) -> FileResponse:
 def get_photo_thumbnail(request: HttpRequest, photo_id: int) -> FileResponse:
     """A small version of the photo (WebP, at most 512 px on its long edge)."""
     return _photo_file(request, photo_id, "thumbnail")
+
+
+# --- Flowering -------------------------------------------------------------------------------
+
+
+class FloweringIn(Schema):
+    started_on: date
+    ended_on: date | None = Field(
+        default=None, description="Empty while it's still in flower; at most one can be."
+    )
+    notes: str = Field(default="", max_length=2000)
+
+
+class FloweringOut(Schema):
+    id: int
+    started_on: date
+    ended_on: date | None = Field(description="Empty while it's still in flower.")
+    notes: str
+    logged_by: str | None = Field(description="The name of who logged it.")
+    ask_if_still_in_flower: bool = Field(
+        description="It has been in flower 12 weeks since it started, or since someone last "
+        "said it still was: ask whether it still is. It's never closed for you."
+    )
+
+
+class FloweringPage(Schema):
+    items: list[FloweringOut] = Field(description="The latest first.")
+    count: int = Field(description="How many times it has flowered, across all pages.")
+
+
+def _flowering_out(flowering: Flowering, today: date) -> FloweringOut:
+    return FloweringOut(
+        id=flowering.pk,
+        started_on=flowering.started_on,
+        ended_on=flowering.ended_on,
+        notes=flowering.notes,
+        logged_by=flowering.logged_by.get_full_name() if flowering.logged_by else None,
+        ask_if_still_in_flower=services.asks_if_still_in_flower(flowering, today),
+    )
+
+
+def _get_flowering(household: Household, flowering_id: int) -> Flowering:
+    flowering = (
+        Flowering.objects.select_related("plant__location__site", "logged_by")
+        .filter(pk=flowering_id, plant__household=household)
+        .first()
+    )
+    if flowering is None:
+        raise ApiError(404, "flowering_not_found", "This time in flower doesn't exist.")
+    return flowering
+
+
+def _flowering_data(data: FloweringIn) -> services.FloweringData:
+    return services.FloweringData(**data.model_dump())
+
+
+@router.get("/plants/{plant_id}/flowerings", response=FloweringPage)
+def list_flowerings(request: HttpRequest, plant_id: int, query: Query[ListQuery]) -> FloweringPage:
+    """The times the plant was in flower, the latest first."""
+    household = require_role(request, Role.VIEWER).household
+    plant = selectors.get_plant(household, plant_id, Plant.objects.select_related("location__site"))
+    flowerings, count = paginate(
+        plant.flowerings.select_related("logged_by").order_by("-started_on", "-id"), query
+    )
+    today = plant_today(plant)
+    return FloweringPage(items=[_flowering_out(item, today) for item in flowerings], count=count)
+
+
+@router.post("/plants/{plant_id}/flowerings", response={201: FloweringOut})
+def start_flowering(request: HttpRequest, plant_id: int, data: FloweringIn) -> Status[FloweringOut]:
+    """It's in flower (without `ended_on`), or it was (with one). Days are where it grows."""
+    membership = require_role(request, Role.GARDENER)
+    plant = selectors.get_plant(
+        membership.household, plant_id, Plant.objects.select_related("location__site")
+    )
+    flowering = services.start_flowering(plant, _flowering_data(data), membership.user)
+    return Status(201, _flowering_out(flowering, plant_today(plant)))
+
+
+@router.put("/flowerings/{flowering_id}", response=FloweringOut)
+def update_flowering(request: HttpRequest, flowering_id: int, data: FloweringIn) -> FloweringOut:
+    """Change when it was in flower, or say it has finished (with `ended_on`)."""
+    household = require_role(request, Role.GARDENER).household
+    flowering = services.update_flowering(
+        _get_flowering(household, flowering_id), _flowering_data(data)
+    )
+    return _flowering_out(flowering, plant_today(flowering.plant))
+
+
+@router.post("/flowerings/{flowering_id}/still-in-flower", response=FloweringOut)
+def still_in_flower(request: HttpRequest, flowering_id: int) -> FloweringOut:
+    """It's still in flower: the page asks again 12 weeks from today."""
+    household = require_role(request, Role.GARDENER).household
+    flowering = services.still_in_flower(_get_flowering(household, flowering_id))
+    return _flowering_out(flowering, plant_today(flowering.plant))
+
+
+@router.delete("/flowerings/{flowering_id}", response={204: None})
+def delete_flowering(request: HttpRequest, flowering_id: int) -> Status[None]:
+    household = require_role(request, Role.GARDENER).household
+    _get_flowering(household, flowering_id).delete()
+    return Status(204, None)
 
 
 # --- The wishlist -----------------------------------------------------------------------------

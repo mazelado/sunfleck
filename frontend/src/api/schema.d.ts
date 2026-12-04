@@ -478,6 +478,47 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/flowerings/{flowering_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Update Flowering
+         * @description Change when it was in flower, or say it has finished (with `ended_on`).
+         */
+        put: operations["sunfleck_plants_api_update_flowering"];
+        post?: never;
+        /** Delete Flowering */
+        delete: operations["sunfleck_plants_api_delete_flowering"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/flowerings/{flowering_id}/still-in-flower": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Still In Flower
+         * @description It's still in flower: the page asks again 12 weeks from today.
+         */
+        post: operations["sunfleck_plants_api_still_in_flower"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/hardening-off": {
         parameters: {
             query?: never;
@@ -1472,6 +1513,30 @@ export interface paths {
          * @description Close the plant's tips for its first weeks for good.
          */
         delete: operations["sunfleck_plants_api_close_first_weeks"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/plants/{plant_id}/flowerings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Flowerings
+         * @description The times the plant was in flower, the latest first.
+         */
+        get: operations["sunfleck_plants_api_list_flowerings"];
+        put?: never;
+        /**
+         * Start Flowering
+         * @description It's in flower (without `ended_on`), or it was (with one). Days are where it grows.
+         */
+        post: operations["sunfleck_plants_api_start_flowering"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -3514,6 +3579,64 @@ export interface components {
              * @description How strong to mix a liquid feed, compared with its label, where the profile's sources say so.
              */
             strength?: ("full" | "half" | "quarter") | null;
+        };
+        /** FloweringIn */
+        FloweringIn: {
+            /**
+             * Ended On
+             * @description Empty while it's still in flower; at most one can be.
+             */
+            ended_on?: string | null;
+            /**
+             * Notes
+             * @default
+             */
+            notes: string;
+            /**
+             * Started On
+             * Format: date
+             */
+            started_on: string;
+        };
+        /** FloweringOut */
+        FloweringOut: {
+            /**
+             * Ask If Still In Flower
+             * @description It has been in flower 12 weeks since it started, or since someone last said it still was: ask whether it still is. It's never closed for you.
+             */
+            ask_if_still_in_flower: boolean;
+            /**
+             * Ended On
+             * @description Empty while it's still in flower.
+             */
+            ended_on: string | null;
+            /** Id */
+            id: number;
+            /**
+             * Logged By
+             * @description The name of who logged it.
+             */
+            logged_by: string | null;
+            /** Notes */
+            notes: string;
+            /**
+             * Started On
+             * Format: date
+             */
+            started_on: string;
+        };
+        /** FloweringPage */
+        FloweringPage: {
+            /**
+             * Count
+             * @description How many times it has flowered, across all pages.
+             */
+            count: number;
+            /**
+             * Items
+             * @description The latest first.
+             */
+            items: components["schemas"]["FloweringOut"][];
         };
         /** FrostDatesIn */
         FrostDatesIn: {
@@ -7444,6 +7567,74 @@ export interface operations {
             };
         };
     };
+    sunfleck_plants_api_update_flowering: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                flowering_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FloweringIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FloweringOut"];
+                };
+            };
+        };
+    };
+    sunfleck_plants_api_delete_flowering: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                flowering_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    sunfleck_plants_api_still_in_flower: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                flowering_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FloweringOut"];
+                };
+            };
+        };
+    };
     sunfleck_garden_api_hardening_off: {
         parameters: {
             query?: {
@@ -9026,6 +9217,59 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PlantOut"];
+                };
+            };
+        };
+    };
+    sunfleck_plants_api_list_flowerings: {
+        parameters: {
+            query?: {
+                /** @description How many to return; everything up to 500 by default. */
+                limit?: number;
+                /** @description How many to skip. */
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                plant_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FloweringPage"];
+                };
+            };
+        };
+    };
+    sunfleck_plants_api_start_flowering: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plant_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FloweringIn"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FloweringOut"];
                 };
             };
         };

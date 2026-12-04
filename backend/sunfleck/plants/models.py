@@ -1,13 +1,14 @@
-"""Plants, the light that reaches each of them, and their photos.
+"""Plants, the light that reaches each of them, their photos, and when they flowered.
 
 All measurements are stored in metric units (cm); the app converts them for display.
 """
 
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
+from django.db.models import F, Q
 from django.utils.translation import gettext_lazy as _
 
-from sunfleck.accounts.models import Household
+from sunfleck.accounts.models import Household, User
 from sunfleck.core import images
 from sunfleck.places.models import LightSource, Location
 from sunfleck.taxonomy.models import CareArchetype, Taxon
@@ -250,6 +251,42 @@ class Photo(models.Model):
         if self.crop_width is None or self.crop_height is None:
             return None
         return images.Crop(self.crop_x, self.crop_y, self.crop_width, self.crop_height)
+
+
+class Flowering(models.Model):
+    """A time a plant was in flower: from the day it started, to the day it ended (empty while
+    it's in flower). Something the plant does, not care given to it (the Xerochrysum plan)."""
+
+    plant = models.ForeignKey(Plant, on_delete=models.CASCADE, related_name="flowerings")
+    started_on = models.DateField(_("in flower from"))
+    ended_on = models.DateField(_("finished flowering on"), null=True, blank=True)
+    # The day someone last said it's still in flower, so the page asks again only 12 weeks on.
+    confirmed_on = models.DateField(_("still in flower on"), null=True, blank=True)
+    notes = models.TextField(_("notes"), blank=True)
+    logged_by = models.ForeignKey(
+        User, on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = _("flowering")
+        verbose_name_plural = _("flowerings")
+        ordering = ["-started_on", "-id"]
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(ended_on__isnull=True) | Q(ended_on__gte=F("started_on")),
+                name="flowering_ends_after_it_starts",
+            ),
+            # At most one period still open per plant.
+            models.UniqueConstraint(
+                fields=["plant"],
+                condition=Q(ended_on__isnull=True),
+                name="flowering_one_open_per_plant",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.plant} · {self.started_on}"
 
 
 class Wish(models.Model):

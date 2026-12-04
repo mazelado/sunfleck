@@ -164,6 +164,15 @@ class Harvest(Model):
     logged_by: int | None
 
 
+class Flowering(Model):
+    started_on: date
+    ended_on: date | None
+    confirmed_on: date | None
+    notes: str
+    # A member's `ref`, if known.
+    logged_by: int | None
+
+
 class Message(Model):
     role: str
     text: str
@@ -295,6 +304,8 @@ class Plant(Model):
     loss_cause: str = ""
     # Added in 2.6: the day it took, for a plant grown from another.
     took_on: date | None = None
+    # Added in 2.7: the times it was in flower.
+    flowerings: list[Flowering] = Field(default_factory=list)
 
 
 class PluginSettings(Model):

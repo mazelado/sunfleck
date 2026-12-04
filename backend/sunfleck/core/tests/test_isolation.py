@@ -37,7 +37,7 @@ from sunfleck.garden.models import Harvest, SeedPacket
 from sunfleck.notifications.models import NotificationChannel
 from sunfleck.places.models import LightSource, Location, Site
 from sunfleck.plants import services as plants
-from sunfleck.plants.models import Plant, Wish
+from sunfleck.plants.models import Flowering, Plant, Wish
 from sunfleck.plants.tests.factories import image_bytes
 from sunfleck.sensors import kinds
 from sunfleck.sensors.models import PlantSensor, SensorDay
@@ -138,6 +138,8 @@ BODIES: dict[tuple[str, str], Any] = {
     },
     ("POST", "/api/v1/plants/{plant_id}/diagnosis"): {"file": FILE},
     ("POST", "/api/v1/plants/{plant_id}/harvests"): {"harvested_on": "2026-04-01"},
+    ("POST", "/api/v1/plants/{plant_id}/flowerings"): {"started_on": "2026-04-01"},
+    ("PUT", "/api/v1/flowerings/{flowering_id}"): {"started_on": "2026-03-01"},
     ("PUT", "/api/v1/plants/{plant_id}/sowing"): {"sown_on": "2026-03-01", "indoors": True},
     ("PUT", "/api/v1/plants/{plant_id}/sowing/came-up"): {"came_up_on": None},
     ("PUT", "/api/v1/plants/{plant_id}/sowing/hardening-off"): {"hardening_from": None},
@@ -237,6 +239,7 @@ def make_household(name: str) -> World:
     )
     care_type = CareType.objects.create(household=household, name="Mist twice")
     harvest = Harvest.objects.create(plant=plant, harvested_on=date(2026, 4, 1))
+    flowering = Flowering.objects.create(plant=plant, started_on=date(2026, 3, 1))
     seed = SeedPacket.objects.create(household=household, name="Tomato")
     fertilizer = Fertilizer.objects.create(household=household, name="Houseplant feed")
     wish = Wish.objects.create(household=household, name="Hoya")
@@ -273,6 +276,7 @@ def make_household(name: str) -> World:
         "schedule_id": schedule.pk,
         "care_type_id": care_type.pk,
         "harvest_id": harvest.pk,
+        "flowering_id": flowering.pk,
         "seed_id": seed.pk,
         "fertilizer_id": fertilizer.pk,
         "wish_id": wish.pk,
