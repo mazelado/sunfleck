@@ -1024,6 +1024,14 @@
       "none": "No answers to “How was the soil?” yet. They're how Sunfleck learns {{name}}'s watering."
     }
   },
+  "milestones": {
+    "title": "Milestones",
+    "year_one": "A year with {{name}}",
+    "year_other": "{{count}} years with {{name}}",
+    "took": "{{name}} took",
+    "learned": "{{name}}'s watering, learned together",
+    "learnedLine": "The soil was just right 5 times in a row, after it wasn't."
+  },
   "care": {
     "addCareType": "Add a care type",
     "types": {

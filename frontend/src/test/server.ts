@@ -42,6 +42,8 @@ export const server = setupServer(
       this_year: { year: 2026, grams: null, pieces: null, bunches: null },
     }),
   ),
+  // No milestones yet, unless a test says so.
+  http.get("*/api/v1/plants/:plantId/milestones", () => HttpResponse.json(listOf([]))),
   // Nothing to look back on yet, unless a test says so.
   http.get("*/api/v1/household/report", () =>
     HttpResponse.json({

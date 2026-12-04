@@ -1094,6 +1094,14 @@
       "none": "Aún no hay respuestas a «¿Cómo estaba la tierra?». Son cómo Sunfleck aprende a regar {{name}}."
     }
   },
+  "milestones": {
+    "title": "Hitos",
+    "year_one": "Un año con {{name}}",
+    "year_other": "{{count}} años con {{name}}",
+    "took": "{{name}} arraigó",
+    "learned": "El riego de {{name}}, aprendido juntos",
+    "learnedLine": "La tierra estuvo perfecta 5 veces seguidas, después de no estarlo."
+  },
   "crop": {
     "title": "Cultivo desde semilla",
     "lastFrost": "la última helada",

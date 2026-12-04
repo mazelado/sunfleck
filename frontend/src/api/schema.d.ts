@@ -1561,6 +1561,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/plants/{plant_id}/milestones": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Plant Milestones
+         * @description The milestones a plant has reached, newest first: none once it died or was given away.
+         */
+        get: operations["sunfleck_care_api_plant_milestones"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/plants/{plant_id}/photos": {
         parameters: {
             query?: never;
@@ -4199,6 +4219,41 @@ export interface components {
          * @enum {string}
          */
         MessageRole: "question" | "answer";
+        /**
+         * MilestoneKind
+         * @enum {string}
+         */
+        MilestoneKind: "year" | "took" | "learned";
+        /** MilestoneOut */
+        MilestoneOut: {
+            /** @description `year`: a year with the plant (or more, see `years`); `took`: a plant grown from another took; `learned`: the soil was just right 5 times in a row, after it wasn't. */
+            kind: components["schemas"]["MilestoneKind"];
+            /** Plant Id */
+            plant_id: number;
+            /** Plant Nickname */
+            plant_nickname: string;
+            /**
+             * Reached On
+             * Format: date
+             * @description The day, where the plant grows.
+             */
+            reached_on: string;
+            /**
+             * Years
+             * @description How many years, for `year`; else null.
+             */
+            years: number | null;
+        };
+        /** MilestonePage */
+        MilestonePage: {
+            /**
+             * Count
+             * @description How many milestones there are, across all pages.
+             */
+            count: number;
+            /** Items */
+            items: components["schemas"]["MilestoneOut"][];
+        };
         /** MonthLightOut */
         MonthLightOut: {
             /**
@@ -9023,6 +9078,33 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PlantOut"];
+                };
+            };
+        };
+    };
+    sunfleck_care_api_plant_milestones: {
+        parameters: {
+            query?: {
+                /** @description How many to return; everything up to 500 by default. */
+                limit?: number;
+                /** @description How many to skip. */
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                plant_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MilestonePage"];
                 };
             };
         };

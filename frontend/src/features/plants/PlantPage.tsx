@@ -12,6 +12,7 @@ import { PlantTimeline } from "../care/PlantTimeline";
 import { PlantHarvests } from "../garden/PlantHarvests";
 import { PlantSowing } from "../garden/PlantSowing";
 import { SensorsCard } from "../sensors/SensorsCard";
+import { PlantMilestones } from "../milestones/PlantMilestones";
 import { HarmToPeopleNotice } from "../taxonomy/HarmToPeople";
 import { ToxicityNotice } from "../taxonomy/Toxicity";
 import { BestSpotCard } from "../places/BestSpotCard";
@@ -79,6 +80,7 @@ export function PlantPage() {
           open(photo, true);
         }}
       />
+      <PlantMilestones plant={data} />
       <PlantTimeline plantId={data.id} canEdit={canEdit} onOpenPhoto={open} />
       {areas.garden && <PlantSowing plant={data} />}
       {areas.garden && <PlantHarvests plant={data} />}

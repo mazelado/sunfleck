@@ -9,6 +9,14 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 
 ## [Unreleased]
 
+### Added
+
+- **Milestones on a plant's page.** A year with a plant, and each year after, and its watering
+  learned together: the first time the soil was "just right" 5 times in a row after it wasn't.
+  Quiet, and never streaks or points
+  ([milestones](docs/user-guide.md#milestones), [the plan](docs/wisteria-plan-2026-12.md))
+  (#389).
+
 ## [2.5.0] - 2026-12-03
 
 **Verbena.** Easy to start: download one file, write your address once, and
