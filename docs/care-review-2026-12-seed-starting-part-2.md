@@ -309,12 +309,17 @@ sown outdoors, after the frost, as the two other sources say.
 
 ## What couldn't be read
 
-Clemson's pages now refuse automated reading (HTTP 403), as do Michigan State's. Purdue's transplant
-DLI factsheet (HO-303-W) has moved from ag.purdue.edu to Purdue's online store, and the University
-of Georgia's publication page for C1035 now sends readers to another site; neither of those two new
-addresses is reachable from this environment (UGA-WAT was read from a county office's copy instead).
-Oregon State, New Hampshire and the Old Farmer's Almanac aren't reachable either. Minnesota's older
-per-crop pages (lettuce, spinach, carrots, beets) have moved, and their new addresses weren't found.
+Clemson's pages now refuse automated reading (HTTP 403), as do Michigan State's. The University of
+Georgia's publication page for C1035 now sends readers to another site, which isn't reachable from
+this environment (UGA-WAT was read from a county office's copy instead). Oregon State, New Hampshire
+and the Old Farmer's Almanac aren't reachable either. Minnesota's older per-crop pages (lettuce,
+spinach, carrots, beets) have moved, and their new addresses weren't found.
+
+A search suggested Purdue's HO-303-W was about light for transplants. It's *Seasonal Daily Light
+Integrals Across Indiana* (Maynard, 2019): how much sunlight there is through the year, not how
+much seedlings need. So it isn't a source for
+[decision 4](#4-seedling-light-for-tomatoes-peppers-and-aubergines), and wasn't read further (it's a
+free download, but only after placing an order).
 
 ## Sources
 
