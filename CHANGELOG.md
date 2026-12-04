@@ -23,6 +23,9 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 
 ### Changed
 
+- **Cosmos, zinnias and French marigolds can be sown in the garden too:** they're still timed
+  for sowing indoors, and their page in the Care guide now also says they can be sown straight
+  in the garden after the last frost ([seeds](docs/user-guide.md#seeds)) (#400).
 - **Tomato, pepper and aubergine seedlings need more light:** their light check now compares
   the light where they are with 15 mol/m²/day, not the 12 other seedlings need, as two
   extension sources say. A spot that was just bright enough may now suggest a grow light

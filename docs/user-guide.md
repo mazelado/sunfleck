@@ -329,7 +329,9 @@ Without a weather plugin, it gives the typical date and asks you to check the fo
 A crop's page in the Care guide gives its dates at each of your places: "At Home: sow indoors
 Feb 25 – Mar 11 · plant out Apr 22 – May 6 · first harvest from Jun 21". When it's too late to
 sow it indoors this year, it says so, and what's left: sowing outdoors from a date, or buying
-young plants and planting them out from a date.
+young plants and planting them out from a date. Cosmos, zinnias and French marigolds are timed
+for sowing indoors, and their page also says they can be sown straight in the garden after the
+last frost.
 
 The timings, days to harvest and days to come up have been checked against university extension
 services' guides for almost every crop. Chives, rocket and runner beans are still rough

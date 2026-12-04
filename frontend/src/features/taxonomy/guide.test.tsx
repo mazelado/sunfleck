@@ -278,6 +278,34 @@ describe("care guide", () => {
       screen.getByText("Plant out: from 1 week before the last frost to 2 weeks after it"),
     ).toBeVisible();
     expect(screen.getByText("First harvest: 60 to 85 days after planting out")).toBeVisible();
+    expect(screen.queryByText(/can also be sown straight in the garden/i)).not.toBeInTheDocument();
+  });
+
+  it("says when a flower sown indoors can also be sown in the garden", async () => {
+    signInAs(gardener);
+    withReferenceData();
+    server.use(
+      http.get("*/api/v1/species/3", () =>
+        HttpResponse.json({
+          ...deliciosa,
+          crop: {
+            steps: [
+              { action: "sow_indoors", after: "last_frost", weeks: [-6, -4] },
+              { action: "plant_out", after: "last_frost", weeks: [1, 2] },
+            ],
+            harvest_days: null,
+            also_sow_outdoors: true,
+            note: null,
+          },
+        }),
+      ),
+    );
+
+    renderApp("/guide/species/3");
+
+    expect(
+      await screen.findByText("Can also be sown straight in the garden, after the last frost."),
+    ).toBeVisible();
   });
 
   it("gives a crop's dates at each place, and what's left when it's too late", async () => {

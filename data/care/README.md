@@ -147,6 +147,7 @@ place, for the sowing calendar.
     harvest_days: [60, 85]        # from the last step to the first harvest; none for flowers
     germination_days: [7, 14]     # optional: days until seedlings usually come up
     seedling_dli: 15              # optional, sown indoors: light its seedlings need, if more
+    also_sow_outdoors: true       # optional, sown indoors: can also be sown in the garden
     sources:                      # the pages the timing was checked against
     - https://extension.umn.edu/planting-and-growing-guides/starting-seeds-indoors
 ```

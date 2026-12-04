@@ -30,6 +30,7 @@ export function CropTiming({ crop, taxonId }: { crop: Crop; taxonId: number }) {
             })}
           </Text>
         )}
+        {crop.also_sow_outdoors && <Text size="sm">{t("crop.alsoOutdoors")}</Text>}
         {crop.note && <Text size="sm">{crop.note}</Text>}
         <Text size="xs" c="dimmed">
           {t("crop.help")}

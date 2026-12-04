@@ -3239,6 +3239,12 @@ export interface components {
          */
         CropOut: {
             /**
+             * Also Sow Outdoors
+             * @description Sown indoors here, but it can also be sown straight in the garden, after the last frost.
+             * @default false
+             */
+            also_sow_outdoors: boolean;
+            /**
              * Harvest Days
              * @description Days from the last step to the first harvest, fewest and most; none for flowers.
              */
