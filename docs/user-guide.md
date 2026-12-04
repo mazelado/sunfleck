@@ -238,7 +238,8 @@ Any plant still looked after can flower, whatever its species: Sunfleck doesn't 
 counts as a flower, so bracts and spathes count too. A plant that has never flowered has no
 card. After 12 weeks in flower, the card asks **Still in flower?**: **Yes** asks again 12 weeks
 later, **Finished** asks for the day. Sunfleck never closes it for you, and never reminds you:
-flowering isn't something a plant needs from you. Flowering is in exports.
+flowering isn't something a plant needs from you. Flowering is in exports. A plant's first
+flowers, and flowering again, are [milestones](#milestones).
 
 ### Milestones
 
@@ -253,6 +254,13 @@ one, newest first:
 - **Its watering, learned together**: the first time the soil was "just right" 5 times in a
   row, after it was "too dry" or "still wet" at least once. It stays, even if a later answer is
   different.
+- **Its first flowers**: the day the first time it was in [flower](#flowering) started, since
+  you added it to Sunfleck.
+- **It flowered again**: the first time it started flowering at least 6 months (183 days) after
+  the first time it ever flowered, even before you added it. Getting an orchid or a Christmas
+  cactus to flower again is a real skill. A plant that flowers twice a year has it at its third
+  flowering.
+- **Its first harvest**, while the household has **Garden** on (see [Harvests](#harvests)).
 
 For a week after a milestone, **Today** has a small **Milestones this week** note, naming up to
 three, each a link to its plant. **×** closes it on that device, until the next one.

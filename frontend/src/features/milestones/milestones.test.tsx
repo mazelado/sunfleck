@@ -50,6 +50,34 @@ describe("a plant's milestones", () => {
     expect(await accessibilityProblems(container)).toEqual([]);
   });
 
+  it("names first flowers, flowering again and a first harvest", async () => {
+    signInAs({ ...ada, role: "viewer" });
+    withPlant(montyPlant());
+    withMilestones([
+      milestone({ kind: "harvest", reached_on: "2026-07-12", years: null }),
+      milestone({
+        kind: "flowered_again",
+        reached_on: "2026-03-03",
+        years: null,
+        first_flowered_on: "2025-03-10",
+      }),
+      milestone({ kind: "flowered", reached_on: "2025-03-10", years: null }),
+    ]);
+
+    renderApp("/plants/7");
+
+    const card = await screen.findByRole("region", { name: "Milestones" });
+    expect(
+      within(card)
+        .getAllByRole("listitem")
+        .map((item) => item.textContent),
+    ).toEqual([
+      "First harvest from MontyJul 12, 2026",
+      "Monty flowered againIts first flowers were in March 2025.Mar 3, 2026",
+      "Monty's first flowersMar 10, 2025",
+    ]);
+  });
+
   it("says where a plant that took was grown from, and its About says when", async () => {
     signInAs({ ...ada, role: "viewer" });
     withPlant(

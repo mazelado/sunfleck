@@ -133,7 +133,7 @@
     "metricHint": "Centimeters, °C, liters",
     "imperialHint": "Inches, °F, gallons",
     "milestones": "Show milestones",
-    "milestonesHelp": "A year with a plant, a cutting that took, watering learned together. Never streaks or points.",
+    "milestonesHelp": "A year with a plant, a cutting that took, watering learned together, first flowers and harvests. Never streaks or points.",
     "picture": "Profile picture",
     "pictureHelp": "Choose a photo, then move and zoom it to frame your face. Only your household sees it.",
     "pictureAlt": "Your profile picture",
@@ -1053,7 +1053,11 @@
       "other": "Grown from {{parent}}."
     },
     "learned": "{{name}}'s watering, learned together",
-    "learnedLine": "The soil was just right 5 times in a row, after it wasn't."
+    "learnedLine": "The soil was just right 5 times in a row, after it wasn't.",
+    "flowered": "{{name}}'s first flowers",
+    "floweredAgain": "{{name}} flowered again",
+    "floweredAgainLine": "Its first flowers were in {{month}}.",
+    "harvest": "First harvest from {{name}}"
   },
   "flowering": {
     "title": "Flowering",

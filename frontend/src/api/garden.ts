@@ -119,7 +119,13 @@ export function useLogHarvest(plantId: number) {
           body,
         }),
       ),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["harvests", plantId] }),
+    // A first harvest is a milestone.
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["harvests", plantId] }),
+        queryClient.invalidateQueries({ queryKey: ["plants", plantId, "milestones"] }),
+        queryClient.invalidateQueries({ queryKey: ["milestones"] }),
+      ]),
   });
 }
 
@@ -133,7 +139,13 @@ export function useDeleteHarvest(plantId: number) {
         }),
       );
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["harvests", plantId] }),
+    // A first harvest is a milestone.
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["harvests", plantId] }),
+        queryClient.invalidateQueries({ queryKey: ["plants", plantId, "milestones"] }),
+        queryClient.invalidateQueries({ queryKey: ["milestones"] }),
+      ]),
   });
 }
 

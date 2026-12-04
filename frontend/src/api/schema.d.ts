@@ -4334,7 +4334,7 @@ export interface components {
             locale: string;
             /**
              * Milestones
-             * @description Whether to show milestones: a year with a plant, a cutting that took, watering learned together.
+             * @description Whether to show milestones: a year with a plant, a cutting that took, watering learned together, first flowers and harvests.
              */
             milestones: boolean;
             role: components["schemas"]["Role"] | null;
@@ -4384,10 +4384,15 @@ export interface components {
          * MilestoneKind
          * @enum {string}
          */
-        MilestoneKind: "year" | "took" | "learned";
+        MilestoneKind: "year" | "took" | "learned" | "flowered" | "flowered_again" | "harvest";
         /** MilestoneOut */
         MilestoneOut: {
-            /** @description `year`: a year with the plant (or more, see `years`); `took`: a plant grown from another took; `learned`: the soil was just right 5 times in a row, after it wasn't. */
+            /**
+             * First Flowered On
+             * @description For `flowered_again`: the day it first flowered; else null.
+             */
+            first_flowered_on?: string | null;
+            /** @description `year`: a year with the plant (or more, see `years`); `took`: a plant grown from another took; `learned`: the soil was just right 5 times in a row, after it wasn't; `flowered`: its first flowers; `flowered_again`: it flowered again, at least 183 days after it first did; `harvest`: its first harvest (only while Garden is on). New kinds can be added: show nothing for one you don't know. */
             kind: components["schemas"]["MilestoneKind"];
             /**
              * Parent Nickname

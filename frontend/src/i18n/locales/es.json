@@ -500,7 +500,7 @@
     "metricHint": "Centímetros, °C, litros",
     "imperialHint": "Pulgadas, °F, galones",
     "milestones": "Mostrar hitos",
-    "milestonesHelp": "Un año con una planta, un esqueje que arraigó, el riego aprendido juntos. Nunca rachas ni puntos.",
+    "milestonesHelp": "Un año con una planta, un esqueje que arraigó, el riego aprendido juntos, las primeras flores y cosechas. Nunca rachas ni puntos.",
     "picture": "Foto de perfil",
     "pictureHelp": "Elige una foto y muévela y amplíala para encuadrar tu cara. Solo la ve tu hogar.",
     "pictureAlt": "Tu foto de perfil",
@@ -1123,7 +1123,11 @@
       "other": "Obtenida de {{parent}}."
     },
     "learned": "El riego de {{name}}, aprendido juntos",
-    "learnedLine": "La tierra estuvo perfecta 5 veces seguidas, después de no estarlo."
+    "learnedLine": "La tierra estuvo perfecta 5 veces seguidas, después de no estarlo.",
+    "flowered": "Las primeras flores de {{name}}",
+    "floweredAgain": "{{name}} volvió a florecer",
+    "floweredAgainLine": "Sus primeras flores fueron en {{month}}.",
+    "harvest": "Primera cosecha de {{name}}"
   },
   "flowering": {
     "title": "Floración",
