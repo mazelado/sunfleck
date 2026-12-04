@@ -331,9 +331,9 @@ Feb 25 – Mar 11 · plant out Apr 22 – May 6 · first harvest from Jun 21". W
 sow it indoors this year, it says so, and what's left: sowing outdoors from a date, or buying
 young plants and planting them out from a date.
 
-The timings for the vegetables, herbs and flowers usually started indoors (tomatoes, peppers,
-petunias and others) have been checked against university extension services' guides; the
-others are still rough estimates, like the dates on a seed packet.
+The timings, days to harvest and days to come up have been checked against university extension
+services' guides for almost every crop. Chives, rocket and runner beans are still rough
+estimates, like the dates on a seed packet, as are the herbs' days to harvest.
 
 ## Harvests
 

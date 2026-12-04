@@ -251,8 +251,8 @@ def test_how_long_seeds_usually_take_to_come_up(client_as: ClientAs, household: 
     waiting = _coming_up(client_as, plant, datetime(2027, 2, 10, 12, tzinfo=UTC))
     late = _coming_up(client_as, plant, datetime(2027, 2, 16, 12, tzinfo=UTC))
 
-    # Tomatoes: 7 to 14 days (from the crop).
-    assert waiting == {"days": [7, 14], "expected_by": "2027-02-15", "late": False, "sow_by": None}
+    # Tomatoes: 6 to 14 days (from the crop).
+    assert waiting == {"days": [6, 14], "expected_by": "2027-02-15", "late": False, "sow_by": None}
     assert late["late"] is True
 
 

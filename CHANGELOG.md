@@ -17,6 +17,16 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   gives compass readings; iPhones ask first
   ([light](docs/user-guide.md#places-homes-rooms-and-light)) (#394).
 
+### Changed
+
+- **Sowing dates for crops sown outdoors checked against sources**: carrots, lettuce, radishes
+  and the others sown straight in the garden, potatoes, onion sets, garlic and the herbs were
+  checked against university extension services' guides, with days to harvest and days to come
+  up for every crop. **Garlic** is now planted 1 to 2 weeks *after* the first autumn frost,
+  not before it. Lettuce, radishes and carrots are no longer suggested for sowing in midsummer,
+  onion sets are ready a little sooner, and **Nothing yet?** waits longer for slow crops such as
+  carrots ([seeds](docs/user-guide.md#seeds)) (#PR).
+
 ## [2.6.0] - 2026-12-04
 
 **Wisteria.** Gentle milestones: Sunfleck now notices a year with a plant, a cutting that took,

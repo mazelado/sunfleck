@@ -2231,6 +2231,7 @@ genera:
       - action: plant_out
         after: last_frost
         weeks: [1, 3]
+      # A draft: no source gives days to harvest for this herb, which is picked as it grows.
       harvest_days: [30, 60]
       sources:
       - https://extension.illinois.edu/blogs/good-growing/2023-02-10-when-should-i-start-my-seeds
@@ -2261,7 +2262,13 @@ genera:
       - action: sow_outdoors
         after: last_frost
         weeks: [-2, 6]
+      # A draft: no source gives days to harvest for this herb, which is picked as it grows.
       harvest_days: [70, 90]
+      sources:
+      - https://extension.colostate.edu/resource/vegetable-planting-guide/
+      - https://extension.usu.edu/yardandgarden/research/suggested-vegetable-planting-dates-for-utah
+      - https://extension.umd.edu/resource/when-plant-vegetables
+      - https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/planting-the-vegetable-garden
 - genus: Coriandrum
   family: Apiaceae
   archetype: leafy_herb
@@ -2283,7 +2290,13 @@ genera:
       - action: sow_outdoors
         after: last_frost
         weeks: [0, 8]
+      # A draft: no source gives days to harvest for this herb, which is picked as it grows.
       harvest_days: [40, 60]
+      germination_days: [7, 21]
+      sources:
+      - https://extension.usu.edu/yardandgarden/research/cilantro-coriander-in-the-garden
+      - https://extension.illinois.edu/herbs/cilantro
+      - https://extension.umd.edu/resource/cilantrocoriander
 - genus: Mentha
   family: Lamiaceae
   archetype: leafy_herb
@@ -2327,7 +2340,14 @@ genera:
       - action: sow_outdoors
         after: last_frost
         weeks: [0, 6]
+      # A draft: no source gives days to harvest for this herb, which is picked as it grows.
       harvest_days: [40, 60]
+      germination_days: [10, 14]
+      sources:
+      - https://extension.umn.edu/vegetables/growing-dill
+      - https://extension.umd.edu/resource/dill
+      - https://extension.illinois.edu/herbs/dill
+      - https://extension.psu.edu/herb-garden-plants-dill
 - genus: Solanum
   family: Solanaceae
   archetype: fruiting_vegetable
@@ -2364,7 +2384,7 @@ genera:
         after: last_frost
         weeks: [1, 3]
       harvest_days: [60, 85]
-      germination_days: [7, 14]
+      germination_days: [6, 14]
       sources:
       - https://hgic.clemson.edu/faqs-about-starting-vegetable-seeds-indoors/
       - https://extension.colostate.edu/resource/growing-annual-plants-from-seed/
@@ -2374,6 +2394,9 @@ genera:
       - https://hgic.clemson.edu/factsheet/starting-seeds-indoors/
       - https://extension.usu.edu/vegetableguide/tomato-pepper-eggplant/transplant-production
       - https://extension.missouri.edu/g6570
+      - https://extension.colostate.edu/resource/vegetable-planting-guide/
+      - https://extension.missouri.edu/publications/g6201
+      - https://hort.extension.wisc.edu/files/2023/12/A1989.pdf
     harmful_to_people:
       if_eaten: medium
       sources:
@@ -2406,6 +2429,9 @@ genera:
       - https://extension.usu.edu/vegetableguide/tomato-pepper-eggplant/transplant-production
       - https://extension.msstate.edu/lawn-and-garden/vegetable-gardens/transplanting
       - https://extension.missouri.edu/g6570
+      - https://extension.colostate.edu/resource/vegetable-planting-guide/
+      - https://extension.missouri.edu/publications/g6201
+      - https://hort.extension.wisc.edu/files/2023/12/A1989.pdf
     harmful_to_people:
       if_eaten: high
       sources:
@@ -2426,6 +2452,13 @@ genera:
         after: last_frost
         weeks: [-4, -1]
       harvest_days: [90, 120]
+      sources:
+      - https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/planting-the-vegetable-garden
+      - https://extension.umd.edu/resource/when-plant-vegetables
+      - https://extension.colostate.edu/resource/vegetable-planting-guide/
+      - https://extension.usu.edu/yardandgarden/research/suggested-vegetable-planting-dates-for-utah
+      - https://extension.missouri.edu/publications/g6201
+      - https://hort.extension.wisc.edu/files/2023/12/A1989.pdf
     harmful_to_people:
       if_eaten: high
       sources:
@@ -2460,7 +2493,7 @@ genera:
         after: last_frost
         weeks: [1, 3]
       harvest_days: [60, 90]
-      germination_days: [7, 14]
+      germination_days: [7, 20]
       sources:
       - https://hgic.clemson.edu/faqs-about-starting-vegetable-seeds-indoors/
       - https://extension.colostate.edu/resource/growing-annual-plants-from-seed/
@@ -2472,6 +2505,9 @@ genera:
       - https://extension.usu.edu/vegetableguide/tomato-pepper-eggplant/transplant-production
       - https://extension.msstate.edu/lawn-and-garden/vegetable-gardens/transplanting
       - https://extension.missouri.edu/g6570
+      - https://extension.colostate.edu/resource/vegetable-planting-guide/
+      - https://extension.missouri.edu/publications/g6201
+      - https://hort.extension.wisc.edu/files/2023/12/A1989.pdf
 - genus: Cucumis
   family: Cucurbitaceae
   archetype: fruiting_vegetable
@@ -2494,8 +2530,9 @@ genera:
       - action: plant_out
         after: last_frost
         weeks: [2, 3]
+      # A draft: the sources count days to harvest from sowing outdoors, not from planting out.
       harvest_days: [45, 60]
-      germination_days: [7, 7]
+      germination_days: [6, 10]
       sources:
       - https://hgic.clemson.edu/faqs-about-starting-vegetable-seeds-indoors/
       - https://extension.illinois.edu/blogs/good-growing/2023-02-10-when-should-i-start-my-seeds
@@ -2504,6 +2541,7 @@ genera:
       - https://hgic.clemson.edu/factsheet/starting-seeds-indoors/
       - https://extension.msstate.edu/lawn-and-garden/vegetable-gardens/transplanting
       - https://extension.missouri.edu/g6570
+      - https://extension.colostate.edu/resource/vegetable-planting-guide/
   - name: Cucumis melo
     common_names:
       en:
@@ -2518,14 +2556,17 @@ genera:
       - action: plant_out
         after: last_frost
         weeks: [2, 4]
+      # One source counts days to harvest from planting out (the Wisconsin guide); a draft.
       harvest_days: [70, 90]
-      germination_days: [7, 7]
+      germination_days: [3, 12]
       sources:
       - https://hgic.clemson.edu/faqs-about-starting-vegetable-seeds-indoors/
       - https://extension.illinois.edu/blogs/good-growing/2023-02-10-when-should-i-start-my-seeds
       - https://extension.umd.edu/resource/started-seed-indoors
       - https://hgic.clemson.edu/factsheet/starting-seeds-indoors/
       - https://extension.missouri.edu/g6570
+      - https://extension.colostate.edu/resource/vegetable-planting-guide/
+      - https://hort.extension.wisc.edu/files/2023/12/A1989.pdf
 - genus: Cucurbita
   family: Cucurbitaceae
   archetype: fruiting_vegetable
@@ -2551,14 +2592,16 @@ genera:
       - action: plant_out
         after: last_frost
         weeks: [1, 3]
+      # A draft: the sources count days to harvest from sowing outdoors, not from planting out.
       harvest_days: [45, 60]
-      germination_days: [7, 7]
+      germination_days: [3, 12]
       sources:
       - https://hgic.clemson.edu/faqs-about-starting-vegetable-seeds-indoors/
       - https://extension.illinois.edu/blogs/good-growing/2023-02-10-when-should-i-start-my-seeds
       - https://extension.umd.edu/resource/started-seed-indoors
       - https://hgic.clemson.edu/factsheet/starting-seeds-indoors/
       - https://extension.missouri.edu/g6570
+      - https://extension.colostate.edu/resource/vegetable-planting-guide/
 - genus: Phaseolus
   family: Fabaceae
   archetype: fruiting_vegetable
@@ -2587,6 +2630,15 @@ genera:
         after: last_frost
         weeks: [1, 8]
       harvest_days: [55, 70]
+      germination_days: [6, 14]
+      sources:
+      - https://extension.colostate.edu/resource/vegetable-planting-guide/
+      - https://extension.usu.edu/yardandgarden/research/suggested-vegetable-planting-dates-for-utah
+      - https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/planting-the-vegetable-garden
+      - https://extension.umd.edu/resource/when-plant-vegetables
+      - https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/growing-beans
+      - https://extension.missouri.edu/publications/g6201
+      - https://hort.extension.wisc.edu/files/2023/12/A1989.pdf
     harmful_to_people:
       if_eaten: medium
       sources:
@@ -2633,6 +2685,16 @@ genera:
         after: last_frost
         weeks: [-6, 2]
       harvest_days: [60, 80]
+      germination_days: [6, 15]
+      sources:
+      - https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/growing-peas
+      - https://extension.illinois.edu/blogs/good-growing/2020-03-26-starting-garden-cool-season-vegetables-and-my-top-5-cool-season-crops
+      - https://extension.usu.edu/yardandgarden/research/suggested-vegetable-planting-dates-for-utah
+      - https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/planting-the-vegetable-garden
+      - https://extension.umd.edu/resource/when-plant-vegetables
+      - https://extension.colostate.edu/resource/vegetable-planting-guide/
+      - https://extension.missouri.edu/publications/g6201
+      - https://hort.extension.wisc.edu/files/2023/12/A1989.pdf
 - genus: Fragaria
   family: Rosaceae
   archetype: fruiting_vegetable
@@ -2664,8 +2726,16 @@ genera:
       steps:
       - action: sow_outdoors
         after: last_frost
-        weeks: [-4, 12]
+        weeks: [-4, 6]
       harvest_days: [45, 65]
+      germination_days: [4, 10]
+      sources:
+      - https://extension.colostate.edu/resource/vegetable-planting-guide/
+      - https://extension.illinois.edu/blogs/good-growing/2020-03-26-starting-garden-cool-season-vegetables-and-my-top-5-cool-season-crops
+      - https://extension.umd.edu/resource/when-plant-vegetables
+      - https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/planting-the-vegetable-garden
+      - https://extension.missouri.edu/publications/g6201
+      - https://hort.extension.wisc.edu/files/2023/12/A1989.pdf
     harmful_to_people:
       skin: true
       sources:
@@ -2691,6 +2761,14 @@ genera:
         after: last_frost
         weeks: [-6, -2]
       harvest_days: [40, 50]
+      germination_days: [6, 14]
+      sources:
+      - https://extension.illinois.edu/blogs/good-growing/2020-03-26-starting-garden-cool-season-vegetables-and-my-top-5-cool-season-crops
+      - https://extension.usu.edu/yardandgarden/research/suggested-vegetable-planting-dates-for-utah
+      - https://extension.umd.edu/resource/when-plant-vegetables
+      - https://extension.colostate.edu/resource/vegetable-planting-guide/
+      - https://extension.missouri.edu/publications/g6201
+      - https://hort.extension.wisc.edu/files/2023/12/A1989.pdf
 - genus: Brassica
   family: Brassicaceae
   archetype: leafy_vegetable
@@ -2717,13 +2795,16 @@ genera:
         after: last_frost
         weeks: [-3, 0]
       harvest_days: [60, 90]
-      germination_days: [5, 10]
+      germination_days: [3, 10]
       sources:
       - https://extension.illinois.edu/blogs/good-growing/2023-02-10-when-should-i-start-my-seeds
       - https://extension.umd.edu/resource/started-seed-indoors
       - https://hgic.clemson.edu/factsheet/starting-seeds-indoors/
       - https://extension.msstate.edu/lawn-and-garden/vegetable-gardens/transplanting
       - https://extension.missouri.edu/g6570
+      - https://extension.colostate.edu/resource/vegetable-planting-guide/
+      - https://extension.missouri.edu/publications/g6201
+      - https://hort.extension.wisc.edu/files/2023/12/A1989.pdf
 - genus: Eruca
   family: Brassicaceae
   archetype: leafy_vegetable
@@ -2761,8 +2842,16 @@ genera:
       steps:
       - action: sow_outdoors
         after: last_frost
-        weeks: [-3, 8]
+        weeks: [-2, 6]
       harvest_days: [70, 80]
+      germination_days: [10, 17]
+      sources:
+      - https://extension.colostate.edu/resource/vegetable-planting-guide/
+      - https://extension.usu.edu/yardandgarden/research/suggested-vegetable-planting-dates-for-utah
+      - https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/planting-the-vegetable-garden
+      - https://extension.umd.edu/resource/when-plant-vegetables
+      - https://extension.missouri.edu/publications/g6201
+      - https://hort.extension.wisc.edu/files/2023/12/A1989.pdf
     harmful_to_people:
       skin: true
       sources:
@@ -2786,8 +2875,17 @@ genera:
       steps:
       - action: sow_outdoors
         after: last_frost
-        weeks: [-4, 8]
+        weeks: [-4, 3]
       harvest_days: [25, 30]
+      germination_days: [3, 10]
+      sources:
+      - https://extension.colostate.edu/resource/vegetable-planting-guide/
+      - https://extension.illinois.edu/blogs/good-growing/2020-03-26-starting-garden-cool-season-vegetables-and-my-top-5-cool-season-crops
+      - https://extension.umd.edu/resource/when-plant-vegetables
+      - https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/planting-the-vegetable-garden
+      - https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/growing-radishes
+      - https://extension.missouri.edu/publications/g6201
+      - https://hort.extension.wisc.edu/files/2023/12/A1989.pdf
     harmful_to_people:
       skin: true
       sources:
@@ -2816,6 +2914,14 @@ genera:
         after: last_frost
         weeks: [-2, 8]
       harvest_days: [55, 70]
+      germination_days: [7, 10]
+      sources:
+      - https://extension.colostate.edu/resource/vegetable-planting-guide/
+      - https://extension.usu.edu/yardandgarden/research/suggested-vegetable-planting-dates-for-utah
+      - https://extension.umd.edu/resource/when-plant-vegetables
+      - https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/planting-the-vegetable-garden
+      - https://extension.missouri.edu/publications/g6201
+      - https://hort.extension.wisc.edu/files/2023/12/A1989.pdf
 - genus: Citrus
   family: Rutaceae
   archetype: citrus
@@ -3290,12 +3396,13 @@ genera:
       - action: plant_out
         after: last_frost
         weeks: [1, 2]
-      germination_days: [5, 7]
+      germination_days: [5, 8]
       sources:
       - https://extension.colostate.edu/resource/growing-annual-plants-from-seed/
       - https://extension.illinois.edu/blogs/good-growing/2023-02-10-when-should-i-start-my-seeds
       - https://extension.umn.edu/planting-and-growing-guides/starting-seeds-indoors
       - https://extension.missouri.edu/g6570
+      - https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/marigolds
     harmful_to_people:
       if_eaten: low
       skin: true
@@ -3324,11 +3431,12 @@ genera:
       - action: plant_out
         after: last_frost
         weeks: [2, 3]
-      germination_days: [15, 18]
+      germination_days: [5, 18]
       sources:
       - https://extension.illinois.edu/blogs/good-growing/2023-02-10-when-should-i-start-my-seeds
       - https://extension.umn.edu/planting-and-growing-guides/starting-seeds-indoors
       - https://extension.missouri.edu/g6570
+      - https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/impatiens
 - genus: Pelargonium
   family: Geraniaceae
   archetype: bedding_annual
@@ -3403,6 +3511,9 @@ genera:
       - action: sow_outdoors
         after: last_frost
         weeks: [1, 4]
+      sources:
+      - https://extension.umd.edu/resource/nasturtium
+      - https://extension.illinois.edu/herbs/nasturtium
     harmful_to_people:
       skin: true
       sources:
@@ -3467,6 +3578,10 @@ genera:
       - action: sow_outdoors
         after: last_frost
         weeks: [0, 4]
+      germination_days: [7, 10]
+      sources:
+      - https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/sunflowers
+      - https://extension.missouri.edu/publications/ym102
 - genus: Tulipa
   family: Liliaceae
   archetype: spring_bulb
@@ -3608,7 +3723,13 @@ genera:
       - action: plant_out
         after: last_frost
         weeks: [-4, -1]
-      harvest_days: [100, 140]
+      harvest_days: [100, 120]
+      sources:
+      - https://extension.colostate.edu/resource/vegetable-planting-guide/
+      - https://extension.usu.edu/yardandgarden/research/suggested-vegetable-planting-dates-for-utah
+      - https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/planting-the-vegetable-garden
+      - https://extension.umd.edu/resource/when-plant-vegetables
+      - https://extension.missouri.edu/publications/g6201
   - name: Allium sativum
     common_names:
       en:
@@ -3620,8 +3741,13 @@ genera:
       steps:
       - action: plant_out
         after: first_frost
-        weeks: [-6, -2]
+        weeks: [1, 2]
       harvest_days: [240, 270]
+      sources:
+      - https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/growing-garlic
+      - https://extension.illinois.edu/herbs/garlic
+      - https://extension.illinois.edu/blogs/good-growing/2026-10-09-ready-set-garlic
+      - https://extension.umd.edu/resource/when-plant-vegetables
     harmful_to_people:
       skin: true
       sources:

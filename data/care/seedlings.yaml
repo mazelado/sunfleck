@@ -5,9 +5,12 @@
 # translated with the app; only the values are here.
 
 # How much light seedlings need, for the seedling light check, and the grow light suggested
-# when a spot has less. One source gives a number (PURDUE: seedlings were better as their
-# light rose to 12 mol/m²/day); six agree that a windowsill usually isn't enough, and on the
-# hours and distance of a grow light, where they overlap.
+# when a spot has less. Two sources give a number: PURDUE (seedlings were better as their
+# light rose to 12 mol/m²/day) and Purdue's Vegetable Crops Hotline (10 to 15 for vegetable
+# transplants; more for tomatoes, peppers and aubergines, which part 2 of the review
+# (docs/care-review-2026-12-seed-starting-part-2.md) leaves to an app change). Six agree that a
+# windowsill usually isn't enough, and on the hours and distance of a grow light, where they
+# overlap.
 light:
   dli: 12
   grow_light_hours: [14, 16]
@@ -21,6 +24,7 @@ light:
   - https://extension.usu.edu/yardandgarden/research/starting-vegetable-seeds-indoors-seeding-culture-and-transplanting
   - https://extension.usu.edu/vegetableguide/tomato-pepper-eggplant/transplant-production
   - https://extension.illinois.edu/blogs/good-growing/2020-03-25-starting-garden-supplemental-lighting-indoor-seed-starting
+  - https://vegcropshotline.org/article/managing-daily-light-integral-to-improve-vegetable-transplant-quality/
 
 # Getting seedlings used to the outdoors before planting out: how many days before, and how
 # long they're outside on the first and the last days (a little longer each day between).
