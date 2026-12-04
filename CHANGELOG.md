@@ -23,6 +23,10 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 
 ### Changed
 
+- **Tomato, pepper and aubergine seedlings need more light:** their light check now compares
+  the light where they are with 15 mol/m²/day, not the 12 other seedlings need, as two
+  extension sources say. A spot that was just bright enough may now suggest a grow light
+  ([seeds](docs/user-guide.md#seeds)) (#399).
 - **Sowing dates for crops sown outdoors checked against sources**: carrots, lettuce, radishes
   and the others sown straight in the garden, potatoes, onion sets, garlic and the herbs were
   checked against university extension services' guides, with days to harvest and days to come

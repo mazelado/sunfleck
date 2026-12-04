@@ -417,17 +417,17 @@ def test_the_light_each_month_until_planting_out(client_as: ClientAs, site: Site
         )
 
     # February (winter), then March and April (spring), until planting out on 22 April. An east
-    # window in Amsterdam is far below the 12 seedlings need.
+    # window in Amsterdam is far below the 15 tomato seedlings need.
     assert [(m["year"], m["month"]) for m in light["months"]] == [(2027, 2), (2027, 3), (2027, 4)]
     february, march, april = (m["dli"] for m in light["months"])
-    assert february < march == april < 12
-    assert light["needs"] == 12.0
+    assert february < march == april < 15
+    assert light["needs"] == 15.0
     # The brightest Sunfleck knows: the bedroom's south window, still too weak.
     assert (light["brightest"]["location_name"], light["brightest"]["direction"]) == (
         "Bedroom",
         "S",
     )
-    assert light["brightest"]["dli"] < 12
+    assert light["brightest"]["dli"] < 15
     assert (light["rooms"], light["grow_light_hours"], light["grow_light_distance_cm"]) == (
         2,
         [14, 16],
@@ -449,9 +449,55 @@ def test_a_grow_light_close_above_is_bright_enough(client_as: ClientAs, site: Si
             client_as(Role.VIEWER).get(f"/api/v1/plants/{plant.pk}/sowing").json()["seedling_light"]
         )
 
-    assert all(month["dli"] >= 12 for month in light["months"])
+    assert all(month["dli"] >= 15 for month in light["months"])
     # Enough: nothing else to suggest.
     assert light["brightest"] is None
+
+
+def _under_a_lamp(site: Site, species: str) -> Plant:
+    """Seedlings at the distance a lamp was measured, giving about 13 mol/m²/day."""
+    shelf = LocationFactory.create(site=site, name="Shelf")
+    lamp = LightSource.objects.create(
+        location=shelf, kind="grow_light", ppfd=230, on_time=time(6), off_time=time(22)
+    )
+    plant = _tomatoes(shelf, sown_on=SOWN)
+    plant.taxon = Taxon.objects.get(scientific_name=species)
+    plant.save(update_fields=["taxon"])
+    PlantLight.objects.create(plant=plant, light_source=lamp, distance_cm=30)
+    return plant
+
+
+@pytest.mark.parametrize(
+    ("species", "needs", "enough"),
+    [
+        ("Brassica oleracea", 12.0, True),  # the general light, from seedlings.yaml
+        ("Solanum lycopersicum", 15.0, False),  # the crop's own
+        ("Capsicum annuum", 15.0, False),
+        ("Solanum melongena", 15.0, False),
+    ],
+)
+def test_some_crops_need_more_light_than_others(
+    client_as: ClientAs, site: Site, species: str, needs: float, enough: bool
+) -> None:
+    plant = _under_a_lamp(site, species)
+
+    with on(date(2027, 2, 10)):
+        light = (
+            client_as(Role.VIEWER).get(f"/api/v1/plants/{plant.pk}/sowing").json()["seedling_light"]
+        )
+
+    assert all(12 <= month["dli"] < 15 for month in light["months"])
+    assert light["needs"] == needs
+    # When it's enough, nothing else is suggested.
+    assert (light["brightest"] is None) == enough
+
+
+def test_the_light_needed_falls_back_to_the_general_one() -> None:
+    rules = _rules()
+
+    assert seedlings.light_needed({"seedling_dli": 15}, rules) == 15.0
+    assert seedlings.light_needed({"steps": []}, rules) == rules.dli
+    assert seedlings.light_needed(None, rules) == rules.dli
 
 
 def test_without_a_known_light_there_are_no_months(client_as: ClientAs, site: Site) -> None:

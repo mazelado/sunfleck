@@ -179,7 +179,8 @@ def _check_genera(genera: list[dict[str, Any]], archetypes: set[str]) -> list[st
 
 
 def _check_crop(name: str, crop: dict[str, Any] | None) -> list[str]:
-    """Each step's weeks in order, and the harvest's and germination's days too."""
+    """Each step's weeks in order, and the harvest's and germination's days too. Seedling light
+    only for crops sown indoors."""
     if not crop:
         return []
     problems = []
@@ -193,6 +194,8 @@ def _check_crop(name: str, crop: dict[str, Any] | None) -> list[str]:
     germination = crop.get("germination_days")
     if germination and germination[0] > germination[1]:
         problems.append(f"{name}: crop germination_days must be in order")
+    if "seedling_dli" in crop and not any(s["action"] == "sow_indoors" for s in crop["steps"]):
+        problems.append(f"{name}: crop seedling_dli is only for crops sown indoors")
     return problems
 
 

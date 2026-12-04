@@ -7,10 +7,9 @@
 # How much light seedlings need, for the seedling light check, and the grow light suggested
 # when a spot has less. Two sources give a number: PURDUE (seedlings were better as their
 # light rose to 12 mol/m²/day) and Purdue's Vegetable Crops Hotline (10 to 15 for vegetable
-# transplants; more for tomatoes, peppers and aubergines, which part 2 of the review
-# (docs/care-review-2026-12-seed-starting-part-2.md) leaves to an app change). Six agree that a
-# windowsill usually isn't enough, and on the hours and distance of a grow light, where they
-# overlap.
+# transplants). Crops whose seedlings need more have their own `seedling_dli` in genera.yaml
+# (tomatoes, peppers and aubergines: 15). Six agree that a windowsill usually isn't enough, and
+# on the hours and distance of a grow light, where they overlap.
 light:
   dli: 12
   grow_light_hours: [14, 16]

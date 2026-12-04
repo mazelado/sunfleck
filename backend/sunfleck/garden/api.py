@@ -464,7 +464,11 @@ class BrightestSpotOut(Schema):
 
 
 class SeedlingLightOut(Schema):
-    needs: float = Field(description="About how much light seedlings need, mol/m²/day.")
+    needs: float = Field(
+        description="About how much light these seedlings need, mol/m²/day: their crop's own "
+        "where the care dataset gives one (tomatoes, peppers and aubergines need more), or the "
+        "general one."
+    )
     months: list[MonthLightOut] = Field(
         description="From now until its typical planting out. Empty when the light where it is "
         "can't be estimated (no window or grow light known to reach it)."
@@ -482,7 +486,7 @@ class SeedlingLightOut(Schema):
 def _seedling_light_out(item: seedlings.SeedlingLight, rules: SeedlingRules) -> SeedlingLightOut:
     best = item.brightest
     return SeedlingLightOut(
-        needs=rules.dli,
+        needs=item.needs,
         months=[MonthLightOut(year=m.year, month=m.month, dli=m.dli) for m in item.months],
         brightest=BrightestSpotOut(
             location_id=best.light.location_id,

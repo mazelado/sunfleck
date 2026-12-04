@@ -226,6 +226,15 @@ class SeedlingLight:
     months: list[MonthLight]
     brightest: BrightestSpot | None
     rooms: int
+    # The light these seedlings need (mol/m²/day): their crop's own, or the general one.
+    needs: float
+
+
+def light_needed(crop: dict[str, object] | None, rules: SeedlingRules) -> float:
+    """The light a crop's seedlings need, in mol/m²/day: the crop's own `seedling_dli` (for
+    crops that need more, such as tomatoes), or the general one from `seedlings.yaml`."""
+    own = (crop or {}).get("seedling_dli")
+    return float(own) if isinstance(own, int | float) else rules.dli
 
 
 def _months(first: date, last: date) -> list[tuple[int, int]]:
@@ -272,8 +281,9 @@ def seedling_light(sowing: Sowing, default: Site, rules: SeedlingRules) -> Seedl
         else []
     )
     brightest, rooms = _brightest(plant.household_id, set(seasons.values()))
-    weak = not light or any(item.dli < rules.dli for item in light)
-    return SeedlingLight(light, brightest if weak else None, rooms)
+    needs = light_needed(plant.taxon.crop if plant.taxon else None, rules)
+    weak = not light or any(item.dli < needs for item in light)
+    return SeedlingLight(light, brightest if weak else None, rooms, needs)
 
 
 def _brightest(household_id: int, seasons: set[Season]) -> tuple[BrightestSpot | None, int]:
