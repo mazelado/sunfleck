@@ -944,6 +944,9 @@
       "measured": "Measured",
       "note": "Amounts you didn't log are estimated: water from the amount Sunfleck suggests for each plant now, and a fertilizer from its label's dose and the strength you mixed it at."
     },
+    "milestones": "Milestones",
+    "allMilestones_one": "Show all {{count}}",
+    "allMilestones_other": "Show all {{count}}",
     "careLog": {
       "title": "Your care log",
       "intro": "Every care logged in your household, as a spreadsheet (CSV): the day, the plant, the care, the water, the fertilizer, the soil answer and who did it. To make your own graphs.",

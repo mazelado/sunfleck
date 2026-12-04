@@ -24,6 +24,8 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   its plant, and closes for good on that device. Never a notification. Don't want them? Turn
   off **Show milestones** in your profile; it's only for you
   ([milestones](docs/user-guide.md#milestones)) (#391).
+- **Milestones in Looking back:** the last 12 months', newest first, each linking to its plant
+  ([looking back](docs/user-guide.md#looking-back)) (#PR).
 
 ## [2.5.0] - 2026-12-03
 
