@@ -25,6 +25,7 @@ import {
 } from "../../lib/units";
 import { useUnits } from "../../lib/useUnits";
 import { useApplyFieldErrors } from "../auth/serverErrors";
+import { CompassButton } from "./CompassButton";
 
 const DIRECTIONS: Direction[] = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
 
@@ -181,6 +182,11 @@ export function LightSourceForm({
                   label: capitalize(t(`directions.${direction}`)),
                 }))}
                 {...form.getInputProps("direction")}
+              />
+              <CompassButton
+                onDirection={(direction) => {
+                  form.setFieldValue("direction", direction);
+                }}
               />
               <Text size="xs" c="dimmed">
                 {t("places.windowPlantsNote")}

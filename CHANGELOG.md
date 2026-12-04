@@ -9,6 +9,14 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 
 ## [Unreleased]
 
+### Added
+
+- **A window's direction from the phone's compass.** On a phone or tablet, the window form has
+  **Use the phone's compass**: hold the phone flat at the window, its top pointing out, and the
+  direction is filled in, to check before saving. Only over HTTPS, and only where the browser
+  gives compass readings; iPhones ask first
+  ([light](docs/user-guide.md#places-homes-rooms-and-light)) (#394).
+
 ## [2.6.0] - 2026-12-04
 
 **Wisteria.** Gentle milestones: Sunfleck now notices a year with a plant, a cutting that took,
