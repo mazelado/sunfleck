@@ -78,6 +78,10 @@ right. Every page also has a link back above its title on a wider screen.
   lights** (with their brightness and when they're on). Each plant says which reach it, and
   how far it is from each window and below each grow light. Sunfleck estimates how much light
   each plant gets, which changes with the season, and uses it to predict watering.
+  Not sure which way a window faces? On a phone or tablet, **Use the phone's compass** in the
+  window's form: stand at the window, hold the phone flat with its top pointing out, away from
+  anything metal, and tap. The direction it finds is filled in for you to check. It needs
+  Sunfleck over HTTPS, and iPhones ask for permission first.
 - **Finding the best spot:** on a plant's page, **Would it do better somewhere else?** →
   **Find the best spot** compares your windows and grow lights with what its care profile
   likes, through the year: "Bedroom, south window: about 4.5 times the light it gets now · Good
