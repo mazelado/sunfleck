@@ -404,6 +404,7 @@ def schedule_year(request: HttpRequest, schedule_id: int) -> ScheduleYearOut:
                 too_dry=month.too_dry,
                 just_right=month.just_right,
                 still_wet=month.still_wet,
+                in_flower_days=month.in_flower_days,
             )
             for month in months
         ],

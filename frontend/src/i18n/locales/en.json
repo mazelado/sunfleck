@@ -1467,7 +1467,10 @@
       "month": "Month",
       "waterings": "Waterings",
       "daysBetween": "Days between",
-      "predicted": "Predicted"
+      "predicted": "Predicted",
+      "inFlower": "In flower in {{months}}.",
+      "flowerLegend": "Pink row: in flower.",
+      "daysInFlower": "Days in flower"
     },
     "fromDue": {
       "onTime": "On the day it was due",

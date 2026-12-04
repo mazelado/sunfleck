@@ -476,7 +476,9 @@ lists the latest harvests. Exports include them.
   chart of the typical days between waterings each month (the solid line), next to what
   Sunfleck predicted (the dashed line), with a dot for the soil answer given most often. Below
   it, in words: "Watered about every 6 days in July, and every 11 in January." That's why a
-  schedule moves through the year: plants drink more in summer than in winter.
+  schedule moves through the year: plants drink more in summer than in winter. If the plant
+  was in [flower](#flowering) in those months, a pink row under the chart marks the months, and
+  the words say when: "In flower in March and April."
 - **Your routine**: if you keep watering a plant clearly more or less often than its schedule
   (three times in a row), its page offers to match the schedule to how you water. It only
   changes if you accept, and you can go back to Sunfleck's own estimate at any time.
