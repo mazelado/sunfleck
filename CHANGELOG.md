@@ -14,7 +14,7 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 - **Three more milestones:** a plant's **first flowers**, **flowered again** (at least 6 months
   after it first flowered: an orchid or a Christmas cactus that flowers again is a real skill)
   and its **first harvest**, while Garden is on. Each once per plant, on its page, on Today and
-  in Looking back ([milestones](docs/user-guide.md#milestones)).
+  in Looking back ([milestones](docs/user-guide.md#milestones)) (#404).
 - **When a plant flowers.** **In flower**, in the **⋯** menu of a plant's page, records the day
   it started flowering, and **Finished flowering** the day it ended. A **Flowering** card lists
   the times it flowered and how long each lasted, so you learn when to expect it. After 12 weeks,
