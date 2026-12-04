@@ -5,21 +5,24 @@ API endpoints call these functions; they never change plant data directly.
 
 import uuid
 from dataclasses import dataclass, field
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from typing import IO, ClassVar
 
 from django.core.files.base import ContentFile
 from django.db import transaction
+from django.db.models import Q
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
-from sunfleck.accounts.models import Household
+from sunfleck.accounts.models import Household, User
 from sunfleck.core import images
 from sunfleck.core.errors import ServiceError
 from sunfleck.places.models import Location
 from sunfleck.places.time import site_today
 from sunfleck.plants.models import (
+    CARED_FOR,
     ContainerMaterial,
+    Flowering,
     LossCause,
     Photo,
     Plant,
@@ -476,6 +479,106 @@ def set_cover_photo(plant: Plant, photo_id: int) -> Plant:
     plant.cover_photo = photo
     plant.save(update_fields=["cover_photo", "updated_at"])
     return plant
+
+
+# --- Flowering -------------------------------------------------------------------------------
+
+# How long a plant can be in flower before its page asks whether it still is.
+ASK_STILL_IN_FLOWER_AFTER = timedelta(weeks=12)
+
+
+@dataclass(frozen=True)
+class FloweringData:
+    started_on: date
+    # Empty while it's still in flower.
+    ended_on: date | None = None
+    notes: str = ""
+
+
+def _check_flowering(plant: Plant, data: FloweringData, flowering: Flowering | None) -> None:
+    today = plant_today(plant)
+    if data.started_on > today:
+        raise PlantsError("flowering_in_future", "This day hasn't come yet.", "started_on")
+    if data.ended_on is not None and data.ended_on > today:
+        raise PlantsError("flowering_in_future", "This day hasn't come yet.", "ended_on")
+    if data.ended_on is not None and data.ended_on < data.started_on:
+        raise PlantsError(
+            "flowering_ends_before_it_starts",
+            "It can't finish flowering before it started.",
+            "ended_on",
+        )
+    others = plant.flowerings.all()
+    if flowering is not None:
+        others = others.exclude(pk=flowering.pk)
+    if data.ended_on is None and others.filter(ended_on__isnull=True).exists():
+        raise PlantsError("already_in_flower", "It's already in flower.", "started_on")
+    # Two periods can't overlap: one that's still open goes on to today.
+    ends = data.ended_on or date.max
+    if (
+        others.filter(started_on__lte=ends)
+        .filter(Q(ended_on__isnull=True) | Q(ended_on__gte=data.started_on))
+        .exists()
+    ):
+        raise PlantsError(
+            "flowering_overlaps",
+            "It was already in flower then. Change that time instead.",
+            "started_on",
+        )
+
+
+def start_flowering(plant: Plant, data: FloweringData, user: User | None) -> Flowering:
+    """Record that the plant is in flower, or was (with an end).
+
+    Raises:
+        PlantsError: If the plant isn't looked after any more, a day is in the future, it ends
+            before it starts, or it overlaps another time it was in flower (only one can be open).
+    """
+    if plant.status not in CARED_FOR:
+        raise PlantsError("plant_not_cared_for", "Only a plant still looked after can flower.")
+    _check_flowering(plant, data, None)
+    return Flowering.objects.create(
+        plant=plant,
+        started_on=data.started_on,
+        ended_on=data.ended_on,
+        notes=data.notes.strip(),
+        logged_by=user,
+    )
+
+
+def update_flowering(flowering: Flowering, data: FloweringData) -> Flowering:
+    """Change when the plant was in flower, or say it's finished.
+
+    Raises:
+        PlantsError: As for `start_flowering`.
+    """
+    _check_flowering(flowering.plant, data, flowering)
+    flowering.started_on = data.started_on
+    flowering.ended_on = data.ended_on
+    flowering.notes = data.notes.strip()
+    flowering.save()
+    return flowering
+
+
+def still_in_flower(flowering: Flowering) -> Flowering:
+    """It's still in flower: ask again only 12 weeks from today.
+
+    Raises:
+        PlantsError: If it has already finished flowering.
+    """
+    if flowering.ended_on is not None:
+        raise PlantsError("flowering_finished", "It has already finished flowering.")
+    flowering.confirmed_on = plant_today(flowering.plant)
+    flowering.save(update_fields=["confirmed_on"])
+    return flowering
+
+
+def asks_if_still_in_flower(flowering: Flowering, today: date) -> bool:
+    """Whether the plant's page asks if it's still in flower: 12 weeks after it started, or
+    after someone last said it was. Never closed for them (decision 4)."""
+    if flowering.ended_on is not None:
+        return False
+    since = max(flowering.started_on, flowering.confirmed_on or flowering.started_on)
+    return today - since >= ASK_STILL_IN_FLOWER_AFTER
 
 
 # --- The wishlist -----------------------------------------------------------------------------

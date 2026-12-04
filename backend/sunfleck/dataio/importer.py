@@ -45,7 +45,7 @@ from sunfleck.core.images import (
 from sunfleck.dataio import schema
 from sunfleck.garden.models import Harvest, SeedPacket, Sowing
 from sunfleck.places.models import LightSource, Location, Site
-from sunfleck.plants.models import Photo, Plant, PlantLight, Wish
+from sunfleck.plants.models import Flowering, Photo, Plant, PlantLight, Wish
 from sunfleck.plugins import services as plugin_services
 from sunfleck.plugins.registry import registry
 from sunfleck.sensors.models import CareReading, PlantSensor, SensorDay
@@ -426,6 +426,20 @@ class _Importer:
             )
             _check(harvest, f"harvest of {item.nickname!r}")
             harvest.save()
+
+        for flowering_item in item.flowerings:
+            flowering = Flowering(
+                plant=plant,
+                started_on=flowering_item.started_on,
+                ended_on=flowering_item.ended_on,
+                confirmed_on=flowering_item.confirmed_on,
+                notes=flowering_item.notes,
+                logged_by=self.members.get(flowering_item.logged_by)
+                if flowering_item.logged_by is not None
+                else None,
+            )
+            _check(flowering, f"flowering of {item.nickname!r}")
+            flowering.save()
 
         for aside in item.warnings_put_aside:
             dismissal = WarningDismissal(

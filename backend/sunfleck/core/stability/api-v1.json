@@ -102,6 +102,17 @@
     },
     "response": {}
   },
+  "DELETE /api/v1/flowerings/{flowering_id}": {
+    "request": {
+      "fields": {
+        "path:flowering_id": "integer"
+      },
+      "required": [
+        "path:flowering_id"
+      ]
+    },
+    "response": {}
+  },
   "DELETE /api/v1/harvests/{harvest_id}": {
     "request": {
       "fields": {
@@ -1356,6 +1367,29 @@
       "items[].started_by": "null|string",
       "items[].title": "string",
       "items[].updated_at": "string"
+    }
+  },
+  "GET /api/v1/plants/{plant_id}/flowerings": {
+    "request": {
+      "fields": {
+        "path:plant_id": "integer",
+        "query:limit": "integer",
+        "query:offset": "integer"
+      },
+      "required": [
+        "path:plant_id"
+      ]
+    },
+    "response": {
+      "(body)": "object",
+      "count": "integer",
+      "items": "array",
+      "items[].ask_if_still_in_flower": "boolean",
+      "items[].ended_on": "null|string",
+      "items[].id": "integer",
+      "items[].logged_by": "null|string",
+      "items[].notes": "string",
+      "items[].started_on": "string"
     }
   },
   "GET /api/v1/plants/{plant_id}/harvests": {
@@ -2709,6 +2743,25 @@
       "potassium": "null|number"
     }
   },
+  "POST /api/v1/flowerings/{flowering_id}/still-in-flower": {
+    "request": {
+      "fields": {
+        "path:flowering_id": "integer"
+      },
+      "required": [
+        "path:flowering_id"
+      ]
+    },
+    "response": {
+      "(body)": "object",
+      "ask_if_still_in_flower": "boolean",
+      "ended_on": "null|string",
+      "id": "integer",
+      "logged_by": "null|string",
+      "notes": "string",
+      "started_on": "string"
+    }
+  },
   "POST /api/v1/household/invitations": {
     "request": {
       "fields": {
@@ -3308,6 +3361,29 @@
       "photo_clear": "boolean",
       "summary": "string",
       "urgent": "boolean"
+    }
+  },
+  "POST /api/v1/plants/{plant_id}/flowerings": {
+    "request": {
+      "fields": {
+        "ended_on": "null|string",
+        "notes": "string",
+        "path:plant_id": "integer",
+        "started_on": "string"
+      },
+      "required": [
+        "path:plant_id",
+        "started_on"
+      ]
+    },
+    "response": {
+      "(body)": "object",
+      "ask_if_still_in_flower": "boolean",
+      "ended_on": "null|string",
+      "id": "integer",
+      "logged_by": "null|string",
+      "notes": "string",
+      "started_on": "string"
     }
   },
   "POST /api/v1/plants/{plant_id}/harvests": {
@@ -4115,6 +4191,29 @@
       "notes": "string",
       "phosphorus": "null|number",
       "potassium": "null|number"
+    }
+  },
+  "PUT /api/v1/flowerings/{flowering_id}": {
+    "request": {
+      "fields": {
+        "ended_on": "null|string",
+        "notes": "string",
+        "path:flowering_id": "integer",
+        "started_on": "string"
+      },
+      "required": [
+        "path:flowering_id",
+        "started_on"
+      ]
+    },
+    "response": {
+      "(body)": "object",
+      "ask_if_still_in_flower": "boolean",
+      "ended_on": "null|string",
+      "id": "integer",
+      "logged_by": "null|string",
+      "notes": "string",
+      "started_on": "string"
     }
   },
   "PUT /api/v1/light-sources/{light_id}": {

@@ -2473,6 +2473,119 @@
         "title": "FertilizingOut",
         "type": "object"
       },
+      "FloweringIn": {
+        "properties": {
+          "ended_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Empty while it's still in flower; at most one can be.",
+            "title": "Ended On"
+          },
+          "notes": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Notes",
+            "type": "string"
+          },
+          "started_on": {
+            "format": "date",
+            "title": "Started On",
+            "type": "string"
+          }
+        },
+        "required": [
+          "started_on"
+        ],
+        "title": "FloweringIn",
+        "type": "object"
+      },
+      "FloweringOut": {
+        "properties": {
+          "ask_if_still_in_flower": {
+            "description": "It has been in flower 12 weeks since it started, or since someone last said it still was: ask whether it still is. It's never closed for you.",
+            "title": "Ask If Still In Flower",
+            "type": "boolean"
+          },
+          "ended_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Empty while it's still in flower.",
+            "title": "Ended On"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "logged_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The name of who logged it.",
+            "title": "Logged By"
+          },
+          "notes": {
+            "title": "Notes",
+            "type": "string"
+          },
+          "started_on": {
+            "format": "date",
+            "title": "Started On",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "started_on",
+          "ended_on",
+          "notes",
+          "logged_by",
+          "ask_if_still_in_flower"
+        ],
+        "title": "FloweringOut",
+        "type": "object"
+      },
+      "FloweringPage": {
+        "properties": {
+          "count": {
+            "description": "How many times it has flowered, across all pages.",
+            "title": "Count",
+            "type": "integer"
+          },
+          "items": {
+            "description": "The latest first.",
+            "items": {
+              "$ref": "#/components/schemas/FloweringOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items",
+          "count"
+        ],
+        "title": "FloweringPage",
+        "type": "object"
+      },
       "FrostDatesIn": {
         "properties": {
           "first_frost": {
@@ -11715,6 +11828,120 @@
         ]
       }
     },
+    "/api/v1/flowerings/{flowering_id}": {
+      "delete": {
+        "operationId": "sunfleck_plants_api_delete_flowering",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "flowering_id",
+            "required": true,
+            "schema": {
+              "title": "Flowering Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Delete Flowering",
+        "tags": [
+          "plants"
+        ]
+      },
+      "put": {
+        "description": "Change when it was in flower, or say it has finished (with `ended_on`).",
+        "operationId": "sunfleck_plants_api_update_flowering",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "flowering_id",
+            "required": true,
+            "schema": {
+              "title": "Flowering Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FloweringIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FloweringOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Update Flowering",
+        "tags": [
+          "plants"
+        ]
+      }
+    },
+    "/api/v1/flowerings/{flowering_id}/still-in-flower": {
+      "post": {
+        "description": "It's still in flower: the page asks again 12 weeks from today.",
+        "operationId": "sunfleck_plants_api_still_in_flower",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "flowering_id",
+            "required": true,
+            "schema": {
+              "title": "Flowering Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FloweringOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Still In Flower",
+        "tags": [
+          "plants"
+        ]
+      }
+    },
     "/api/v1/hardening-off": {
       "get": {
         "description": "For Today: the seedlings to start hardening off, or hardening off, today. Empty unless\nthe household uses the Garden area.",
@@ -14402,6 +14629,117 @@
           }
         ],
         "summary": "Close First Weeks",
+        "tags": [
+          "plants"
+        ]
+      }
+    },
+    "/api/v1/plants/{plant_id}/flowerings": {
+      "get": {
+        "description": "The times the plant was in flower, the latest first.",
+        "operationId": "sunfleck_plants_api_list_flowerings",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "title": "Plant Id",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "How many to return; everything up to 500 by default.",
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 500,
+              "description": "How many to return; everything up to 500 by default.",
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "How many to skip.",
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "description": "How many to skip.",
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FloweringPage"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "List Flowerings",
+        "tags": [
+          "plants"
+        ]
+      },
+      "post": {
+        "description": "It's in flower (without `ended_on`), or it was (with one). Days are where it grows.",
+        "operationId": "sunfleck_plants_api_start_flowering",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "title": "Plant Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FloweringIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FloweringOut"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Start Flowering",
         "tags": [
           "plants"
         ]

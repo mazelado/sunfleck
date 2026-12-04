@@ -37,7 +37,7 @@ from sunfleck.garden.models import Harvest, SeedPacket, Sowing
 from sunfleck.notifications import services as notification_services
 from sunfleck.places.models import LightSource, Location, LocationKind, Site
 from sunfleck.plants import services as plant_services
-from sunfleck.plants.models import Photo, Plant, PlantLight, Wish
+from sunfleck.plants.models import Flowering, Photo, Plant, PlantLight, Wish
 from sunfleck.plants.tests.factories import image_bytes
 from sunfleck.plugins import services as plugin_services
 from sunfleck.sensors import kinds
@@ -173,6 +173,16 @@ def filled(household: Household, ada: Membership) -> Household:
         unit="kg",
         notes="First ones",
         logged_by=ada.user,
+    )
+    Flowering.objects.create(
+        plant=monty,
+        started_on=date(2025, 6, 1),
+        ended_on=date(2025, 7, 15),
+        notes="Two spathes",
+        logged_by=ada.user,
+    )
+    Flowering.objects.create(
+        plant=monty, started_on=date(2026, 3, 1), confirmed_on=date(2026, 5, 30)
     )
     talk = Conversation.objects.create(
         plant=monty,
@@ -408,6 +418,36 @@ def test_exports_from_before_harvests_import(filled: Household) -> None:
     importer.import_into(target, io.BytesIO(data))
 
     assert not Harvest.objects.filter(plant__household=target).exists()
+
+
+def test_the_times_a_plant_flowered_are_kept(filled: Household, ada: Membership) -> None:
+    target = new_household()
+    data = export_bytes(filled)
+    moved(ada, target)
+
+    importer.import_into(target, io.BytesIO(data))
+
+    found = Flowering.objects.filter(plant__household=target).order_by("started_on")
+    assert [
+        (item.started_on, item.ended_on, item.confirmed_on, item.notes, item.logged_by)
+        for item in found
+    ] == [
+        (date(2025, 6, 1), date(2025, 7, 15), None, "Two spathes", ada.user),
+        (date(2026, 3, 1), None, date(2026, 5, 30), "", None),
+    ]
+
+
+def test_exports_from_before_flowering_import(filled: Household) -> None:
+    target = new_household()
+
+    def drop_flowerings(exported: dict[str, Any]) -> None:
+        for plant in exported["plants"]:
+            plant.pop("flowerings")
+
+    importer.import_into(target, io.BytesIO(rewrite(export_bytes(filled), drop_flowerings)))
+
+    assert Plant.objects.filter(household=target).count() == 3
+    assert not Flowering.objects.filter(plant__household=target).exists()
 
 
 def test_exports_from_before_conversations_import(filled: Household) -> None:

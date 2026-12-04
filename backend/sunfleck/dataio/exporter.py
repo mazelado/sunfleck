@@ -26,7 +26,7 @@ from sunfleck.care.models import (
 from sunfleck.dataio import schema
 from sunfleck.garden.models import Harvest, SeedPacket
 from sunfleck.places.models import Site
-from sunfleck.plants.models import Photo, Plant, Wish
+from sunfleck.plants.models import Flowering, Photo, Plant, Wish
 from sunfleck.plugins import services as plugin_services
 from sunfleck.sensors.models import CareReading, PlantSensor, SensorDay
 from sunfleck.taxonomy.models import CareDataset
@@ -186,6 +186,16 @@ def _plant(plant: Plant, readings: dict[int, list[CareReading]]) -> schema.Plant
             )
             for harvest in plant.harvests.all()
         ],
+        flowerings=[
+            schema.Flowering(
+                started_on=flowering.started_on,
+                ended_on=flowering.ended_on,
+                confirmed_on=flowering.confirmed_on,
+                notes=flowering.notes,
+                logged_by=flowering.logged_by_id,
+            )
+            for flowering in plant.flowerings.all()
+        ],
         conversations=[
             schema.Conversation(
                 title=conversation.title,
@@ -288,6 +298,7 @@ def build(household: Household) -> schema.Export:
                 ),
             ),
             Prefetch("harvests", queryset=Harvest.objects.order_by("harvested_on", "pk")),
+            Prefetch("flowerings", queryset=Flowering.objects.order_by("started_on", "pk")),
             Prefetch("warning_dismissals", queryset=WarningDismissal.objects.order_by("kind")),
             Prefetch(
                 "conversations",
