@@ -9,6 +9,15 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 
 ## [Unreleased]
 
+## [2.6.0] - 2026-12-04
+
+**Wisteria.** Gentle milestones: Sunfleck now notices a year with a plant, a cutting that took,
+and a plant's watering learned together, quietly, on the plant's page, on Today for a week and
+in Looking back. They celebrate time and skill, never activity: no streaks, points or
+leaderboards, and never a notification. Each member can turn them off in their profile. Nothing
+breaks: the API and the plugin interface only gain additions, the care dataset is unchanged,
+and the export gains one optional field, the day a cutting took (older exports still import).
+
 ### Added
 
 - **Milestones on a plant's page.** A year with a plant, and each year after, and its watering
@@ -1275,7 +1284,8 @@ plants between locations, and finding plants without a care routine.
 - **Docker image** for `linux/amd64` and `linux/arm64`, with SQLite by default, PostgreSQL and
   Redis optional, and a background worker.
 
-[Unreleased]: https://github.com/mazelado/sunfleck/compare/v2.5.0...HEAD
+[Unreleased]: https://github.com/mazelado/sunfleck/compare/v2.6.0...HEAD
+[2.6.0]: https://github.com/mazelado/sunfleck/compare/v2.5.0...v2.6.0
 [2.5.0]: https://github.com/mazelado/sunfleck/compare/v2.4.1...v2.5.0
 [2.4.1]: https://github.com/mazelado/sunfleck/compare/v2.4.0...v2.4.1
 [2.4.0]: https://github.com/mazelado/sunfleck/compare/v2.3.0...v2.4.0

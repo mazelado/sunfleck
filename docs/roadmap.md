@@ -83,7 +83,7 @@ ships in one release or a few, and when plans change, only the release plan belo
 | **2.3 Tulip** | [The next step](#tulip-the-next-step-released) | Released 2026-12-02 |
 | **2.4 Uvularia** | [When things go wrong](#uvularia-when-things-go-wrong-released) | Released 2026-12-02 |
 | **2.5 Verbena** | [Easy to start](#verbena-easy-to-start-released) | Released 2026-12-03 |
-| **2.6 Wisteria** | [Gentle milestones](#wisteria-gentle-milestones-planned) | Planned |
+| **2.6 Wisteria** | [Gentle milestones](#wisteria-gentle-milestones-released) | Released 2026-12-04 |
 
 Not yet scheduled: [more integrations](#more-integrations), split from Fuchsia,
 [more gardening](#more-gardening), split from Gardenia, and
@@ -543,18 +543,20 @@ one file, write your address once, `docker compose up -d`.
   self-hosting app stores (later, one at a time, when someone asks), a Home Assistant add-on
   (Sunfleck can't run under a sub-path yet), and sample plants to try it with.
 
-### Wisteria: gentle milestones (planned)
+### Wisteria: gentle milestones (released)
 
-Rewards that celebrate time and skill, never activity: a year with a plant, a cutting that
-rooted, soil answers that now agree with the predictions. No streaks, points or leaderboards,
-because good care is often to wait, and a streak would reward watering a plant that doesn't
-need it. See [the plan](wisteria-plan-2026-12.md):
+Built as [its plan](wisteria-plan-2026-12.md) decided (#389 to #392). Rewards that celebrate
+time and skill, never activity: a year with a plant, a cutting that took, soil answers that now
+agree with the predictions. No streaks, points or leaderboards, because good care is often to
+wait, and a streak would reward watering a plant that doesn't need it.
 
 - **Milestones on a plant's page:** a year with it (and each year after), a cutting that took,
   and its watering learned together (5 "just right" soil answers in a row after a miss).
 - **The day a cutting took,** remembered when it leaves Propagating.
 - **On Today for a week,** quietly, and **in Looking back.** Never a notification.
-- **A preference to turn them off,** for each member.
+- **A preference to turn them off,** for each member, on the Profile form.
+- **Not in Wisteria:** milestones that count care, first flowers and first harvest (Sunfleck
+  doesn't record flowering yet), and sharing a milestone.
 
 ### More platform
 
