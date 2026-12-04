@@ -3544,6 +3544,10 @@ genera:
         after: last_frost
         weeks: [1, 2]
       germination_days: [5, 8]
+      # Sown indoors here, but it can also be sown straight in the garden (Colorado State's
+      # annuals guide, Minnesota's marigold page): see the seed-starting review, part 2,
+      # decision 6.
+      also_sow_outdoors: true
       sources:
       - https://extension.colostate.edu/resource/growing-annual-plants-from-seed/
       - https://extension.illinois.edu/blogs/good-growing/2023-02-10-when-should-i-start-my-seeds
@@ -3682,6 +3686,9 @@ genera:
       after: last_frost
       weeks: [1, 3]
     germination_days: [5, 7]
+    # Sown indoors here, but it can also be sown straight in the garden (Colorado State's
+    # annuals guide): see the seed-starting review, part 2, decision 6.
+    also_sow_outdoors: true
     sources:
     - https://extension.colostate.edu/resource/growing-annual-plants-from-seed/
     - https://extension.illinois.edu/blogs/good-growing/2023-02-10-when-should-i-start-my-seeds
@@ -3702,6 +3709,9 @@ genera:
       after: last_frost
       weeks: [1, 2]
     germination_days: [5, 5]
+    # Sown indoors here, but it can also be sown straight in the garden (Colorado State's
+    # annuals guide): see the seed-starting review, part 2, decision 6.
+    also_sow_outdoors: true
     sources:
     - https://extension.colostate.edu/resource/growing-annual-plants-from-seed/
     - https://extension.illinois.edu/blogs/good-growing/2023-02-10-when-should-i-start-my-seeds

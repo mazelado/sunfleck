@@ -1764,6 +1764,12 @@
       "CropOut": {
         "description": "When to sow, plant out and harvest, from the site's typical frost dates.",
         "properties": {
+          "also_sow_outdoors": {
+            "default": false,
+            "description": "Sown indoors here, but it can also be sown straight in the garden, after the last frost.",
+            "title": "Also Sow Outdoors",
+            "type": "boolean"
+          },
           "harvest_days": {
             "anyOf": [
               {

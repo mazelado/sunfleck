@@ -1197,6 +1197,7 @@
       "plant_out": "planting out"
     },
     "harvest": "First harvest: {{min}} to {{max}} days after {{step}}",
+    "alsoOutdoors": "Can also be sown straight in the garden, after the last frost.",
     "help": "Timed from your place's frost dates (on its page). A guide for temperate climates, like the dates on seed packets."
   },
   "cropDates": {

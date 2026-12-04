@@ -146,6 +146,11 @@ class CropOut(Schema):
         description="Days from the last step to the first harvest, fewest and most; none for "
         "flowers.",
     )
+    also_sow_outdoors: bool = Field(
+        default=False,
+        description="Sown indoors here, but it can also be sown straight in the garden, after "
+        "the last frost.",
+    )
     note: str | None
 
 
@@ -263,6 +268,7 @@ def crop_out(taxon: Taxon, lang: str) -> CropOut | None:
             for step in crop["steps"]
         ],
         harvest_days=list(harvest) if harvest else None,
+        also_sow_outdoors=bool(crop.get("also_sow_outdoors")),
         note=translated(crop.get("note", {}), lang) or None,
     )
 

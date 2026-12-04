@@ -91,9 +91,22 @@ def test_crops_say_when_to_sow_plant_out_and_harvest(client_as: ClientAs) -> Non
             {"action": "plant_out", "after": "last_frost", "weeks": [1, 3]},
         ],
         "harvest_days": [60, 85],
+        "also_sow_outdoors": False,
         "note": None,
     }
     assert monstera["crop"] is None
+
+
+@pytest.mark.django_db
+def test_some_flowers_sown_indoors_can_also_be_sown_outdoors(client_as: ClientAs) -> None:
+    client = client_as(Role.VIEWER)
+
+    def outdoors_too(name: str) -> bool:
+        crop = client.get(f"/api/v1/species/{_taxon(name).pk}").json()["crop"]
+        return bool(crop["also_sow_outdoors"])
+
+    assert outdoors_too("Tagetes patula")
+    assert not outdoors_too("Solanum lycopersicum")
 
 
 def _speaking(client_as: ClientAs, household: Household, locale: str) -> Client:

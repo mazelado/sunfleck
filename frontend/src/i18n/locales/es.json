@@ -1147,6 +1147,7 @@
       "plant_out": "trasplantar al exterior"
     },
     "harvest": "Primera cosecha: de {{min}} a {{max}} días después de {{step}}",
+    "alsoOutdoors": "También se puede sembrar directamente en el jardín, después de la última helada.",
     "help": "Calculado a partir de las fechas de heladas de tu lugar (en su página). Una guía para climas templados, como las fechas de los sobres de semillas."
   },
   "cropDates": {
