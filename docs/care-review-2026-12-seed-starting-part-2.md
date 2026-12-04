@@ -20,7 +20,8 @@ What it covers:
    from seed.**
 
 - **Checked:** 2026-12-04, with the sources this environment could reach (see
-  [what couldn't be read](#what-couldnt-be-read)).
+  [what couldn't be read](#what-couldnt-be-read)). Updated the same day with more sources: see
+  [what changed](#what-changed-in-the-update).
 - Pages were read and written about in our own words. Only short phrases are quoted.
 
 ## How the weeks were read
@@ -60,15 +61,14 @@ autumn crop. The dataset has one window per crop, so the end of a window is a de
 |---|---|
 | **Changed** (the draft doesn't fit, and two or more sources agree on something else) | carrot, lettuce and radish (the end of the window, with [decision 1](#1-the-end-of-a-sowing-window)); garlic ([decision 2](#2-garlic-before-or-after-the-first-frost)); onion's days to harvest |
 | **Confirmed** (the draft agrees with two or more sources) | parsley, coriander, dill, potato, French bean, pea, spinach, beetroot, onion sets, nasturtium, sunflower |
-| **One source only** (stays a draft) | runner bean (RHS), rocket (UMD-WHEN) |
-| **Not sourced** (stays a draft) | chives |
+| **One source only** (stays a draft) | runner bean (RHS-RUN), rocket (UMD-WHEN for weeks; RHS-ROC agrees in months), chives (RHS-CHIV, in months) |
 
 | Rule | Result |
 |---|---|
-| Days to harvest | **Confirmed** for 10 crops by MO-CAL and CSU-VPG; onion's end is shortened; three crops have only one source; the herbs and the crops planted out from cucumbers to melons aren't comparable ([below](#days-to-harvest)) |
+| Days to harvest | **Confirmed** for 12 crops by MO-CAL, CSU-VPG and UW-1989; onion's end is shortened; melon has one source that counts from planting out; cucumber and courgette still aren't comparable ([below](#days-to-harvest)) |
 | Days to come up | **A second source** (CSU-VPG, UMN) for 9 of the crops sown indoors, and values for 11 crops sown outdoors. [Decision 3](#3-days-to-come-up) |
-| Seedling light | **Now two sources** for 12 mol/m²/day: PURDUE and VCH-DLI, which gives 10 to 15 for vegetable transplants. [Decision 4](#4-seedling-light-for-tomatoes-peppers-and-aubergines) |
-| New crops | **Six proposed** with sourced timings: sweet corn, winter squash and pumpkin, watermelon, turnip, parsnip, and leek later. [Decision 5](#5-new-crops) |
+| Seedling light | **Now two sources** for 12 mol/m²/day for most seedlings (PURDUE, VCH-DLI), and **two for 15 or more** for tomatoes and peppers (VCH-DLI, PUR-327). [Decision 4](#4-seedling-light-for-tomatoes-peppers-and-aubergines) |
+| New crops | **Five proposed** with sourced timings and days to harvest: sweet corn, winter squash and pumpkin, watermelon, turnip and parsnip; leek later. [Decision 5](#5-new-crops) |
 
 ## Crop timing
 
@@ -102,35 +102,39 @@ autumn crop. The dataset has one window per crop, so the end of a window is a de
 | Crop | Draft now | Why it stays a draft |
 |---|---|---|
 | Runner bean (*Phaseolus coccineus*) | sow outdoors 1 to 5 after | Only RHS-RUN: sow outdoors once "all risk of frost has passed" and the soil is at 12°C, "from late spring to mid-summer". It agrees with the draft. American sources don't cover runner beans |
-| Rocket (*Eruca vesicaria*) | sow outdoors 4 before to 8 after | Only UMD-WHEN: "Mid-March through May" (≈4 before to 6 after), and again in August |
-| Chives (*Allium schoenoprasum*) | sow indoors 8 to 6 before, plant out 2 before to 2 after | Still only herbs in general: start seeds indoors "about 6 to 8 weeks before transplanting outdoors" (UMN-HERB), as ILL-HERB said in part 1. ILL-CHIV and UMD-CHIV say chives are most often grown by dividing a clump |
+| Rocket (*Eruca vesicaria*) | sow outdoors 4 before to 8 after | In weeks, only UMD-WHEN: "Mid-March through May" (≈4 before to 6 after), and again in August. RHS-ROC agrees in months: outdoors "from April to early September", and indoors in February and March for an early crop. It gives no frost date, so it can't confirm the weeks |
+| Chives (*Allium schoenoprasum*) | sow indoors 8 to 6 before, plant out 2 before to 2 after | RHS-CHIV, for chives themselves: sow indoors in early spring, and plant out "in late spring or early summer", once the plants are about 10 cm tall. That fits the draft, but in months. Otherwise only herbs in general: start seeds indoors "about 6 to 8 weeks before transplanting outdoors" (UMN-HERB), as ILL-HERB said in part 1. ILL-CHIV and UMD-CHIV say chives are most often grown by dividing a clump |
 
 ## Days to harvest
 
 Sunfleck counts `harvest_days` from a crop's last step: from sowing for crops sown outdoors, and
 from planting out for the others. MO-CAL gives "days from planting to harvest" and CSU-VPG "typical
 days to harvest", both counting from transplanting for crops "normally… planted in the garden as
-started plants" (CSU-VPG marks these "T"). A range is **confirmed** when both sources fall within
-it or overlap it.
+started plants" (CSU-VPG marks these "T"). UW-1989 gives "days to first harvest", from seeding for
+crops sown in the garden, and from transplanting where its table says "(plants)" (marked T here).
+It's older (1996, reprinted 2004), but its numbers are in line with the other two. A range is
+**confirmed** when two sources fall within it or overlap it.
 
-| Crop | Draft | MO-CAL | CSU-VPG | Result |
-|---|---|---|---|---|
-| Tomato | 60–85 | 65–75 staked, 70–80 ground | 65 T | Confirmed |
-| Pepper | 60–90 | 70–80 | 70 T | Confirmed |
-| Aubergine | 70–90 | 80–90 | 60 T | One source agrees; CSU-VPG is earlier. Kept |
-| Cabbage family | 60–90 | 70–80 | 85 T | Confirmed |
-| Potato | 90–120 | 100–120 | 125 | One source agrees; CSU-VPG is later. Kept |
-| French bean | 55–70 | 50–60 bush, 60–70 pole | 60 | Confirmed |
-| Pea | 60–80 | 65–75 | 65 | Confirmed; "about 60 days" (UMN-PEA) |
-| Lettuce | 45–65 | 35–50 leaf, 55–80 head | 60 | Confirmed |
-| Spinach | 40–50 | 40–50 | 40 | Confirmed |
-| Carrot | 70–80 | 70–85 | 70 | Confirmed |
-| Radish | 25–30 | 25–35 | 30 | Confirmed; "three to five weeks" (UMN-RAD) |
-| Beetroot | 55–70 | 55–65 | 60 | Confirmed |
-| Onion, sets | 100–140 | 100–120 | 110 | **Changed to 100–120:** both sources end at 120 or before |
-| Garlic | 240–270 | — | — | ≈ Confirmed by one source: planted in October, harvested "between late June and late July" (UMN-GAR), about 240 to 280 days |
-| Cucumber, melon, courgette | 45–60, 70–90, 45–60 | 65–70, 80–90, 80–90 | 55, 85, 50 | **Not comparable:** the dataset counts from planting out, and both sources count from sowing outdoors (CSU-VPG says they "perform best when grown by direct seeding"). Kept as drafts |
-| Basil, parsley, coriander, dill, chives, runner bean, rocket | — | — | — | No source gives days for these. The herbs are picked as they grow, so the number matters less |
+| Crop | Draft | MO-CAL | CSU-VPG | UW-1989 | Result |
+|---|---|---|---|---|---|
+| Tomato | 60–85 | 65–75 staked, 70–80 ground | 65 T | 65–80 T | Confirmed |
+| Pepper | 60–90 | 70–80 | 70 T | 60–70 T | Confirmed |
+| Aubergine | 70–90 | 80–90 | 60 T | 70–80 T | **Now confirmed** by MO-CAL and UW-1989; CSU-VPG is earlier |
+| Cabbage family | 60–90 | 70–80 | 85 T | 60–70 T (early cabbage, broccoli) | Confirmed |
+| Potato | 90–120 | 100–120 | 125 | 80–100 early, 100–130 midseason, 130–140 late | **Now confirmed** by MO-CAL and UW-1989's midseason; CSU-VPG is later |
+| French bean | 55–70 | 50–60 bush, 60–70 pole | 60 | 50–60 bush, 60–65 pole | Confirmed |
+| Pea | 60–80 | 65–75 | 65 | 60–70 | Confirmed; "about 60 days" (UMN-PEA) |
+| Lettuce | 45–65 | 35–50 leaf, 55–80 head | 60 | 40–50 leaf | Confirmed |
+| Spinach | 40–50 | 40–50 | 40 | 40–50 | Confirmed |
+| Carrot | 70–80 | 70–85 | 70 | 60–70 | Confirmed |
+| Radish | 25–30 | 25–35 | 30 | 25–30 | Confirmed; "three to five weeks" (UMN-RAD) |
+| Beetroot | 55–70 | 55–65 | 60 | 50–60 | Confirmed |
+| Onion, sets | 100–140 | 100–120 | 110 | 110–120 T (from plants) | **Changed to 100–120:** every source ends at 120 or before. UW-1989's 40–50 for sets is for green onions, as its variety list says, so it isn't used |
+| Garlic | 240–270 | — | — | — | ≈ Confirmed by one source: planted in October, harvested "between late June and late July" (UMN-GAR), about 240 to 280 days |
+| Melon | 70–90 | 80–90 | 85 | 80–90 T | **One source that counts from planting out** (UW-1989) agrees. MO-CAL and CSU-VPG count from sowing outdoors. Kept |
+| Cucumber, courgette | 45–60, 45–60 | 65–70, 80–90 | 55, 50 | 45–55, 50–60 (from seed) | **Not comparable:** the dataset counts from planting out, and every source counts from sowing outdoors (CSU-VPG says they "perform best when grown by direct seeding"). Kept as drafts |
+| Rocket | 30–40 | — | — | — | Agrees with one source: "about four to six weeks after sowing" (RHS-ROC) |
+| Basil, parsley, coriander, dill, chives, runner bean | — | — | — | — | No source gives days for these. The herbs are picked as they grow, so the number matters less |
 
 ## Days to come up
 
@@ -171,7 +175,8 @@ did for the crops sown indoors. Where another source gives a value, it's next to
 | Dill | | 10–14 (PSU-DILL) | 10–14 |
 | Coriander | | "about 21 days" (USU-CIL) | 7–21 (the general line's first day, and USU-CIL's 21) |
 | Sunflower | | 7–10 (UMN-SUN, MO-SUN) | 7–10 |
-| Parsnip, turnip, sweet corn, winter squash, watermelon | 15–25, 3–10, 5–10, 6–10, 3–12 | | With [decision 5](#5-new-crops) |
+| Parsnip | 15–25 | 14 to 30 days (RHS-PARS) | 14–30, with [decision 5](#5-new-crops) |
+| Turnip, sweet corn, winter squash, watermelon | 3–10, 5–10, 6–10, 3–12 | | With [decision 5](#5-new-crops) |
 
 See [decision 3](#3-days-to-come-up).
 
@@ -182,22 +187,31 @@ Vegetable Crops Hotline, gives a second: "optimal DLI levels (10 to 15 mol·m–
 transplant production", with lettuce, cucumber, squash and cabbage at 10 to 15, and **eggplant,
 pepper and tomato at 15 to 20.** So 12 is now within two sources for most crops, but below VCH-DLI
 for the three fruiting crops. VCH-DLI cites no literature: its numbers are its authors' guideline,
-from their own trials. See [decision 4](#4-seedling-light-for-tomatoes-peppers-and-aubergines).
+from their own trials.
+
+PUR-327, a Purdue factsheet on greenhouse temperature, gives a second source for the fruiting
+crops: a greenhouse should keep "a daily light integral of 10 to 12 moles per square meter" for
+normal growth, and "the light requirement can be higher (15 to 18 moles per square meter) for
+vegetable crops, such as tomatoes and peppers". It's about growing in a greenhouse in general, not
+seedlings in particular, though greenhouses are where most transplants are raised. So, for
+tomatoes and peppers, two sources now say 15 or more, and they overlap from 15 to 18. Aubergine is
+only in VCH-DLI, grouped with the other two. See
+[decision 4](#4-seedling-light-for-tomatoes-peppers-and-aubergines).
 
 ## New crops
 
-The calendars and tables above cover common crops the dataset doesn't have. These six have at
-least two sources for their timing. Adding one means a whole dataset entry: a genus or species,
-its family and archetype, its names in English and Spanish, and a toxicity check with sources,
-which isn't part of this review.
+The calendars and tables above cover common crops the dataset doesn't have. These five have at least
+two sources for their timing and their days to harvest, and leek is noted for later. Adding one
+means a whole dataset entry: a genus or species, its family and archetype, its names in English and
+Spanish, and a toxicity check with sources, which isn't part of this review.
 
 | Crop | Group | What the sources say | Proposed timing | Days to harvest |
 |---|---|---|---|---|
-| Sweet corn (*Zea mays*) | Tender | Around the frost date (CSU-VPG, USU-DATES); ≈1 before to 4 after (UMN-VEG); ≈2 to 12 after (UMD-WHEN) | Sow outdoors **0 to 4 weeks after** | 70–85 (MO-CAL); 60–90 (CSU-VPG). **70–85** |
-| Winter squash and pumpkin (*Cucurbita maxima*) | Very tender | 2 or more after (CSU-VPG); about 2 after (USU-DATES); ≈4 to 9 after (UMD-WHEN) | Sow outdoors **2 to 6 weeks after** (≈ UMD-WHEN's four weeks, from the start the other two give) | 100 winter squash, 110 pumpkin (MO-CAL); 100 (CSU-VPG). **100–110** |
-| Watermelon (*Citrullus lanatus*) | Very tender | 2 or more after (CSU-VPG); about 2 after (USU-DATES); ≈4 to 9 after (UMD-WHEN) | Sow outdoors **2 to 6 weeks after** | 85 (CSU-VPG) only |
-| Turnip (*Brassica rapa*) | Hardy | 2 to 4 before (CSU-VPG, ILL-COOL); 5 to 7 before (USU-DATES); ≈4 before to 2 after (UMD-WHEN) | Sow outdoors **4 to 2 weeks before** | 50–60 roots (MO-CAL); 50 (CSU-VPG). **50–60** |
-| Parsnip (*Pastinaca sativa*) | Semi-hardy | 0 to 2 before (CSU-VPG); about 2 before (USU-DATES); ≈2 before (UMN-VEG); ≈2 before to 2 after (UMD-WHEN) | Sow outdoors **2 weeks before to 2 after** | **The sources disagree:** 150 (MO-CAL), 70 (CSU-VPG) |
+| Sweet corn (*Zea mays*) | Tender | Around the frost date (CSU-VPG, USU-DATES); ≈1 before to 4 after (UMN-VEG); ≈2 to 12 after (UMD-WHEN) | Sow outdoors **0 to 4 weeks after** | 70–85 (MO-CAL); 60–90 (CSU-VPG); 65–90 (UW-1989). **70–85** |
+| Winter squash and pumpkin (*Cucurbita maxima*) | Very tender | 2 or more after (CSU-VPG); about 2 after (USU-DATES); ≈4 to 9 after (UMD-WHEN) | Sow outdoors **2 to 6 weeks after** (≈ UMD-WHEN's four weeks, from the start the other two give) | 100 winter squash, 110 pumpkin (MO-CAL); 100 (CSU-VPG); 90–110 pumpkin from seed (UW-1989). **100–110** |
+| Watermelon (*Citrullus lanatus*) | Very tender | 2 or more after (CSU-VPG); about 2 after (USU-DATES); ≈4 to 9 after (UMD-WHEN). UGA-WAT: sow once the soil is 65–70°F (18–21°C), or start indoors 4 to 5 weeks before the last frost | Sow outdoors **2 to 6 weeks after** | 85 (CSU-VPG); 75–90 from seed (UW-1989); "between 70 and 90 days depending on the variety" (UGA-WAT). **75–90** |
+| Turnip (*Brassica rapa*) | Hardy | 2 to 4 before (CSU-VPG, ILL-COOL); 5 to 7 before (USU-DATES); ≈4 before to 2 after (UMD-WHEN) | Sow outdoors **4 to 2 weeks before** | 50–60 roots (MO-CAL); 50 (CSU-VPG); 60–70 (UW-1989). **50–60** |
+| Parsnip (*Pastinaca sativa*) | Semi-hardy | 0 to 2 before (CSU-VPG); about 2 before (USU-DATES); ≈2 before (UMN-VEG); ≈2 before to 2 after (UMD-WHEN). RHS-PARS: sow outdoors, not indoors, from March to early May, once the soil is about 12°C | Sow outdoors **2 weeks before to 2 after** | 150 (MO-CAL); 100–120 (UW-1989); RHS-PARS: lifted "when the leaves start to die down in late summer or autumn", ≈120 days or more from a spring sowing. CSU-VPG's 70 is the odd one out. **100–150** |
 | Leek (*Allium porrum*) | | Sown directly in April (UMD-WHEN); 120 days (CSU-VPG). Usually started indoors, which part 1 found in three sources | With onions from seed, later | |
 
 Kale, broccoli and cauliflower are the same species as cabbage, and chard the same as beetroot, so
@@ -247,18 +261,20 @@ is better than the general line, which is wrong for slow crops.
 
 | | Option | Scope | Risk |
 |---|---|---|---|
-| **A** | **Keep 12 for every seedling,** now within two sources for most crops | None, apart from the second source in `seedlings.yaml` | Fruiting crops may get a grow light suggested a little less often than VCH-DLI would |
-| B | 15 for tomato, pepper and aubergine, from VCH-DLI | A per-crop value, which `seedlings.yaml` doesn't have | One source, without references |
+| A | **Keep 12 for every seedling,** now within two sources for most crops | None, apart from the second source in `seedlings.yaml` | Below both sources for tomatoes and peppers: a spot at 12 to 15 is called bright enough for them when the sources say it isn't |
+| **B** | **15 for tomato, pepper and aubergine,** where VCH-DLI (15 to 20) and PUR-327 (15 to 18) overlap; 12 for the rest | A per-crop value: today the light rule is one value for every crop (`seedlings.yaml`, read through the taxonomy's seedling rules), so this needs a field on the crop's timing, its loading and the light check. App work, so its own PR, not a dataset patch | PUR-327 is about greenhouses in general, not seedlings; aubergine is only in VCH-DLI. A grow light is suggested a little more often for these three |
 
-**Recommended: A.** The number only decides whether to suggest a grow light, and a windowsill in
-late winter is usually far below both.
+**Recommended: B,** now that two sources agree, which is the rule this review follows. The
+difference is small in practice: a windowsill in late winter is usually far below both numbers.
+If the maintainer would rather not add a per-crop value yet, A is safe to keep for 2027, and B can
+wait for a third source that's about seedlings.
 
 ### 5. New crops
 
 | | Option | Scope | Risk |
 |---|---|---|---|
-| **A** | **Sweet corn, winter squash and pumpkin, and turnip,** whose timing and days to harvest each have two sources; watermelon and parsnip when a second source for their harvest is found | Three dataset entries, with a toxicity check each | Little; each is a common crop |
-| B | All five now, with watermelon's harvest from one source and parsnip's left out | Five entries | Two values from one source |
+| **A** | **All five:** sweet corn, winter squash and pumpkin, watermelon, turnip and parsnip, whose timing and days to harvest each now have two sources or more | Five dataset entries, with a toxicity check each | Parsnip's 100–150 days is wide, and CSU-VPG's 70 is left out |
+| B | **Three:** sweet corn, winter squash and pumpkin, and turnip; watermelon and parsnip later | Three entries | Watermelon and parsnip wait, although their sources now agree |
 | C | None now | None | People growing these crops get no sowing dates |
 
 **Recommended: A.** Leeks wait for [onions and leeks from seed](#noted-for-later).
@@ -286,18 +302,19 @@ sown outdoors, after the frost, as the two other sources say.
   February in Maryland (UMD-WHEN), and 8 to 15 weeks in part 1's sources. A crop can only have one
   sequence of steps, so this needs [decision 6](#6-flowers-sown-straight-in-the-garden)'s option B,
   or a separate entry.
-- **A second source** for runner bean, rocket and chives, and for watermelon's and parsnip's days to
-  harvest.
-- **Days to harvest for the crops planted out from cucumbers to melons:** a source that counts from
-  transplanting.
+- **A second source in weeks** for runner bean, rocket and chives: the RHS gives months without a
+  frost date.
+- **Days to harvest for cucumbers and courgettes from planting out,** and a second source for
+  melons: every source found counts these from sowing outdoors, except UW-1989 for melons.
 
 ## What couldn't be read
 
-Clemson's pages now refuse automated reading (HTTP 403), as do Michigan State's and Purdue's
-newer site (ag.purdue.edu), which a search showed has a transplant DLI factsheet (HO-303-W).
-Oregon State, Wisconsin, New Hampshire and the Old Farmer's Almanac aren't reachable from this
-environment. Minnesota's older per-crop pages (lettuce, spinach, carrots, beets) have moved, and
-their new addresses weren't found.
+Clemson's pages now refuse automated reading (HTTP 403), as do Michigan State's. Purdue's transplant
+DLI factsheet (HO-303-W) has moved from ag.purdue.edu to Purdue's online store, and the University
+of Georgia's publication page for C1035 now sends readers to another site; neither of those two new
+addresses is reachable from this environment (UGA-WAT was read from a county office's copy instead).
+Oregon State, New Hampshire and the Old Farmer's Almanac aren't reachable either. Minnesota's older
+per-crop pages (lettuce, spinach, carrots, beets) have moved, and their new addresses weren't found.
 
 ## Sources
 
@@ -337,7 +354,29 @@ there.
 | PSU-DILL | *Herb Garden Plants: Dill*. Penn State Extension. <https://extension.psu.edu/herb-garden-plants-dill> |
 | MO-SUN | *Growing Sunflowers* (YM102). University of Missouri Extension. <https://extension.missouri.edu/publications/ym102> |
 | RHS-RUN | *How to grow runner beans* (2026). Royal Horticultural Society. <https://www.rhs.org.uk/vegetables/runner-beans/grow-your-own> |
+| UW-1989 | Harrison, H.C. *The Vegetable Garden* (A1989, 1996, reprinted 2004). University of Wisconsin–Extension. <https://hort.extension.wisc.edu/files/2023/12/A1989.pdf> |
+| UGA-WAT | Florkowska, M. and R.R. Westerfield. *Home Garden Watermelon* (Circular 1035, reviewed July 2022). University of Georgia Extension. <https://site.extension.uga.edu/colquittag/files/2023/10/watermelon.pdf> |
+| PUR-327 | Nemali, K. *Temperature Control in Greenhouses* (HO-327-W, February 2021). Purdue Extension. <https://www.extension.purdue.edu/extmedia/HO/HO-327-W.pdf> |
+| RHS-ROC | *How to grow rocket* (2026). Royal Horticultural Society. <https://www.rhs.org.uk/vegetables/rocket/grow-your-own> |
+| RHS-CHIV | *How to grow chives* (2026). Royal Horticultural Society. <https://www.rhs.org.uk/herbs/chives/grow-your-own> |
+| RHS-PARS | *How to grow parsnips* (2026). Royal Horticultural Society. <https://www.rhs.org.uk/vegetables/parsnips/grow-your-own> |
 | VCH-DLI | Wuetcher, L.T. and W.G. Owen. *Managing Daily Light Integral to Improve Vegetable Transplant Quality* (11 March 2025, Vegetable Crops Hotline issue 749). Purdue University. <https://vegcropshotline.org/article/managing-daily-light-integral-to-improve-vegetable-transplant-quality/> |
+
+## What changed in the update
+
+Read after the first version of this review was merged: three sites newly reachable here
+(Wisconsin, Georgia and Purdue's factsheets) and three more RHS pages.
+
+- **Watermelon's days to harvest** now have three sources (UW-1989, UGA-WAT, CSU-VPG): 75–90.
+- **Parsnip's days to harvest** have four, three of them at 100 days or more: 100–150. Its days to
+  come up have a second source (RHS-PARS): 14–30.
+- So [decision 5](#5-new-crops) now recommends all five new crops.
+- **Seedling light:** a second source (PUR-327) for 15 or more for tomatoes and peppers, so
+  [decision 4](#4-seedling-light-for-tomatoes-peppers-and-aubergines) now recommends B.
+- **Days to harvest:** UW-1989 is a third column; aubergine and potato are now confirmed, and melon
+  has one source that counts from planting out.
+- **Rocket and chives:** the RHS agrees with both drafts, in months. Chives now have a source of
+  their own, and rocket's days to harvest one.
 
 ## Decided
 
