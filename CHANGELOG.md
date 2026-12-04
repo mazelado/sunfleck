@@ -25,7 +25,7 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   up for every crop. **Garlic** is now planted 1 to 2 weeks *after* the first autumn frost,
   not before it. Lettuce, radishes and carrots are no longer suggested for sowing in midsummer,
   onion sets are ready a little sooner, and **Nothing yet?** waits longer for slow crops such as
-  carrots ([seeds](docs/user-guide.md#seeds)) (#PR).
+  carrots ([seeds](docs/user-guide.md#seeds)) (#397).
 
 ## [2.6.0] - 2026-12-04
 
