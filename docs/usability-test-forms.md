@@ -71,6 +71,17 @@ Participant: **P__** (a number, never a name) · Round: ____ · Date: ________ �
     what the app thinks is the cause, and what you could do about it.
 23. Some of the dragon tree's lower leaves are turning yellow. What's causing it?
 
+*Round 5 (2.7) only, instead of tasks 1 to 23:*
+
+24. You have a packet of tomato seeds. Find out when to sow them. Then say you've sown them
+    today, indoors.
+25. What else could you start this month, even without seeds?
+26. Find out how well your household has kept up with watering over the past year.
+27. Today mentions the flaming Katy. What is it about, and do you need to do anything?
+28. The aloe has started flowering too. Tell the app. Then, as if a month has passed, say it
+    has finished.
+29. Check which way your living room's window faces, using your phone.
+
 ---
 
 ## Observation sheet
@@ -103,6 +114,12 @@ Ease (SEQ): "How easy or hard was that?" 1 = very hard … 7 = very easy.
 | 21 | | | | | |
 | 22 | | | | | |
 | 23 | | | | | |
+| 24 | | | | | |
+| 25 | | | | | |
+| 26 | | | | | |
+| 27 | | | | | |
+| 28 | | | | | |
+| 29 | | | | | |
 
 *Round 3, task 15:* read the dragon tree's note? yes / no · noticed the amount of water?
 yes / no · soil answers given: ________ · sure it was saved? yes / no / unsure
@@ -184,6 +201,26 @@ Instead of the questions above, after task 23:
 3. In **What's wrong?**: what does "Most likely" mean to you? And "Sunfleck can't tell"?
 4. Would you do what it suggested for the golden pothos? Why, or why not?
 5. Was there a word you didn't understand, on either page?
+6. Anything else?
+
+Moderator's notes, after they've left (what stood out, ideas for fixes):
+
+&nbsp;
+
+&nbsp;
+
+&nbsp;
+
+### Round 5 (2.7)
+
+Instead of the questions above, after task 29:
+
+1. Sowing: was anything unclear about when to sow, or what happened after **Sown**?
+2. Looking back: would you open that page again? What would you want it to tell you?
+3. The note about the flaming Katy: how did it make you feel? Would you want it, or turn it
+   off?
+4. Would you note when your plants flower? Why, or why not?
+5. Was there a word you didn't understand, on any of these screens?
 6. Anything else?
 
 Moderator's notes, after they've left (what stood out, ideas for fixes):

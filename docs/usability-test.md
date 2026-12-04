@@ -22,6 +22,10 @@ It's run once per round, with the same tasks, so rounds can be compared:
   find the cause the plant's data points to, and do they trust it the right amount?). Like
   round 3: short, no SUS score. See [round 4](#round-4-24-a-short-check);
   [results](usability-test-results-2.4-round-4.md).
+- **Round 5 (2.7), a short check:** the screens four releases added that no test has seen:
+  sowing (2.1), **Looking back** (2.2), milestones (2.6) and flowering (2.7), and the window
+  compass (2.6). Like rounds 3 and 4: short, no SUS score, run on a build of 2.7 before it's
+  tagged. See [round 5](#round-5-27-a-short-check).
 
 - **Who runs it:** the maintainer (the *moderator*), with this plan.
 - **What's needed:** 3 to 5 people, about 45 minutes each (50 in round 2), a test copy of
@@ -34,6 +38,7 @@ It's run once per round, with the same tasks, so rounds can be compared:
 - [Round 2 (1.2)](#round-2-12)
 - [Round 3 (2.0): a short check](#round-3-20-a-short-check)
 - [Round 4 (2.4): a short check](#round-4-24-a-short-check)
+- [Round 5 (2.7): a short check](#round-5-27-a-short-check)
 - [Participants](#participants)
 - [A test copy of Sunfleck](#a-test-copy-of-sunfleck)
 - [The session](#the-session)
@@ -244,6 +249,91 @@ way as round 3.
   and the line about what it couldn't check. Their answers to "How sure is the app? And you?":
   trusting it the right amount means "not sure, it gives two possibilities to check", not
   "it's settling in" said as fact, and not "the app is no help".
+
+## Round 5 (2.7): a short check
+
+The [Xerochrysum plan](xerochrysum-plan-2026-12.md#6-usability-round-5) (decision 6) chose a
+short round on what 2.1 to 2.7 added: **sowing** from 2.1 Rose (never tried on phones before
+its release), **Looking back** from 2.2 Sunflower, **milestones** from 2.6 Wisteria with
+**flowering** from 2.7, and **the window compass** from 2.6. Sowing comes first in each
+session: it matters before the 2027 season starts, so its problems have a deadline.
+
+- **Three people, about 20 minutes each, on their own phones.** New people, as in rounds 2 to
+  4. The same mix to aim for (see [participants](#participants)), with at least one person who
+  grows vegetables from seed: the sowing screens are for them.
+- **Four parts, all as Ada:** **S**, sowing (tasks 24 and 25); **L**, Looking back (task 26);
+  **M**, milestones and flowering (tasks 27 and 28); **C**, the compass (task 29).
+- **No SUS questionnaire**, and the same ease rating (SEQ) after each task.
+- **Run it on a build of the release before it's tagged** (the `main` branch with 2.7's PRs
+  merged), and fix what it finds before the release.
+- **The compass needs HTTPS and a phone with a compass.** Use Tailscale as in
+  [a test copy](#a-test-copy-of-sunfleck), or the copy behind Caddy
+  ([HTTPS](install.md#reach-it-from-your-phone-https)). Most phones have a compass; some
+  cheaper Android phones and every laptop don't. On iPhones, the browser asks first. If the
+  participant's phone has none, skip task 29 and note it.
+- **Not covered:** tasks 1 to 23; hardening off and planting out (they show only in the weeks
+  before the place's last frost, so they're for a round in spring); harvests; the plant's
+  year chart; milestones in Looking back.
+
+**Before each session** (about 10 minutes, on the laptop):
+
+1. Fill in the demo household, as for [part B](#part-b-everyday-use-demo-household) (it starts
+   from an empty copy). Garden is on in it.
+2. Sign in as Ada. Open **Places** → **Home**, and check it has its **frost dates**. If not,
+   give it typical ones for where the test copy says it is, so the sowing calendar has dates.
+3. **Seeds** (Plants tab → **Seeds**) → add a packet: **Tomato**, with its species
+   (*Solanum lycopersicum*). Note on the observation sheet what the sowing calendar says for
+   it: whether it's to sow now, in the next four weeks or later. Task 24 depends on it.
+4. Open **What can I start now?** and note two crops it lists this month (task 25).
+5. Open the **flaming Katy** (it flowers in winter) → **⋯** → **In flower**, from today. Save.
+   Today then has **Milestones this week**: "Flaming Katy's first flowers" (task 27). Check
+   that **Show milestones** is on in Ada's **Profile**.
+6. Open **Looking back** (account menu) and note what **Care on time** says, and which plant
+   is predicted best and worst, if it says (task 26). The demo's care history is short, so
+   some parts may be missing: note which.
+7. Sign the participant's phone in as Ada and open **Today**.
+
+### Session (about 20 minutes)
+
+1. **Welcome (2 min):** as in [the session](#the-session), but shorter: four parts, six
+   things to do, think out loud, it tests the app. "You're Ada, and these are your plants."
+2. **Part S, sowing (6 min):** tasks 24 and 25.
+3. **Part L, Looking back (3 min):** task 26.
+4. **Part M, milestones and flowering (4 min):** tasks 27 and 28. After task 27, ask: "Is
+   that something the app wants you to do?" Note the answer.
+5. **Part C, the compass (2 min):** task 29, if the phone has a compass.
+6. **Debrief (3 min):** the round 5 questions on the [forms](usability-test-forms.md#round-5-27).
+
+### The tasks
+
+| # | Task, as read out | Done when |
+|---|---|---|
+| 24 | "You have a packet of tomato seeds. Find out when to sow them. Then say you've sown them today, indoors." | They find the packet on **Seeds**, say what its sowing calendar says, and tap **Sown** with today and indoors. The seedlings are a plant now. If the calendar says it's not time yet, they say so and sow anyway |
+| 25 | "What else could you start this month, even without seeds?" | They find **What can I start now?** and name a crop from it |
+| 26 | "Find out how well your household has kept up with watering over the past year." | They open **Looking back** (account menu, or **⋯** on Plants) and say, in their own words, how much care was on time |
+| 27 | "Today mentions the flaming Katy. What is it about, and do you need to do anything?" | They say it flowered for the first time, and that nothing needs doing. **W** if they think it's a task, or a reminder to water or feed it |
+| 28 | "The aloe has started flowering too. Tell the app. Then, as if a month has passed, say it has finished." | They find **In flower** in the aloe's **⋯** menu and save it; then tap **Finished flowering** on its **Flowering** card and save |
+| 29 | "Check which way your living room's window faces, using your phone." | They open the living room, edit its window, tap **Use the phone's compass**, hold the phone flat at a window, top pointing out, and save the direction |
+
+**Watch especially:**
+
+- **24:** where they look first (Today, the Plants tab, a plant's page); whether they see
+  **Seeds** at the top of Plants. Whether "indoors" and "outdoors" are clear, and whether they
+  read the calendar's dates. After **Sown**: whether they expect a new plant, and find it.
+- **25:** whether they scroll past the calendar to **What can I start now?**, and whether "even
+  without seeds" makes sense to them there.
+- **26:** where they look first; whether they find **Looking back** in a menu at all. Whether
+  "on time" is understood as the page defines it, and whether anything there reads as a score
+  or a judgement of them.
+- **27:** whether they notice the note on Today, and how they read it: as good news, as a
+  task, or as an ad. Whether they close it with **×**. Their answer to "Is that something the
+  app wants you to do?": the right answer is no.
+- **28:** how long it takes to find **In flower** in the **⋯** menu, and where they look first
+  (the Care card, **Log care**, the photos). **W** if they log it as care, or as a note. On the
+  card, whether "In flower since … (1 day)" and **Finished flowering** are clear.
+- **29:** whether they find the window (the room's page, then the window); whether the
+  instructions (flat, top pointing out) are followed; whether the iPhone's permission question
+  confuses them; whether the direction they get seems right to them.
 
 ## Participants
 
