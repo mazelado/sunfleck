@@ -15,7 +15,7 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   learned together: the first time the soil was "just right" 5 times in a row after it wasn't.
   Quiet, and never streaks or points
   ([milestones](docs/user-guide.md#milestones), [the plan](docs/wisteria-plan-2026-12.md))
-  (#PR).
+  (#389).
 
 ## [2.5.0] - 2026-12-03
 
