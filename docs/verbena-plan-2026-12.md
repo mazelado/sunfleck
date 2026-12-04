@@ -157,3 +157,21 @@ reviewed in the PRs: **decisions 1 to 4 as recommended.**
 
 Also decided: no store apps; gentle milestones (no streaks or points) for 2.6; self-hosting app
 stores and sample plants later, when there's a need; no Home Assistant add-on for now.
+
+## Released
+
+2.5 Verbena was released on 2026-12-03, with PRs 1 to 4 as planned (#382 to #385). What differs
+from the plan, for later releases:
+
+- **The example settings** got a PR of their own (#386): `env.example` lists every setting,
+  with only `SUNFLECK_PUBLIC_URL` in use, and a test keeps it in step with the install guide's
+  table and the settings Sunfleck reads.
+- **The time zone** where there's no place is the instance's first place's, not each
+  household's: the question "what day is it" is asked without a household in several places
+  (the stale-schedule query, notifications, sitter links). For an instance with one household,
+  the usual case, that's the same. It's remembered for a minute, and forgotten when a place
+  changes.
+- **A malformed `SUNFLECK_PUBLIC_URL`** is logged as a warning, and Sunfleck still starts,
+  rather than refusing to: an install upgraded with an old, unused value keeps working.
+- **HTTPS included** was checked with `docker compose config` in CI, not on a server with a
+  real domain and certificate. Trying it once there is the first thing to do after release.
