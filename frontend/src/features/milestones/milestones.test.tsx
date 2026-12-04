@@ -80,6 +80,17 @@ describe("a plant's milestones", () => {
     expect(screen.getByText("Took on Apr 20, 2026")).toBeVisible();
   });
 
+  it("isn't shown to someone who turned milestones off", async () => {
+    signInAs({ ...ada, milestones: false });
+    withPlant(montyPlant());
+    withMilestones([milestone({})]);
+
+    renderApp("/plants/7");
+
+    await screen.findByRole("heading", { name: "Monty", level: 1 });
+    expect(screen.queryByRole("region", { name: "Milestones" })).not.toBeInTheDocument();
+  });
+
   it("shows nothing before the first", async () => {
     signInAs(ada);
     withPlant(montyPlant());

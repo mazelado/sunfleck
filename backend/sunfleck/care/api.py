@@ -59,6 +59,7 @@ from sunfleck.care.schemas import (
     LookBackSoilOut,
     LookBackWateringOut,
     MilestonePage,
+    MilestonesQuery,
     MonthOnTimeOut,
     MonthOut,
     PlantAnswersOut,
@@ -677,6 +678,13 @@ def plant_milestones(request: HttpRequest, plant_id: int, query: Query[ListQuery
     household = require_role(request, Role.VIEWER).household
     plant = get_plant(household, plant_id, Plant.objects.select_related("location__site", "parent"))
     return milestone_page(milestones.milestones([plant]), query)
+
+
+@router.get("/milestones", response=MilestonePage)
+def household_milestones(request: HttpRequest, query: Query[MilestonesQuery]) -> MilestonePage:
+    """The milestones the household's plants reached lately, newest first."""
+    household = require_role(request, Role.VIEWER).household
+    return milestone_page(milestones.household_milestones(household, query.days), query)
 
 
 # --- The symptom guide ------------------------------------------------------------------------

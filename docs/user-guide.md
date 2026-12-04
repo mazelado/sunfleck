@@ -235,9 +235,13 @@ one, newest first:
   row, after it was "too dry" or "still wet" at least once. It stays, even if a later answer is
   different.
 
+For a week after a milestone, **Today** has a small **Milestones this week** note, naming up to
+three, each a link to its plant. **×** closes it on that device, until the next one.
+
 They celebrate time and skill, never how much you do: there are no streaks, points or
-reminders, and no milestone is ever shown as something still to reach. Plants that died or
-were given away have none.
+notifications, and no milestone is ever shown as something still to reach. Plants that died or
+were given away have none. Don't want them? Turn off **Show milestones** in your **Profile**:
+it's only for you, and the rest of your household still sees them.
 
 ### When a plant dies
 
@@ -582,6 +586,8 @@ site's weather is shown at the top, with frost warnings, when the weather plugin
 some plants have no schedules yet, Today says so and links to them: to the plant when there's
 one, or to the plant list showing only those. In the plant list, they're marked **No routine
 yet**.
+
+After a plant reaches a [milestone](#milestones), Today mentions it quietly for a week.
 
 ### Early warnings
 

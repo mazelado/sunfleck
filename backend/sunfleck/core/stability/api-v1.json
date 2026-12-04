@@ -191,6 +191,7 @@
       "household.name": "string",
       "id": "integer",
       "locale": "string",
+      "milestones": "boolean",
       "role": "null|string",
       "unit_system": "string"
     }
@@ -1057,6 +1058,7 @@
       "household.name": "string",
       "id": "integer",
       "locale": "string",
+      "milestones": "boolean",
       "role": "null|string",
       "unit_system": "string"
     }
@@ -1067,6 +1069,28 @@
       "required": []
     },
     "response": {}
+  },
+  "GET /api/v1/milestones": {
+    "request": {
+      "fields": {
+        "query:days": "integer",
+        "query:limit": "integer",
+        "query:offset": "integer"
+      },
+      "required": []
+    },
+    "response": {
+      "(body)": "object",
+      "count": "integer",
+      "items": "array",
+      "items[].kind": "string",
+      "items[].parent_nickname": "null|string",
+      "items[].plant_id": "integer",
+      "items[].plant_nickname": "string",
+      "items[].propagation_method": "null|string",
+      "items[].reached_on": "string",
+      "items[].years": "integer|null"
+    }
   },
   "GET /api/v1/notifications": {
     "request": {
@@ -2364,6 +2388,7 @@
       "fields": {
         "display_name": "null|string",
         "locale": "null|string",
+        "milestones": "boolean|null",
         "unit_system": "null|string"
       },
       "required": []
@@ -2386,6 +2411,7 @@
       "household.name": "string",
       "id": "integer",
       "locale": "string",
+      "milestones": "boolean",
       "role": "null|string",
       "unit_system": "string"
     }
@@ -2844,6 +2870,7 @@
       "household.name": "string",
       "id": "integer",
       "locale": "string",
+      "milestones": "boolean",
       "role": "null|string",
       "unit_system": "string"
     }
@@ -2912,6 +2939,7 @@
       "household.name": "string",
       "id": "integer",
       "locale": "string",
+      "milestones": "boolean",
       "role": "null|string",
       "unit_system": "string"
     }
@@ -3658,6 +3686,7 @@
       "household.name": "string",
       "id": "integer",
       "locale": "string",
+      "milestones": "boolean",
       "role": "null|string",
       "unit_system": "string"
     }
@@ -4196,6 +4225,7 @@
       "household.name": "string",
       "id": "integer",
       "locale": "string",
+      "milestones": "boolean",
       "role": "null|string",
       "unit_system": "string"
     }

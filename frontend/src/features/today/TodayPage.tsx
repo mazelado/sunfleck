@@ -14,6 +14,7 @@ import { useAreas } from "../../lib/useAreas";
 import { GardenNote } from "../garden/GardenNote";
 import { HardeningOffCard } from "../garden/HardeningOffCard";
 import { GettingStarted } from "../home/GettingStarted";
+import { MilestonesNote } from "../milestones/MilestonesNote";
 import { DueCount } from "./DueCount";
 import { groupBy } from "./grouping";
 import { TaskGroup } from "./TaskGroup";
@@ -86,6 +87,7 @@ export function TodayPage() {
         ))}
 
         <WarningNotes warnings={warnings} sites={sites} />
+        <MilestonesNote />
 
         {unscheduled > 0 && (
           <Alert variant="light" icon={<IconInfoCircle />}>

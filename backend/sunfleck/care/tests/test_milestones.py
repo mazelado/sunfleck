@@ -244,3 +244,66 @@ def test_another_households_plant_is_not_found(client_as: ClientAs, household: H
     response = client_as(Role.VIEWER).get(f"/api/v1/plants/{other.pk}/milestones")
 
     assert response.status_code == 404
+
+
+# --- The household's, lately (Today and Looking back) ------------------------------------------
+
+
+def _lately(client_as: ClientAs, days: int | None = None) -> list[tuple[object, ...]]:
+    query = f"?days={days}" if days else ""
+    response = client_as(Role.VIEWER).get(f"/api/v1/milestones{query}")
+    assert response.status_code == 200
+    return [
+        (item["plant_nickname"], item["kind"], item["reached_on"])
+        for item in response.json()["items"]
+    ]
+
+
+def test_the_households_milestones_lately(
+    client_as: ClientAs, fern: Plant, household: Household
+) -> None:
+    ivy = PlantFactory.create(household=household, nickname="Ivy", acquired_on=date(2025, 11, 29))
+    _added(ivy, date(2025, 11, 29))
+    gone = PlantFactory.create(household=household, acquired_on=date(2025, 12, 1))
+    _added(gone, date(2025, 12, 1))
+    Plant.objects.filter(pk=gone.pk).update(status=PlantStatus.GIFTED)
+    PlantFactory.create(acquired_on=date(2025, 12, 2))  # another household's
+
+    assert _lately(client_as, 7) == [
+        ("Fern", "year", "2026-12-04"),
+        ("Ivy", "year", "2026-11-29"),
+    ]
+    assert _lately(client_as, 5) == [("Fern", "year", "2026-12-04")]
+    # By default the last 365 days, today included: not the same day a year ago.
+    assert _lately(client_as) == _lately(client_as, 7)
+    assert _lately(client_as, 366)[-1] == ("Fern", "year", "2025-12-04")
+
+
+def test_the_households_milestones_take_few_queries(
+    client_as: ClientAs, household: Household
+) -> None:
+    client = client_as(Role.VIEWER)
+
+    def plant() -> None:
+        added = PlantFactory.create(
+            household=household,
+            location=LocationFactory.create(site__household=household),
+            parent=PlantFactory.create(household=household),
+            propagation_method="cutting",
+            took_on=date(2026, 12, 1),
+        )
+        CareSchedule.objects.create(
+            plant=added, care_type=builtin("water"), started_on=date(2026, 1, 1)
+        )
+        _water(added, [TOO_DRY, *[JUST_RIGHT] * LEARNED_IN_A_ROW])
+
+    plant()
+    with CaptureQueriesContext(connection) as few:
+        client.get("/api/v1/milestones")
+    for _ in range(4):
+        plant()
+    with CaptureQueriesContext(connection) as many:
+        response = client.get("/api/v1/milestones")
+
+    assert response.json()["count"] == 5 * 2  # each plant took, and learned
+    assert len(many) == len(few)

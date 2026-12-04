@@ -36,7 +36,7 @@ function withInvitations(invitations: unknown[] = []) {
 }
 
 describe("profile", () => {
-  it("saves the name and unit preference", async () => {
+  it("saves the name, units and whether to show milestones", async () => {
     signInAs(ada);
     let sent: unknown;
     server.use(
@@ -52,10 +52,16 @@ describe("profile", () => {
     await user.type(name, "Ada L.");
     await user.click(screen.getByText("Imperial"));
     expect(await screen.findByText("Inches, °F, gallons")).toBeVisible();
+    await user.click(screen.getByRole("switch", { name: /Show milestones/ }));
     await user.click(screen.getByRole("button", { name: "Save" }));
 
     await waitFor(() => {
-      expect(sent).toEqual({ display_name: "Ada L.", locale: "en", unit_system: "imperial" });
+      expect(sent).toEqual({
+        display_name: "Ada L.",
+        locale: "en",
+        unit_system: "imperial",
+        milestones: false,
+      });
     });
     expect(await screen.findByText("Saved")).toBeVisible();
   });

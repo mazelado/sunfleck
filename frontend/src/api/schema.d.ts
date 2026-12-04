@@ -998,6 +998,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/milestones": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Household Milestones
+         * @description The milestones the household's plants reached lately, newest first.
+         */
+        get: operations["sunfleck_care_api_household_milestones"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/notifications": {
         parameters: {
             query?: never;
@@ -4183,6 +4203,11 @@ export interface components {
             id: number;
             /** Locale */
             locale: string;
+            /**
+             * Milestones
+             * @description Whether to show milestones: a year with a plant, a cutting that took, watering learned together.
+             */
+            milestones: boolean;
             role: components["schemas"]["Role"] | null;
             unit_system: components["schemas"]["UnitSystem"];
         };
@@ -4192,6 +4217,8 @@ export interface components {
             display_name?: string | null;
             /** Locale */
             locale?: string | null;
+            /** Milestones */
+            milestones?: boolean | null;
             unit_system?: components["schemas"]["UnitSystem"] | null;
         };
         /** MemberOut */
@@ -4265,6 +4292,27 @@ export interface components {
             count: number;
             /** Items */
             items: components["schemas"]["MilestoneOut"][];
+        };
+        /** MilestonesQuery */
+        MilestonesQuery: {
+            /**
+             * Days
+             * @description Only those reached in the last this many days, today included.
+             * @default 365
+             */
+            days: number;
+            /**
+             * Limit
+             * @description How many to return; everything up to 500 by default.
+             * @default 500
+             */
+            limit: number;
+            /**
+             * Offset
+             * @description How many to skip.
+             * @default 0
+             */
+            offset: number;
         };
         /** MonthLightOut */
         MonthLightOut: {
@@ -8240,6 +8288,33 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    sunfleck_care_api_household_milestones: {
+        parameters: {
+            query?: {
+                /** @description How many to return; everything up to 500 by default. */
+                limit?: number;
+                /** @description How many to skip. */
+                offset?: number;
+                /** @description Only those reached in the last this many days, today included. */
+                days?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MilestonePage"];
+                };
             };
         };
     };
