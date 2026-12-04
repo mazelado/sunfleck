@@ -94,6 +94,10 @@ class MeOut(Schema):
     )
     locale: str
     unit_system: UnitSystem
+    milestones: bool = Field(
+        description="Whether to show milestones: a year with a plant, a cutting that took, "
+        "watering learned together."
+    )
     household: HouseholdOut | None
     role: Role | None
 
@@ -102,6 +106,7 @@ class MeUpdate(Schema):
     display_name: str | None = Field(default=None, max_length=150)
     locale: str | None = None
     unit_system: UnitSystem | None = None
+    milestones: bool | None = None
 
     @field_validator("locale")
     @classmethod
@@ -231,6 +236,7 @@ def _me(user: User) -> MeOut:
         else None,
         locale=user.locale,
         unit_system=UnitSystem(user.unit_system),
+        milestones=user.milestones,
         household=_household(membership.household) if membership else None,
         role=Role(membership.role) if membership else None,
     )

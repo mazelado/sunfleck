@@ -636,6 +636,15 @@ class MilestonePage(Schema):
     count: int = Field(description="How many milestones there are, across all pages.")
 
 
+class MilestonesQuery(ListQuery):
+    days: int = Field(
+        default=365,
+        ge=1,
+        le=366,
+        description="Only those reached in the last this many days, today included.",
+    )
+
+
 def _took_out(milestone: milestones.Milestone) -> dict[str, Any]:
     plant = milestone.plant
     if milestone.kind != milestones.MilestoneKind.TOOK:

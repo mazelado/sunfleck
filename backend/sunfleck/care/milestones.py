@@ -16,9 +16,10 @@ so a corrected date or a deleted care event corrects the milestone too.
 from collections import defaultdict
 from collections.abc import Iterable
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, timedelta
 from enum import StrEnum
 
+from sunfleck.accounts.models import Household
 from sunfleck.care.models import CareEvent, CareSchedule, Feedback
 from sunfleck.plants.models import CARED_FOR, Plant
 from sunfleck.plants.services import arrived_on
@@ -123,3 +124,16 @@ def milestones(plants: Iterable[Plant]) -> list[Milestone]:
         found += _years(plant, today) + _took(plant, today)
     found += _learned(looked_after)
     return sorted(found, key=_newest_first)
+
+
+def household_milestones(household: Household, days: int) -> list[Milestone]:
+    """The household's milestones reached in the last `days` days (today included, where each
+    plant grows), newest first."""
+    plants = Plant.objects.filter(household=household, status__in=CARED_FOR).select_related(
+        "location__site", "parent"
+    )
+    return [
+        milestone
+        for milestone in milestones(plants)
+        if milestone.reached_on > plant_today(milestone.plant) - timedelta(days=days)
+    ]

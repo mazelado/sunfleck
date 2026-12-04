@@ -4335,6 +4335,11 @@
             "title": "Locale",
             "type": "string"
           },
+          "milestones": {
+            "description": "Whether to show milestones: a year with a plant, a cutting that took, watering learned together.",
+            "title": "Milestones",
+            "type": "boolean"
+          },
           "role": {
             "anyOf": [
               {
@@ -4358,6 +4363,7 @@
           "avatar_crop",
           "locale",
           "unit_system",
+          "milestones",
           "household",
           "role"
         ],
@@ -4388,6 +4394,17 @@
               }
             ],
             "title": "Locale"
+          },
+          "milestones": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Milestones"
           },
           "unit_system": {
             "anyOf": [
@@ -4580,6 +4597,35 @@
           "count"
         ],
         "title": "MilestonePage",
+        "type": "object"
+      },
+      "MilestonesQuery": {
+        "properties": {
+          "days": {
+            "default": 365,
+            "description": "Only those reached in the last this many days, today included.",
+            "maximum": 366,
+            "minimum": 1,
+            "title": "Days",
+            "type": "integer"
+          },
+          "limit": {
+            "default": 500,
+            "description": "How many to return; everything up to 500 by default.",
+            "maximum": 500,
+            "minimum": 1,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "offset": {
+            "default": 0,
+            "description": "How many to skip.",
+            "minimum": 0,
+            "title": "Offset",
+            "type": "integer"
+          }
+        },
+        "title": "MilestonesQuery",
         "type": "object"
       },
       "MonthLightOut": {
@@ -13047,6 +13093,76 @@
         "summary": "Get Avatar Source",
         "tags": [
           "accounts"
+        ]
+      }
+    },
+    "/api/v1/milestones": {
+      "get": {
+        "description": "The milestones the household's plants reached lately, newest first.",
+        "operationId": "sunfleck_care_api_household_milestones",
+        "parameters": [
+          {
+            "description": "How many to return; everything up to 500 by default.",
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 500,
+              "description": "How many to return; everything up to 500 by default.",
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "How many to skip.",
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "description": "How many to skip.",
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Only those reached in the last this many days, today included.",
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 365,
+              "description": "Only those reached in the last this many days, today included.",
+              "maximum": 366,
+              "minimum": 1,
+              "title": "Days",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MilestonePage"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Household Milestones",
+        "tags": [
+          "care"
         ]
       }
     },

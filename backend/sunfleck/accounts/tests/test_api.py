@@ -281,6 +281,16 @@ def test_signed_in_changes_require_the_csrf_token(
 
 
 @pytest.mark.django_db
+def test_milestones_are_shown_until_turned_off(client_as: ClientAs) -> None:
+    client = client_as(Role.VIEWER)
+
+    before = client.get("/api/v1/me").json()["milestones"]
+    after = patch(client, "/api/v1/me", {"milestones": False}).json()
+
+    assert (before, after["milestones"], after["unit_system"]) == (True, False, "metric")
+
+
+@pytest.mark.django_db
 def test_update_me_rejects_unknown_unit_systems(client_as: ClientAs) -> None:
     response = patch(client_as(Role.VIEWER), "/api/v1/me", {"unit_system": "cubits"})
 

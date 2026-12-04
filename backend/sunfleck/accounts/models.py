@@ -48,6 +48,9 @@ class User(AbstractBaseUser, PermissionsMixin):
     unit_system = models.CharField(
         _("units"), max_length=16, choices=UnitSystem.choices, default=UnitSystem.METRIC
     )
+    # Whether to show gentle milestones (a year with a plant, ...): on Today, a plant's page and
+    # Looking back (2.6).
+    milestones = models.BooleanField(_("show milestones"), default=True)
     is_active = models.BooleanField(_("active"), default=True)
     is_staff = models.BooleanField(
         _("staff status"),

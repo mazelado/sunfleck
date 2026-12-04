@@ -1,4 +1,13 @@
-import { Button, Paper, SegmentedControl, Select, Stack, Text, TextInput } from "@mantine/core";
+import {
+  Button,
+  Paper,
+  SegmentedControl,
+  Select,
+  Stack,
+  Switch,
+  Text,
+  TextInput,
+} from "@mantine/core";
 import { useForm } from "@mantine/form";
 import { notifications } from "@mantine/notifications";
 import { useTranslation } from "react-i18next";
@@ -39,6 +48,7 @@ function ProfileForm({ me }: { me: Me }) {
       display_name: me.display_name,
       locale: me.locale,
       unit_system: me.unit_system,
+      milestones: me.milestones,
     },
   });
 
@@ -87,6 +97,11 @@ function ProfileForm({ me }: { me: Me }) {
                 : t("profile.metricHint")}
             </Text>
           </Stack>
+          <Switch
+            label={t("profile.milestones")}
+            description={t("profile.milestonesHelp")}
+            {...form.getInputProps("milestones", { type: "checkbox" })}
+          />
           <Button type="submit" loading={updateMe.isPending} style={{ alignSelf: "flex-start" }}>
             {t("common.save")}
           </Button>

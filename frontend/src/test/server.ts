@@ -43,6 +43,7 @@ export const server = setupServer(
     }),
   ),
   // No milestones yet, unless a test says so.
+  http.get("*/api/v1/milestones", () => HttpResponse.json(listOf([]))),
   http.get("*/api/v1/plants/:plantId/milestones", () => HttpResponse.json(listOf([]))),
   // Nothing to look back on yet, unless a test says so.
   http.get("*/api/v1/household/report", () =>
@@ -170,6 +171,7 @@ export const ada: Me = {
   avatar_crop: null,
   locale: "en",
   unit_system: "metric",
+  milestones: true,
   household: { id: 1, name: "Fern Gully", garden: true, collection: true },
   role: "admin",
 };
