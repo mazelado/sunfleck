@@ -745,6 +745,7 @@
     "lineage": {
       "grownFrom": "Grown from",
       "grownBy": "Grown by {{method}}; the plant it came from was deleted.",
+      "tookOn": "Took on {{date}}",
       "offspring": "Grown from it",
       "propagate": "Propagate",
       "dialogTitle": "Propagate {{name}}",
@@ -1029,6 +1030,14 @@
     "year_one": "A year with {{name}}",
     "year_other": "{{count}} years with {{name}}",
     "took": "{{name}} took",
+    "tookFrom": {
+      "cutting": "Grown from a cutting of {{parent}}.",
+      "division": "Grown from a division of {{parent}}.",
+      "offset": "Grown from an offset of {{parent}}.",
+      "seed": "Grown from a seed of {{parent}}.",
+      "layering": "Grown by layering {{parent}}.",
+      "other": "Grown from {{parent}}."
+    },
     "learned": "{{name}}'s watering, learned together",
     "learnedLine": "The soil was just right 5 times in a row, after it wasn't."
   },

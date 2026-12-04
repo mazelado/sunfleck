@@ -267,6 +267,11 @@ class OffspringOut(Schema):
 class LineageOut(Schema):
     parent: PlantRefOut | None = Field(description="The plant it was grown from, if it's kept.")
     propagation_method: PropagationMethod | None = Field(description="How it was grown.")
+    took_on: date | None = Field(
+        default=None,
+        description="The day it went from propagating to active or dormant; null while it's "
+        "propagating, if it never was, or if it took before 2.6.",
+    )
     offspring: list[OffspringOut] = Field(description="The plants grown from it, newest first.")
 
 
@@ -524,6 +529,7 @@ def _lineage_out(plant: Plant) -> LineageOut:
         propagation_method=(
             PropagationMethod(plant.propagation_method) if plant.propagation_method else None
         ),
+        took_on=plant.took_on,
         offspring=[
             OffspringOut(
                 id=child.pk,

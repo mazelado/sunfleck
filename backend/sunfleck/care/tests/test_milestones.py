@@ -67,6 +67,8 @@ def test_a_year_with_a_plant_and_each_year_after(client_as: ClientAs, fern: Plan
             "plant_nickname": "Fern",
             "reached_on": "2026-12-04",
             "years": 2,
+            "propagation_method": None,
+            "parent_nickname": None,
         },
         {
             "kind": "year",
@@ -74,6 +76,8 @@ def test_a_year_with_a_plant_and_each_year_after(client_as: ClientAs, fern: Plan
             "plant_nickname": "Fern",
             "reached_on": "2025-12-04",
             "years": 1,
+            "propagation_method": None,
+            "parent_nickname": None,
         },
     ]
 
@@ -114,6 +118,38 @@ def test_no_milestones_once_a_plant_is_gone(
     Plant.objects.filter(pk=fern.pk).update(status=status)
 
     assert _milestones(client_as, fern) == []
+
+
+def test_a_cutting_that_took(client_as: ClientAs, fern: Plant, household: Household) -> None:
+    cutting = PlantFactory.create(
+        household=household,
+        nickname="Fern (cutting)",
+        parent=fern,
+        propagation_method="cutting",
+        acquired_on=date(2026, 3, 1),
+        took_on=date(2026, 4, 20),
+    )
+    sown = PlantFactory.create(
+        household=household, propagation_method="seed", acquired_on=date(2026, 3, 1)
+    )
+    orphan = PlantFactory.create(
+        household=household, propagation_method="division", took_on=date(2026, 5, 2)
+    )
+
+    assert _milestones(client_as, cutting) == [
+        {
+            "kind": "took",
+            "plant_id": cutting.pk,
+            "plant_nickname": "Fern (cutting)",
+            "reached_on": "2026-04-20",
+            "years": None,
+            "propagation_method": "cutting",
+            "parent_nickname": "Fern",
+        }
+    ]
+    assert _milestones(client_as, sown) == []  # sown, never propagating: it didn't "take"
+    found = _milestones(client_as, orphan)
+    assert [(item["kind"], item["parent_nickname"]) for item in found] == [("took", None)]
 
 
 def _water(plant: Plant, answers: list[str], *, month: int = 6) -> None:

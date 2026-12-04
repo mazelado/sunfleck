@@ -815,6 +815,7 @@
     "lineage": {
       "grownFrom": "Obtenida de",
       "grownBy": "Obtenida por {{method}}; la planta de la que salió se ha eliminado.",
+      "tookOn": "Arraigó el {{date}}",
       "offspring": "Obtenidas de ella",
       "propagate": "Propagar",
       "dialogTitle": "Propagar {{name}}",
@@ -1099,6 +1100,14 @@
     "year_one": "Un año con {{name}}",
     "year_other": "{{count}} años con {{name}}",
     "took": "{{name}} arraigó",
+    "tookFrom": {
+      "cutting": "Obtenida de un esqueje de {{parent}}.",
+      "division": "Obtenida de una división de {{parent}}.",
+      "offset": "Obtenida de un hijuelo de {{parent}}.",
+      "seed": "Obtenida de una semilla de {{parent}}.",
+      "layering": "Obtenida por acodo de {{parent}}.",
+      "other": "Obtenida de {{parent}}."
+    },
     "learned": "El riego de {{name}}, aprendido juntos",
     "learnedLine": "La tierra estuvo perfecta 5 veces seguidas, después de no estarlo."
   },

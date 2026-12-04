@@ -42,7 +42,7 @@ from sunfleck.core.pagination import ListQuery
 from sunfleck.places.models import Site
 from sunfleck.places.time import site_today
 from sunfleck.plants.api import PhotoOut, PlantLocationOut, location_out, photo_out
-from sunfleck.plants.models import ContainerMaterial, Plant, SoilType
+from sunfleck.plants.models import ContainerMaterial, Plant, PropagationMethod, SoilType
 from sunfleck.plugins.types import SiteConditions
 
 # --- Schemas ----------------------------------------------------------------------------------
@@ -622,11 +622,28 @@ class MilestoneOut(Schema):
     plant_nickname: str
     reached_on: date = Field(description="The day, where the plant grows.")
     years: int | None = Field(description="How many years, for `year`; else null.")
+    propagation_method: PropagationMethod | None = Field(
+        default=None, description="For `took`: how it was grown; else null."
+    )
+    parent_nickname: str | None = Field(
+        default=None,
+        description="For `took`: the plant it was grown from, if it's kept; else null.",
+    )
 
 
 class MilestonePage(Schema):
     items: list[MilestoneOut]
     count: int = Field(description="How many milestones there are, across all pages.")
+
+
+def _took_out(milestone: milestones.Milestone) -> dict[str, Any]:
+    plant = milestone.plant
+    if milestone.kind != milestones.MilestoneKind.TOOK:
+        return {}
+    return {
+        "propagation_method": plant.propagation_method or None,
+        "parent_nickname": plant.parent.nickname if plant.parent else None,
+    }
 
 
 def milestone_page(found: list[milestones.Milestone], query: ListQuery) -> MilestonePage:
@@ -640,6 +657,7 @@ def milestone_page(found: list[milestones.Milestone], query: ListQuery) -> Miles
                 plant_nickname=milestone.plant.nickname,
                 reached_on=milestone.reached_on,
                 years=milestone.years,
+                **_took_out(milestone),
             )
             for milestone in page
         ],
