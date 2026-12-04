@@ -3995,6 +3995,11 @@ export interface components {
             parent: components["schemas"]["PlantRefOut"] | null;
             /** @description How it was grown. */
             propagation_method: components["schemas"]["PropagationMethod"] | null;
+            /**
+             * Took On
+             * @description The day it went from propagating to active or dormant; null while it's propagating, if it never was, or if it took before 2.6.
+             */
+            took_on?: string | null;
         };
         /** LinkOut */
         LinkOut: {
@@ -4228,10 +4233,17 @@ export interface components {
         MilestoneOut: {
             /** @description `year`: a year with the plant (or more, see `years`); `took`: a plant grown from another took; `learned`: the soil was just right 5 times in a row, after it wasn't. */
             kind: components["schemas"]["MilestoneKind"];
+            /**
+             * Parent Nickname
+             * @description For `took`: the plant it was grown from, if it's kept; else null.
+             */
+            parent_nickname?: string | null;
             /** Plant Id */
             plant_id: number;
             /** Plant Nickname */
             plant_nickname: string;
+            /** @description For `took`: how it was grown; else null. */
+            propagation_method?: components["schemas"]["PropagationMethod"] | null;
             /**
              * Reached On
              * Format: date

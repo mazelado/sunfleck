@@ -177,7 +177,9 @@ right. Every page also has a link back above its title on a wider screen.
   seedlings you've taken as plants of their own: with its species, care profile and (unless
   you choose another) its room and lights, named after it ("Monty (cutting 2)"). They're
   marked **Propagating**: watered as usual, but not fertilized until they've taken. Then set
-  each one's status to Active. Each one's **About** card shows the plant it was grown from,
+  each one's status to Active (or Dormant): Sunfleck remembers that day as the day it took, and
+  its **About** card says "Took on 3 May 2026". To correct it, change **Since** while it's
+  still its latest change. Each one's **About** card shows the plant it was grown from,
   and the parent's lists them. Propagating is part of [Collection](#parts-of-the-app).
 - **Labels**: each plant has a QR code; scanning it with a phone opens the plant's page
   (after signing in). **Print a label** in the **⋯** menu at the top of a plant's page, or **Print QR labels** in the Plants page's **⋯** menu (or
@@ -227,6 +229,8 @@ one, newest first:
 - **A year with it**, and each year after, counted from **Acquired on** (or the day you added
   it). Only years reached since you added it to Sunfleck: a plant you've had since 2019 and add
   today gets its next one, not seven at once.
+- **It took**, for a plant grown from another: the day it went from Propagating to Active or
+  Dormant. Plants that took before 2.6 don't have the day, so they don't have this one.
 - **Its watering, learned together**: the first time the soil was "just right" 5 times in a
   row, after it was "too dry" or "still wet" at least once. It stays, even if a later answer is
   different.

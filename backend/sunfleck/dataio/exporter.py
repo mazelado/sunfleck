@@ -115,6 +115,7 @@ def _plant(plant: Plant, readings: dict[int, list[CareReading]]) -> schema.Plant
         care_profile=plant.care_profile.key if plant.care_profile else None,
         status=plant.status,
         status_since=plant.status_since,
+        took_on=plant.took_on,
         first_weeks_tips=plant.first_weeks_tips,
         loss_cause=plant.loss_cause,
         container_diameter_cm=plant.container_diameter_cm,

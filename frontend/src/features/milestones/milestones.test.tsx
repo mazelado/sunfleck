@@ -50,6 +50,36 @@ describe("a plant's milestones", () => {
     expect(await accessibilityProblems(container)).toEqual([]);
   });
 
+  it("says where a plant that took was grown from, and its About says when", async () => {
+    signInAs({ ...ada, role: "viewer" });
+    withPlant(
+      montyPlant({
+        lineage: {
+          parent: { id: 3, nickname: "Big Monty" },
+          propagation_method: "cutting",
+          took_on: "2026-04-20",
+          offspring: [],
+        },
+      }),
+    );
+    withMilestones([
+      milestone({
+        kind: "took",
+        reached_on: "2026-04-20",
+        years: null,
+        propagation_method: "cutting",
+        parent_nickname: "Big Monty",
+      }),
+    ]);
+
+    renderApp("/plants/7");
+
+    const card = await screen.findByRole("region", { name: "Milestones" });
+    expect(within(card).getByText("Monty took")).toBeVisible();
+    expect(within(card).getByText("Grown from a cutting of Big Monty.")).toBeVisible();
+    expect(screen.getByText("Took on Apr 20, 2026")).toBeVisible();
+  });
+
   it("shows nothing before the first", async () => {
     signInAs(ada);
     withPlant(montyPlant());

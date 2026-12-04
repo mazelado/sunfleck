@@ -3,6 +3,8 @@
 - **A year with a plant,** and each year after, counted from the day it arrived. Only years
   reached since it was added to Sunfleck, so a plant added with an old arrival day doesn't
   bring years of milestones at once.
+- **A plant grown from another took:** on the day it went from Propagating to Active or
+  Dormant (`Plant.took_on`).
 - **Watering learned together:** the first time the soil was "just right" `LEARNED_IN_A_ROW`
   times in a row, after it was "too dry" or "still wet" at least once.
 
@@ -61,6 +63,12 @@ def _years(plant: Plant, today: date) -> list[Milestone]:
     return found
 
 
+def _took(plant: Plant, today: date) -> list[Milestone]:
+    if plant.took_on is None or plant.took_on > today:
+        return []
+    return [Milestone(MilestoneKind.TOOK, plant, plant.took_on)]
+
+
 def _learned(plants: list[Plant]) -> list[Milestone]:
     """For each plant with a watering schedule, the day its watering was learned, if it was.
 
@@ -105,9 +113,13 @@ def _newest_first(milestone: Milestone) -> tuple[int, str, int]:
 def milestones(plants: Iterable[Plant]) -> list[Milestone]:
     """The milestones the plants have reached, up to today where each grows, newest first.
 
-    The plants need their location's site loaded, for the day where they grow.
+    The plants need their location's site loaded, for the day where they grow, and their
+    parent, for where a plant that took was grown from.
     """
     looked_after = [plant for plant in plants if plant.status in CARED_FOR]
-    found = [milestone for plant in looked_after for milestone in _years(plant, plant_today(plant))]
+    found = []
+    for plant in looked_after:
+        today = plant_today(plant)
+        found += _years(plant, today) + _took(plant, today)
     found += _learned(looked_after)
     return sorted(found, key=_newest_first)

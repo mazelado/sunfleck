@@ -351,6 +351,7 @@ class _Importer:
             care_profile=care_profile,
             status=item.status,
             status_since=item.status_since,
+            took_on=item.took_on,
             first_weeks_tips=item.first_weeks_tips,
             loss_cause=item.loss_cause,
             container_diameter_cm=item.container_diameter_cm,

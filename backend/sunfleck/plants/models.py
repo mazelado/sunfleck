@@ -142,6 +142,9 @@ class Plant(models.Model):
     propagation_method = models.CharField(
         _("how it was grown"), max_length=16, choices=PropagationMethod.choices, blank=True
     )
+    # The day it took: when it went from Propagating to Active or Dormant (since 2.6). None
+    # while it's propagating, if it never was, or if it took before 2.6.
+    took_on = models.DateField(_("took on"), null=True, blank=True)
     notes = models.TextField(_("notes"), blank=True)
     # Whether its page shows the first-weeks tips (since 2.3): set when it's added from the
     # form, having just arrived, and cleared when they're closed for good. False for plants

@@ -9,7 +9,7 @@ import { PlantStatusBadge } from "./PlantStatusBadge";
 /** Where the plant came from and what's been grown from it; nothing when neither is known. */
 export function PlantLineage({ plant }: { plant: Plant }) {
   const { t, i18n } = useTranslation();
-  const { parent, propagation_method: method, offspring } = plant.lineage;
+  const { parent, propagation_method: method, offspring, took_on: tookOn } = plant.lineage;
   if (!parent && !method && offspring.length === 0) {
     return null;
   }
@@ -31,6 +31,11 @@ export function PlantLineage({ plant }: { plant: Plant }) {
             {t("plants.lineage.grownBy", { method: methodName(method).toLowerCase() })}
           </Text>
         )
+      )}
+      {tookOn && (
+        <Text size="sm" c="dimmed">
+          {t("plants.lineage.tookOn", { date: formatDate(tookOn, i18n.language) })}
+        </Text>
       )}
       {offspring.length > 0 && (
         <Stack gap={6}>

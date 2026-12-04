@@ -16,6 +16,10 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   Quiet, and never streaks or points
   ([milestones](docs/user-guide.md#milestones), [the plan](docs/wisteria-plan-2026-12.md))
   (#389).
+- **The day a cutting took.** When a plant grown from another goes from Propagating to Active
+  or Dormant, Sunfleck remembers the day: its About card says "Took on 3 May 2026", and it
+  becomes one of its milestones. It goes with the plant in exports
+  ([propagation](docs/user-guide.md#plants)) (#PR).
 
 ## [2.5.0] - 2026-12-03
 

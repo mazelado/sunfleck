@@ -140,15 +140,34 @@ def _apply_status(plant: Plant, data: PlantData) -> None:
     """Set the status, and the day it changed: the one given, or today where the plant grows
     when it changes without one. A new plant has no day unless one is given."""
     changed = plant.pk is not None and plant.status != data.status
+    since_before = plant.status_since
     if data.status_since is not None:
         if data.status_since > plant_today(plant):
             raise PlantsError("status_since_in_future", "This day hasn't come yet.", "status_since")
         plant.status_since = data.status_since
     elif changed:
         plant.status_since = plant_today(plant)
+    _apply_took(plant, data.status, changed=changed, took_was_latest=plant.took_on == since_before)
     plant.status = data.status
     if plant.status != PlantStatus.DECEASED:
         plant.loss_cause = ""
+
+
+# Taking is going from Propagating to one of these.
+TAKEN = (PlantStatus.ACTIVE, PlantStatus.DORMANT)
+
+
+def _apply_took(plant: Plant, status: PlantStatus, *, changed: bool, took_was_latest: bool) -> None:
+    """Remember the day a plant took: the day it goes from Propagating to Active or Dormant.
+    Propagating again forgets it, until it takes again. While taking is still its latest
+    change, correcting the day under Since corrects it too."""
+    if status == PlantStatus.PROPAGATING:
+        plant.took_on = None
+        return
+    takes = changed and plant.status == PlantStatus.PROPAGATING and status in TAKEN
+    corrected = not changed and plant.took_on is not None and took_was_latest
+    if takes or corrected:
+        plant.took_on = plant.status_since
 
 
 def _apply_plant(plant: Plant, data: PlantData) -> None:

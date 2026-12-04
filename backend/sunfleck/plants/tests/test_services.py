@@ -400,3 +400,65 @@ def test_the_day_can_be_given_but_not_in_the_future(household: Household) -> Non
     assert error.value.code == "status_since_in_future"
     plant.refresh_from_db()
     assert plant.status_since == date(2026, 5, 20)
+
+
+# --- The day a plant grown from another took ---------------------------------------------------
+
+
+@pytest.mark.django_db
+@time_machine.travel(datetime(2026, 6, 1, 9, tzinfo=UTC), tick=False)
+@pytest.mark.parametrize("status", ["active", "dormant"])
+def test_a_cutting_takes_when_it_leaves_propagating(household: Household, status: str) -> None:
+    cutting = services.create_plant(household, _data(status="propagating"))
+
+    services.update_plant(cutting, _data(status=status))
+
+    assert cutting.took_on == date(2026, 6, 1)
+
+
+@pytest.mark.django_db
+@time_machine.travel(datetime(2026, 6, 1, 9, tzinfo=UTC), tick=False)
+def test_the_day_it_took_is_the_day_given_and_can_be_corrected(household: Household) -> None:
+    cutting = services.create_plant(household, _data(status="propagating"))
+
+    services.update_plant(cutting, _data(status="active", status_since=date(2026, 5, 20)))
+    took = cutting.took_on
+    services.update_plant(cutting, _data(status="active", status_since=date(2026, 5, 22)))
+
+    assert (took, cutting.took_on) == (date(2026, 5, 20), date(2026, 5, 22))
+
+
+@pytest.mark.django_db
+@time_machine.travel(datetime(2026, 6, 1, 9, tzinfo=UTC), tick=False)
+def test_the_day_it_took_stays_through_later_changes(household: Household) -> None:
+    cutting = services.create_plant(household, _data(status="propagating"))
+    services.update_plant(cutting, _data(status="active", status_since=date(2026, 5, 20)))
+
+    services.update_plant(cutting, _data(status="dormant", status_since=date(2026, 5, 30)))
+    services.update_plant(cutting, _data(status="dormant", notes="Resting"))
+
+    assert (cutting.status_since, cutting.took_on) == (date(2026, 5, 30), date(2026, 5, 20))
+
+
+@pytest.mark.django_db
+@time_machine.travel(datetime(2026, 6, 1, 9, tzinfo=UTC), tick=False)
+def test_propagating_again_forgets_the_day_it_took(household: Household) -> None:
+    cutting = services.create_plant(household, _data(status="propagating"))
+    services.update_plant(cutting, _data(status="active"))
+
+    services.update_plant(cutting, _data(status="propagating"))
+
+    assert cutting.took_on is None
+
+
+@pytest.mark.django_db
+@time_machine.travel(datetime(2026, 6, 1, 9, tzinfo=UTC), tick=False)
+def test_only_leaving_propagating_is_taking(household: Household) -> None:
+    bought = services.create_plant(household, _data())
+    lost = services.create_plant(household, _data(status="propagating"))
+
+    services.update_plant(bought, _data(status="dormant"))
+    services.update_plant(bought, _data(status="active"))
+    services.update_plant(lost, _data(status="deceased"))
+
+    assert (bought.took_on, lost.took_on) == (None, None)

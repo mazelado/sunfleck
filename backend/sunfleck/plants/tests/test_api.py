@@ -598,6 +598,7 @@ def test_cuttings_are_new_plants_grown_from_the_parent(
     assert cutting["lineage"] == {
         "parent": {"id": parent.pk, "nickname": "Monty"},
         "propagation_method": "cutting",
+        "took_on": None,
         "offspring": [],
     }
     assert added[0]["needs_routine"] is True

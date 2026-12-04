@@ -160,6 +160,7 @@
       "status",
       "status_since",
       "taxon",
+      "took_on",
       "updated_at"
     ]
   },

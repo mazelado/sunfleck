@@ -131,6 +131,7 @@ def filled(household: Household, ada: Membership) -> Household:
         care_profile=CareArchetype.objects.get(key="tropical_aroid"),
         status="dormant",
         status_since=date(2025, 11, 1),
+        took_on=date(2025, 10, 1),
         parent=monty,
         propagation_method="cutting",
     )
@@ -714,6 +715,7 @@ def test_when_a_plants_status_changed_is_kept(filled: Household) -> None:
 
     mystery = Plant.objects.get(household=target, nickname="Mystery")
     assert mystery.status_since == date(2025, 11, 1)
+    assert mystery.took_on == date(2025, 10, 1)
 
 
 def test_exports_from_before_status_days_import(filled: Household) -> None:
@@ -727,6 +729,19 @@ def test_exports_from_before_status_days_import(filled: Household) -> None:
 
     mystery = Plant.objects.get(household=target, nickname="Mystery")
     assert (mystery.status, mystery.status_since) == ("dormant", None)
+
+
+def test_exports_from_before_the_day_a_cutting_took_import(filled: Household) -> None:
+    target = new_household()
+
+    def drop_took(exported: dict[str, Any]) -> None:
+        for plant in exported["plants"]:
+            plant.pop("took_on")
+
+    importer.import_into(target, io.BytesIO(rewrite(export_bytes(filled), drop_took)))
+
+    mystery = Plant.objects.get(household=target, nickname="Mystery")
+    assert (mystery.status, mystery.took_on) == ("dormant", None)
 
 
 def test_a_new_plants_tips_go_with_it(filled: Household) -> None:

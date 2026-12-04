@@ -293,6 +293,8 @@ class Plant(Model):
     # Added in 2.4.
     warnings_put_aside: list[WarningPutAside] = Field(default_factory=list)
     loss_cause: str = ""
+    # Added in 2.6: the day it took, for a plant grown from another.
+    took_on: date | None = None
 
 
 class PluginSettings(Model):
