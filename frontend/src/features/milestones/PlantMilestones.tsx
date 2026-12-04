@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useMe } from "../../api/accounts";
 import { usePlantMilestones } from "../../api/milestones";
 import type { Plant } from "../../api/plants";
+import { milestoneKey } from "./closedMilestones";
 import { MilestoneItem } from "./MilestoneItem";
 
 /** A plant's milestones, newest first. Nothing at all before the first: a milestone is never
@@ -22,10 +23,7 @@ export function PlantMilestones({ plant }: { plant: Plant }) {
         </Title>
         <Stack gap="sm" component="ul" m={0} p={0} style={{ listStyle: "none" }}>
           {items.map((milestone) => (
-            <MilestoneItem
-              key={`${milestone.kind}-${String(milestone.plant_id)}-${milestone.reached_on}`}
-              milestone={milestone}
-            />
+            <MilestoneItem key={milestoneKey(milestone)} milestone={milestone} />
           ))}
         </Stack>
       </Stack>

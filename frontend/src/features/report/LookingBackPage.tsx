@@ -6,6 +6,7 @@ import { EmptyState } from "../../components/EmptyState";
 import { ErrorAlert } from "../../components/ErrorAlert";
 import { PageHeader } from "../../components/PageHeader";
 import { CareLogCard } from "./CareLogCard";
+import { MilestonesCard } from "./MilestonesCard";
 import { OnTimeCard } from "./OnTimeCard";
 import { PlantsByYearCard } from "./PlantsByYearCard";
 import { SoilAnswersCard } from "./SoilAnswersCard";
@@ -39,6 +40,7 @@ export function LookingBackPage() {
             <PlantsByYearCard plants={report.data.plants} />
           </>
         )}
+        {report.data && <MilestonesCard />}
         {report.data && <CareLogCard />}
       </Stack>
     </Container>

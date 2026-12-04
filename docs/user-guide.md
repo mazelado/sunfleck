@@ -237,6 +237,7 @@ one, newest first:
 
 For a week after a milestone, **Today** has a small **Milestones this week** note, naming up to
 three, each a link to its plant. **×** closes it on that device, until the next one.
+[Looking back](#looking-back) lists the last 12 months' milestones.
 
 They celebrate time and skill, never how much you do: there are no streaks, points or
 notifications, and no milestone is ever shown as something still to reach. Plants that died or
@@ -473,6 +474,8 @@ can see it. It's plain facts: no streaks, scores or badges, and nothing about wh
   amount it suggests for each plant now, and a liquid fertilizer from its label's dose and
   the strength you mixed it at, and says "about". Slow-release and other fertilizers are
   counted in feeds. A plant's **The last 12 months** ends with the same for that plant.
+- **Milestones**: the [milestones](#milestones) your plants reached in the last 12 months,
+  newest first, each linking to its plant. Shown even before there's a month of care.
 - **Your care log**: every care logged, to download as a spreadsheet (see
   [Export and import](#export-and-import)).
 - **Plants, year by year**: how many plants you added (by the day you got them, or added them
