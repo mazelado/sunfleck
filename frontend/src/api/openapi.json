@@ -4819,6 +4819,12 @@
       },
       "MonthOut": {
         "properties": {
+          "in_flower_days": {
+            "default": 0,
+            "description": "Days of the month it was in flower, up to today.",
+            "title": "In Flower Days",
+            "type": "integer"
+          },
           "just_right": {
             "title": "Just Right",
             "type": "integer"

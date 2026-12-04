@@ -300,6 +300,9 @@ class MonthOut(Schema):
     too_dry: int
     just_right: int
     still_wet: int
+    in_flower_days: int = Field(
+        default=0, description="Days of the month it was in flower, up to today."
+    )
 
 
 class WaterMonthOut(Schema):

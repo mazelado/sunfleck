@@ -875,37 +875,7 @@ describe("a schedule's history", () => {
   it("shows the last 12 months once there are waterings in two of them", async () => {
     signInAs({ ...ada, role: "viewer" });
     withPlant([waterSchedule]);
-    const months = Array.from({ length: 12 }, (_, index) => {
-      const at = new Date(2025, 4 + index, 1);
-      return {
-        month: `${String(at.getFullYear())}-${String(at.getMonth() + 1).padStart(2, "0")}-01`,
-        waterings: 0,
-        typical_days: null,
-        predicted_days: null,
-        too_dry: 0,
-        just_right: 0,
-        still_wet: 0,
-      };
-    });
-    Object.assign(months[2] ?? {}, { waterings: 5, typical_days: 6, predicted_days: 6.5 });
-    Object.assign(months[8] ?? {}, { waterings: 3, typical_days: 11, too_dry: 2, just_right: 1 });
-    server.use(
-      http.get("*/api/v1/care-schedules/1/history", () =>
-        HttpResponse.json([historyEntry(1, "2026-04-14", {}, { feedback: "too_dry" })]),
-      ),
-      http.get("*/api/v1/care-schedules/1/soil-summary", () =>
-        HttpResponse.json({ recent: soil(1, 0, 0), earlier: soil(0, 0, 0) }),
-      ),
-      http.get("*/api/v1/care-schedules/1/year", () =>
-        HttpResponse.json({
-          months,
-          usage: {
-            water: [{ month: "2026-04-01", measured_ml: 1500, estimated_ml: 0, without_amount: 0 }],
-            fertilizers: [],
-          },
-        }),
-      ),
-    );
+    withYear(lastTwelveMonths());
     const { user } = renderApp("/plants/7");
 
     await user.click(await screen.findByRole("button", { name: "History" }));
@@ -930,6 +900,45 @@ describe("a schedule's history", () => {
     expect(await accessibilityProblems(careCard())).toEqual([]);
   });
 
+  it("shows the months the plant was in flower, as a row under the chart", async () => {
+    signInAs({ ...ada, role: "viewer" });
+    withPlant([waterSchedule]);
+    const months = lastTwelveMonths();
+    Object.assign(months[0] ?? {}, { in_flower_days: 3 });
+    Object.assign(months[10] ?? {}, { in_flower_days: 20 });
+    Object.assign(months[11] ?? {}, { in_flower_days: 15 });
+    withYear(months);
+    const { user } = renderApp("/plants/7");
+
+    await user.click(await screen.findByRole("button", { name: "History" }));
+
+    expect(
+      await screen.findByText(
+        /Sunfleck predicted every 7 days\. In flower in May, March, and April\./,
+      ),
+    ).toBeVisible();
+    expect(screen.getByText(/Pink row: in flower\./)).toBeVisible();
+    const table = screen.getByRole("table", { name: "Watering, month by month" });
+    expect(within(table).getByRole("columnheader", { name: "Days in flower" })).toBeInTheDocument();
+    expect(within(table).getAllByRole("row")[12]).toHaveTextContent("April 20260––00015");
+    // Two runs: May, then March and April.
+    expect(screen.getAllByTestId("chart-strip")).toHaveLength(2);
+    expect(await accessibilityProblems(careCard())).toEqual([]);
+  });
+
+  it("has no flowering row for a plant that didn't flower in those months", async () => {
+    signInAs({ ...ada, role: "viewer" });
+    withPlant([waterSchedule]);
+    withYear(lastTwelveMonths());
+    const { user } = renderApp("/plants/7");
+
+    await user.click(await screen.findByRole("button", { name: "History" }));
+
+    await screen.findByRole("heading", { name: "The last 12 months" });
+    expect(screen.queryByTestId("chart-strip")).not.toBeInTheDocument();
+    expect(screen.queryByText(/in flower/i)).not.toBeInTheDocument();
+  });
+
   it("isn't offered until the care has been logged", async () => {
     signInAs({ ...ada, role: "viewer" });
     const notLogged: Factor = {
@@ -945,6 +954,46 @@ describe("a schedule's history", () => {
     expect(screen.queryByRole("button", { name: "History" })).not.toBeInTheDocument();
   });
 });
+
+/** A year of months from May 2025, watered in July and January. */
+function lastTwelveMonths() {
+  const months = Array.from({ length: 12 }, (_, index) => {
+    const at = new Date(2025, 4 + index, 1);
+    return {
+      month: `${String(at.getFullYear())}-${String(at.getMonth() + 1).padStart(2, "0")}-01`,
+      waterings: 0,
+      typical_days: null,
+      predicted_days: null,
+      too_dry: 0,
+      just_right: 0,
+      still_wet: 0,
+      in_flower_days: 0,
+    };
+  });
+  Object.assign(months[2] ?? {}, { waterings: 5, typical_days: 6, predicted_days: 6.5 });
+  Object.assign(months[8] ?? {}, { waterings: 3, typical_days: 11, too_dry: 2, just_right: 1 });
+  return months;
+}
+
+function withYear(months: ReturnType<typeof lastTwelveMonths>) {
+  server.use(
+    http.get("*/api/v1/care-schedules/1/history", () =>
+      HttpResponse.json([historyEntry(1, "2026-04-14", {}, { feedback: "too_dry" })]),
+    ),
+    http.get("*/api/v1/care-schedules/1/soil-summary", () =>
+      HttpResponse.json({ recent: soil(1, 0, 0), earlier: soil(0, 0, 0) }),
+    ),
+    http.get("*/api/v1/care-schedules/1/year", () =>
+      HttpResponse.json({
+        months,
+        usage: {
+          water: [{ month: "2026-04-01", measured_ml: 1500, estimated_ml: 0, without_amount: 0 }],
+          fertilizers: [],
+        },
+      }),
+    ),
+  );
+}
 
 function soil(tooDry: number, justRight: number, stillWet: number): SoilPeriod {
   return {

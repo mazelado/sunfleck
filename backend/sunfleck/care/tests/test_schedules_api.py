@@ -361,6 +361,7 @@ def test_a_watering_schedules_year(client_as: ClientAs, monty: Plant) -> None:
         "too_dry": 0,
         "just_right": 1,
         "still_wet": 0,
+        "in_flower_days": 0,
     }
     assert april["predicted_days"] > 0
     usage = response.json()["usage"]

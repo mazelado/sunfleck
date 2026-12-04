@@ -65,3 +65,20 @@ export function describeYear(months: MonthOfCare[], t: TFunction, locale: string
   }
   return lines;
 }
+
+/** The months it was in flower, in words: "In flower in March, April and May." Null if it
+ * wasn't, in these months. */
+export function describeFlowering(
+  months: MonthOfCare[],
+  t: TFunction,
+  locale: string,
+): string | null {
+  const names = months
+    .filter((month) => month.in_flower_days > 0)
+    .map((month) => monthName(month.month, locale));
+  if (names.length === 0) {
+    return null;
+  }
+  const list = new Intl.ListFormat(locale, { type: "conjunction" }).format(names);
+  return t("schedules.year.inFlower", { months: list });
+}

@@ -11,6 +11,9 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 
 ### Added
 
+- **Flowering in a plant's year:** **The last 12 months**, in a watering schedule's history,
+  marks the months the plant was in flower with a pink row under the chart, and says them in
+  words ([flowering](docs/user-guide.md#flowering)) (#405).
 - **Three more milestones:** a plant's **first flowers**, **flowered again** (at least 6 months
   after it first flowered: an orchid or a Christmas cactus that flowers again is a real skill)
   and its **first harvest**, while Garden is on. Each once per plant, on its page, on Today and

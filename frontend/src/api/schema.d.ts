@@ -4477,6 +4477,12 @@ export interface components {
         };
         /** MonthOut */
         MonthOut: {
+            /**
+             * In Flower Days
+             * @description Days of the month it was in flower, up to today.
+             * @default 0
+             */
+            in_flower_days: number;
             /** Just Right */
             just_right: number;
             /**

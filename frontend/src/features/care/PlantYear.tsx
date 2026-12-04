@@ -4,14 +4,15 @@ import { useTranslation } from "react-i18next";
 import { type Schedule, useScheduleYear } from "../../api/schedules";
 import { Chart } from "../../components/chart/Chart";
 import { UsageText } from "../report/UsageText";
-import { commonAnswer, describeYear, hasYear, monthName } from "./yearText";
+import { commonAnswer, describeFlowering, describeYear, hasYear, monthName } from "./yearText";
 
 const ANSWER_COLOR = { too_dry: "yellow", just_right: "leaf", still_wet: "blue" } as const;
 
 /**
  * A watering schedule's last 12 months: the days between waterings each month, next to what
- * Sunfleck predicted, and the soil answer given most often. Shown once there are waterings in
- * two different months.
+ * Sunfleck predicted, and the soil answer given most often; and, if the plant flowered in them,
+ * a row under the chart for the months it was in flower. Shown once there are waterings in two
+ * different months.
  */
 export function PlantYear({ schedule }: { schedule: Schedule }) {
   const { t, i18n } = useTranslation();
@@ -29,6 +30,7 @@ export function PlantYear({ schedule }: { schedule: Schedule }) {
   const high = Math.max(...values);
   const low = Math.min(...values);
   const dayLabel = (value: number) => t("schedules.year.days", { count: Math.round(value) });
+  const flowering = describeFlowering(months, t, locale);
   return (
     <Stack gap={4} pl={34}>
       <Title order={3} fz="sm">
@@ -65,8 +67,13 @@ export function PlantYear({ schedule }: { schedule: Schedule }) {
           { at: 0, label: monthName(months[0]?.month ?? "", locale, "short") },
           { at: months.length - 1, label: monthName(months.at(-1)?.month ?? "", locale, "short") },
         ]}
+        strip={
+          flowering
+            ? { values: months.map((month) => month.in_flower_days > 0), color: "pink" }
+            : undefined
+        }
         testId="plant-year"
-        summary={describeYear(months, t, locale).join(" ")}
+        summary={[...describeYear(months, t, locale), ...(flowering ? [flowering] : [])].join(" ")}
         table={{
           caption: t("schedules.year.table"),
           head: [
@@ -77,6 +84,7 @@ export function PlantYear({ schedule }: { schedule: Schedule }) {
             t("care.feedback.too_dry"),
             t("care.feedback.just_right"),
             t("care.feedback.still_wet"),
+            ...(flowering ? [t("schedules.year.daysInFlower")] : []),
           ],
           rows: months.map((month) => ({
             key: month.month,
@@ -88,12 +96,14 @@ export function PlantYear({ schedule }: { schedule: Schedule }) {
               number.format(month.too_dry),
               number.format(month.just_right),
               number.format(month.still_wet),
+              ...(flowering ? [number.format(month.in_flower_days)] : []),
             ],
           })),
         }}
       />
       <Text size="xs" c="dimmed">
         {t("schedules.year.legend")}
+        {flowering && ` ${t("schedules.year.flowerLegend")}`}
       </Text>
       {year.data && <UsageText usage={year.data.usage} />}
     </Stack>

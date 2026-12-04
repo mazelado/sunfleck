@@ -10,6 +10,9 @@ export interface ChartDrawingProps {
   valueLabels: AxisLabel[];
   /** Slots to name along the bottom: the first on the left, the last on the right. */
   slotLabels: AxisLabel[];
+  /** A row under the chart, marked at the slots that are true: the months a plant was in
+   * flower. */
+  strip?: { values: boolean[]; color?: MantineColor };
   testId?: string;
 }
 
@@ -19,6 +22,9 @@ const LEFT = 48;
 const RIGHT = 4;
 const TOP = 8;
 const BOTTOM = 76;
+// The room a strip takes under the chart, and how tall it is.
+const STRIP_ROOM = 12;
+const STRIP_HEIGHT = 6;
 const DIMMED = "var(--mantine-color-dimmed)";
 const DEFAULT_COLOR = "leaf";
 
@@ -34,8 +40,10 @@ export function ChartDrawing({
   series,
   valueLabels,
   slotLabels,
+  strip,
   testId,
 }: ChartDrawingProps) {
+  const height = HEIGHT + (strip ? STRIP_ROOM : 0);
   const { top, spread } = chartScale(series);
   // Bars need half a slot of room at each end; points sit right on the ends.
   const inset = series.some((each) => each.kind === "bars") ? 0.5 : 0;
@@ -121,7 +129,7 @@ export function ChartDrawing({
 
   return (
     <svg
-      viewBox={`0 0 ${String(WIDTH)} ${String(HEIGHT)}`}
+      viewBox={`0 0 ${String(WIDTH)} ${String(height)}`}
       width="100%"
       style={{ maxWidth: 420, display: "block" }}
       aria-hidden="true"
@@ -142,7 +150,7 @@ export function ChartDrawing({
           <text
             key={at}
             x={first ? LEFT : last ? WIDTH : x(at)}
-            y={HEIGHT - 4}
+            y={height - 4}
             fontSize={10}
             fill={DIMMED}
             textAnchor={first ? "start" : last ? "end" : "middle"}
@@ -152,6 +160,24 @@ export function ChartDrawing({
         );
       })}
       {series.map(draw)}
+      {strip &&
+        chartRuns(strip.values.map((on) => (on ? true : null))).map(({ start, values }) => {
+          // Each slot's share of the row: half a step either side, within the chart.
+          const from = Math.max(x(start) - step / 2, LEFT);
+          const to = Math.min(x(start + values.length - 1) + step / 2, WIDTH);
+          return (
+            <rect
+              key={start}
+              x={from}
+              width={to - from}
+              y={BOTTOM + (STRIP_ROOM - STRIP_HEIGHT) / 2 + 2}
+              height={STRIP_HEIGHT}
+              rx={STRIP_HEIGHT / 2}
+              fill={strong(strip.color)}
+              data-testid="chart-strip"
+            />
+          );
+        })}
     </svg>
   );
 }

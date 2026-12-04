@@ -1,4 +1,5 @@
-"""A plant's year: how often it was watered, month by month, next to what was predicted.
+"""A plant's year: how often it was watered, month by month, next to what was predicted, and
+when it was in flower.
 
 The months are the last 12, ending with this one, in the plant's time zone: useful in any
 month, not only in December (see the Sunflower plan, decision 1).
@@ -13,6 +14,7 @@ from zoneinfo import ZoneInfo
 
 from sunfleck.care.models import CareSchedule, Feedback
 from sunfleck.care.selectors import care_for
+from sunfleck.plants.models import Plant
 from sunfleck.plants.time import plant_zone
 
 YEAR_MONTHS = 12
@@ -33,6 +35,8 @@ class MonthOfCare:
     too_dry: int
     just_right: int
     still_wet: int
+    # Days of the month it was in flower, up to today (the Xerochrysum plan).
+    in_flower_days: int = 0
 
 
 def year_months(today: date) -> list[date]:
@@ -77,6 +81,7 @@ def schedule_year(schedule: CareSchedule, today: date) -> list[MonthOfCare]:
         previous = day
     answers = Counter((index(day), feedback) for day, _, feedback in done if feedback)
     predicted = _predicted_by_month(schedule, months[0], today, zone, index)
+    in_flower = in_flower_by_month(schedule.plant, months, today)
     return [
         MonthOfCare(
             month=month,
@@ -86,9 +91,25 @@ def schedule_year(schedule: CareSchedule, today: date) -> list[MonthOfCare]:
             too_dry=answers[(at, Feedback.TOO_DRY)],
             just_right=answers[(at, Feedback.JUST_RIGHT)],
             still_wet=answers[(at, Feedback.STILL_WET)],
+            in_flower_days=in_flower[at],
         )
         for at, month in enumerate(months)
     ]
+
+
+def in_flower_by_month(plant: Plant, months: list[date], today: date) -> list[int]:
+    """How many days of each month the plant was in flower, up to today: one still in flower
+    is counted to today. In one query."""
+    first = months[0]
+    counts = [0] * len(months)
+    periods = plant.flowerings.filter(started_on__lte=today).exclude(ended_on__lt=first)
+    for started_on, ended_on in periods.values_list("started_on", "ended_on"):
+        day = max(started_on, first)
+        last = min(ended_on or today, today)
+        while day <= last:
+            counts[(day.year - first.year) * 12 + day.month - first.month] += 1
+            day += timedelta(days=1)
+    return counts
 
 
 def _predicted_by_month(

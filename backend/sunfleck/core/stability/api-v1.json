@@ -634,6 +634,7 @@
     "response": {
       "(body)": "object",
       "months": "array",
+      "months[].in_flower_days": "integer",
       "months[].just_right": "integer",
       "months[].month": "string",
       "months[].predicted_days": "null|number",

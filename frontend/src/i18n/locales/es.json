@@ -1805,7 +1805,10 @@
       "month": "Mes",
       "waterings": "Riegos",
       "daysBetween": "Días entre riegos",
-      "predicted": "Predicho"
+      "predicted": "Predicho",
+      "inFlower": "En flor en {{months}}.",
+      "flowerLegend": "Fila rosa: en flor.",
+      "daysInFlower": "Días en flor"
     },
     "fromDue": {
       "onTime": "El día que tocaba",

@@ -6,7 +6,7 @@ from sunfleck.care.models import CareSchedule, ScheduleAdjustment
 from sunfleck.care.tests.factories import CareEventFactory, builtin
 from sunfleck.care.year import MonthOfCare, schedule_year, year_months
 from sunfleck.places.tests.factories import LocationFactory
-from sunfleck.plants.models import Plant
+from sunfleck.plants.models import Flowering, Plant
 from sunfleck.plants.tests.factories import PlantFactory
 
 TODAY = date(2026, 4, 15)
@@ -108,3 +108,19 @@ def test_this_month_counts_only_up_to_today_where_the_plant_grows() -> None:
 
     assert months[-1].predicted_days == 5.0
     assert months[0].waterings == 1
+
+
+@pytest.mark.django_db
+def test_the_days_in_flower_each_month_up_to_today() -> None:
+    plant = PlantFactory.create()
+    # Before the year: only its days in it count.
+    Flowering.objects.create(plant=plant, started_on=date(2025, 4, 20), ended_on=date(2025, 5, 3))
+    Flowering.objects.create(plant=plant, started_on=date(2025, 7, 30), ended_on=date(2025, 8, 2))
+    # Over the end of the year, and still in flower: counted to today.
+    Flowering.objects.create(plant=plant, started_on=date(2025, 12, 31))
+    # Long before the year: not in it.
+    Flowering.objects.create(plant=plant, started_on=date(2024, 3, 1), ended_on=date(2024, 3, 9))
+
+    months = schedule_year(_schedule(plant), TODAY)
+
+    assert [month.in_flower_days for month in months] == [3, 0, 2, 2, 0, 0, 0, 1, 31, 28, 31, 15]
