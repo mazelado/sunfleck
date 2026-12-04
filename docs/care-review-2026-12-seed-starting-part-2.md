@@ -393,8 +393,24 @@ On 2026-12-04, by the maintainer: **every decision as recommended.**
 | 2. Garlic | **A:** 1 to 2 weeks after the first frost | In this dataset patch |
 | 3. Days to come up | **A:** both tables | In this dataset patch: `germination_days` on 19 crops |
 | 4. Seedling light | **B:** 15 mol/m²/day for tomato, pepper and aubergine, 12 for the rest | VCH-DLI added to `seedlings.yaml`'s sources now. The per-crop value needs app work, so it comes in its own PR |
-| 5. New crops | **A:** sweet corn, winter squash and pumpkin, watermelon, turnip and parsnip | In their own PR: each needs a whole dataset entry and a toxicity check |
+| 5. New crops | **A:** sweet corn, winter squash and pumpkin, watermelon, turnip and parsnip | In their own PR, as whole dataset entries with a toxicity check: [below](#the-new-crops-entries-decision-5) |
 | 6. Flowers sown straight in the garden | **A:** keep sowing them indoors, and say in the Care guide that they can also be sown outdoors after the last frost | App text, in its own PR |
+
+### The new crops' entries (decision 5)
+
+Added in dataset 2026.12.5, with the timings and days to harvest above, and days to come up from
+CSU-VPG (parsnip's from CSU-VPG and RHS-PARS). Each was checked as the
+[README](../data/care/README.md#toxicity-to-pets) asks, on 2026-12-04:
+
+| Crop | Care profile | Pets | People | Spanish name (Wikidata) |
+|---|---|---|---|---|
+| Sweet corn (*Zea mays*, new genus) | Fruiting vegetable | Not in the ASPCA's lists; NC State says nothing about pets. Unknown | Nothing at NC State or the RHS | *maíz* |
+| Winter squash and pumpkin (*Cucurbita maxima*) | Fruiting vegetable (the genus's) | The ASPCA lists its squashes as non-toxic, which isn't recorded (only "toxic" is). Unknown | Nothing | *calabaza*, *zapallo* |
+| Watermelon (*Citrullus lanatus*, new genus) | Fruiting vegetable | Not in the ASPCA's lists; nothing at NC State. Unknown | Nothing | *sandía* |
+| Turnip (*Brassica rapa*) | Root vegetable (the genus is leafy) | Not in the ASPCA's lists; NC State (Rapifera Group) names horses only. Unknown | Nothing | *nabo* |
+| Parsnip (*Pastinaca sativa*, new genus) | Root vegetable | Not in the ASPCA's lists. NC State tags it "problem for cats" and "for dogs", but its text says nothing about pets, so, as for *Rhaphidophora*, it stays unknown | **Skin:** NC State, "Causes skin to become light sensitive, leading to severe burns and blisters" (furanocoumarin); the RHS, "skin irritant". The RHS also says "harmful if eaten", but NC State lists every part except the root, which is what's eaten, so `if_eaten` isn't recorded, as the README's rule for food crops says | *chirivía* (Wikidata: "Chirivia") |
+
+Wikidata gives *maíz* for *Zea mays*, but not *maíz dulce*, so only *maíz* is used.
 
 Also in this dataset patch: onion's days to harvest (100–120), and `sources` on every crop
 confirmed above. Chives, rocket and runner bean stay drafts without sources, and a comment marks
