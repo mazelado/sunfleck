@@ -1125,6 +1125,28 @@
     "learned": "El riego de {{name}}, aprendido juntos",
     "learnedLine": "La tierra estuvo perfecta 5 veces seguidas, después de no estarlo."
   },
+  "flowering": {
+    "title": "Floración",
+    "inFlower": "En flor",
+    "finished": "Terminó de florecer",
+    "since": "En flor desde el {{date}} ({{length}})",
+    "period": "Del {{from}} al {{to}} · {{length}}",
+    "days_one": "{{count}} día",
+    "days_other": "{{count}} días",
+    "weeks_one": "{{count}} semana",
+    "weeks_other": "{{count}} semanas",
+    "stillInFlower": "¿Sigue en flor?",
+    "yes": "Sí",
+    "finishedShort": "Terminó",
+    "startTitle": "{{name}} en flor",
+    "startedOn": "En flor desde",
+    "hasFinished": "Ya terminó de florecer",
+    "endedOn": "Terminó de florecer el",
+    "notes": "Notas",
+    "finishTitle": "{{name}} terminó de florecer",
+    "delete": "Eliminar la floración del {{date}}",
+    "deleteTitle": "¿Eliminar esta floración?"
+  },
   "crop": {
     "title": "Cultivo desde semilla",
     "lastFrost": "la última helada",

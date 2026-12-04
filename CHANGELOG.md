@@ -11,6 +11,11 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 
 ### Added
 
+- **When a plant flowers.** **In flower**, in the **⋯** menu of a plant's page, records the day
+  it started flowering, and **Finished flowering** the day it ended. A **Flowering** card lists
+  the times it flowered and how long each lasted, so you learn when to expect it. After 12 weeks,
+  the card asks "Still in flower?"; Sunfleck never closes it for you. Any plant still looked
+  after can flower, and flowering is in exports ([flowering](docs/user-guide.md#flowering)).
 - **A window's direction from the phone's compass.** On a phone or tablet, the window form has
   **Use the phone's compass**: hold the phone flat at the window, its top pointing out, and the
   direction is filled in, to check before saving. Only over HTTPS, and only where the browser
