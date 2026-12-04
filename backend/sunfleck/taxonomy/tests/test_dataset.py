@@ -261,6 +261,20 @@ def _set(path: list[str], value: Any) -> Callable[[Any], None]:
                 lambda data: _genus(data, "Monstera").update(
                     crop={
                         "steps": [
+                            {"action": "sow_outdoors", "after": "last_frost", "weeks": [0, 4]}
+                        ],
+                        "seedling_dli": 15,
+                    }
+                ),
+            ),
+            "Monstera: crop seedling_dli is only for crops sown indoors",
+        ),
+        (
+            lambda root: _edit_yaml(
+                root / "genera.yaml",
+                lambda data: _genus(data, "Monstera").update(
+                    crop={
+                        "steps": [
                             {"action": "sow_indoors", "after": "last_frost", "weeks": [-6, -4]}
                         ],
                         "sources": ["a seed packet"],

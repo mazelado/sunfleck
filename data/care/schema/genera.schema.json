@@ -76,6 +76,12 @@
           "minItems": 2,
           "maxItems": 2
         },
+        "seedling_dli": {
+          "description": "For crops sown indoors whose seedlings need more light than seedlings.yaml's light.dli: the daily light integral they need, mol/m²/day.",
+          "type": "number",
+          "minimum": 1,
+          "maximum": 40
+        },
         "germination_days": {
           "description": "Days from sowing until seedlings usually come up: fewest and most.",
           "type": "array",

@@ -5427,7 +5427,7 @@ export interface components {
             months: components["schemas"]["MonthLightOut"][];
             /**
              * Needs
-             * @description About how much light seedlings need, mol/m²/day.
+             * @description About how much light these seedlings need, mol/m²/day: their crop's own where the care dataset gives one (tomatoes, peppers and aubergines need more), or the general one.
              */
             needs: number;
             /**

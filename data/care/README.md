@@ -146,6 +146,7 @@ place, for the sowing calendar.
       weeks: [1, 3]
     harvest_days: [60, 85]        # from the last step to the first harvest; none for flowers
     germination_days: [7, 14]     # optional: days until seedlings usually come up
+    seedling_dli: 15              # optional, sown indoors: light its seedlings need, if more
     sources:                      # the pages the timing was checked against
     - https://extension.umn.edu/planting-and-growing-guides/starting-seeds-indoors
 ```
@@ -169,7 +170,7 @@ The rules for every crop sown indoors, between sowing and planting out. Each sec
 
 | Field | Meaning |
 |---|---|
-| `light.dli` | The light seedlings need, in mol/m²/day. Below it, Sunfleck suggests a grow light |
+| `light.dli` | The light seedlings need, in mol/m²/day. Below it, Sunfleck suggests a grow light. A crop that needs more has its own `seedling_dli` in `genera.yaml` |
 | `light.grow_light_hours`, `grow_light_distance_cm` | The grow light it suggests: hours a day, and how far above the seedlings, fewest and most |
 | `hardening_off.days` | How many days before planting out hardening off starts |
 | `hardening_off.first_hours_outside`, `last_hours_outside` | Hours outside on the first and the last days, fewest and most; a little longer each day between |

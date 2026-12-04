@@ -314,10 +314,10 @@ guides.
 **Light for seedlings:** seedlings by a window in late winter often grow long and pale,
 reaching for light. For seedlings sown indoors, the plant's page gives the estimated light where
 they are in each month until they're typically planted out ("February: about 3.8 · March: about
-7.9"), compared with the about 12 mol/m²/day seedlings need. When it's too weak, it names the
-brightest spot Sunfleck knows, and suggests a grow light: 14 to 16 hours a day, 5 to 10 cm above
-the seedlings, raised as they grow. The figure of 12 comes from one source (Purdue Extension);
-the advice on grow lights from six.
+7.9"), compared with what they need: about 12 mol/m²/day, or 15 for tomatoes, peppers and
+aubergines. When it's too weak, it names the brightest spot Sunfleck knows, and suggests a grow
+light: 14 to 16 hours a day, 5 to 10 cm above the seedlings, raised as they grow. The figures
+come from Purdue Extension's guides; the advice on grow lights from six sources.
 
 **Planting out with the forecast:** from a week before the typical planting out, with a weather
 plugin on, Sunfleck checks the next days: "Wait: frost likely on Thursday night", or for
