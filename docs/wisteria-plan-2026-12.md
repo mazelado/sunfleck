@@ -56,7 +56,7 @@ What is **not** in 2.6, and why:
   same thing (`care/report.py`).
 - **Gentle cards:** the first-weeks card (2.3) and the look back when a plant dies (2.4) set the
   tone: quiet, closable, and with words reviewed in both languages.
-- **Member preferences:** `User.locale` and `User.unit_system`, on **Profile → Preferences**.
+- **Member preferences:** `User.locale` and `User.unit_system`, on the **Profile** form.
   They're not part of the household's export, which holds the household's data.
 
 ## Decisions
@@ -134,7 +134,7 @@ Some people don't want any celebration, from an app or at all.
 
 | | Option | Scope | Risk |
 |---|---|---|---|
-| **A** | **A member preference,** "Show milestones", on by default, on **Profile → Preferences** | A field on `User`, a migration, the preferences form | One more preference |
+| **A** | **A member preference,** "Show milestones", on by default, on the **Profile** form | A field on `User`, a migration, one switch on the form | One more preference |
 | B | **A part of the app** an Admin turns on, like Garden and Collection | A field on `Household`, the areas form | One person decides for everyone in the household |
 | C | **No setting** | None | People who don't want them can only close the Today note each time |
 
