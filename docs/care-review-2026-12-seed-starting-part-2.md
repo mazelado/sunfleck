@@ -385,4 +385,18 @@ Read after the first version of this review was merged: three sites newly reacha
 
 ## Decided
 
-Not yet: for the maintainer.
+On 2026-12-04, by the maintainer: **every decision as recommended.**
+
+| Decision | Chosen | Applied |
+|---|---|---|
+| 1. The end of a sowing window | **A:** end the spring windows where the calendars do | In this dataset patch: carrot 2 weeks before to 6 after, lettuce 4 before to 6 after, radish 4 before to 3 after |
+| 2. Garlic | **A:** 1 to 2 weeks after the first frost | In this dataset patch |
+| 3. Days to come up | **A:** both tables | In this dataset patch: `germination_days` on 19 crops |
+| 4. Seedling light | **B:** 15 mol/m²/day for tomato, pepper and aubergine, 12 for the rest | VCH-DLI added to `seedlings.yaml`'s sources now. The per-crop value needs app work, so it comes in its own PR |
+| 5. New crops | **A:** sweet corn, winter squash and pumpkin, watermelon, turnip and parsnip | In their own PR: each needs a whole dataset entry and a toxicity check |
+| 6. Flowers sown straight in the garden | **A:** keep sowing them indoors, and say in the Care guide that they can also be sown outdoors after the last frost | App text, in its own PR |
+
+Also in this dataset patch: onion's days to harvest (100–120), and `sources` on every crop
+confirmed above. Chives, rocket and runner bean stay drafts without sources, and a comment marks
+the drafts left in checked timings (the herbs' days to harvest, and cucumber's, melon's and
+courgette's).

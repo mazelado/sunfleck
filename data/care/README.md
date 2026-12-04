@@ -153,11 +153,12 @@ place, for the sowing calendar.
 - A species without its own takes its genus's.
 - **Checked or draft:** a timing with `sources` has been checked against them. The crops
   sown indoors were checked in the
-  [seed-starting review](../../docs/care-review-2026-11-seed-starting.md), apart from chives.
-  The others were written from general gardening knowledge for temperate climates, like the
-  timings printed on seed packets, and are drafts until they're checked against sources (e.g.
-  the RHS's and university extension services' growing guides). Corrections with a source are
-  welcome.
+  [seed-starting review](../../docs/care-review-2026-11-seed-starting.md), and the others, with
+  days to harvest and days to come up, in
+  [its part 2](../../docs/care-review-2026-12-seed-starting-part-2.md). Chives, rocket and runner
+  beans have only one source each, so they're still drafts, written from general gardening
+  knowledge for temperate climates, as are the herbs' days to harvest. A comment above a value
+  marks a draft in a checked timing. Corrections with a source are welcome.
 - Perennials planted once (herbs such as rosemary, strawberries, fruit trees) have none.
 
 ## Seedlings (`seedlings.yaml`)
