@@ -616,7 +616,10 @@ class MilestoneOut(Schema):
     kind: milestones.MilestoneKind = Field(
         description="`year`: a year with the plant (or more, see `years`); `took`: a plant grown "
         "from another took; `learned`: the soil was just right "
-        f"{milestones.LEARNED_IN_A_ROW} times in a row, after it wasn't."
+        f"{milestones.LEARNED_IN_A_ROW} times in a row, after it wasn't; `flowered`: its first "
+        "flowers; `flowered_again`: it flowered again, at least "
+        f"{milestones.AGAIN_AFTER_DAYS} days after it first did; `harvest`: its first harvest "
+        "(only while Garden is on). New kinds can be added: show nothing for one you don't know."
     )
     plant_id: int
     plant_nickname: str
@@ -628,6 +631,9 @@ class MilestoneOut(Schema):
     parent_nickname: str | None = Field(
         default=None,
         description="For `took`: the plant it was grown from, if it's kept; else null.",
+    )
+    first_flowered_on: date | None = Field(
+        default=None, description="For `flowered_again`: the day it first flowered; else null."
     )
 
 
@@ -666,6 +672,7 @@ def milestone_page(found: list[milestones.Milestone], query: ListQuery) -> Miles
                 plant_nickname=milestone.plant.nickname,
                 reached_on=milestone.reached_on,
                 years=milestone.years,
+                first_flowered_on=milestone.first_flowered_on,
                 **_took_out(milestone),
             )
             for milestone in page

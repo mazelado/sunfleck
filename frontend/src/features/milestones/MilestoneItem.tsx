@@ -1,5 +1,11 @@
 import { Anchor, Group, Stack, Text, ThemeIcon } from "@mantine/core";
-import { IconCalendarHeart, IconDropletHeart, IconSeedling } from "@tabler/icons-react";
+import {
+  IconBasket,
+  IconCalendarHeart,
+  IconDropletHeart,
+  IconFlower,
+  IconSeedling,
+} from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
@@ -7,7 +13,14 @@ import type { Milestone } from "../../api/milestones";
 import { formatDate } from "../plants/dates";
 import { useMilestoneWords } from "./milestoneWords";
 
-const ICONS = { year: IconCalendarHeart, took: IconSeedling, learned: IconDropletHeart };
+const ICONS = {
+  year: IconCalendarHeart,
+  took: IconSeedling,
+  learned: IconDropletHeart,
+  flowered: IconFlower,
+  flowered_again: IconFlower,
+  harvest: IconBasket,
+};
 
 /** One milestone: what it is (a link to its plant, if `linked`), a line about it, and its day. */
 export function MilestoneItem({

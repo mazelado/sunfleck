@@ -96,7 +96,7 @@ class MeOut(Schema):
     unit_system: UnitSystem
     milestones: bool = Field(
         description="Whether to show milestones: a year with a plant, a cutting that took, "
-        "watering learned together."
+        "watering learned together, first flowers and harvests."
     )
     household: HouseholdOut | None
     role: Role | None

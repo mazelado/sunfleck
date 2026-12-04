@@ -4455,7 +4455,7 @@
             "type": "string"
           },
           "milestones": {
-            "description": "Whether to show milestones: a year with a plant, a cutting that took, watering learned together.",
+            "description": "Whether to show milestones: a year with a plant, a cutting that took, watering learned together, first flowers and harvests.",
             "title": "Milestones",
             "type": "boolean"
           },
@@ -4625,16 +4625,32 @@
         "enum": [
           "year",
           "took",
-          "learned"
+          "learned",
+          "flowered",
+          "flowered_again",
+          "harvest"
         ],
         "title": "MilestoneKind",
         "type": "string"
       },
       "MilestoneOut": {
         "properties": {
+          "first_flowered_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "For `flowered_again`: the day it first flowered; else null.",
+            "title": "First Flowered On"
+          },
           "kind": {
             "$ref": "#/components/schemas/MilestoneKind",
-            "description": "`year`: a year with the plant (or more, see `years`); `took`: a plant grown from another took; `learned`: the soil was just right 5 times in a row, after it wasn't."
+            "description": "`year`: a year with the plant (or more, see `years`); `took`: a plant grown from another took; `learned`: the soil was just right 5 times in a row, after it wasn't; `flowered`: its first flowers; `flowered_again`: it flowered again, at least 183 days after it first did; `harvest`: its first harvest (only while Garden is on). New kinds can be added: show nothing for one you don't know."
           },
           "parent_nickname": {
             "anyOf": [

@@ -676,7 +676,8 @@ def plant_look_back(request: HttpRequest, plant_id: int) -> LookBackOut:
 def plant_milestones(request: HttpRequest, plant_id: int, query: Query[ListQuery]) -> MilestonePage:
     """The milestones a plant has reached, newest first: none once it died or was given away."""
     household = require_role(request, Role.VIEWER).household
-    plant = get_plant(household, plant_id, Plant.objects.select_related("location__site", "parent"))
+    plants = Plant.objects.select_related("location__site", "parent", "household")
+    plant = get_plant(household, plant_id, plants)
     return milestone_page(milestones.milestones([plant]), query)
 
 

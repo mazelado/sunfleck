@@ -13,8 +13,9 @@ from sunfleck.accounts.models import Household, Role
 from sunfleck.care.milestones import LEARNED_IN_A_ROW
 from sunfleck.care.models import CareSchedule, Feedback
 from sunfleck.care.tests.factories import CareEventFactory, builtin
+from sunfleck.garden.models import Harvest
 from sunfleck.places.tests.factories import LocationFactory
-from sunfleck.plants.models import Plant, PlantStatus
+from sunfleck.plants.models import Flowering, Plant, PlantStatus
 from sunfleck.plants.tests.factories import PlantFactory
 
 ClientAs = Callable[[Role], Client]
@@ -69,6 +70,7 @@ def test_a_year_with_a_plant_and_each_year_after(client_as: ClientAs, fern: Plan
             "years": 2,
             "propagation_method": None,
             "parent_nickname": None,
+            "first_flowered_on": None,
         },
         {
             "kind": "year",
@@ -78,6 +80,7 @@ def test_a_year_with_a_plant_and_each_year_after(client_as: ClientAs, fern: Plan
             "years": 1,
             "propagation_method": None,
             "parent_nickname": None,
+            "first_flowered_on": None,
         },
     ]
 
@@ -145,6 +148,7 @@ def test_a_cutting_that_took(client_as: ClientAs, fern: Plant, household: Househ
             "years": None,
             "propagation_method": "cutting",
             "parent_nickname": "Fern",
+            "first_flowered_on": None,
         }
     ]
     assert _milestones(client_as, sown) == []  # sown, never propagating: it didn't "take"
@@ -246,6 +250,89 @@ def test_another_households_plant_is_not_found(client_as: ClientAs, household: H
     assert response.status_code == 404
 
 
+# --- Flowers and first fruits (the Xerochrysum plan) -------------------------------------------
+
+
+def _flower(plant: Plant, *periods: tuple[date, date | None]) -> None:
+    for started_on, ended_on in periods:
+        Flowering.objects.create(plant=plant, started_on=started_on, ended_on=ended_on)
+
+
+def _kinds(found: list[dict[str, object]], *kinds: str) -> list[tuple[object, ...]]:
+    return [
+        (item["kind"], item["reached_on"], item["first_flowered_on"])
+        for item in found
+        if item["kind"] in kinds
+    ]
+
+
+def test_first_flowers_and_flowered_again(client_as: ClientAs, fern: Plant) -> None:
+    _flower(
+        fern,
+        (date(2025, 2, 1), date(2025, 3, 15)),
+        # Again within half a year: not yet flowering again.
+        (date(2025, 7, 1), date(2025, 7, 20)),
+        (date(2025, 8, 3), date(2025, 9, 1)),
+        (date(2026, 2, 10), None),
+    )
+
+    found = _milestones(client_as, fern)
+
+    assert _kinds(found, "flowered", "flowered_again") == [
+        # 3 August is the first start at least 183 days after 1 February.
+        ("flowered_again", "2025-08-03", "2025-02-01"),
+        ("flowered", "2025-02-01", None),
+    ]
+
+
+def test_first_flowers_only_since_it_was_added(client_as: ClientAs, fern: Plant) -> None:
+    # Flowered before it was added, entered afterwards; then again under your care.
+    _flower(fern, (date(2024, 3, 1), date(2024, 4, 1)), (date(2025, 3, 5), date(2025, 4, 1)))
+
+    found = _milestones(client_as, fern)
+
+    # The same day: by kind.
+    assert _kinds(found, "flowered", "flowered_again") == [
+        ("flowered", "2025-03-05", None),
+        ("flowered_again", "2025-03-05", "2024-03-01"),
+    ]
+
+
+def test_flowering_before_it_was_added_is_no_milestone(client_as: ClientAs, fern: Plant) -> None:
+    _flower(fern, (date(2024, 3, 1), date(2024, 4, 1)), (date(2024, 9, 5), date(2024, 10, 1)))
+
+    assert _kinds(_milestones(client_as, fern), "flowered", "flowered_again") == []
+
+
+def test_first_harvest_only_while_garden_is_on(
+    client_as: ClientAs, fern: Plant, household: Household
+) -> None:
+    for day in (date(2026, 7, 12), date(2026, 8, 1)):
+        Harvest.objects.create(plant=fern, harvested_on=day)
+
+    household.garden = False
+    household.save()
+    without_garden = _milestones(client_as, fern)
+    household.garden = True
+    household.save()
+    with_garden = _milestones(client_as, fern)
+
+    assert _kinds(without_garden, "harvest") == []
+    assert _kinds(with_garden, "harvest") == [("harvest", "2026-07-12", None)]
+
+
+def test_no_flowers_or_harvests_once_a_plant_is_gone(
+    client_as: ClientAs, fern: Plant, household: Household
+) -> None:
+    household.garden = True
+    household.save()
+    _flower(fern, (date(2025, 3, 1), date(2025, 4, 1)))
+    Harvest.objects.create(plant=fern, harvested_on=date(2026, 7, 12))
+    Plant.objects.filter(pk=fern.pk).update(status=PlantStatus.DECEASED)
+
+    assert _milestones(client_as, fern) == []
+
+
 # --- The household's, lately (Today and Looking back) ------------------------------------------
 
 
@@ -296,7 +383,12 @@ def test_the_households_milestones_take_few_queries(
             plant=added, care_type=builtin("water"), started_on=date(2026, 1, 1)
         )
         _water(added, [TOO_DRY, *[JUST_RIGHT] * LEARNED_IN_A_ROW])
+        _added(added, date(2025, 12, 10))
+        _flower(added, (date(2026, 1, 2), date(2026, 2, 1)), (date(2026, 8, 1), None))
+        Harvest.objects.create(plant=added, harvested_on=date(2026, 9, 1))
 
+    household.garden = True
+    household.save()
     plant()
     with CaptureQueriesContext(connection) as few:
         client.get("/api/v1/milestones")
@@ -305,5 +397,6 @@ def test_the_households_milestones_take_few_queries(
     with CaptureQueriesContext(connection) as many:
         response = client.get("/api/v1/milestones")
 
-    assert response.json()["count"] == 5 * 2  # each plant took, and learned
+    # Each plant took, learned, flowered, flowered again and was harvested.
+    assert response.json()["count"] == 5 * 5
     assert len(many) == len(few)

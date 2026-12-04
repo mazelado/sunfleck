@@ -55,6 +55,10 @@ The JSON API the app uses, described at `/api/v1/docs` and in `frontend/src/api/
 - **Endpoints** keep their address, method and meaning.
 - **Responses** keep their fields, with the same type and meaning. New fields may be added at
   any time: clients should ignore fields they don't know.
+- **Kinds** (fields such as a milestone's `kind`, whose value is one of a list) may gain new
+  values in any release, for new things to show. Clients should skip, or show plainly, a value
+  they don't know, rather than fail. Values aren't removed or renamed. Fields a request sends are
+  different: they keep accepting the values they did.
 - **Requests** accept what they accepted before. New fields are only ever optional.
 - **Errors** keep their shape (`{"error": {"code", "message", "details"}}`) and their codes for
   the same problems. New codes may be added for new problems: clients should treat an unknown
