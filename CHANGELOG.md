@@ -16,6 +16,10 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   direction is filled in, to check before saving. Only over HTTPS, and only where the browser
   gives compass readings; iPhones ask first
   ([light](docs/user-guide.md#places-homes-rooms-and-light)) (#394).
+- **Five more crops on the sowing calendar:** sweet corn, winter squash and pumpkin,
+  watermelon, turnip and parsnip, with when to sow them, days to harvest and days to come up,
+  checked against university extension services' guides. Parsnip's sap is marked as harmful to
+  skin: it burns in sunlight ([seeds](docs/user-guide.md#seeds)) (#398).
 
 ### Changed
 

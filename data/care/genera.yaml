@@ -2602,6 +2602,83 @@ genera:
       - https://hgic.clemson.edu/factsheet/starting-seeds-indoors/
       - https://extension.missouri.edu/g6570
       - https://extension.colostate.edu/resource/vegetable-planting-guide/
+  - name: Cucurbita maxima
+    common_names:
+      en:
+      - winter squash
+      - pumpkin
+      es:
+      - calabaza
+      - zapallo
+    crop:
+      steps:
+      - action: sow_outdoors
+        after: last_frost
+        weeks: [2, 6]
+      harvest_days: [100, 110]
+      germination_days: [6, 10]
+      sources:
+      - https://extension.colostate.edu/resource/vegetable-planting-guide/
+      - https://extension.usu.edu/yardandgarden/research/suggested-vegetable-planting-dates-for-utah
+      - https://extension.umd.edu/resource/when-plant-vegetables
+      - https://extension.missouri.edu/publications/g6201
+      - https://hort.extension.wisc.edu/files/2023/12/A1989.pdf
+- genus: Citrullus
+  family: Cucurbitaceae
+  archetype: fruiting_vegetable
+  common_names:
+    en:
+    - watermelon
+  species:
+  - name: Citrullus lanatus
+    common_names:
+      en:
+      - watermelon
+      es:
+      - sandía
+    crop:
+      steps:
+      - action: sow_outdoors
+        after: last_frost
+        weeks: [2, 6]
+      harvest_days: [75, 90]
+      germination_days: [3, 12]
+      sources:
+      - https://extension.colostate.edu/resource/vegetable-planting-guide/
+      - https://extension.usu.edu/yardandgarden/research/suggested-vegetable-planting-dates-for-utah
+      - https://extension.umd.edu/resource/when-plant-vegetables
+      - https://hort.extension.wisc.edu/files/2023/12/A1989.pdf
+      - https://site.extension.uga.edu/colquittag/files/2023/10/watermelon.pdf
+- genus: Zea
+  family: Poaceae
+  archetype: fruiting_vegetable
+  common_names:
+    en:
+    - sweet corn
+    - maize
+  species:
+  - name: Zea mays
+    common_names:
+      en:
+      - sweet corn
+      - corn
+      - maize
+      es:
+      - maíz
+    crop:
+      steps:
+      - action: sow_outdoors
+        after: last_frost
+        weeks: [0, 4]
+      harvest_days: [70, 85]
+      germination_days: [5, 10]
+      sources:
+      - https://extension.colostate.edu/resource/vegetable-planting-guide/
+      - https://extension.usu.edu/yardandgarden/research/suggested-vegetable-planting-dates-for-utah
+      - https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/planting-the-vegetable-garden
+      - https://extension.umd.edu/resource/when-plant-vegetables
+      - https://extension.missouri.edu/publications/g6201
+      - https://hort.extension.wisc.edu/files/2023/12/A1989.pdf
 - genus: Phaseolus
   family: Fabaceae
   archetype: fruiting_vegetable
@@ -2805,6 +2882,27 @@ genera:
       - https://extension.colostate.edu/resource/vegetable-planting-guide/
       - https://extension.missouri.edu/publications/g6201
       - https://hort.extension.wisc.edu/files/2023/12/A1989.pdf
+  - name: Brassica rapa
+    common_names:
+      en:
+      - turnip
+      es:
+      - nabo
+    archetype: root_vegetable
+    crop:
+      steps:
+      - action: sow_outdoors
+        after: last_frost
+        weeks: [-4, -2]
+      harvest_days: [50, 60]
+      germination_days: [3, 10]
+      sources:
+      - https://extension.colostate.edu/resource/vegetable-planting-guide/
+      - https://extension.illinois.edu/blogs/good-growing/2020-03-26-starting-garden-cool-season-vegetables-and-my-top-5-cool-season-crops
+      - https://extension.usu.edu/yardandgarden/research/suggested-vegetable-planting-dates-for-utah
+      - https://extension.umd.edu/resource/when-plant-vegetables
+      - https://extension.missouri.edu/publications/g6201
+      - https://hort.extension.wisc.edu/files/2023/12/A1989.pdf
 - genus: Eruca
   family: Brassicaceae
   archetype: leafy_vegetable
@@ -2858,6 +2956,41 @@ genera:
       - https://plants.ces.ncsu.edu/plants/daucus-carota/
       note:
         en: Falcarinol
+- genus: Pastinaca
+  family: Apiaceae
+  archetype: root_vegetable
+  common_names:
+    en:
+    - parsnip
+  species:
+  - name: Pastinaca sativa
+    common_names:
+      en:
+      - parsnip
+      es:
+      - chirivía
+    crop:
+      steps:
+      - action: sow_outdoors
+        after: last_frost
+        weeks: [-2, 2]
+      harvest_days: [100, 150]
+      germination_days: [14, 30]
+      sources:
+      - https://extension.colostate.edu/resource/vegetable-planting-guide/
+      - https://extension.usu.edu/yardandgarden/research/suggested-vegetable-planting-dates-for-utah
+      - https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/planting-the-vegetable-garden
+      - https://extension.umd.edu/resource/when-plant-vegetables
+      - https://extension.missouri.edu/publications/g6201
+      - https://hort.extension.wisc.edu/files/2023/12/A1989.pdf
+      - https://www.rhs.org.uk/vegetables/parsnips/grow-your-own
+    harmful_to_people:
+      skin: true
+      sources:
+      - https://plants.ces.ncsu.edu/plants/pastinaca-sativa/
+      - https://www.rhs.org.uk/prevention-protection/potentially-harmful-garden-plants
+      note:
+        en: Furanocoumarins in the sap make skin burn and blister in sunlight
 - genus: Raphanus
   family: Brassicaceae
   archetype: root_vegetable
