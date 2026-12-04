@@ -23,7 +23,7 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 - **This week's milestones on Today,** in a small note that names up to three, each linking to
   its plant, and closes for good on that device. Never a notification. Don't want them? Turn
   off **Show milestones** in your profile; it's only for you
-  ([milestones](docs/user-guide.md#milestones)) (#PR).
+  ([milestones](docs/user-guide.md#milestones)) (#391).
 
 ## [2.5.0] - 2026-12-03
 
