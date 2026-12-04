@@ -548,7 +548,13 @@ one file, write your address once, `docker compose up -d`.
 Rewards that celebrate time and skill, never activity: a year with a plant, a cutting that
 rooted, soil answers that now agree with the predictions. No streaks, points or leaderboards,
 because good care is often to wait, and a streak would reward watering a plant that doesn't
-need it. With a plan of its own, after Verbena.
+need it. See [the plan](wisteria-plan-2026-12.md):
+
+- **Milestones on a plant's page:** a year with it (and each year after), a cutting that took,
+  and its watering learned together (5 "just right" soil answers in a row after a miss).
+- **The day a cutting took,** remembered when it leaves Propagating.
+- **On Today for a week,** quietly, and **in Looking back.** Never a notification.
+- **A preference to turn them off,** for each member.
 
 ### More platform
 
