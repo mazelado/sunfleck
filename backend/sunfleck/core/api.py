@@ -73,6 +73,7 @@ RELEASE_NAMES = {
     "2.3": "Tulip",
     "2.4": "Uvularia",
     "2.5": "Verbena",
+    "2.6": "Wisteria",
 }
 
 

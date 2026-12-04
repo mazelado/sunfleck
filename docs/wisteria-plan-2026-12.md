@@ -203,3 +203,19 @@ reviewed in the PRs: **decisions 1 to 5 as recommended.**
 - [4](#4-turning-them-off): **A,** a member preference, on by default.
 - [5](#5-what-learned-together-means): **A,** 5 "just right" in a row after a miss, once per
   plant.
+
+## Released
+
+2.6 Wisteria was released on 2026-12-04, with PRs 1 to 4 as planned (#389 to #392). What differs
+from the plan, for later releases:
+
+- **"A year with Fern"** shows the day it was reached, like the other milestones, rather than
+  "With you since…": the day it arrived is already in the plant's About.
+- **The preference** is on the Profile form, under language and units: there's no separate
+  Preferences section.
+- **Closing Today's note** is remembered on the device (as decided), not on the server: it's
+  gone after 7 days anyway.
+- **The plugin interface** gains one field: plugins receive `Plant` objects, so `took_on` is
+  recorded in its baseline. An addition, like the API's.
+- **Not checked with real people yet:** the words, in English and Spanish, are worth a look in
+  the next usability round, especially whether the Today note feels quiet enough.
