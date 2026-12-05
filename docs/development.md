@@ -105,6 +105,15 @@ Run `make` (or `make help`) to see them all.
 | `make migrations` | After changing a model in `models.py`, to create the migration file |
 | `make migrate` | Apply migrations to your local database (`make dev` does this for you) |
 
+`make e2e` and `make screenshots` use the Chromium that Playwright downloads
+(`cd frontend && npx playwright install chromium`). Where it can't download one, for example
+in a cloud development container that already has an older Chromium, point it at that one
+instead:
+
+```bash
+PLAYWRIGHT_CHROMIUM=/path/to/chromium make e2e
+```
+
 ## 5. Making a change (the Git workflow)
 
 ```bash
