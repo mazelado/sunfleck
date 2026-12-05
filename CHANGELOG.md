@@ -13,7 +13,7 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 
 - **The plant list opens faster:** the app now asks who is signed in and for the plants as soon
   as you open the list, instead of one request after another. On a slow phone and connection,
-  the first photos show about a fifth sooner.
+  the first photos show about a fifth sooner (#409).
 
 ## [2.7.0] - 2026-12-05
 
