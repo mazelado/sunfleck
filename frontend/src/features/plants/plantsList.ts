@@ -1,4 +1,4 @@
-import type { PlantFilters } from "../../api/plants";
+import type { PlantFilters, PlantSummary } from "../../api/plants";
 import type { PlantFilterValues } from "./PlantFilters";
 
 /** Whether the address asks for only the plants that need a routine (Today links there). */
@@ -26,3 +26,14 @@ export const openingFilters = (url: URL) =>
     status: null,
     needsRoutine: needsRoutineIn(url.searchParams),
   });
+
+/**
+ * The photos of the first cards, fetched as soon as the list arrives rather than once the page
+ * has drawn it (which takes a slow phone about a second): on a phone, one of the first two is
+ * usually the largest thing on screen. No more than two, so they don't compete with each other.
+ */
+export const leadingPhotos = (plants: PlantSummary[]) =>
+  plants
+    .slice(0, 2)
+    .map((plant) => plant.cover_thumbnail_url)
+    .filter((url): url is string => Boolean(url));

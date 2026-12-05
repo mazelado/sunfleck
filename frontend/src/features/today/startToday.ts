@@ -20,7 +20,7 @@ export function startToday(queryClient: QueryClient) {
     startQuery(queryClient, todayQuery());
     startQuery(queryClient, sitesQuery);
     // Today counts the plants, to know when a household is new.
-    startPlants(queryClient, {});
+    void startPlants(queryClient, {});
     // As MilestonesNote, GardenNote and HardeningOffCard decide.
     if (me.milestones) startQuery(queryClient, milestonesQuery(NOTE_DAYS));
     if (me.household?.garden) {

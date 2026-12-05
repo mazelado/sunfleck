@@ -118,11 +118,14 @@ export function usePlants(filters: PlantFilters = {}) {
 /**
  * Start loading the first page of plants with these filters, unless it's already loaded: called
  * as navigation to the plant list starts, so it doesn't wait for the checks before the page.
+ * Resolves to the page's plants (none if the request failed).
  */
-export function startPlants(queryClient: QueryClient, filters: PlantFilters) {
-  queryClient.infiniteQuery({ ...plantsQuery(filters), staleTime: "static" }).catch(() => {
-    // usePlants asks again and shows the error.
-  });
+export async function startPlants(queryClient: QueryClient, filters: PlantFilters) {
+  // If it fails, usePlants asks again and shows the error.
+  const data = await queryClient
+    .infiniteQuery({ ...plantsQuery(filters), staleTime: "static" })
+    .catch(() => null);
+  return data?.pages[0]?.items ?? [];
 }
 
 /** One plant; `null` loads nothing (for forms that add a new plant). */
