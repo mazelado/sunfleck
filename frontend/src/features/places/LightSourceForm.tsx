@@ -10,7 +10,6 @@ import {
   Text,
   TextInput,
 } from "@mantine/core";
-import { useForm } from "@mantine/form";
 import { useTranslation } from "react-i18next";
 
 import { type Direction, type LightSource, useSaveLightSource } from "../../api/places";
@@ -26,6 +25,7 @@ import {
 import { useUnits } from "../../lib/useUnits";
 import { useApplyFieldErrors } from "../auth/serverErrors";
 import { CompassButton } from "./CompassButton";
+import { useForm } from "../../lib/useForm";
 
 const DIRECTIONS: Direction[] = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
 

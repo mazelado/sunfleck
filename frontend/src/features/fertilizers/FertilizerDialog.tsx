@@ -9,7 +9,7 @@ import {
   Textarea,
   TextInput,
 } from "@mantine/core";
-import { isNotEmpty, useForm } from "@mantine/form";
+import { isNotEmpty } from "@mantine/form";
 import { notifications } from "@mantine/notifications";
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
@@ -27,6 +27,7 @@ import { useUnits } from "../../lib/useUnits";
 import { useApplyFieldErrors } from "../auth/serverErrors";
 import { DoseFields } from "./DoseFields";
 import { bottleUnit, doseIncomplete, initialValues, toInput } from "./fertilizerForm";
+import { useForm } from "../../lib/useForm";
 
 interface FertilizerDialogProps {
   /** The fertilizer to change; leave out to add one. */

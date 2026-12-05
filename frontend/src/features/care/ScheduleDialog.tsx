@@ -9,7 +9,6 @@ import {
   Switch,
   Text,
 } from "@mantine/core";
-import { useForm } from "@mantine/form";
 import { notifications } from "@mantine/notifications";
 import { IconPlus } from "@tabler/icons-react";
 import { useState } from "react";
@@ -30,6 +29,7 @@ import { useApplyFieldErrors } from "../auth/serverErrors";
 import { CareTypeDialog } from "./CareTypeDialog";
 import { canPredict } from "./scheduleText";
 import { useCareTypeName } from "./useCareTypeName";
+import { useForm } from "../../lib/useForm";
 
 interface ScheduleDialogProps {
   plant: Plant;

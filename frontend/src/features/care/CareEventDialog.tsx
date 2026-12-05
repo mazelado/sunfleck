@@ -1,5 +1,4 @@
 import { Button, Checkbox, Group, Modal, Select, Stack, Textarea, TextInput } from "@mantine/core";
-import { useForm } from "@mantine/form";
 import { IconPlus } from "@tabler/icons-react";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -27,6 +26,7 @@ import { SoilQuestion } from "./SoilQuestion";
 import { useCareTypeName } from "./useCareTypeName";
 import { useRepot } from "./useRepot";
 import { WaterAmountInput, type WaterAmountValue } from "./WaterAmountInput";
+import { useForm } from "../../lib/useForm";
 
 interface CareEventDialogProps {
   plantId: number;

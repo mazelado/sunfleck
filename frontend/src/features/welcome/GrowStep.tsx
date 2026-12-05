@@ -1,10 +1,10 @@
 import { Checkbox, Stack } from "@mantine/core";
-import { useForm } from "@mantine/form";
 import { useTranslation } from "react-i18next";
 
 import { type Me, useUpdateHousehold } from "../../api/accounts";
 import { ErrorAlert } from "../../components/ErrorAlert";
 import { WelcomeStep } from "./WelcomeStep";
+import { useForm } from "../../lib/useForm";
 
 type Household = NonNullable<Me["household"]>;
 

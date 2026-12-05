@@ -10,7 +10,7 @@ import {
   Textarea,
   TextInput,
 } from "@mantine/core";
-import { isNotEmpty, useForm } from "@mantine/form";
+import { isNotEmpty } from "@mantine/form";
 import { notifications } from "@mantine/notifications";
 import { IconExternalLink, IconPencil, IconPlus } from "@tabler/icons-react";
 import { useState } from "react";
@@ -27,6 +27,7 @@ import { EmptyState } from "../../components/EmptyState";
 import { useApplyFieldErrors } from "../auth/serverErrors";
 import { type ChosenSpecies, SpeciesPicker } from "../taxonomy/SpeciesPicker";
 import { WishSpotsButton } from "../places/WishSpotsButton";
+import { useForm } from "../../lib/useForm";
 
 /** The plants the household would like to have. "Got it" adds one as a plant. */
 export function WishlistPage() {

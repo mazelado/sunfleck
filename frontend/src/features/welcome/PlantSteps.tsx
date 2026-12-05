@@ -1,5 +1,5 @@
 import { TextInput } from "@mantine/core";
-import { isNotEmpty, useForm } from "@mantine/form";
+import { isNotEmpty } from "@mantine/form";
 import { notifications } from "@mantine/notifications";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -21,6 +21,7 @@ import { plantBody, plantFormValues, type PlantFormValues } from "../plants/plan
 import { IdentifyPlant } from "../taxonomy/IdentifyPlant";
 import { SpeciesPicker } from "../taxonomy/SpeciesPicker";
 import { WelcomeStep } from "./WelcomeStep";
+import { useForm } from "../../lib/useForm";
 
 interface PlantStepsProps {
   location: Location;

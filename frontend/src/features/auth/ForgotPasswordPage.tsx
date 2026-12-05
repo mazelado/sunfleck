@@ -1,12 +1,12 @@
 import { Alert, Anchor, Button, Stack, Text, TextInput } from "@mantine/core";
-import { isEmail, useForm } from "@mantine/form";
+import { isEmail } from "@mantine/form";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
 import { useRequestPasswordReset } from "../../api/accounts";
 import { AuthCard } from "../../components/AuthCard";
 import { ErrorAlert } from "../../components/ErrorAlert";
-import { focusFirstError } from "../../lib/focusFirstError";
+import { useForm } from "../../lib/useForm";
 
 export function ForgotPasswordPage() {
   const { t } = useTranslation();
@@ -16,18 +16,13 @@ export function ForgotPasswordPage() {
     validate: { email: isEmail(t("validation.email")) },
   });
 
-  const handleSubmit = form.onSubmit(
-    async ({ email }) => {
-      try {
-        await requestReset.mutateAsync(email);
-      } catch {
-        // The error is shown by ErrorAlert.
-      }
-    },
-    (errors) => {
-      focusFirstError(form, errors);
-    },
-  );
+  const handleSubmit = form.onSubmit(async ({ email }) => {
+    try {
+      await requestReset.mutateAsync(email);
+    } catch {
+      // The error is shown by ErrorAlert.
+    }
+  });
 
   return (
     <AuthCard title={t("forgotPassword.title")}>

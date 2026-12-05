@@ -1,11 +1,11 @@
 import { Button, Checkbox, Group, Modal, Stack, Textarea, TextInput } from "@mantine/core";
-import { useForm } from "@mantine/form";
 import { useTranslation } from "react-i18next";
 
 import { useStartFlowering } from "../../api/flowering";
 import { ErrorAlert } from "../../components/ErrorAlert";
 import { useApplyFieldErrors } from "../auth/serverErrors";
 import { todayIso } from "../garden/dates";
+import { useForm } from "../../lib/useForm";
 
 interface InFlowerDialogProps {
   plantId: number;

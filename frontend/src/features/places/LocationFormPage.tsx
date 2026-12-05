@@ -1,5 +1,5 @@
 import { Container, Paper, SegmentedControl, Stack, Text, TextInput } from "@mantine/core";
-import { isNotEmpty, useForm } from "@mantine/form";
+import { isNotEmpty } from "@mantine/form";
 import { notifications } from "@mantine/notifications";
 import { useTranslation } from "react-i18next";
 import { Navigate, useNavigate, useParams } from "react-router";
@@ -26,6 +26,7 @@ import { useUnits } from "../../lib/useUnits";
 import { useApplyFieldErrors } from "../auth/serverErrors";
 import { LocationConditionsFields } from "./LocationConditionsFields";
 import type { LocationFormValues } from "./locationForm";
+import { useForm } from "../../lib/useForm";
 
 /** Create a location (`.../locations/new`) or edit one (`.../locations/:locationId/edit`). */
 export function LocationFormPage() {

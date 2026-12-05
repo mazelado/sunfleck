@@ -1,5 +1,4 @@
 import { Button, Group, Modal, Paper, Stack, Text, TextInput, Title } from "@mantine/core";
-import { useForm } from "@mantine/form";
 import { IconPencil } from "@tabler/icons-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -8,6 +7,7 @@ import { type Site, useSetFrostDates } from "../../api/places";
 import { ErrorAlert } from "../../components/ErrorAlert";
 import { useApplyFieldErrors } from "../auth/serverErrors";
 import { formatFrostDate } from "./describe";
+import { useForm } from "../../lib/useForm";
 
 /** A site's typical frost dates: estimated from past weather by a plugin, or entered. */
 export function FrostDates({ site, canEdit }: { site: Site; canEdit: boolean }) {

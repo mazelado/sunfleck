@@ -5,7 +5,10 @@ import type { FormErrors, UseFormReturnType } from "@mantine/form";
  * the field with its error; without this, focus stays on the submit button and nothing is said.
  * It waits a moment so the field is marked invalid, and its error is linked, before it's read.
  */
-export function focusFirstError<T>(form: UseFormReturnType<T>, errors: FormErrors): void {
+export function focusFirstError<Values, TransformedValues>(
+  form: UseFormReturnType<Values, TransformedValues>,
+  errors: FormErrors,
+): void {
   window.setTimeout(() => {
     const fields = Object.keys(errors)
       .filter((path) => Boolean(errors[path]))

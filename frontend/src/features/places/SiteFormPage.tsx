@@ -1,5 +1,5 @@
 import { Paper, Select, Stack, TextInput, Container } from "@mantine/core";
-import { isNotEmpty, useForm } from "@mantine/form";
+import { isNotEmpty } from "@mantine/form";
 import { notifications } from "@mantine/notifications";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
@@ -18,6 +18,7 @@ import { useLeaveGuard } from "../../lib/useLeaveGuard";
 import { useApplyFieldErrors } from "../auth/serverErrors";
 import { SitePositionFields } from "./SitePositionFields";
 import { browserTimezone, timezoneOptions } from "./timezones";
+import { useForm } from "../../lib/useForm";
 
 /** Create a site (`/places/new`) or edit one (`/places/:siteId/edit`). */
 export function SiteFormPage() {

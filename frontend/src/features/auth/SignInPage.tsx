@@ -1,5 +1,5 @@
 import { Anchor, Button, Stack, Text, TextInput } from "@mantine/core";
-import { isEmail, isNotEmpty, useForm } from "@mantine/form";
+import { isEmail, isNotEmpty } from "@mantine/form";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, Navigate, useNavigate, useSearchParams } from "react-router";
@@ -9,8 +9,8 @@ import { AuthCard } from "../../components/AuthCard";
 import { PasswordField } from "../../components/PasswordField";
 import { ErrorAlert } from "../../components/ErrorAlert";
 import { FullPageLoader } from "../../components/FullPageLoader";
-import { focusFirstError } from "../../lib/focusFirstError";
 import { safeNextPath } from "../layout/safeNextPath";
+import { useForm } from "../../lib/useForm";
 
 export function SignInPage() {
   const { t } = useTranslation();
@@ -40,23 +40,18 @@ export function SignInPage() {
     return <Navigate to={next} replace />;
   }
 
-  const handleSubmit = form.onSubmit(
-    async (values) => {
-      try {
-        await signIn.mutateAsync(values);
-        if (serverPage) {
-          window.location.replace(next);
-        } else {
-          await navigate(next, { replace: true });
-        }
-      } catch {
-        // The error is shown by ErrorAlert.
+  const handleSubmit = form.onSubmit(async (values) => {
+    try {
+      await signIn.mutateAsync(values);
+      if (serverPage) {
+        window.location.replace(next);
+      } else {
+        await navigate(next, { replace: true });
       }
-    },
-    (errors) => {
-      focusFirstError(form, errors);
-    },
-  );
+    } catch {
+      // The error is shown by ErrorAlert.
+    }
+  });
 
   return (
     <AuthCard title={t("signIn.title")}>
