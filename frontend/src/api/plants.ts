@@ -71,6 +71,8 @@ export interface PlantFilters {
   needsRoutine?: boolean;
   /** Only plants with this care profile (its key), chosen or from their species. */
   careProfile?: string;
+  /** How many plants to load at a time (by default 48). */
+  pageSize?: number;
 }
 
 function useInvalidatePlants() {
@@ -87,7 +89,7 @@ function plantsQuery(filters: PlantFilters) {
         await api.GET("/api/v1/plants", {
           params: {
             query: {
-              limit: PAGE_SIZE,
+              limit: filters.pageSize ?? PAGE_SIZE,
               offset: pageParam,
               q: filters.q || undefined,
               location_id: filters.locationId ?? undefined,

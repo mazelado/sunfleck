@@ -14,6 +14,8 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 - **Plant photos show sooner:** the first two photos of the plant list are fetched as soon as the
   list arrives, instead of after the page has been drawn. On a slow phone, they show about a
   quarter sooner (#412).
+- **The plant list shows 24 plants at a time,** instead of 48, so it appears sooner on a slow
+  phone; **Show more** adds 24 more. Printing labels and moving plants still load them all.
 
 - **The app downloads faster:** its code is now sent compressed (gzip), about 2.2 MB down to
   0.8 MB. The first visit on a phone, and the first visit after each update, is about twice as

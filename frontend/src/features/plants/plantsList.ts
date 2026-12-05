@@ -1,6 +1,13 @@
 import type { PlantFilters, PlantSummary } from "../../api/plants";
 import type { PlantFilterValues } from "./PlantFilters";
 
+/**
+ * The plant list shows this many plants at first, and as many more with each "Show more":
+ * fewer than other lists (which load 48 at a time), as a slow phone takes about a second to draw
+ * 48 cards. Lists that load every page (labels, moving plants) keep the larger pages.
+ */
+const LIST_PAGE_SIZE = 24;
+
 /** Whether the address asks for only the plants that need a routine (Today links there). */
 export const needsRoutineIn = (searchParams: URLSearchParams) =>
   searchParams.get("needs_routine") === "true";
@@ -15,7 +22,13 @@ export function listFilters({
   status,
   needsRoutine,
 }: PlantFilterValues & { q: string }): PlantFilters {
-  return { q, locationId: locationId ? Number(locationId) : null, status, needsRoutine };
+  return {
+    q,
+    locationId: locationId ? Number(locationId) : null,
+    status,
+    needsRoutine,
+    pageSize: LIST_PAGE_SIZE,
+  };
 }
 
 /** The filters the plant list opens with, from its address. */
