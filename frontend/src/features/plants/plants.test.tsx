@@ -313,6 +313,31 @@ describe("plant list", () => {
     },
   );
 
+  it("shows 24 plants at a time, and 24 more with each Show more", async () => {
+    signInAs(viewer);
+    const all = Array.from({ length: 30 }, (_, i) =>
+      summary({ id: i + 1, nickname: `Plant ${String(i + 1)}` }),
+    );
+    const asked: string[] = [];
+    server.use(
+      http.get("*/api/v1/plants", ({ request }) => {
+        const params = new URL(request.url).searchParams;
+        const [limit, offset] = [Number(params.get("limit")), Number(params.get("offset"))];
+        asked.push(`${String(limit)}@${String(offset)}`);
+        return HttpResponse.json({ items: all.slice(offset, offset + limit), count: all.length });
+      }),
+    );
+    const { user } = renderApp("/plants");
+
+    expect(await screen.findByRole("link", { name: /^Plant 24\b/ })).toBeVisible();
+    expect(screen.queryByRole("link", { name: /^Plant 25\b/ })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Show more" }));
+
+    expect(await screen.findByRole("link", { name: /^Plant 30\b/ })).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Show more" })).not.toBeInTheDocument();
+    expect(asked).toEqual(["24@0", "24@24"]);
+  });
+
   it("starts fetching the first two photos as soon as the list arrives", async () => {
     signInAs(viewer);
     const photo = (id: number) => `/api/v1/photos/${String(id)}/thumbnail`;
