@@ -8,6 +8,7 @@ import { useResetPassword } from "../../api/accounts";
 import { AuthCard } from "../../components/AuthCard";
 import { PasswordField } from "../../components/PasswordField";
 import { ErrorAlert } from "../../components/ErrorAlert";
+import { focusFirstError } from "../../lib/focusFirstError";
 import { useApplyFieldErrors } from "./serverErrors";
 
 export function ResetPasswordPage() {
@@ -24,15 +25,20 @@ export function ResetPasswordPage() {
     },
   });
 
-  const handleSubmit = form.onSubmit(async ({ password }) => {
-    try {
-      await resetPassword.mutateAsync({ key, password });
-      notifications.show({ color: "green", message: t("resetPassword.done") });
-      await navigate("/", { replace: true });
-    } catch (error) {
-      applyFieldErrors(form, error);
-    }
-  });
+  const handleSubmit = form.onSubmit(
+    async ({ password }) => {
+      try {
+        await resetPassword.mutateAsync({ key, password });
+        notifications.show({ color: "green", message: t("resetPassword.done") });
+        await navigate("/", { replace: true });
+      } catch (error) {
+        focusFirstError(form, applyFieldErrors(form, error));
+      }
+    },
+    (errors) => {
+      focusFirstError(form, errors);
+    },
+  );
 
   return (
     <AuthCard title={t("resetPassword.title")}>
@@ -41,12 +47,14 @@ export function ResetPasswordPage() {
           <ErrorAlert error={resetPassword.error} />
           <PasswordField
             label={t("resetPassword.newPassword")}
+            name="new-password"
             autoComplete="new-password"
             required
             {...form.getInputProps("password")}
           />
           <PasswordField
             label={t("resetPassword.confirmPassword")}
+            name="confirm-password"
             autoComplete="new-password"
             required
             {...form.getInputProps("confirm")}

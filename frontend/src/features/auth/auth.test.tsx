@@ -60,6 +60,13 @@ describe("first-run setup", () => {
 
     expect(await screen.findByText("This password is too common.")).toBeVisible();
     expect(screen.getByRole("alert")).toHaveTextContent("Please choose a stronger password.");
+    // Focus moves to the field, so a screen reader reads why it was rejected.
+    const password = screen.getByLabelText(/^Password/);
+    await waitFor(() => {
+      expect(password).toHaveFocus();
+    });
+    expect(password).toBeInvalid();
+    expect(password).toHaveAccessibleDescription("This password is too common.");
   });
 
   it("validates the form before sending it", async () => {
@@ -71,6 +78,13 @@ describe("first-run setup", () => {
 
     expect(await screen.findByText("Enter a valid email address")).toBeVisible();
     expect(screen.getAllByText("Required")).toHaveLength(3);
+    // Focus moves to the first field to fix, and each field says what's wrong with it.
+    await waitFor(() => {
+      expect(screen.getByLabelText(/Your name/)).toHaveFocus();
+    });
+    const password = screen.getByLabelText(/^Password/);
+    expect(password).toBeInvalid();
+    expect(password).toHaveAccessibleDescription("Required");
   });
 });
 
@@ -94,6 +108,32 @@ describe("signing in", () => {
     expect(await screen.findByRole("heading", { name: "Profile" })).toBeVisible();
     expect(router.state.location.pathname).toBe("/settings/profile");
     expect(csrfHeader).toBe("secret-token");
+  });
+
+  it("lets password managers fill in the email and password", async () => {
+    renderApp("/sign-in");
+
+    const email = await screen.findByLabelText(/Email/);
+    expect(email).toHaveAttribute("name", "email");
+    expect(email).toHaveAttribute("autocomplete", "username");
+    const password = screen.getByLabelText(/^Password/);
+    expect(password).toHaveAttribute("name", "password");
+    expect(password).toHaveAttribute("autocomplete", "current-password");
+  });
+
+  it("points to what's missing", async () => {
+    const { user } = renderApp("/sign-in");
+
+    await user.type(await screen.findByLabelText(/Email/), "ada@example.com");
+    await user.click(screen.getByRole("button", { name: "Sign in" }));
+
+    const password = screen.getByLabelText(/^Password/);
+    await waitFor(() => {
+      expect(password).toHaveFocus();
+    });
+    expect(password).toBeInvalid();
+    expect(password).toHaveAccessibleDescription("Required");
+    expect(screen.getByLabelText(/Email/)).toBeValid();
   });
 
   it("explains a wrong email or password", async () => {
@@ -232,6 +272,11 @@ describe("invitations", () => {
 
     expect(await screen.findByRole("heading", { name: "Join Fern Gully" })).toBeVisible();
     expect(screen.getByText(/Ada invited you to Sunfleck as a Gardener/)).toBeVisible();
+    // Shown read-only (not disabled), so a password manager saves it with the new password.
+    const email = screen.getByLabelText(/Email/);
+    expect(email).toHaveValue("basil@example.com");
+    expect(email).toHaveAttribute("readonly");
+    expect(email).toBeEnabled();
     await user.type(screen.getByLabelText(/Your name/), "Basil");
     await user.type(screen.getByLabelText(/^Password/), "a long and unusual passphrase");
     await user.click(screen.getByRole("button", { name: "Create account" }));

@@ -7,6 +7,7 @@ import { useSetup } from "../../api/accounts";
 import { AuthCard } from "../../components/AuthCard";
 import { PasswordField } from "../../components/PasswordField";
 import { ErrorAlert } from "../../components/ErrorAlert";
+import { focusFirstError } from "../../lib/focusFirstError";
 import { useApplyFieldErrors } from "./serverErrors";
 
 export function SetupPage() {
@@ -24,14 +25,19 @@ export function SetupPage() {
     },
   });
 
-  const handleSubmit = form.onSubmit(async (values) => {
-    try {
-      await setup.mutateAsync(values);
-      await navigate("/", { replace: true });
-    } catch (error) {
-      applyFieldErrors(form, error);
-    }
-  });
+  const handleSubmit = form.onSubmit(
+    async (values) => {
+      try {
+        await setup.mutateAsync(values);
+        await navigate("/", { replace: true });
+      } catch (error) {
+        focusFirstError(form, applyFieldErrors(form, error));
+      }
+    },
+    (errors) => {
+      focusFirstError(form, errors);
+    },
+  );
 
   return (
     <AuthCard title={t("setup.title")}>
@@ -41,6 +47,7 @@ export function SetupPage() {
           <ErrorAlert error={setup.error} />
           <TextInput
             label={t("common.displayName")}
+            name="name"
             autoComplete="name"
             required
             {...form.getInputProps("display_name")}
@@ -48,18 +55,22 @@ export function SetupPage() {
           <TextInput
             label={t("common.email")}
             type="email"
-            autoComplete="email"
+            name="email"
+            autoComplete="username"
+            spellCheck={false}
             required
             {...form.getInputProps("email")}
           />
           <PasswordField
             label={t("common.password")}
+            name="new-password"
             autoComplete="new-password"
             required
             {...form.getInputProps("password")}
           />
           <TextInput
             label={t("setup.householdName")}
+            name="household"
             placeholder={t("setup.householdNamePlaceholder")}
             required
             {...form.getInputProps("household_name")}

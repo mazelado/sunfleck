@@ -6,6 +6,7 @@ import { Link } from "react-router";
 import { useRequestPasswordReset } from "../../api/accounts";
 import { AuthCard } from "../../components/AuthCard";
 import { ErrorAlert } from "../../components/ErrorAlert";
+import { focusFirstError } from "../../lib/focusFirstError";
 
 export function ForgotPasswordPage() {
   const { t } = useTranslation();
@@ -15,13 +16,18 @@ export function ForgotPasswordPage() {
     validate: { email: isEmail(t("validation.email")) },
   });
 
-  const handleSubmit = form.onSubmit(async ({ email }) => {
-    try {
-      await requestReset.mutateAsync(email);
-    } catch {
-      // The error is shown by ErrorAlert.
-    }
-  });
+  const handleSubmit = form.onSubmit(
+    async ({ email }) => {
+      try {
+        await requestReset.mutateAsync(email);
+      } catch {
+        // The error is shown by ErrorAlert.
+      }
+    },
+    (errors) => {
+      focusFirstError(form, errors);
+    },
+  );
 
   return (
     <AuthCard title={t("forgotPassword.title")}>
@@ -37,7 +43,9 @@ export function ForgotPasswordPage() {
             <TextInput
               label={t("common.email")}
               type="email"
-              autoComplete="email"
+              name="email"
+              autoComplete="username"
+              spellCheck={false}
               required
               {...form.getInputProps("email")}
             />
