@@ -9,6 +9,12 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 
 ## [Unreleased]
 
+### Changed
+
+- **The plant list opens faster:** the app now asks who is signed in and for the plants as soon
+  as you open the list, instead of one request after another. On a slow phone and connection,
+  the first photos show about a fifth sooner.
+
 ## [2.7.0] - 2026-12-05
 
 **Xerochrysum.** Flowers and first fruits: Sunfleck now records when a plant is in flower and

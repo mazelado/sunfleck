@@ -14,6 +14,7 @@ import { useAreas } from "../../lib/useAreas";
 import { ActiveFilters } from "./ActiveFilters";
 import { PlantCard } from "./PlantCard";
 import { PlantsSkeleton } from "./PlantsSkeleton";
+import { listFilters, needsRoutineIn } from "./plantsList";
 import { PlantsViewsHeader } from "./PlantsViewsHeader";
 import { type PlantFilterValues, PlantFilters } from "./PlantFilters";
 
@@ -29,7 +30,7 @@ export function PlantsPage() {
   const [status, setStatus] = useState<PlantFilterValues["status"]>(null);
   // In the address, so Today can link to the plants that need a routine.
   const [searchParams, setSearchParams] = useSearchParams();
-  const needsRoutine = searchParams.get("needs_routine") === "true";
+  const needsRoutine = needsRoutineIn(searchParams);
   const values: PlantFilterValues = { locationId, status, needsRoutine };
   const changeFilters = (changed: Partial<PlantFilterValues>) => {
     if ("locationId" in changed) setLocationId(changed.locationId ?? null);
@@ -45,12 +46,7 @@ export function PlantsPage() {
       );
     }
   };
-  const plants = usePlants({
-    q,
-    locationId: locationId ? Number(locationId) : null,
-    status,
-    needsRoutine,
-  });
+  const plants = usePlants(listFilters({ q, locationId, status, needsRoutine }));
   const items = plants.data?.pages.flatMap((page) => page.items) ?? [];
   const count = plants.data?.pages[0]?.count ?? 0;
   const filtered = Boolean(q || locationId || status || needsRoutine);

@@ -1,8 +1,14 @@
-import { type QueryClient, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  type QueryClient,
+  queryOptions,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 
 import * as allauth from "./allauth";
 import { type AvatarCrop, uploadAvatar } from "./avatar";
-import { api, unwrap } from "./client";
+import { api, EARLY_FRESHNESS_MS, unwrap } from "./client";
 import type { components } from "./schema";
 
 export type Me = components["schemas"]["MeOut"];
@@ -23,17 +29,30 @@ const keys = {
 
 // --- Who is signed in -------------------------------------------------------------------------
 
+const meQuery = queryOptions({
+  queryKey: keys.me,
+  queryFn: async (): Promise<Me | null> => {
+    const result = await api.GET("/api/v1/me");
+    if (result.response.status === 401) {
+      return null;
+    }
+    return unwrap(result);
+  },
+  staleTime: EARLY_FRESHNESS_MS,
+});
+
 /** The signed-in user, or `null` when nobody is signed in. */
 export function useMe() {
-  return useQuery({
-    queryKey: keys.me,
-    queryFn: async (): Promise<Me | null> => {
-      const result = await api.GET("/api/v1/me");
-      if (result.response.status === 401) {
-        return null;
-      }
-      return unwrap(result);
-    },
+  return useQuery(meQuery);
+}
+
+/**
+ * Start asking who is signed in, unless that's already known: called as navigation starts, so
+ * the answer doesn't wait for the setup check before it.
+ */
+export function startMe(queryClient: QueryClient) {
+  queryClient.query({ ...meQuery, staleTime: "static" }).catch(() => {
+    // useMe asks again and shows the error.
   });
 }
 
