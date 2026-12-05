@@ -11,6 +11,9 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 
 ### Changed
 
+- **Every form points to what's wrong:** when a form can't be saved, in a dialog, on a page or in
+  settings, the cursor moves to the first field to fix, so a screen reader reads what's wrong
+  with it. This was already true of the sign-in and account forms (#416).
 - **Sign-in and account forms work better with screen readers and password managers:** when
   a form can't be sent, the cursor moves to the first field to fix, so a screen reader reads
   what's wrong; password fields are now announced as invalid when they show an error; and

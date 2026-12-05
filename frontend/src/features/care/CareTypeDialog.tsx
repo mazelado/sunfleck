@@ -10,7 +10,7 @@ import {
   ThemeIcon,
   UnstyledButton,
 } from "@mantine/core";
-import { isNotEmpty, useForm } from "@mantine/form";
+import { isNotEmpty } from "@mantine/form";
 import { notifications } from "@mantine/notifications";
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
@@ -20,6 +20,7 @@ import { ConfirmDeleteButton } from "../../components/ConfirmDeleteButton";
 import { ErrorAlert } from "../../components/ErrorAlert";
 import { useApplyFieldErrors } from "../auth/serverErrors";
 import { CARE_ICONS, CareIcon } from "./icons";
+import { useForm } from "../../lib/useForm";
 
 interface CareTypeDialogProps {
   /** The care type to change; leave out to add one. */

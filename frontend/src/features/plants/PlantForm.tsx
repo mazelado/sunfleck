@@ -1,5 +1,5 @@
 import { Alert, Container, Paper, Stack, Text, TextInput } from "@mantine/core";
-import { isNotEmpty, useForm } from "@mantine/form";
+import { isNotEmpty } from "@mantine/form";
 import { notifications } from "@mantine/notifications";
 import { IconHeart } from "@tabler/icons-react";
 import { useState } from "react";
@@ -35,6 +35,7 @@ import { PlantMoreDetails } from "./PlantMoreDetails";
 import { PlantPotFields } from "./PlantPotFields";
 
 import { plantBody, plantFormValues, type PlantFormValues } from "./plantForm";
+import { useForm } from "../../lib/useForm";
 
 /** The plant form itself: new or edit, with its sections and the sticky Save bar. */
 export function PlantForm({ sites, plant, wish }: { sites: Site[]; plant?: Plant; wish?: Wish }) {

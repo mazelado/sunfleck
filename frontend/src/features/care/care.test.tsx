@@ -608,8 +608,26 @@ describe("care types settings", () => {
     await user.type(within(dialog).getByLabelText(/Name/), "water");
     await user.click(within(dialog).getByRole("button", { name: "Save" }));
 
-    expect(within(dialog).getByLabelText(/Name/)).toHaveAccessibleDescription(
-      "There's already a care type with this name.",
-    );
+    const name = within(dialog).getByLabelText(/Name/);
+    expect(name).toHaveAccessibleDescription("There's already a care type with this name.");
+    // Focus moves to the field, so a screen reader reads the message.
+    await waitFor(() => {
+      expect(name).toHaveFocus();
+    });
+  });
+
+  it("points to a missing name", async () => {
+    signInAs(gardener);
+    const { user } = renderApp("/settings/care-types");
+
+    await user.click(await screen.findByRole("button", { name: "Add a care type" }));
+    const dialog = await screen.findByRole("dialog", { name: "New care type" });
+    await user.click(within(dialog).getByRole("button", { name: "Save" }));
+
+    const name = within(dialog).getByLabelText(/Name/);
+    await waitFor(() => {
+      expect(name).toHaveFocus();
+    });
+    expect(name).toBeInvalid();
   });
 });

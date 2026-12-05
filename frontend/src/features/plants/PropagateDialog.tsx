@@ -1,5 +1,4 @@
 import { Button, Group, Modal, NumberInput, Select, Stack, Text, TextInput } from "@mantine/core";
-import { useForm } from "@mantine/form";
 import { notifications } from "@mantine/notifications";
 import { useTranslation } from "react-i18next";
 
@@ -13,6 +12,7 @@ import {
 import { ErrorAlert } from "../../components/ErrorAlert";
 import { useApplyFieldErrors } from "../auth/serverErrors";
 import { locationOptions } from "./locationOptions";
+import { useForm } from "../../lib/useForm";
 
 interface PropagateValues {
   method: PropagationMethod;

@@ -31,6 +31,25 @@ export default defineConfig(
     ignores: ["src/**/*.test.{ts,tsx}", "src/test/**", "src/api/schema.d.ts"],
     rules: { "max-lines": ["error", { max: 300, skipBlankLines: true, skipComments: true }] },
   },
+  // Forms use the app's useForm, which moves focus to the first field to fix.
+  {
+    files: ["src/**/*.{ts,tsx}"],
+    ignores: ["src/lib/useForm.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            {
+              name: "@mantine/form",
+              importNames: ["useForm"],
+              message: "Use useForm from src/lib/useForm: it moves focus to the first error.",
+            },
+          ],
+        },
+      ],
+    },
+  },
   reactHooks.configs.flat.recommended,
   reactRefresh.configs.vite,
   prettier,

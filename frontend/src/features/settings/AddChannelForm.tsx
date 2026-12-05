@@ -1,10 +1,10 @@
 import { Anchor, Button, Group, Stack, TextInput, Title } from "@mantine/core";
-import { useForm } from "@mantine/form";
 import { notifications } from "@mantine/notifications";
 import { useTranslation } from "react-i18next";
 
 import { useAddChannel } from "../../api/notifications";
 import { useApplyFieldErrors } from "../auth/serverErrors";
+import { useForm } from "../../lib/useForm";
 
 const APPRISE_WIKI = "https://github.com/caronc/apprise/wiki";
 

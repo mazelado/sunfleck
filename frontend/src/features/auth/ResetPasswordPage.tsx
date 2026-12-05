@@ -1,5 +1,5 @@
 import { Anchor, Button, Stack } from "@mantine/core";
-import { isNotEmpty, matchesField, useForm } from "@mantine/form";
+import { isNotEmpty, matchesField } from "@mantine/form";
 import { notifications } from "@mantine/notifications";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useParams } from "react-router";
@@ -8,8 +8,8 @@ import { useResetPassword } from "../../api/accounts";
 import { AuthCard } from "../../components/AuthCard";
 import { PasswordField } from "../../components/PasswordField";
 import { ErrorAlert } from "../../components/ErrorAlert";
-import { focusFirstError } from "../../lib/focusFirstError";
 import { useApplyFieldErrors } from "./serverErrors";
+import { useForm } from "../../lib/useForm";
 
 export function ResetPasswordPage() {
   const { t } = useTranslation();
@@ -25,20 +25,15 @@ export function ResetPasswordPage() {
     },
   });
 
-  const handleSubmit = form.onSubmit(
-    async ({ password }) => {
-      try {
-        await resetPassword.mutateAsync({ key, password });
-        notifications.show({ color: "green", message: t("resetPassword.done") });
-        await navigate("/", { replace: true });
-      } catch (error) {
-        focusFirstError(form, applyFieldErrors(form, error));
-      }
-    },
-    (errors) => {
-      focusFirstError(form, errors);
-    },
-  );
+  const handleSubmit = form.onSubmit(async ({ password }) => {
+    try {
+      await resetPassword.mutateAsync({ key, password });
+      notifications.show({ color: "green", message: t("resetPassword.done") });
+      await navigate("/", { replace: true });
+    } catch (error) {
+      applyFieldErrors(form, error);
+    }
+  });
 
   return (
     <AuthCard title={t("resetPassword.title")}>

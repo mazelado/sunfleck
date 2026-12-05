@@ -1,5 +1,5 @@
 import { Alert, Anchor, Button, Stack, Text, TextInput } from "@mantine/core";
-import { isNotEmpty, useForm } from "@mantine/form";
+import { isNotEmpty } from "@mantine/form";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useParams } from "react-router";
 
@@ -8,8 +8,8 @@ import { AuthCard } from "../../components/AuthCard";
 import { PasswordField } from "../../components/PasswordField";
 import { ErrorAlert } from "../../components/ErrorAlert";
 import { FullPageLoader } from "../../components/FullPageLoader";
-import { focusFirstError } from "../../lib/focusFirstError";
 import { useApplyFieldErrors } from "./serverErrors";
+import { useForm } from "../../lib/useForm";
 
 export function AcceptInvitationPage() {
   const { t } = useTranslation();
@@ -44,19 +44,14 @@ export function AcceptInvitationPage() {
 
   const invitation = preview.data;
   const role = t(`roles.${invitation.role}`);
-  const handleSubmit = form.onSubmit(
-    async (values) => {
-      try {
-        await accept.mutateAsync(values);
-        await navigate("/", { replace: true });
-      } catch (error) {
-        focusFirstError(form, applyFieldErrors(form, error));
-      }
-    },
-    (errors) => {
-      focusFirstError(form, errors);
-    },
-  );
+  const handleSubmit = form.onSubmit(async (values) => {
+    try {
+      await accept.mutateAsync(values);
+      await navigate("/", { replace: true });
+    } catch (error) {
+      applyFieldErrors(form, error);
+    }
+  });
 
   return (
     <AuthCard title={t("invite.title", { household: invitation.household_name })}>

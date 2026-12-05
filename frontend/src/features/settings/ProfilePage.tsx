@@ -8,7 +8,6 @@ import {
   Text,
   TextInput,
 } from "@mantine/core";
-import { useForm } from "@mantine/form";
 import { notifications } from "@mantine/notifications";
 import { useTranslation } from "react-i18next";
 import { type Me, useMe, useUpdateMe } from "../../api/accounts";
@@ -17,6 +16,7 @@ import { ErrorAlert } from "../../components/ErrorAlert";
 import { LANGUAGES, languageName } from "../../i18n";
 import { ProfilePicture } from "./ProfilePicture";
 import { ChangePasswordForm } from "./ChangePasswordForm";
+import { useForm } from "../../lib/useForm";
 
 /** Each language the app is translated into, by its own name. */
 const LANGUAGE_OPTIONS = LANGUAGES.map((code) => ({ value: code, label: languageName(code) }));

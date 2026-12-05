@@ -1,5 +1,5 @@
 import { Button, Group, Paper, Stack, TextInput, Title } from "@mantine/core";
-import { isNotEmpty, useForm } from "@mantine/form";
+import { isNotEmpty } from "@mantine/form";
 import { notifications } from "@mantine/notifications";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
@@ -12,6 +12,7 @@ import { MembersList } from "./MembersList";
 import { PlantSitters } from "./PlantSitters";
 import { Invitations } from "./Invitations";
 import { InviteForm } from "./InviteForm";
+import { useForm } from "../../lib/useForm";
 
 export function HouseholdPage() {
   const { t } = useTranslation();

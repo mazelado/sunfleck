@@ -11,7 +11,7 @@ import {
   Textarea,
   TextInput,
 } from "@mantine/core";
-import { isNotEmpty, useForm } from "@mantine/form";
+import { isNotEmpty } from "@mantine/form";
 import { notifications } from "@mantine/notifications";
 import { IconPencil, IconPlus } from "@tabler/icons-react";
 import { useState } from "react";
@@ -28,6 +28,7 @@ import { useApplyFieldErrors } from "../auth/serverErrors";
 import { type ChosenSpecies, SpeciesPicker } from "../taxonomy/SpeciesPicker";
 import { SowingCalendar } from "./SowingCalendar";
 import { StartNowCard } from "./StartNowCard";
+import { useForm } from "../../lib/useForm";
 
 /** The seeds the household has, for the sowing calendar. */
 export function SeedsPage() {

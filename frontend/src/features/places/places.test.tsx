@@ -237,6 +237,9 @@ describe("site form", () => {
         /Choose a time zone from the list./,
       );
     });
+    await waitFor(() => {
+      expect(screen.getByRole("combobox", { name: /Time zone/ })).toHaveFocus();
+    });
   });
 
   it("deletes a site after confirmation", async () => {

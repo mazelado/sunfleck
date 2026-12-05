@@ -1,5 +1,5 @@
 import { Button, Stack, Text, TextInput } from "@mantine/core";
-import { isEmail, isNotEmpty, useForm } from "@mantine/form";
+import { isEmail, isNotEmpty } from "@mantine/form";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 
@@ -7,8 +7,8 @@ import { useSetup } from "../../api/accounts";
 import { AuthCard } from "../../components/AuthCard";
 import { PasswordField } from "../../components/PasswordField";
 import { ErrorAlert } from "../../components/ErrorAlert";
-import { focusFirstError } from "../../lib/focusFirstError";
 import { useApplyFieldErrors } from "./serverErrors";
+import { useForm } from "../../lib/useForm";
 
 export function SetupPage() {
   const { t } = useTranslation();
@@ -25,19 +25,14 @@ export function SetupPage() {
     },
   });
 
-  const handleSubmit = form.onSubmit(
-    async (values) => {
-      try {
-        await setup.mutateAsync(values);
-        await navigate("/", { replace: true });
-      } catch (error) {
-        focusFirstError(form, applyFieldErrors(form, error));
-      }
-    },
-    (errors) => {
-      focusFirstError(form, errors);
-    },
-  );
+  const handleSubmit = form.onSubmit(async (values) => {
+    try {
+      await setup.mutateAsync(values);
+      await navigate("/", { replace: true });
+    } catch (error) {
+      applyFieldErrors(form, error);
+    }
+  });
 
   return (
     <AuthCard title={t("setup.title")}>

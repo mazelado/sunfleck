@@ -1,11 +1,12 @@
 import { Button, Paper, Stack, Title } from "@mantine/core";
-import { isNotEmpty, useForm } from "@mantine/form";
+import { isNotEmpty } from "@mantine/form";
 import { notifications } from "@mantine/notifications";
 import { useTranslation } from "react-i18next";
 import { useChangePassword } from "../../api/accounts";
 import { ErrorAlert } from "../../components/ErrorAlert";
 import { PasswordField } from "../../components/PasswordField";
 import { useApplyFieldErrors } from "../auth/serverErrors";
+import { useForm } from "../../lib/useForm";
 
 export function ChangePasswordForm() {
   const { t } = useTranslation();

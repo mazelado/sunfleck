@@ -1,11 +1,11 @@
 import { Button, Group, Modal, Stack, TextInput } from "@mantine/core";
-import { useForm } from "@mantine/form";
 import { useTranslation } from "react-i18next";
 
 import { useCameUp } from "../../api/garden";
 import { ErrorAlert } from "../../components/ErrorAlert";
 import { useApplyFieldErrors } from "../auth/serverErrors";
 import { todayIso } from "./dates";
+import { useForm } from "../../lib/useForm";
 
 /** "They're up": the day the seedlings came up, today unless changed. */
 export function CameUpDialog({

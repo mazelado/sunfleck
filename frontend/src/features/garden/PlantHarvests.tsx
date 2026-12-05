@@ -11,7 +11,6 @@ import {
   TextInput,
   Title,
 } from "@mantine/core";
-import { useForm } from "@mantine/form";
 import { IconBasket } from "@tabler/icons-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -32,6 +31,7 @@ import { useUnits } from "../../lib/useUnits";
 import { useApplyFieldErrors } from "../auth/serverErrors";
 import { formatDate } from "../plants/dates";
 import { todayIso } from "./dates";
+import { useForm } from "../../lib/useForm";
 
 /** Care profiles of plants grown for food, whose page offers to log harvests. */
 const EDIBLE = new Set([

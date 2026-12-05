@@ -1,5 +1,4 @@
 import { Button, Group, Modal, Select, Stack, Text, TextInput } from "@mantine/core";
-import { useForm } from "@mantine/form";
 import { useTranslation } from "react-i18next";
 
 import { usePlantedOut } from "../../api/garden";
@@ -8,6 +7,7 @@ import { ErrorAlert } from "../../components/ErrorAlert";
 import { useApplyFieldErrors } from "../auth/serverErrors";
 import { locationOptions } from "../plants/locationOptions";
 import { todayIso } from "./dates";
+import { useForm } from "../../lib/useForm";
 
 /** "Planted out": the day (today unless changed), and the bed or spot outdoors it moved to. */
 export function PlantedOutDialog({

@@ -1,5 +1,5 @@
 import { Button, Group, Paper, Stack, Text, TextInput } from "@mantine/core";
-import { isNotEmpty, useForm } from "@mantine/form";
+import { isNotEmpty } from "@mantine/form";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -10,6 +10,7 @@ import { QrCode } from "../../components/QrCode";
 import { formatDate } from "../plants/dates";
 import { localToday } from "../sensors/chartDays";
 import { addDays } from "../today/grouping";
+import { useForm } from "../../lib/useForm";
 
 // As the server allows: up to 60 days, first and last included.
 const MAX_DAYS = 60;

@@ -11,7 +11,6 @@ import {
   Text,
   Title,
 } from "@mantine/core";
-import { useForm } from "@mantine/form";
 import { notifications } from "@mantine/notifications";
 import {
   IconAlertTriangle,
@@ -32,6 +31,7 @@ import { useUnits } from "../../lib/useUnits";
 import { useApplyFieldErrors } from "../auth/serverErrors";
 import { SchemaFields, type SettingsValues } from "./SchemaFields";
 import { settingsForDisplay, settingsFromDisplay } from "./settingUnits";
+import { useForm } from "../../lib/useForm";
 
 interface PluginFormValues {
   enabled: boolean;

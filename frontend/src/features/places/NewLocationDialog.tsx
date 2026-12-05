@@ -9,7 +9,7 @@ import {
   TextInput,
   Title,
 } from "@mantine/core";
-import { isNotEmpty, useForm } from "@mantine/form";
+import { isNotEmpty } from "@mantine/form";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -18,6 +18,7 @@ import { ErrorAlert } from "../../components/ErrorAlert";
 import { useApplyFieldErrors } from "../auth/serverErrors";
 import { SitePositionFields } from "./SitePositionFields";
 import { browserTimezone } from "./timezones";
+import { useForm } from "../../lib/useForm";
 
 interface NewLocationDialogProps {
   sites: Site[];

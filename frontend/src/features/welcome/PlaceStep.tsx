@@ -1,5 +1,5 @@
 import { TextInput } from "@mantine/core";
-import { isNotEmpty, useForm } from "@mantine/form";
+import { isNotEmpty } from "@mantine/form";
 import { useTranslation } from "react-i18next";
 
 import { type Site, useCreateSite, useUpdateSite } from "../../api/places";
@@ -8,6 +8,7 @@ import { useApplyFieldErrors } from "../auth/serverErrors";
 import { SitePositionFields } from "../places/SitePositionFields";
 import { browserTimezone } from "../places/timezones";
 import { WelcomeStep } from "./WelcomeStep";
+import { useForm } from "../../lib/useForm";
 
 interface PlaceStepProps {
   /** The place made in this flow, when coming back to change it. */

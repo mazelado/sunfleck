@@ -1,5 +1,5 @@
 import { Button, Paper, Select, Stack, Text, TextInput } from "@mantine/core";
-import { isEmail, useForm } from "@mantine/form";
+import { isEmail } from "@mantine/form";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { type InvitationCreated, type Role, useCreateInvitation } from "../../api/accounts";
@@ -8,6 +8,7 @@ import { ErrorAlert } from "../../components/ErrorAlert";
 import { LeaveDialog } from "../../components/LeaveDialog";
 import { useLeaveGuard } from "../../lib/useLeaveGuard";
 import { useRoleOptions } from "./useRoleOptions";
+import { useForm } from "../../lib/useForm";
 
 export function InviteForm() {
   const { t } = useTranslation();
