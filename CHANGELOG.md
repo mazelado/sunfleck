@@ -13,7 +13,7 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 
 - **The app keeps answering while a photo is prepared:** a photo you add is now shrunk in the
   background, so the page no longer freezes for a moment after you choose it (about a quarter
-  of a second on a slower phone). Browsers that can't do this shrink it as before.
+  of a second on a slower phone). Browsers that can't do this shrink it as before (#422).
 - **Photos upload about twice as fast:** a photo you add is now shrunk to WebP instead of JPEG
   before it's sent, about half the size (a 12-megapixel phone photo: 280 KB instead of
   567 KB), with no visible difference: Sunfleck stores photos as WebP anyway. Browsers that
