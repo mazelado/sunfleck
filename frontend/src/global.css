@@ -207,6 +207,16 @@ body,
 }
 
 /*
+ * A button that's busy saying how far it has got ("Adding photo 2 of 3"): it can't be used
+ * meanwhile, but keeps its colours, so the text stays readable (disabled buttons are greyed).
+ */
+.sunfleck-busy-button:disabled {
+  background: var(--button-bg, var(--mantine-primary-color-filled));
+  color: var(--button-color, var(--mantine-color-white));
+  cursor: progress;
+}
+
+/*
  * A column that stays in view while the one beside it scrolls (a plant's photo and About, on
  * wide screens), below the header. Taller than the screen, it scrolls with the page instead.
  */

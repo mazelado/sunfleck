@@ -1,4 +1,4 @@
-import { Button, FileButton, Group, Text } from "@mantine/core";
+import { Button, FileButton, Group, Loader, Text } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { IconCamera } from "@tabler/icons-react";
 import { useState } from "react";
@@ -26,13 +26,14 @@ export function AddPhotoButton({ plantId, cover, onCrop }: AddPhotoButtonProps) 
   const errorMessage = useErrorMessage();
   const upload = useUploadPhoto(plantId);
   const setCover = useSetCoverPhoto(plantId);
-  const [busy, setBusy] = useState(false);
+  // Which photo is being added, of how many; null when none is.
+  const [progress, setProgress] = useState<{ current: number; total: number } | null>(null);
 
   async function handleFiles(files: File[]) {
-    setBusy(true);
     let added: Photo | null = null;
     try {
-      for (const file of files) {
+      for (const [index, file] of files.entries()) {
+        setProgress({ current: index + 1, total: files.length });
         try {
           const photo = await upload.mutateAsync(await preparePhoto(file));
           added = photo;
@@ -72,11 +73,15 @@ export function AddPhotoButton({ plantId, cover, onCrop }: AddPhotoButtonProps) 
         }
       }
     } finally {
-      setBusy(false);
+      setProgress(null);
     }
   }
 
-  const label = cover ? t("plants.addPhotoOf", { name: cover.plantName }) : undefined;
+  // Several photos take a while, so the button says how far it has got (one just spins).
+  // Screen readers hear "Photo added." for each one already, so this needs no live region.
+  const counting = progress !== null && progress.total > 1;
+  // The label is left out while counting, so that the count is what the button is called.
+  const label = cover && !counting ? t("plants.addPhotoOf", { name: cover.plantName }) : undefined;
   return (
     <FileButton onChange={(files) => void handleFiles(files)} accept="image/*" multiple>
       {(props) => (
@@ -86,12 +91,19 @@ export function AddPhotoButton({ plantId, cover, onCrop }: AddPhotoButtonProps) 
           variant={cover ? "default" : "light"}
           size={cover ? "sm" : "xs"}
           radius={cover ? "xl" : undefined}
-          loading={busy}
+          loading={progress !== null && !counting}
+          disabled={counting}
           aria-label={label}
-          className={cover ? "sunfleck-cover-button" : undefined}
-          leftSection={<IconCamera size={cover ? 18 : 14} />}
+          className={
+            [cover && "sunfleck-cover-button", counting && "sunfleck-busy-button"]
+              .filter(Boolean)
+              .join(" ") || undefined
+          }
+          leftSection={
+            counting ? <Loader size={cover ? 18 : 14} /> : <IconCamera size={cover ? 18 : 14} />
+          }
         >
-          {t("plants.addPhoto")}
+          {counting ? t("plants.addingPhoto", progress) : t("plants.addPhoto")}
         </Button>
       )}
     </FileButton>

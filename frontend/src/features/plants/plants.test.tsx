@@ -1501,6 +1501,32 @@ describe("plant page", () => {
     });
   });
 
+  it("says which photo it's adding, of several", async () => {
+    signInAs(gardener);
+    withPlant(plant());
+    const uploads: ((added: Photo) => void)[] = [];
+    uploadPhoto.mockImplementation(
+      () =>
+        new Promise<Photo>((resolve) => {
+          uploads.push(resolve);
+        }),
+    );
+    const { user } = renderApp("/plants/7");
+
+    const button = await screen.findByRole("button", { name: "Add a photo of Monty" });
+    const input = button.parentElement?.querySelector<HTMLInputElement>('input[type="file"]');
+    if (!input) throw new Error("No file input");
+    const leaf = new File(["jpeg"], "leaf.jpg", { type: "image/jpeg" });
+    await user.upload(input, [leaf, new File(["jpeg"], "stem.jpg", { type: "image/jpeg" })]);
+
+    // The count is what the button is called while it lasts, not "Add a photo of Monty".
+    expect(await screen.findByRole("button", { name: "Adding photo 1 of 2" })).toBeDisabled();
+    uploads[0]?.(photo);
+    expect(await screen.findByRole("button", { name: "Adding photo 2 of 2" })).toBeDisabled();
+    uploads[1]?.({ ...photo, id: 6 });
+    expect(await screen.findByRole("button", { name: "Add a photo of Monty" })).toBeEnabled();
+  });
+
   it("adds a photo from the cover, as a button over the placeholder of a plant without one", async () => {
     signInAs(gardener);
     withPlant(plant());
