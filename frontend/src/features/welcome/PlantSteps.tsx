@@ -142,7 +142,8 @@ export function PlantSteps({ location, light, step, of, onBack }: PlantStepsProp
       <TextInput
         label={t("plants.name")}
         placeholder={t("plants.namePlaceholder")}
-        required
+        withAsterisk
+        aria-required
         {...form.getInputProps("nickname")}
       />
     </WelcomeStep>

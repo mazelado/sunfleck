@@ -104,7 +104,8 @@ function SiteForm({ site }: { site?: Site }) {
               <TextInput
                 label={t("places.siteName")}
                 placeholder={t("places.siteNamePlaceholder")}
-                required
+                withAsterisk
+                aria-required
                 {...form.getInputProps("name")}
               />
               <SitePositionFields
@@ -123,7 +124,8 @@ function SiteForm({ site }: { site?: Site }) {
                 data={timezones}
                 searchable
                 allowDeselect={false}
-                required
+                withAsterisk
+                aria-required
                 {...form.getInputProps("timezone")}
               />
               <FormActions

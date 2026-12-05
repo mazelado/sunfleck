@@ -53,7 +53,8 @@ export function SowingDialog({
           <TextInput
             type="date"
             label={t("sowing.sownOn")}
-            required
+            withAsterisk
+            aria-required
             max={todayIso()}
             {...form.getInputProps("sown_on")}
           />

@@ -175,7 +175,8 @@ export function LightSourceForm({
               <Select
                 label={t("places.direction")}
                 description={t("places.directionHelp")}
-                required
+                withAsterisk
+                aria-required
                 allowDeselect={false}
                 data={DIRECTIONS.map((direction) => ({
                   value: direction,
@@ -197,7 +198,8 @@ export function LightSourceForm({
               <Select
                 label={t("places.brightness")}
                 description={t("places.brightnessHelp")}
-                required
+                withAsterisk
+                aria-required
                 allowDeselect={false}
                 data={[
                   ...Object.entries(BRIGHTNESS_PRESETS).map(([key, value]) => ({
@@ -215,7 +217,8 @@ export function LightSourceForm({
                   <NumberInput
                     label={t("places.ppfd")}
                     description={t("places.ppfdHelp")}
-                    required
+                    withAsterisk
+                    aria-required
                     min={1}
                     max={2500}
                     {...form.getInputProps("ppfd")}
@@ -234,13 +237,15 @@ export function LightSourceForm({
                 <TextInput
                   type="time"
                   label={t("places.onTime")}
-                  required
+                  withAsterisk
+                  aria-required
                   {...form.getInputProps("on_time")}
                 />
                 <TextInput
                   type="time"
                   label={t("places.offTime")}
-                  required
+                  withAsterisk
+                  aria-required
                   {...form.getInputProps("off_time")}
                 />
               </Group>

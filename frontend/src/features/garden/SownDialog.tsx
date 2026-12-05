@@ -34,7 +34,8 @@ export function SownDialog({ entry, onClose }: { entry: CalendarEntry; onClose: 
         <TextInput
           type="date"
           label={t("sowing.sownOn")}
-          required
+          withAsterisk
+          aria-required
           max={todayIso()}
           value={sownOn}
           onChange={(event) => {

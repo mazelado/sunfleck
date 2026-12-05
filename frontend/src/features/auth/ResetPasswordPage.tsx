@@ -44,14 +44,16 @@ export function ResetPasswordPage() {
             label={t("resetPassword.newPassword")}
             name="new-password"
             autoComplete="new-password"
-            required
+            withAsterisk
+            aria-required
             {...form.getInputProps("password")}
           />
           <PasswordField
             label={t("resetPassword.confirmPassword")}
             name="confirm-password"
             autoComplete="new-password"
-            required
+            withAsterisk
+            aria-required
             {...form.getInputProps("confirm")}
           />
           <Button type="submit" loading={resetPassword.isPending}>

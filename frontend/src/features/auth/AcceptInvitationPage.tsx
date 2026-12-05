@@ -76,14 +76,16 @@ export function AcceptInvitationPage() {
             label={t("common.displayName")}
             name="name"
             autoComplete="name"
-            required
+            withAsterisk
+            aria-required
             {...form.getInputProps("display_name")}
           />
           <PasswordField
             label={t("common.password")}
             name="new-password"
             autoComplete="new-password"
-            required
+            withAsterisk
+            aria-required
             {...form.getInputProps("password")}
           />
           <Button type="submit" loading={accept.isPending}>

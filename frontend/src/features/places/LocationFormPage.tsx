@@ -122,7 +122,8 @@ function LocationForm({ site, location }: { site: Site; location?: Location }) {
               <TextInput
                 label={t("places.locationName")}
                 placeholder={t("places.locationNamePlaceholder")}
-                required
+                withAsterisk
+                aria-required
                 {...form.getInputProps("name")}
               />
               <Stack gap={4}>

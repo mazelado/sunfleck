@@ -69,6 +69,20 @@ describe("first-run setup", () => {
     expect(password).toHaveAccessibleDescription("This password is too common.");
   });
 
+  it("marks fields as required without calling them wrong before they're filled in", async () => {
+    server.use(http.get("*/api/v1/setup", () => HttpResponse.json({ needs_setup: true })));
+    renderApp("/setup");
+
+    await screen.findByLabelText(/Your name/);
+    for (const label of [/Your name/, /Email/, /^Password/, /Household name/]) {
+      const field = screen.getByLabelText(label);
+      expect(field).toBeRequired();
+      // Without the native attribute, Firefox and Safari don't call an empty field invalid.
+      expect(field).not.toHaveAttribute("required");
+      expect(field).not.toHaveAttribute("aria-invalid", "true");
+    }
+  });
+
   it("validates the form before sending it", async () => {
     server.use(http.get("*/api/v1/setup", () => HttpResponse.json({ needs_setup: true })));
     const { user } = renderApp("/setup");

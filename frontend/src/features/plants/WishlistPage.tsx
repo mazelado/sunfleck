@@ -227,7 +227,8 @@ function WishForm({ wish, onClose }: { wish?: Wish; onClose: () => void }) {
           <TextInput
             label={t("wishlist.name")}
             placeholder={t("wishlist.namePlaceholder")}
-            required
+            withAsterisk
+            aria-required
             maxLength={100}
             {...form.getInputProps("name")}
           />

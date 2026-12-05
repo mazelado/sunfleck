@@ -51,7 +51,8 @@ export function PlantedOutDialog({
           <TextInput
             type="date"
             label={t("plantingOut.plantedOutOn")}
-            required
+            withAsterisk
+            aria-required
             max={todayIso()}
             {...form.getInputProps("planted_out_on")}
           />

@@ -202,7 +202,8 @@ function SeedForm({ seed, onClose }: { seed?: Seed; onClose: () => void }) {
           <TextInput
             label={t("seeds.name")}
             placeholder={t("seeds.namePlaceholder")}
-            required
+            withAsterisk
+            aria-required
             {...form.getInputProps("name")}
           />
           <TextInput

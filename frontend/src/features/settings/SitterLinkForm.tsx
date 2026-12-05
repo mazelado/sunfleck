@@ -77,7 +77,8 @@ export function SitterLinkForm({ startsOn, endsOn }: SitterLinkFormProps = {}) {
           <TextInput
             label={t("sitters.name")}
             description={t("sitters.nameHelp")}
-            required
+            withAsterisk
+            aria-required
             maxLength={100}
             {...form.getInputProps("sitterName")}
           />
@@ -86,14 +87,16 @@ export function SitterLinkForm({ startsOn, endsOn }: SitterLinkFormProps = {}) {
               type="date"
               label={t("sitters.startsOn")}
               min={today}
-              required
+              withAsterisk
+              aria-required
               {...form.getInputProps("startsOn")}
             />
             <TextInput
               type="date"
               label={t("sitters.endsOn")}
               min={form.getValues().startsOn}
-              required
+              withAsterisk
+              aria-required
               {...form.getInputProps("endsOn")}
             />
           </Group>

@@ -72,7 +72,8 @@ export function CareTypeDialog({ careType, onClose, onSaved }: CareTypeDialogPro
           <TextInput
             label={t("care.settings.name")}
             placeholder={t("care.settings.namePlaceholder")}
-            required
+            withAsterisk
+            aria-required
             maxLength={50}
             {...form.getInputProps("name")}
           />

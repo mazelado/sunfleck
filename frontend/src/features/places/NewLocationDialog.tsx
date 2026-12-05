@@ -153,7 +153,8 @@ function NewLocationForm({
             <TextInput
               label={t("places.siteName")}
               placeholder={t("places.siteNamePlaceholder")}
-              required
+              withAsterisk
+              aria-required
               disabled={savedSiteId !== null}
               {...form.getInputProps("siteName")}
             />
@@ -184,7 +185,8 @@ function NewLocationForm({
         <TextInput
           label={t("places.locationName")}
           placeholder={t("places.locationNamePlaceholder")}
-          required
+          withAsterisk
+          aria-required
           {...form.getInputProps("name")}
         />
         <Stack gap={4}>
