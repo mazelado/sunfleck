@@ -15,7 +15,7 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   a form can't be sent, the cursor moves to the first field to fix, so a screen reader reads
   what's wrong; password fields are now announced as invalid when they show an error; and
   password managers recognise the email and password fields, including the email on an
-  invitation.
+  invitation (#415).
 - **Plant photos show sooner:** the first two photos of the plant list are fetched as soon as the
   list arrives, instead of after the page has been drawn. On a slow phone, they show about a
   quarter sooner (#412).
