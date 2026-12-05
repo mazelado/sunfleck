@@ -9,6 +9,12 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 
 ## [Unreleased]
 
+### Changed
+
+- **The app downloads faster:** its code is now sent compressed (gzip), about 2.2 MB down to
+  0.8 MB. The first visit on a phone, and the first visit after each update, is about twice as
+  fast on a slow connection.
+
 ## [2.7.0] - 2026-12-05
 
 **Xerochrysum.** Flowers and first fruits: Sunfleck now records when a plant is in flower and
