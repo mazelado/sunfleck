@@ -291,6 +291,28 @@ describe("plant list", () => {
     expect(searches).toContain("fern");
   });
 
+  it.each(["/plants", "/plants?needs_routine=true"])(
+    "asks who is signed in and for the plants once each, as %s opens",
+    async (path) => {
+      const asked = { me: 0, plants: 0 };
+      server.use(
+        http.get("*/api/v1/me", () => {
+          asked.me += 1;
+          return HttpResponse.json(viewer);
+        }),
+        http.get("*/api/v1/plants", () => {
+          asked.plants += 1;
+          return HttpResponse.json(listOf([summary({ needs_routine: true })]));
+        }),
+      );
+      renderApp(path);
+
+      expect(await screen.findByRole("link", { name: /^Monty/ })).toBeVisible();
+      // The route starts both requests before the page is drawn; the page uses those answers.
+      expect(asked).toEqual({ me: 1, plants: 1 });
+    },
+  );
+
   it("marks plants without a care routine, and shows only them when asked", async () => {
     signInAs(viewer);
     server.use(

@@ -23,6 +23,13 @@ api.use({
   },
 });
 
+/**
+ * How long data fetched as navigation starts (before the page is drawn) counts as fresh, so the
+ * page that opens a moment later uses it instead of asking again. Changes still refetch at once:
+ * they invalidate what they touch.
+ */
+export const EARLY_FRESHNESS_MS = 10_000;
+
 /** Return the data of a successful API call, or throw an ApiError. */
 export function unwrap<T>(result: { data?: T; error?: unknown; response: Response }): T {
   if (result.error !== undefined || !result.response.ok) {

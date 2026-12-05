@@ -1,6 +1,9 @@
+import type { QueryClient } from "@tanstack/react-query";
 import type { ComponentType } from "react";
 import { Navigate, type RouteObject } from "react-router";
 
+import { startMe } from "./api/accounts";
+import { startPlants } from "./api/plants";
 import { AcceptInvitationPage } from "./features/auth/AcceptInvitationPage";
 import { ForgotPasswordPage } from "./features/auth/ForgotPasswordPage";
 import { ResetPasswordPage } from "./features/auth/ResetPasswordPage";
@@ -11,6 +14,7 @@ import { NotFoundPage } from "./features/layout/NotFoundPage";
 import { RequireArea } from "./features/layout/RequireArea";
 import { RequireAuth } from "./features/layout/RequireAuth";
 import { SetupGate } from "./features/layout/SetupGate";
+import { openingFilters } from "./features/plants/plantsList";
 import { TodayPage } from "./features/today/TodayPage";
 import { loadPageCode } from "./lib/stalePages";
 
@@ -25,176 +29,197 @@ function page<Module>(load: () => Promise<Module>, name: keyof Module) {
   } satisfies Partial<RouteObject>;
 }
 
-export const routes: RouteObject[] = [
-  {
-    element: <SetupGate />,
-    children: [
-      { path: "/setup", element: <SetupPage /> },
-      { path: "/sign-in", element: <SignInPage /> },
-      { path: "/forgot-password", element: <ForgotPasswordPage /> },
-      { path: "/reset-password/:key", element: <ResetPasswordPage /> },
-      { path: "/invite/:token", element: <AcceptInvitationPage /> },
-      // A plant sitter's link: no account, so outside RequireAuth.
-      {
-        path: "/sit/:token",
-        ...page(() => import("./features/sitters/SitterPage"), "SitterPage"),
-      },
-      {
-        element: <RequireAuth />,
-        children: [
-          {
-            element: <AppLayout />,
-            children: [
-              { path: "/", element: <TodayPage /> },
-              {
-                path: "/welcome",
-                ...page(() => import("./features/welcome/WelcomePage"), "WelcomePage"),
-              },
-              {
-                path: "/plants",
-                ...page(() => import("./features/plants/PlantsPage"), "PlantsPage"),
-              },
-              {
-                element: <RequireArea area="collection" />,
-                children: [
-                  {
-                    path: "/plants/wishlist",
-                    ...page(() => import("./features/plants/WishlistPage"), "WishlistPage"),
-                  },
-                  {
-                    path: "/plants/labels",
-                    ...page(() => import("./features/labels/LabelsPage"), "LabelsPage"),
-                  },
-                ],
-              },
-              {
-                path: "/away",
-                ...page(() => import("./features/away/GoingAwayPage"), "GoingAwayPage"),
-              },
-              {
-                path: "/plants/looking-back",
-                ...page(() => import("./features/report/LookingBackPage"), "LookingBackPage"),
-              },
-              {
-                path: "/plants/new",
-                ...page(() => import("./features/plants/PlantFormPage"), "PlantFormPage"),
-              },
-              {
-                path: "/plants/:plantId",
-                ...page(() => import("./features/plants/PlantPage"), "PlantPage"),
-              },
-              {
-                path: "/plants/:plantId/conversations/:conversationId",
-                ...page(() => import("./features/plants/ConversationPage"), "ConversationPage"),
-              },
-              {
-                path: "/plants/:plantId/symptoms",
-                ...page(() => import("./features/symptoms/SymptomGuidePage"), "SymptomGuidePage"),
-              },
-              {
-                path: "/plants/:plantId/looking-back",
-                ...page(() => import("./features/plants/LookBackPage"), "LookBackPage"),
-              },
-              {
-                path: "/plants/:plantId/edit",
-                ...page(() => import("./features/plants/PlantFormPage"), "PlantFormPage"),
-              },
-              {
-                path: "/guide",
-                ...page(() => import("./features/taxonomy/GuidePage"), "GuidePage"),
-              },
-              {
-                path: "/guide/glossary",
-                ...page(() => import("./features/glossary/GlossaryPage"), "GlossaryPage"),
-              },
-              {
-                path: "/guide/profiles/:key",
-                ...page(() => import("./features/taxonomy/CareProfilePage"), "CareProfilePage"),
-              },
-              {
-                path: "/guide/species/:taxonId",
-                ...page(() => import("./features/taxonomy/SpeciesPage"), "SpeciesPage"),
-              },
-              {
-                path: "/places",
-                ...page(() => import("./features/places/PlacesPage"), "PlacesPage"),
-              },
-              {
-                path: "/places/new",
-                ...page(() => import("./features/places/SiteFormPage"), "SiteFormPage"),
-              },
-              {
-                path: "/places/:siteId",
-                ...page(() => import("./features/places/SitePage"), "SitePage"),
-              },
-              {
-                path: "/places/:siteId/edit",
-                ...page(() => import("./features/places/SiteFormPage"), "SiteFormPage"),
-              },
-              {
-                path: "/places/:siteId/locations/new",
-                ...page(() => import("./features/places/LocationFormPage"), "LocationFormPage"),
-              },
-              {
-                path: "/places/:siteId/locations/:locationId",
-                ...page(() => import("./features/places/LocationPage"), "LocationPage"),
-              },
-              {
-                path: "/places/:siteId/locations/:locationId/edit",
-                ...page(() => import("./features/places/LocationFormPage"), "LocationFormPage"),
-              },
-              {
-                element: <RequireArea area="garden" />,
-                children: [
-                  {
-                    path: "/plants/seeds",
-                    ...page(() => import("./features/garden/SeedsPage"), "SeedsPage"),
-                  },
-                ],
-              },
-              // Seeds' address until they became a view of the Plants tab (1.0).
-              { path: "/seeds", element: <Navigate to="/plants/seeds" replace /> },
-              {
-                path: "/about",
-                ...page(() => import("./features/about/AboutPage"), "AboutPage"),
-              },
-              {
-                path: "/settings",
-                ...page(() => import("./features/settings/SettingsPage"), "SettingsPage"),
-              },
-              {
-                path: "/settings/profile",
-                ...page(() => import("./features/settings/ProfilePage"), "ProfilePage"),
-              },
-              {
-                path: "/settings/household",
-                ...page(() => import("./features/settings/HouseholdPage"), "HouseholdPage"),
-              },
-              {
-                path: "/settings/care-types",
-                ...page(() => import("./features/care/CareTypesPage"), "CareTypesPage"),
-              },
-              {
-                path: "/settings/fertilizers",
-                ...page(() => import("./features/fertilizers/FertilizersPage"), "FertilizersPage"),
-              },
-              {
-                path: "/settings/notifications",
-                ...page(() => import("./features/settings/NotificationsPage"), "NotificationsPage"),
-              },
-              {
-                path: "/settings/plugins",
-                ...page(() => import("./features/settings/PluginsPage"), "PluginsPage"),
-              },
-              {
-                path: "/settings/data",
-                ...page(() => import("./features/settings/DataPage"), "DataPage"),
-              },
-            ],
+/**
+ * The app's pages. `queryClient` lets a route start the requests its page needs as soon as
+ * navigation starts (in a loader that waits for nothing), alongside the setup check and the
+ * page's code, rather than one after another as each layer is drawn.
+ */
+export function createRoutes(queryClient: QueryClient): RouteObject[] {
+  return [
+    {
+      element: <SetupGate />,
+      children: [
+        { path: "/setup", element: <SetupPage /> },
+        { path: "/sign-in", element: <SignInPage /> },
+        { path: "/forgot-password", element: <ForgotPasswordPage /> },
+        { path: "/reset-password/:key", element: <ResetPasswordPage /> },
+        { path: "/invite/:token", element: <AcceptInvitationPage /> },
+        // A plant sitter's link: no account, so outside RequireAuth.
+        {
+          path: "/sit/:token",
+          ...page(() => import("./features/sitters/SitterPage"), "SitterPage"),
+        },
+        {
+          element: <RequireAuth />,
+          loader: () => {
+            startMe(queryClient);
+            return null;
           },
-        ],
-      },
-      { path: "*", element: <NotFoundPage /> },
-    ],
-  },
-];
+          children: [
+            {
+              element: <AppLayout />,
+              children: [
+                { path: "/", element: <TodayPage /> },
+                {
+                  path: "/welcome",
+                  ...page(() => import("./features/welcome/WelcomePage"), "WelcomePage"),
+                },
+                {
+                  path: "/plants",
+                  loader: ({ request }) => {
+                    startPlants(queryClient, openingFilters(new URL(request.url)));
+                    return null;
+                  },
+                  ...page(() => import("./features/plants/PlantsPage"), "PlantsPage"),
+                },
+                {
+                  element: <RequireArea area="collection" />,
+                  children: [
+                    {
+                      path: "/plants/wishlist",
+                      ...page(() => import("./features/plants/WishlistPage"), "WishlistPage"),
+                    },
+                    {
+                      path: "/plants/labels",
+                      ...page(() => import("./features/labels/LabelsPage"), "LabelsPage"),
+                    },
+                  ],
+                },
+                {
+                  path: "/away",
+                  ...page(() => import("./features/away/GoingAwayPage"), "GoingAwayPage"),
+                },
+                {
+                  path: "/plants/looking-back",
+                  ...page(() => import("./features/report/LookingBackPage"), "LookingBackPage"),
+                },
+                {
+                  path: "/plants/new",
+                  ...page(() => import("./features/plants/PlantFormPage"), "PlantFormPage"),
+                },
+                {
+                  path: "/plants/:plantId",
+                  ...page(() => import("./features/plants/PlantPage"), "PlantPage"),
+                },
+                {
+                  path: "/plants/:plantId/conversations/:conversationId",
+                  ...page(() => import("./features/plants/ConversationPage"), "ConversationPage"),
+                },
+                {
+                  path: "/plants/:plantId/symptoms",
+                  ...page(() => import("./features/symptoms/SymptomGuidePage"), "SymptomGuidePage"),
+                },
+                {
+                  path: "/plants/:plantId/looking-back",
+                  ...page(() => import("./features/plants/LookBackPage"), "LookBackPage"),
+                },
+                {
+                  path: "/plants/:plantId/edit",
+                  ...page(() => import("./features/plants/PlantFormPage"), "PlantFormPage"),
+                },
+                {
+                  path: "/guide",
+                  ...page(() => import("./features/taxonomy/GuidePage"), "GuidePage"),
+                },
+                {
+                  path: "/guide/glossary",
+                  ...page(() => import("./features/glossary/GlossaryPage"), "GlossaryPage"),
+                },
+                {
+                  path: "/guide/profiles/:key",
+                  ...page(() => import("./features/taxonomy/CareProfilePage"), "CareProfilePage"),
+                },
+                {
+                  path: "/guide/species/:taxonId",
+                  ...page(() => import("./features/taxonomy/SpeciesPage"), "SpeciesPage"),
+                },
+                {
+                  path: "/places",
+                  ...page(() => import("./features/places/PlacesPage"), "PlacesPage"),
+                },
+                {
+                  path: "/places/new",
+                  ...page(() => import("./features/places/SiteFormPage"), "SiteFormPage"),
+                },
+                {
+                  path: "/places/:siteId",
+                  ...page(() => import("./features/places/SitePage"), "SitePage"),
+                },
+                {
+                  path: "/places/:siteId/edit",
+                  ...page(() => import("./features/places/SiteFormPage"), "SiteFormPage"),
+                },
+                {
+                  path: "/places/:siteId/locations/new",
+                  ...page(() => import("./features/places/LocationFormPage"), "LocationFormPage"),
+                },
+                {
+                  path: "/places/:siteId/locations/:locationId",
+                  ...page(() => import("./features/places/LocationPage"), "LocationPage"),
+                },
+                {
+                  path: "/places/:siteId/locations/:locationId/edit",
+                  ...page(() => import("./features/places/LocationFormPage"), "LocationFormPage"),
+                },
+                {
+                  element: <RequireArea area="garden" />,
+                  children: [
+                    {
+                      path: "/plants/seeds",
+                      ...page(() => import("./features/garden/SeedsPage"), "SeedsPage"),
+                    },
+                  ],
+                },
+                // Seeds' address until they became a view of the Plants tab (1.0).
+                { path: "/seeds", element: <Navigate to="/plants/seeds" replace /> },
+                {
+                  path: "/about",
+                  ...page(() => import("./features/about/AboutPage"), "AboutPage"),
+                },
+                {
+                  path: "/settings",
+                  ...page(() => import("./features/settings/SettingsPage"), "SettingsPage"),
+                },
+                {
+                  path: "/settings/profile",
+                  ...page(() => import("./features/settings/ProfilePage"), "ProfilePage"),
+                },
+                {
+                  path: "/settings/household",
+                  ...page(() => import("./features/settings/HouseholdPage"), "HouseholdPage"),
+                },
+                {
+                  path: "/settings/care-types",
+                  ...page(() => import("./features/care/CareTypesPage"), "CareTypesPage"),
+                },
+                {
+                  path: "/settings/fertilizers",
+                  ...page(
+                    () => import("./features/fertilizers/FertilizersPage"),
+                    "FertilizersPage",
+                  ),
+                },
+                {
+                  path: "/settings/notifications",
+                  ...page(
+                    () => import("./features/settings/NotificationsPage"),
+                    "NotificationsPage",
+                  ),
+                },
+                {
+                  path: "/settings/plugins",
+                  ...page(() => import("./features/settings/PluginsPage"), "PluginsPage"),
+                },
+                {
+                  path: "/settings/data",
+                  ...page(() => import("./features/settings/DataPage"), "DataPage"),
+                },
+              ],
+            },
+          ],
+        },
+        { path: "*", element: <NotFoundPage /> },
+      ],
+    },
+  ];
+}

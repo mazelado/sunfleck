@@ -13,7 +13,7 @@ import { cssVariablesResolver, theme } from "./theme";
 
 interface AppProvidersProps {
   children: ReactNode;
-  /** Tests pass their own client, e.g. one that doesn't retry failed requests. */
+  /** The server-state cache, shared with the routes (which start some requests early). */
   queryClient?: QueryClient;
   /** "test" turns Mantine's transitions and portals off, as its testing guide recommends. */
   env?: "default" | "test";

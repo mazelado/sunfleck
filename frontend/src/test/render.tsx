@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider } from "react-router";
 
 import { AppProviders } from "../AppProviders";
-import { routes } from "../routes";
+import { createRoutes } from "../routes";
 
 function testQueryClient() {
   // Retrying failed requests would only slow tests down.
@@ -13,10 +13,11 @@ function testQueryClient() {
 
 /** Render the whole app, starting at `path`. */
 export function renderApp(path: string) {
-  const router = createMemoryRouter(routes, { initialEntries: [path] });
+  const queryClient = testQueryClient();
+  const router = createMemoryRouter(createRoutes(queryClient), { initialEntries: [path] });
   const user = userEvent.setup();
   const result = render(
-    <AppProviders queryClient={testQueryClient()} env="test">
+    <AppProviders queryClient={queryClient} env="test">
       <RouterProvider router={router} />
     </AppProviders>,
   );
