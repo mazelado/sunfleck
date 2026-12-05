@@ -394,3 +394,15 @@ html:has(.sunfleck-form-actions) {
     background-color: var(--mantine-color-default-hover);
   }
 }
+
+/*
+ * A page's heading takes focus when the page opens (lib/usePageHeadingFocus.ts). With the
+ * keyboard, it shows the same ring as Mantine's controls; after a tap, none.
+ */
+h1[tabindex="-1"]:focus {
+  outline: none;
+}
+h1[tabindex="-1"]:focus-visible {
+  outline: 2px solid var(--mantine-primary-color-filled);
+  outline-offset: calc(0.125rem * var(--mantine-scale));
+}

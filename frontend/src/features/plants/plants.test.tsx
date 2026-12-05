@@ -291,6 +291,34 @@ describe("plant list", () => {
     expect(searches).toContain("fern");
   });
 
+  it("takes focus to the plant's name when its page opens", async () => {
+    signInAs(gardener);
+    let answer: (value: undefined) => void = () => undefined;
+    const answered = new Promise<undefined>((resolve) => {
+      answer = resolve;
+    });
+    server.use(
+      http.get("*/api/v1/plants", () => HttpResponse.json(listOf([summary()]))),
+      // The plant page shows a loader until its plant arrives.
+    );
+    withPlant(plant());
+    server.use(
+      http.get("*/api/v1/plants/7", async () => {
+        await answered;
+        return HttpResponse.json(plant());
+      }),
+    );
+    const { user } = renderApp("/plants");
+
+    await user.click(await screen.findByRole("link", { name: /^Monty/ }));
+    answer(undefined);
+
+    const heading = await screen.findByRole("heading", { name: "Monty", level: 1 });
+    await waitFor(() => {
+      expect(heading).toHaveFocus();
+    });
+  });
+
   it.each(["/plants", "/plants?needs_routine=true"])(
     "asks who is signed in and for the plants once each, as %s opens",
     async (path) => {

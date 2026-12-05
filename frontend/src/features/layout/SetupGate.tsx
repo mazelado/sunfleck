@@ -5,9 +5,14 @@ import { Navigate, Outlet, useLocation } from "react-router";
 
 import { useSetupStatus } from "../../api/accounts";
 import { FullPageLoader } from "../../components/FullPageLoader";
+import { usePageHeadingFocus } from "../../lib/usePageHeadingFocus";
 
-/** Sends everyone to the setup page until the first account exists, and away from it after. */
+/**
+ * Sends everyone to the setup page until the first account exists, and away from it after.
+ * Around every page, it also moves focus to each new page's heading.
+ */
 export function SetupGate() {
+  usePageHeadingFocus();
   const { pathname } = useLocation();
   const setup = useSetupStatus();
   if (setup.isPending) {

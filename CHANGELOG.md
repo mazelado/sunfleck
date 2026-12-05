@@ -11,6 +11,10 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 
 ### Changed
 
+- **Screen readers say which page has opened:** when you move to another page, focus moves to
+  its title, so a screen reader reads it and reading starts there. Before, focus was often lost
+  when the link you used disappeared with the old page. With a keyboard, the title shows a
+  focus ring; after a tap, nothing changes on screen (#418).
 - **Screen readers no longer call empty fields wrong too early:** in Firefox and Safari, a
   required field that hadn't been filled in yet was announced as "invalid" as soon as the page
   opened. Required fields are still announced as required, and marked with an asterisk

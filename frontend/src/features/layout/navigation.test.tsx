@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { renderApp } from "../../test/render";
@@ -35,6 +35,37 @@ describe("navigation", () => {
     expect(await screen.findByRole("heading", { name: "Plants", level: 1 })).toBeVisible();
     expect(nav.getByRole("link", { name: "Plants" })).toHaveAttribute("aria-current", "page");
     expect(nav.getByRole("link", { name: "Today" })).not.toHaveAttribute("aria-current");
+  });
+
+  it("takes focus to the new page's heading, so a screen reader says where it is", async () => {
+    signInAs(ada);
+    const { user } = renderApp("/");
+
+    const nav = within(await screen.findByRole("navigation", { name: "Main" }));
+    await user.click(nav.getByRole("link", { name: "Plants" }));
+
+    const heading = await screen.findByRole("heading", { name: "Plants", level: 1 });
+    await waitFor(() => {
+      expect(heading).toHaveFocus();
+    });
+    // Focusable from code, not a stop for Tab.
+    expect(heading).toHaveAttribute("tabindex", "-1");
+  });
+
+  it("leaves focus alone on the first page, and when only the page's query changes", async () => {
+    signInAs(ada);
+    const { router } = renderApp("/plants");
+
+    await screen.findByRole("heading", { name: "Plants", level: 1 });
+    expect(document.body).toHaveFocus();
+
+    const plantsTab = within(screen.getByRole("navigation", { name: "Main" })).getByRole("link", {
+      name: "Plants",
+    });
+    plantsTab.focus();
+    await act(() => router.navigate("/plants?needs_routine=true"));
+
+    expect(plantsTab).toHaveFocus();
   });
 
   it("marks the section of pages within it", async () => {
