@@ -197,4 +197,22 @@ Then the release, 2.8.0 Yucca.
 
 ## Decided
 
-Not yet: for the maintainer.
+On 2026-12-05, the maintainer asked for 2.8 to go ahead with the recommendations, to be
+reviewed in the PRs: **decisions 1 to 7 as recommended.**
+
+- [1](#1-what-works-without-a-connection): **A,** logging care offline, from Today and a plant's
+  page, with Today, Plants and the plant pages already opened shown as last loaded.
+- [2](#2-keeping-data-on-the-phone): **A,** TanStack Query's cache saved in the browser for 7 days,
+  only for the person signed in, and cleared at sign-out.
+- [3](#3-sending-each-care-once): **A,** an optional `client_id` made on the phone, unique per
+  household, in exports.
+- [4](#4-when-its-sent): **A,** sent by the app itself (on start, on reconnect and every minute),
+  with "offline" meaning the server can't be reached. Background Sync later, if people ask.
+- [5](#5-when-sending-fails-for-good): **A,** a "Not sent" list with the reason, never dropped
+  silently, and never sent as someone else.
+- [6](#6-what-it-looks-like): **A,** a quiet banner, and "Waiting to send" on care not sent yet.
+- [7](#7-the-soil-reading-of-care-sent-late): **A,** a soil answer sent late keeps no sensor
+  reading, and the user guide says so.
+
+The name stays *Yucca*. The two new packages (the persister and its storage adapter) are from
+TanStack and MIT-licensed, as decision 2 says; the PR that adds them gives their size.

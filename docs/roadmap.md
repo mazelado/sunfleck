@@ -54,6 +54,7 @@ proposals until each release starts.
 | 2.5 | Verbena |
 | 2.6 | Wisteria |
 | 2.7 | Xerochrysum |
+| 2.8 | Yucca |
 
 **Phases** group the work by what it's for ("Smarter care"), not by a version number. A phase
 ships in one release or a few, and when plans change, only the release plan below changes.
@@ -86,6 +87,7 @@ ships in one release or a few, and when plans change, only the release plan belo
 | **2.5 Verbena** | [Easy to start](#verbena-easy-to-start-released) | Released 2026-12-03 |
 | **2.6 Wisteria** | [Gentle milestones](#wisteria-gentle-milestones-released) | Released 2026-12-04 |
 | **2.7 Xerochrysum** | [Flowers and first fruits](#xerochrysum-flowers-and-first-fruits-planned) | Planned |
+| **2.8 Yucca** | [Care without a connection](#yucca-care-without-a-connection-planned) | Planned |
 
 Not yet scheduled: [more integrations](#more-integrations), split from Fuchsia,
 [more gardening](#more-gardening), split from Gardenia, and
@@ -578,13 +580,31 @@ plant and never about how often care is logged.
 - **Not in Xerochrysum:** reminders about flowering (it isn't a plant's need), closing a
   flowering automatically, and a household view of what's in flower.
 
+### Yucca: care without a connection (planned)
+
+As [its plan](yucca-plan-2026-12.md) decided. Care logged where the home network doesn't reach
+(the garden, the allotment, a holiday home) or while the server is down is kept on the phone and
+sent when the server can be reached, once, with the time it was really done.
+
+- **Logging care offline,** from Today and a plant's page: **Done**, **Skip**, a soil answer,
+  an amount, a note, a fertilizer, and **Do all** for a room. What was last loaded stays on the
+  phone for 7 days, only for the person signed in, and is cleared at sign-out.
+- **Sent once:** each care gets an id made on the phone, so sending it again never adds a second
+  watering. An optional field in the API and in exports.
+- **Quiet and honest:** a banner while offline, "Waiting to send" on care not sent yet, and a
+  **Not sent** list, with the reason, for care the server refuses. Nothing is dropped silently.
+- **Not in Yucca:** editing plants, places, schedules or photos offline, plant sitter links
+  offline, sending in the background with the app closed (later, if people ask), and a native
+  app.
+
 ### More platform
 
 Split from Jasmine (1.0), not yet scheduled.
 
 - **Frontend plugin slots**, so plugins can add to the interface (widgets, plant page tabs).
 - A plugin catalog page and a plugin development guide.
-- **Offline care logging**, synced when the connection is back.
+- **Offline care logging**, synced when the connection is back: planned for
+  [Yucca](#yucca-care-without-a-connection-planned) (2.8).
 - One shared header for Plants, Seeds and Wishlist (#213) was done in
   [Kalanchoe](#kalanchoe-care-details-released) (1.1).
 
