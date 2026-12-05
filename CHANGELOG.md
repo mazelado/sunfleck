@@ -9,6 +9,17 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 
 ## [Unreleased]
 
+## [2.7.0] - 2026-12-05
+
+**Xerochrysum.** Flowers and first fruits: Sunfleck now records when a plant is in flower and
+for how long, shows it in the plant's year, and adds first flowers, flowering again and a first
+harvest to the milestones, still about the plant and never about how often care is logged. The
+sowing calendar is now checked against sources for every crop, with five more crops, and a
+window's direction can come from the phone's compass. Nothing breaks: the API only gains
+additions (the flowering endpoints, new fields, and new values for a milestone's `kind`), the
+plugin interface is unchanged, the care dataset is corrected and extended (2026.12.7), and the
+export gains one optional list, a plant's times in flower (older exports still import).
+
 ### Added
 
 - **Flowering in a plant's year:** **The last 12 months**, in a watering schedule's history,
@@ -1325,7 +1336,8 @@ plants between locations, and finding plants without a care routine.
 - **Docker image** for `linux/amd64` and `linux/arm64`, with SQLite by default, PostgreSQL and
   Redis optional, and a background worker.
 
-[Unreleased]: https://github.com/mazelado/sunfleck/compare/v2.6.0...HEAD
+[Unreleased]: https://github.com/mazelado/sunfleck/compare/v2.7.0...HEAD
+[2.7.0]: https://github.com/mazelado/sunfleck/compare/v2.6.0...v2.7.0
 [2.6.0]: https://github.com/mazelado/sunfleck/compare/v2.5.0...v2.6.0
 [2.5.0]: https://github.com/mazelado/sunfleck/compare/v2.4.1...v2.5.0
 [2.4.1]: https://github.com/mazelado/sunfleck/compare/v2.4.0...v2.4.1
