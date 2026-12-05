@@ -85,7 +85,8 @@ export function FertilizerDialog({ fertilizer, onClose }: FertilizerDialogProps)
           <TextInput
             label={t("fertilizers.name")}
             placeholder={t("fertilizers.namePlaceholder")}
-            required
+            withAsterisk
+            aria-required
             maxLength={100}
             {...form.getInputProps("name")}
           />

@@ -23,7 +23,8 @@ export function AwayDaysForm({ from, to, onChange }: AwayDaysFormProps) {
         type="date"
         label={t("away.firstDay")}
         min={localToday()}
-        required
+        withAsterisk
+        aria-required
         value={from}
         error={fromProblem}
         onChange={(event) => {
@@ -34,7 +35,8 @@ export function AwayDaysForm({ from, to, onChange }: AwayDaysFormProps) {
         type="date"
         label={t("away.lastDay")}
         min={from}
-        required
+        withAsterisk
+        aria-required
         value={to}
         error={toProblem}
         onChange={(event) => {

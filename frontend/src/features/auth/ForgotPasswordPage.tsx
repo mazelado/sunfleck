@@ -41,7 +41,8 @@ export function ForgotPasswordPage() {
               name="email"
               autoComplete="username"
               spellCheck={false}
-              required
+              withAsterisk
+              aria-required
               {...form.getInputProps("email")}
             />
             <Button type="submit" loading={requestReset.isPending}>

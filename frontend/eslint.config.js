@@ -50,6 +50,22 @@ export default defineConfig(
       ],
     },
   },
+  // A required field shows an asterisk and says so to screen readers, without the native
+  // attribute: with it, Firefox and Safari call an empty field "invalid" before it's touched
+  // (the forms use noValidate, so the browser's own checks don't run anyway).
+  {
+    files: ["src/**/*.tsx"],
+    ignores: ["src/**/*.test.tsx"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector: "JSXAttribute[name.name='required']",
+          message: "Use withAsterisk and aria-required instead of required (docs/STYLE_GUIDE.md).",
+        },
+      ],
+    },
+  },
   reactHooks.configs.flat.recommended,
   reactRefresh.configs.vite,
   prettier,

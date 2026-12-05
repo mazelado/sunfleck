@@ -11,6 +11,10 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 
 ### Changed
 
+- **Screen readers no longer call empty fields wrong too early:** in Firefox and Safari, a
+  required field that hadn't been filled in yet was announced as "invalid" as soon as the page
+  opened. Required fields are still announced as required, and marked with an asterisk
+  (#417).
 - **Every form points to what's wrong:** when a form can't be saved, in a dialog, on a page or in
   settings, the cursor moves to the first field to fix, so a screen reader reads what's wrong
   with it. This was already true of the sign-in and account forms (#416).

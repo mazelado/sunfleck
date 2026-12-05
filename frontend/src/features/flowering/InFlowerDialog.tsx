@@ -51,7 +51,8 @@ export function InFlowerDialog({ plantId, plantName, onClose }: InFlowerDialogPr
           <TextInput
             type="date"
             label={t("flowering.startedOn")}
-            required
+            withAsterisk
+            aria-required
             max={todayIso()}
             {...form.getInputProps("started_on")}
           />
@@ -63,7 +64,8 @@ export function InFlowerDialog({ plantId, plantName, onClose }: InFlowerDialogPr
             <TextInput
               type="date"
               label={t("flowering.endedOn")}
-              required
+              withAsterisk
+              aria-required
               min={form.values.started_on}
               max={todayIso()}
               {...form.getInputProps("ended_on")}

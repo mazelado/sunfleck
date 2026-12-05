@@ -189,7 +189,8 @@ function LogHarvestDialog({ plant, onClose }: { plant: Plant; onClose: () => voi
           <TextInput
             type="date"
             label={t("harvests.date")}
-            required
+            withAsterisk
+            aria-required
             max={todayIso()}
             {...form.getInputProps("harvested_on")}
           />

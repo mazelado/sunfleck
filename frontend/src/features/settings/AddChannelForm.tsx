@@ -39,7 +39,8 @@ export function AddChannelForm() {
         <TextInput
           label={t("notifications.label")}
           placeholder={t("notifications.labelPlaceholder")}
-          required
+          withAsterisk
+          aria-required
           maxLength={100}
           {...form.getInputProps("label")}
         />
@@ -59,7 +60,8 @@ export function AddChannelForm() {
               </Anchor>
             </>
           }
-          required
+          withAsterisk
+          aria-required
           autoComplete="off"
           spellCheck={false}
           maxLength={2000}

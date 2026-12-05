@@ -45,7 +45,8 @@ export function EditChannelForm({ channel, onDone }: { channel: Channel; onDone:
       <Stack gap="sm">
         <TextInput
           label={t("notifications.label")}
-          required
+          withAsterisk
+          aria-required
           maxLength={100}
           {...form.getInputProps("label")}
         />

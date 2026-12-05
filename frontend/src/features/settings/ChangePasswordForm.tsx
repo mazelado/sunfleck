@@ -45,13 +45,15 @@ export function ChangePasswordForm() {
           <PasswordField
             label={t("profile.currentPassword")}
             autoComplete="current-password"
-            required
+            withAsterisk
+            aria-required
             {...form.getInputProps("current_password")}
           />
           <PasswordField
             label={t("profile.newPassword")}
             autoComplete="new-password"
-            required
+            withAsterisk
+            aria-required
             {...form.getInputProps("new_password")}
           />
           <Button

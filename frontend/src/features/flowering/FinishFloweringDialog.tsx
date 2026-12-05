@@ -48,7 +48,8 @@ export function FinishFloweringDialog({
           <TextInput
             type="date"
             label={t("flowering.endedOn")}
-            required
+            withAsterisk
+            aria-required
             min={flowering.started_on}
             max={todayIso()}
             {...form.getInputProps("ended_on")}

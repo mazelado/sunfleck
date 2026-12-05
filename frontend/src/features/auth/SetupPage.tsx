@@ -44,7 +44,8 @@ export function SetupPage() {
             label={t("common.displayName")}
             name="name"
             autoComplete="name"
-            required
+            withAsterisk
+            aria-required
             {...form.getInputProps("display_name")}
           />
           <TextInput
@@ -53,21 +54,24 @@ export function SetupPage() {
             name="email"
             autoComplete="username"
             spellCheck={false}
-            required
+            withAsterisk
+            aria-required
             {...form.getInputProps("email")}
           />
           <PasswordField
             label={t("common.password")}
             name="new-password"
             autoComplete="new-password"
-            required
+            withAsterisk
+            aria-required
             {...form.getInputProps("password")}
           />
           <TextInput
             label={t("setup.householdName")}
             name="household"
             placeholder={t("setup.householdNamePlaceholder")}
-            required
+            withAsterisk
+            aria-required
             {...form.getInputProps("household_name")}
           />
           <Button type="submit" loading={setup.isPending} mt="xs">

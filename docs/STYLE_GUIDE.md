@@ -291,6 +291,9 @@ Project conventions (on top of PEP 8):
   - Forms use `useForm` from `lib/useForm.ts`, not Mantine's directly (ESLint enforces it),
     and `useApplyFieldErrors` for the server's field errors. Both move focus to the first
     field to fix, so a screen reader reads its error. Password fields are `PasswordField`.
+  - A required field has `withAsterisk` and `aria-required`, not `required` (ESLint enforces
+    it): the native attribute makes Firefox and Safari announce an empty field as invalid
+    before anyone has typed in it. The form's own validation says what's missing.
   - Reading and form pages are `Container size="reading"` (about 640px, set in `theme.ts`);
     list and grid pages keep the app's 960px.
   - Urgency has one colour rule (`features/care/urgency.ts`): overdue is red, due today

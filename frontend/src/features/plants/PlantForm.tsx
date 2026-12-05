@@ -166,7 +166,8 @@ export function PlantForm({ sites, plant, wish }: { sites: Site[]; plant?: Plant
               <TextInput
                 label={t("plants.name")}
                 placeholder={t("plants.namePlaceholder")}
-                required
+                withAsterisk
+                aria-required
                 {...form.getInputProps("nickname")}
               />
               <PlantLocationField

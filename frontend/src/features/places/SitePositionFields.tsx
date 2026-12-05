@@ -86,7 +86,8 @@ export function SitePositionFields({
           min={-90}
           max={90}
           decimalScale={6}
-          required
+          withAsterisk
+          aria-required
           {...latitudeProps}
         />
         <NumberInput
@@ -94,7 +95,8 @@ export function SitePositionFields({
           min={-180}
           max={180}
           decimalScale={6}
-          required
+          withAsterisk
+          aria-required
           {...longitudeProps}
         />
       </Group>

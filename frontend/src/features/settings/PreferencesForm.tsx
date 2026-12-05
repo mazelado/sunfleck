@@ -85,7 +85,8 @@ export function PreferencesForm({ preferences, hasChannels }: Props) {
             type="time"
             label={t("notifications.digestTime")}
             description={t("notifications.digestHelp")}
-            required
+            withAsterisk
+            aria-required
             {...form.getInputProps("digest_time")}
           />
           <Switch
@@ -97,7 +98,8 @@ export function PreferencesForm({ preferences, hasChannels }: Props) {
             <TextInput
               type="time"
               label={t("notifications.reminderTime")}
-              required
+              withAsterisk
+              aria-required
               {...form.getInputProps("reminder_time")}
             />
           )}

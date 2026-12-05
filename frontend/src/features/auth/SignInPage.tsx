@@ -64,14 +64,16 @@ export function SignInPage() {
             name="email"
             autoComplete="username"
             spellCheck={false}
-            required
+            withAsterisk
+            aria-required
             {...form.getInputProps("email")}
           />
           <PasswordField
             label={t("common.password")}
             name="password"
             autoComplete="current-password"
-            required
+            withAsterisk
+            aria-required
             {...form.getInputProps("password")}
           />
           <Anchor component={Link} to="/forgot-password" size="sm">

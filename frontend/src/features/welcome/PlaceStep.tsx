@@ -70,7 +70,8 @@ export function PlaceStep({ site, step, of, onBack, onDone }: PlaceStepProps) {
       <TextInput
         label={t("places.siteName")}
         description={t("welcome.place.nameHelp")}
-        required
+        withAsterisk
+        aria-required
         {...form.getInputProps("name")}
       />
       <SitePositionFields

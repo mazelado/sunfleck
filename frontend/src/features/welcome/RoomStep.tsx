@@ -82,7 +82,8 @@ export function RoomStep({ site, step, of, onBack, onDone }: RoomStepProps) {
       <TextInput
         label={t("places.locationName")}
         placeholder={t("places.locationNamePlaceholder")}
-        required
+        withAsterisk
+        aria-required
         {...form.getInputProps("name")}
       />
       <SegmentedControl
@@ -120,7 +121,8 @@ export function RoomStep({ site, step, of, onBack, onDone }: RoomStepProps) {
         <Select
           label={t("places.direction")}
           description={t("places.directionHelp")}
-          required
+          withAsterisk
+          aria-required
           data={DIRECTIONS.map((direction) => ({
             value: direction,
             label: t(`directions.${direction}`),

@@ -39,7 +39,8 @@ export function InviteForm() {
           <TextInput
             label={t("household.inviteEmail")}
             type="email"
-            required
+            withAsterisk
+            aria-required
             {...form.getInputProps("email")}
           />
           <Select

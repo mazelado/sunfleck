@@ -41,7 +41,8 @@ export function CameUpDialog({
           <TextInput
             type="date"
             label={t("comingUp.cameUpOn")}
-            required
+            withAsterisk
+            aria-required
             min={sownOn}
             max={todayIso()}
             {...form.getInputProps("came_up_on")}
