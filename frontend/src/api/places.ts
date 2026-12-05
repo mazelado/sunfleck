@@ -1,6 +1,6 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { api, unwrap } from "./client";
+import { api, EARLY_FRESHNESS_MS, unwrap } from "./client";
 import type { components } from "./schema";
 
 export type RoomInput = components["schemas"]["RoomIn"];
@@ -24,11 +24,14 @@ function useInvalidateSites() {
   return () => queryClient.invalidateQueries({ queryKey: SITES });
 }
 
+export const sitesQuery = queryOptions({
+  queryKey: SITES,
+  queryFn: async () => unwrap(await api.GET("/api/v1/sites")),
+  staleTime: EARLY_FRESHNESS_MS,
+});
+
 export function useSites() {
-  return useQuery({
-    queryKey: SITES,
-    queryFn: async () => unwrap(await api.GET("/api/v1/sites")),
-  });
+  return useQuery(sitesQuery);
 }
 
 /** One site, taken from the site list (which every places page already needs). */

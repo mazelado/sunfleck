@@ -1,6 +1,6 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { api, unwrap } from "./client";
+import { api, EARLY_FRESHNESS_MS, unwrap } from "./client";
 import type { components } from "./schema";
 
 export type Task = components["schemas"]["TaskOut"];
@@ -17,12 +17,17 @@ function useInvalidatePlants() {
 }
 
 /** Overdue care, and care due in the next `daysAhead` days, soonest first. */
-export function useToday(daysAhead = 7) {
-  return useQuery({
+export function todayQuery(daysAhead = 7) {
+  return queryOptions({
     queryKey: [...TODAY, daysAhead],
     queryFn: async () =>
       unwrap(await api.GET("/api/v1/today", { params: { query: { days_ahead: daysAhead } } })),
+    staleTime: EARLY_FRESHNESS_MS,
   });
+}
+
+export function useToday(daysAhead = 7) {
+  return useQuery(todayQuery(daysAhead));
 }
 
 /** Put care off until a day ("YYYY-MM-DD"), or with null, stop putting it off. */

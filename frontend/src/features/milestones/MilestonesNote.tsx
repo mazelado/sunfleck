@@ -4,12 +4,11 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
 import { useMe } from "../../api/accounts";
-import { useMilestones } from "../../api/milestones";
+import { NOTE_DAYS, useMilestones } from "../../api/milestones";
 import { milestoneKey, readClosed, writeClosed } from "./closedMilestones";
 import { useMilestoneWords } from "./milestoneWords";
 
-// Milestones stay on Today for a week, and at most this many are named.
-const DAYS = 7;
+// At most this many of the week's milestones are named.
 const NAMED = 3;
 
 /** This week's milestones, quietly, each linking to its plant. Closed for good on this device;
@@ -18,7 +17,7 @@ export function MilestonesNote() {
   const { t } = useTranslation();
   const words = useMilestoneWords();
   const shown = useMe().data?.milestones === true;
-  const query = useMilestones(DAYS, shown);
+  const query = useMilestones(NOTE_DAYS, shown);
   const [closed, setClosed] = useState(readClosed);
   const items = query.data?.items ?? [];
   const open = items.filter((milestone) => !closed.includes(milestoneKey(milestone)));
