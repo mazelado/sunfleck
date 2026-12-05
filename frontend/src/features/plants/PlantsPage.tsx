@@ -13,9 +13,24 @@ import { useCanEdit } from "../../lib/useCanEdit";
 import { useAreas } from "../../lib/useAreas";
 import { ActiveFilters } from "./ActiveFilters";
 import { PlantCard } from "./PlantCard";
+import type { ImageLoad } from "./PlantImage";
 import { PlantsSkeleton } from "./PlantsSkeleton";
 import { PlantsViewsHeader } from "./PlantsViewsHeader";
 import { type PlantFilterValues, PlantFilters } from "./PlantFilters";
+
+/**
+ * The photos fetched as soon as the page opens rather than when scrolled to: the first two rows
+ * on a phone, and the first row on a wide screen. The first two are fetched first of all, as one
+ * of them is usually the largest thing on screen (and so how fast the page seems to load).
+ */
+const EAGER_PHOTOS = 4;
+const FIRST_PHOTOS = 2;
+
+/** Cards from here on are drawn only when scrolled near: well below the first screen. */
+const DEFERRED_FROM = 8;
+
+const photoLoad = (index: number): ImageLoad =>
+  index < FIRST_PHOTOS ? "high" : index < EAGER_PHOTOS ? "eager" : "lazy";
 
 /** All plants, as a grid of photo cards, with search and (folded away) filters. */
 export function PlantsPage() {
@@ -126,8 +141,13 @@ export function PlantsPage() {
       ) : (
         <>
           <SimpleGrid cols={{ base: 2, sm: 3, md: 4 }} spacing="sm">
-            {items.map((plant) => (
-              <PlantCard key={plant.id} plant={plant} />
+            {items.map((plant, index) => (
+              <PlantCard
+                key={plant.id}
+                plant={plant}
+                load={photoLoad(index)}
+                deferred={index >= DEFERRED_FROM}
+              />
             ))}
           </SimpleGrid>
           <Text size="sm" c="dimmed" ta="center">
