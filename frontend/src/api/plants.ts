@@ -1,12 +1,14 @@
 import {
+  infiniteQueryOptions,
   keepPreviousData,
+  type QueryClient,
   useInfiniteQuery,
   useMutation,
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
 
-import { api, unwrap } from "./client";
+import { api, EARLY_FRESHNESS_MS, unwrap } from "./client";
 import { type PhotoUpload, uploadPhoto } from "./photoUpload";
 import type { components } from "./schema";
 
@@ -76,9 +78,8 @@ function useInvalidatePlants() {
   return () => queryClient.invalidateQueries({ queryKey: PLANTS });
 }
 
-/** The household's plants, a page at a time ("Show more" loads the next page). */
-export function usePlants(filters: PlantFilters = {}) {
-  return useInfiniteQuery({
+function plantsQuery(filters: PlantFilters) {
+  return infiniteQueryOptions({
     queryKey: [...PLANTS, "list", filters],
     initialPageParam: 0,
     queryFn: async ({ pageParam }) =>
@@ -101,8 +102,26 @@ export function usePlants(filters: PlantFilters = {}) {
       const loaded = pages.reduce((total, page) => total + page.items.length, 0);
       return loaded < lastPage.count ? loaded : undefined;
     },
+    staleTime: EARLY_FRESHNESS_MS,
+  });
+}
+
+/** The household's plants, a page at a time ("Show more" loads the next page). */
+export function usePlants(filters: PlantFilters = {}) {
+  return useInfiniteQuery({
+    ...plantsQuery(filters),
     // While a new search loads, keep showing the previous results instead of a spinner.
     placeholderData: keepPreviousData,
+  });
+}
+
+/**
+ * Start loading the first page of plants with these filters, unless it's already loaded: called
+ * as navigation to the plant list starts, so it doesn't wait for the checks before the page.
+ */
+export function startPlants(queryClient: QueryClient, filters: PlantFilters) {
+  queryClient.infiniteQuery({ ...plantsQuery(filters), staleTime: "static" }).catch(() => {
+    // usePlants asks again and shows the error.
   });
 }
 
