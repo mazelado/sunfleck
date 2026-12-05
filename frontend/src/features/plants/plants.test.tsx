@@ -313,6 +313,33 @@ describe("plant list", () => {
     },
   );
 
+  it("starts fetching the first two photos as soon as the list arrives", async () => {
+    signInAs(viewer);
+    const photo = (id: number) => `/api/v1/photos/${String(id)}/thumbnail`;
+    server.use(
+      http.get("*/api/v1/plants", () =>
+        HttpResponse.json(
+          listOf(
+            [1, 2, 3].map((id) =>
+              summary({ id, nickname: `Plant ${String(id)}`, cover_thumbnail_url: photo(id) }),
+            ),
+          ),
+        ),
+      ),
+    );
+    renderApp("/plants");
+
+    expect(await screen.findByRole("link", { name: /^Plant 1/ })).toBeVisible();
+    const preloads = [...document.head.querySelectorAll<HTMLLinkElement>('link[rel="preload"]')];
+    expect(
+      preloads.map((link) => [link.getAttribute("href"), link.as, link.fetchPriority]),
+    ).toEqual([
+      [photo(1), "image", "high"],
+      [photo(2), "image", "high"],
+    ]);
+    for (const link of preloads) link.remove(); // jsdom fetches nothing, so they'd stay
+  });
+
   it("marks plants without a care routine, and shows only them when asked", async () => {
     signInAs(viewer);
     server.use(

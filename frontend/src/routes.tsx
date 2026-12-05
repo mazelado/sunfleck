@@ -14,9 +14,10 @@ import { NotFoundPage } from "./features/layout/NotFoundPage";
 import { RequireArea } from "./features/layout/RequireArea";
 import { RequireAuth } from "./features/layout/RequireAuth";
 import { SetupGate } from "./features/layout/SetupGate";
-import { openingFilters } from "./features/plants/plantsList";
+import { leadingPhotos, openingFilters } from "./features/plants/plantsList";
 import { startToday } from "./features/today/startToday";
 import { TodayPage } from "./features/today/TodayPage";
+import { preloadImages } from "./lib/preloadImages";
 import { loadPageCode } from "./lib/stalePages";
 
 /**
@@ -75,7 +76,11 @@ export function createRoutes(queryClient: QueryClient): RouteObject[] {
                 {
                   path: "/plants",
                   loader: ({ request }) => {
-                    startPlants(queryClient, openingFilters(new URL(request.url)));
+                    void startPlants(queryClient, openingFilters(new URL(request.url))).then(
+                      (plants) => {
+                        preloadImages(leadingPhotos(plants));
+                      },
+                    );
                     return null;
                   },
                   ...page(() => import("./features/plants/PlantsPage"), "PlantsPage"),
