@@ -1,6 +1,6 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { api, unwrap } from "./client";
+import { api, EARLY_FRESHNESS_MS, unwrap } from "./client";
 import type { components } from "./schema";
 
 export type Seed = components["schemas"]["SeedOut"];
@@ -16,12 +16,15 @@ export type SowingInput = components["schemas"]["SowingIn"];
 
 const SEEDS = ["seeds"] as const;
 
+export const seedsQuery = queryOptions({
+  queryKey: SEEDS,
+  // The whole list: it answers everything up to 500 unless asked for a page.
+  queryFn: async () => unwrap(await api.GET("/api/v1/seeds")).items,
+  staleTime: EARLY_FRESHNESS_MS,
+});
+
 export function useSeeds() {
-  return useQuery({
-    queryKey: SEEDS,
-    // The whole list: it answers everything up to 500 unless asked for a page.
-    queryFn: async () => unwrap(await api.GET("/api/v1/seeds")).items,
-  });
+  return useQuery(seedsQuery);
 }
 
 /** The sowing calendar at a site (by default the first with frost dates). */
@@ -241,12 +244,14 @@ export function useCameUp(plantId: number) {
 export type HardeningOff = components["schemas"]["HardeningOut"];
 
 /** For Today: the seedlings to start hardening off, or hardening off, today. */
+export const hardeningOffQuery = queryOptions({
+  queryKey: ["hardening-off"],
+  queryFn: async () => unwrap(await api.GET("/api/v1/hardening-off")).items,
+  staleTime: EARLY_FRESHNESS_MS,
+});
+
 export function useHardeningOff(enabled = true) {
-  return useQuery({
-    queryKey: ["hardening-off"],
-    queryFn: async () => unwrap(await api.GET("/api/v1/hardening-off")).items,
-    enabled,
-  });
+  return useQuery({ ...hardeningOffQuery, enabled });
 }
 
 /** Hardening off started on that day, or (null) hasn't yet. */

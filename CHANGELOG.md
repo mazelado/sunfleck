@@ -17,6 +17,9 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 - **The plant list opens faster:** the app now asks who is signed in and for the plants as soon
   as you open the list, instead of one request after another. On a slow phone and connection,
   the first photos show about a fifth sooner (#409).
+- **Today opens faster:** everything Today shows, including the milestones and garden cards, is
+  now asked for at once, instead of the cards waiting for the care list. On a slow phone and
+  connection, Today is complete in about 0.7 seconds instead of 1.2.
 
 ## [2.7.0] - 2026-12-05
 

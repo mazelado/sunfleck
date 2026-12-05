@@ -1,6 +1,6 @@
-import { useQuery } from "@tanstack/react-query";
+import { queryOptions, useQuery } from "@tanstack/react-query";
 
-import { api, unwrap } from "./client";
+import { api, EARLY_FRESHNESS_MS, unwrap } from "./client";
 import type { components } from "./schema";
 
 export type Milestone = components["schemas"]["MilestoneOut"];
@@ -20,11 +20,18 @@ export function usePlantMilestones(plantId: number, enabled = true) {
 }
 
 /** The household's milestones reached in the last `days` days, newest first. */
-export function useMilestones(days: number, enabled = true) {
-  return useQuery({
+/** Milestones stay on Today for a week. */
+export const NOTE_DAYS = 7;
+
+export function milestonesQuery(days: number) {
+  return queryOptions({
     queryKey: ["milestones", days],
     queryFn: async () =>
       unwrap(await api.GET("/api/v1/milestones", { params: { query: { days } } })),
-    enabled,
+    staleTime: EARLY_FRESHNESS_MS,
   });
+}
+
+export function useMilestones(days: number, enabled = true) {
+  return useQuery({ ...milestonesQuery(days), enabled });
 }

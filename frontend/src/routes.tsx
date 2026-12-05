@@ -15,6 +15,7 @@ import { RequireArea } from "./features/layout/RequireArea";
 import { RequireAuth } from "./features/layout/RequireAuth";
 import { SetupGate } from "./features/layout/SetupGate";
 import { openingFilters } from "./features/plants/plantsList";
+import { startToday } from "./features/today/startToday";
 import { TodayPage } from "./features/today/TodayPage";
 import { loadPageCode } from "./lib/stalePages";
 
@@ -52,14 +53,21 @@ export function createRoutes(queryClient: QueryClient): RouteObject[] {
         {
           element: <RequireAuth />,
           loader: () => {
-            startMe(queryClient);
+            void startMe(queryClient);
             return null;
           },
           children: [
             {
               element: <AppLayout />,
               children: [
-                { path: "/", element: <TodayPage /> },
+                {
+                  path: "/",
+                  loader: () => {
+                    startToday(queryClient);
+                    return null;
+                  },
+                  element: <TodayPage />,
+                },
                 {
                   path: "/welcome",
                   ...page(() => import("./features/welcome/WelcomePage"), "WelcomePage"),

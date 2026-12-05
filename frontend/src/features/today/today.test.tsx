@@ -135,6 +135,84 @@ describe("helpers", () => {
   });
 });
 
+describe("today's requests", () => {
+  /** Count the requests to each path while the test runs. */
+  function countRequests() {
+    const counts: Record<string, number> = {};
+    const count = ({ request }: { request: Request }) => {
+      const path = new URL(request.url).pathname;
+      counts[path] = (counts[path] ?? 0) + 1;
+    };
+    server.events.on("request:start", count);
+    return {
+      counts,
+      stop: () => {
+        server.events.removeListener("request:start", count);
+      },
+    };
+  }
+
+  it("asks for everything at once, and each thing once", async () => {
+    signInAs(ada); // Garden and milestones on: every card's request.
+    const cards = ["/api/v1/milestones", "/api/v1/seeds", "/api/v1/hardening-off"];
+    const { counts, stop } = countRequests();
+    // Today's own answer waits until the cards' requests have started: before, they started
+    // only once it had come and the cards were drawn.
+    let cardsAskedFirst = false;
+    server.use(
+      http.get("*/api/v1/today", async () => {
+        for (let tries = 0; tries < 40 && !cards.every((path) => counts[path]); tries++) {
+          await new Promise((resolve) => setTimeout(resolve, 25));
+        }
+        cardsAskedFirst = cards.every((path) => counts[path]);
+        return HttpResponse.json({
+          sites: [],
+          tasks: [],
+          warnings: [],
+          unscheduled_plants: 0,
+          unscheduled_plant_id: null,
+        });
+      }),
+    );
+
+    renderApp("/");
+
+    expect(await screen.findByRole("heading", { name: "Today", level: 1 })).toBeVisible();
+    await waitFor(() => {
+      expect(counts["/api/v1/hardening-off"]).toBe(1);
+    });
+    stop();
+    expect(cardsAskedFirst).toBe(true);
+    for (const path of [
+      "/api/v1/me",
+      "/api/v1/today",
+      "/api/v1/sites",
+      "/api/v1/plants",
+      ...cards,
+    ]) {
+      expect(counts[path], path).toBe(1);
+    }
+  });
+
+  it("doesn't ask for cards it won't show", async () => {
+    signInAs({
+      ...ada,
+      milestones: false,
+      household: { id: 1, name: "Fern Gully", garden: false, collection: true },
+    });
+    const { counts, stop } = countRequests();
+
+    renderApp("/");
+
+    expect(await screen.findByRole("heading", { name: "Today", level: 1 })).toBeVisible();
+    stop();
+    expect(counts["/api/v1/today"]).toBe(1);
+    for (const path of ["/api/v1/milestones", "/api/v1/seeds", "/api/v1/hardening-off"]) {
+      expect(counts[path], path).toBeUndefined();
+    }
+  });
+});
+
 describe("today", () => {
   it("links straight to the one plant without a care schedule", async () => {
     signInAs(gardener);

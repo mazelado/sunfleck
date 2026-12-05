@@ -48,12 +48,11 @@ export function useMe() {
 
 /**
  * Start asking who is signed in, unless that's already known: called as navigation starts, so
- * the answer doesn't wait for the setup check before it.
+ * the answer doesn't wait for the setup check before it. Resolves to who it is, or `null` for
+ * nobody (or when the request failed: useMe asks again and shows the error).
  */
-export function startMe(queryClient: QueryClient) {
-  queryClient.query({ ...meQuery, staleTime: "static" }).catch(() => {
-    // useMe asks again and shows the error.
-  });
+export function startMe(queryClient: QueryClient): Promise<Me | null> {
+  return queryClient.query({ ...meQuery, staleTime: "static" }).catch(() => null);
 }
 
 export function useSetupStatus() {

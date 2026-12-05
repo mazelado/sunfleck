@@ -1,3 +1,4 @@
+import type { QueryClient, QueryExecuteOptions, QueryKey } from "@tanstack/react-query";
 import createClient from "openapi-fetch";
 
 import { getCsrfToken, needsCsrfToken } from "./csrf";
@@ -29,6 +30,17 @@ api.use({
  * they invalidate what they touch.
  */
 export const EARLY_FRESHNESS_MS = 10_000;
+
+/**
+ * Start a query as navigation starts, unless its data is already cached; nothing waits for it.
+ * If it fails, the page's own hook asks again and shows the error.
+ */
+export function startQuery<TData, TKey extends QueryKey>(
+  queryClient: QueryClient,
+  options: QueryExecuteOptions<TData, Error, TData, TData, TKey>,
+) {
+  queryClient.query({ ...options, staleTime: "static" }).catch(() => undefined);
+}
 
 /** Return the data of a successful API call, or throw an ApiError. */
 export function unwrap<T>(result: { data?: T; error?: unknown; response: Response }): T {
