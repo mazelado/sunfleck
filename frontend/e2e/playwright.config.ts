@@ -1,5 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
+import { launchOptions } from "./browser";
+
 // Browser tests against the app as it runs in production, at phone size:
 // - the main journeys, on an empty database (server.sh);
 // - what the core tasks cost in taps, fields and page changes, against the demo household
@@ -16,6 +18,7 @@ export default defineConfig({
   use: {
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
+    launchOptions,
   },
   projects: [
     {
