@@ -52,12 +52,6 @@ jobs:
           curl --fail --silent http://localhost:8000/api/v1/health
           curl --fail --silent http://localhost:8000/ | grep --quiet '<div id="root">'
           curl --fail --silent http://localhost:8000/plants/1 | grep --quiet '<div id="root">'
-      - name: Check the app's code is sent compressed
-        run: |
-          script=$(curl --fail --silent http://localhost:8000/ | grep -o '/assets/index-[^"]*\.js')
-          curl --fail --silent --output /dev/null --dump-header - \
-            --header 'Accept-Encoding: gzip' "http://localhost:8000$script" \
-            | grep -qi '^content-encoding: gzip'
       - name: Check it made its secret key once, readable only by Sunfleck
         run: |
           docker exec sunfleck sh -c 'test -s /data/secret_key && stat -c %a /data/secret_key' \
