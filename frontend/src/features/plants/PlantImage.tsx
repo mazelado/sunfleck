@@ -9,18 +9,10 @@ interface PlantImageProps {
   alt: string;
   height: number | string;
   radius?: string;
-  /**
-   * When to fetch the photo: "lazy" (the default) waits until it's near the screen, "eager"
-   * fetches it straight away (for photos on screen when the page opens), and "high" also puts it
-   * ahead of other images (for the one most likely to be the page's largest; one or two at most).
-   */
-  load?: ImageLoad;
 }
 
-export type ImageLoad = "lazy" | "eager" | "high";
-
 /** A plant photo filling its box, or a leaf placeholder for plants without one. */
-export function PlantImage({ src, alt, height, radius, load = "lazy" }: PlantImageProps) {
+export function PlantImage({ src, alt, height, radius }: PlantImageProps) {
   if (!src) {
     return (
       <Center
@@ -32,17 +24,7 @@ export function PlantImage({ src, alt, height, radius, load = "lazy" }: PlantIma
       </Center>
     );
   }
-  return (
-    <Image
-      src={src}
-      alt={alt}
-      h={height}
-      fit="cover"
-      radius={radius}
-      loading={load === "lazy" ? "lazy" : undefined}
-      fetchPriority={load === "high" ? "high" : undefined}
-    />
-  );
+  return <Image src={src} alt={alt} h={height} fit="cover" radius={radius} loading="lazy" />;
 }
 
 /**

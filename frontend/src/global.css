@@ -394,13 +394,3 @@ html:has(.sunfleck-form-actions) {
     background-color: var(--mantine-color-default-hover);
   }
 }
-
-/*
- * Cards far down a long list (such as the plant grid) aren't laid out or painted until they're
- * scrolled near. Off screen, each keeps the size it was last drawn at (`auto`), or until then
- * the estimate given, so the scroll bar doesn't jump.
- */
-.sunfleck-deferred-card {
-  content-visibility: auto;
-  contain-intrinsic-size: auto none auto 16rem;
-}
