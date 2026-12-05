@@ -11,6 +11,9 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 
 ### Changed
 
+- **The app downloads faster:** its code is now sent compressed (gzip), about 2.2 MB down to
+  0.8 MB. The first visit on a phone, and the first visit after each update, is about twice as
+  fast on a slow connection (#410).
 - **The plant list opens faster:** the app now asks who is signed in and for the plants as soon
   as you open the list, instead of one request after another. On a slow phone and connection,
   the first photos show about a fifth sooner (#409).

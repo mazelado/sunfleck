@@ -55,6 +55,11 @@ ENV PATH=/app/.venv/bin:$PATH \
 RUN SECRET_KEY=build-only SUNFLECK_DATA_DIR=/tmp/build-data python manage.py collectstatic --noinput \
     && rm -rf /tmp/build-data
 
+# A gzipped copy of each of the app's files (its code is ~2 MB, ~0.8 MB gzipped), which
+# WhiteNoise sends to browsers that accept it. (collectstatic above does this for Django's own
+# files, but the app's files are served from where they are.) No Brotli: it needs another package.
+RUN python -m whitenoise.compress --quiet --no-brotli /app/frontend
+
 RUN useradd --system --uid 1000 --home-dir /data sunfleck \
     && mkdir -p /data \
     && chown sunfleck /data
