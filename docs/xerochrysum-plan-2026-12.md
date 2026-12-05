@@ -217,3 +217,25 @@ reviewed in the PRs: **decisions 1 to 7 as recommended.**
 
 The name stays *Xerochrysum*. Part 2 of the seed-starting review, which the plan expected
 alongside, was decided and applied before 2.7 started (#397 to #400).
+
+## Released
+
+2.7 Xerochrysum was released on 2026-12-05, with PRs 1 to 4 as planned (#402 to #406; the first
+was split into the backend and the card). What differs from the plan, for later releases:
+
+- **Five flowering endpoints, not four:** **Yes** to "Still in flower?" records the day it was
+  asked, so it has its own, `POST /flowerings/{id}/still-in-flower` (#402).
+- **Dates on the card** use the app's usual format ("Mar 3, 2026"), as the rest of the plant's
+  page does, not "3 March" (#403).
+- **In flower** is in the plant page's **⋯** menu, which now also appears without Collection
+  for this one item (#403).
+- **Flowered again counts from the very first flowering,** even one entered from before the
+  plant was added: an orchid that flowered at the shop and again at home is the skill the plan
+  names. The again itself must be since the plant was added (#404).
+- **No line under first flowers and first harvest:** every milestone already shows its day
+  (#404).
+- **Flowering in a plant's year** is in the watering schedule's year, where the year's chart
+  is; a plant without a watering schedule shows its flowering only on the Flowering card (#405).
+- **Usability round 5 isn't run yet.** Its section is ready (#406), without hardening off and
+  planting out, which only show in spring. Its fixes come in patch releases, so step 5 of the
+  plan follows the release instead of coming before it.

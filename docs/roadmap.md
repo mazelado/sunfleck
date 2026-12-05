@@ -86,7 +86,7 @@ ships in one release or a few, and when plans change, only the release plan belo
 | **2.4 Uvularia** | [When things go wrong](#uvularia-when-things-go-wrong-released) | Released 2026-12-02 |
 | **2.5 Verbena** | [Easy to start](#verbena-easy-to-start-released) | Released 2026-12-03 |
 | **2.6 Wisteria** | [Gentle milestones](#wisteria-gentle-milestones-released) | Released 2026-12-04 |
-| **2.7 Xerochrysum** | [Flowers and first fruits](#xerochrysum-flowers-and-first-fruits-planned) | Planned |
+| **2.7 Xerochrysum** | [Flowers and first fruits](#xerochrysum-flowers-and-first-fruits-released) | Released 2026-12-05 |
 | **2.8 Yucca** | [Care without a connection](#yucca-care-without-a-connection-planned) | Planned |
 
 Not yet scheduled: [more integrations](#more-integrations), split from Fuchsia,
@@ -560,12 +560,12 @@ wait, and a streak would reward watering a plant that doesn't need it.
 - **On Today for a week,** quietly, and **in Looking back.** Never a notification.
 - **A preference to turn them off,** for each member, on the Profile form.
 - **Not in Wisteria:** milestones that count care, first flowers and first harvest (Sunfleck
-  doesn't record flowering yet: see [Xerochrysum](#xerochrysum-flowers-and-first-fruits-planned)),
+  doesn't record flowering yet: see [Xerochrysum](#xerochrysum-flowers-and-first-fruits-released)),
   and sharing a milestone.
 
-### Xerochrysum: flowers and first fruits (planned)
+### Xerochrysum: flowers and first fruits (released)
 
-As [its plan](xerochrysum-plan-2026-12.md) decided. Sunfleck learns when a plant flowers, so
+Built as [its plan](xerochrysum-plan-2026-12.md) decided (#402 to #406). Sunfleck learns when a plant flowers, so
 that first flowers, flowering again and a first harvest can be milestones too, still about the
 plant and never about how often care is logged.
 
@@ -574,9 +574,10 @@ plant and never about how often care is logged.
   it's never closed for you.
 - **Three more milestones,** once per plant: first flowers, flowered again (at least 6 months
   after the first flowering), and the first harvest, while Garden is on.
-- **Flowering in a plant's year,** as a row under its chart.
-- **Usability round 5,** a short one: sowing, Looking back, milestones and flowering, and the
-  compass.
+- **Flowering in a plant's year,** as a row under the chart of its watering schedule's year.
+- **Usability round 5,** a short one, written up and ready to run: sowing, Looking back,
+  milestones and flowering, and the compass.
+- **Alongside:** part 2 of the seed-starting review (#397 to #400), and the compass (#394).
 - **Not in Xerochrysum:** reminders about flowering (it isn't a plant's need), closing a
   flowering automatically, and a household view of what's in flower.
 

@@ -74,6 +74,7 @@ RELEASE_NAMES = {
     "2.4": "Uvularia",
     "2.5": "Verbena",
     "2.6": "Wisteria",
+    "2.7": "Xerochrysum",
 }
 
 
