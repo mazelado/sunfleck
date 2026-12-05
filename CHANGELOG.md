@@ -11,6 +11,10 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 
 ### Changed
 
+- **Photos upload about twice as fast:** a photo you add is now shrunk to WebP instead of JPEG
+  before it's sent, about half the size (a 12-megapixel phone photo: 280 KB instead of
+  567 KB), with no visible difference: Sunfleck stores photos as WebP anyway. Browsers that
+  can't make WebP still send a JPEG.
 - **Pages fade into each other:** moving to another page is a short cross-fade (under a fifth
   of a second) instead of a jump, while the header and tab bar stay put. Changing a list's
   filters doesn't fade. With "reduce motion" turned on in your device's settings, pages change

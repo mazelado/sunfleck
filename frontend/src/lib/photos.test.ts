@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { preparePhoto, readDateTaken } from "./photos";
 
@@ -75,6 +75,68 @@ describe("preparePhoto", () => {
       file: photo,
       filename: "IMG_1.jpg",
       takenAt: "2026-05-01T12:30:00",
+    });
+  });
+
+  describe("in a browser that can decode the photo", () => {
+    /** A browser that decodes a photo of this size and encodes the given types (else PNG). */
+    function browser(width: number, height: number, encodes: string[]) {
+      vi.stubGlobal(
+        "createImageBitmap",
+        vi.fn(() => Promise.resolve({ width, height, close: vi.fn() })),
+      );
+      vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({
+        drawImage: vi.fn(),
+      } as unknown as CanvasRenderingContext2D);
+      const toBlob = vi.spyOn(HTMLCanvasElement.prototype, "toBlob").mockImplementation(function (
+        this: HTMLCanvasElement,
+        callback,
+        type,
+      ) {
+        const made = type && encodes.includes(type) ? type : "image/png";
+        callback(new Blob([`${String(this.width)}x${String(this.height)}`], { type: made }));
+      });
+      return { toBlob };
+    }
+
+    afterEach(() => {
+      vi.unstubAllGlobals();
+      vi.restoreAllMocks();
+    });
+
+    it("shrinks a large photo to WebP, about half the size of a JPEG", async () => {
+      const { toBlob } = browser(4032, 3024, ["image/webp", "image/jpeg"]);
+      const photo = new File([jpegWithDate("2026:05:01 12:30:00", null, false)], "IMG_1.jpg");
+
+      const prepared = await preparePhoto(photo);
+
+      expect(prepared.filename).toBe("IMG_1.webp");
+      expect(prepared.file.type).toBe("image/webp");
+      expect(await prepared.file.text()).toBe("2048x1536");
+      expect(prepared.takenAt).toBe("2026-05-01T12:30:00");
+      expect(toBlob).toHaveBeenLastCalledWith(expect.any(Function), "image/webp", 0.85);
+    });
+
+    it("makes a JPEG where the browser can't make WebP", async () => {
+      // Such a browser makes a PNG instead, which would be larger than the photo.
+      const { toBlob } = browser(3024, 4032, ["image/jpeg"]);
+
+      const prepared = await preparePhoto(new File(["photo"], "IMG_2.HEIC"));
+
+      expect(prepared.filename).toBe("IMG_2.jpg");
+      expect(prepared.file.type).toBe("image/jpeg");
+      expect(await prepared.file.text()).toBe("1536x2048");
+      expect(toBlob).toHaveBeenLastCalledWith(expect.any(Function), "image/jpeg", 0.9);
+    });
+
+    it("uploads a photo that's small enough as it is", async () => {
+      const { toBlob } = browser(1600, 1200, ["image/webp", "image/jpeg"]);
+      const photo = new File(["photo"], "small.jpg");
+
+      const prepared = await preparePhoto(photo);
+
+      expect(prepared).toEqual({ file: photo, filename: "small.jpg", takenAt: null });
+      expect(toBlob).not.toHaveBeenCalled();
     });
   });
 });
