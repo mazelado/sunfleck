@@ -26,7 +26,7 @@ import {
 import { useMediaQuery } from "@mantine/hooks";
 import { type ComponentType, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, NavLink, Outlet, useNavigate } from "react-router";
+import { Link, NavLink, useNavigate } from "react-router";
 
 import { useMe, useSignOut } from "../../api/accounts";
 import { Logo } from "../../components/Logo";
@@ -35,6 +35,7 @@ import { PersonAvatar } from "../../components/PersonAvatar";
 import { useInstall } from "../../lib/useInstall";
 import { useOnScreenKeyboard } from "../../lib/useOnScreenKeyboard";
 import { CareDetailsHost } from "../care/CareDetailsHost";
+import { PageTransition } from "./PageTransition";
 
 interface Destination {
   to: string;
@@ -220,7 +221,7 @@ export function AppLayout() {
       >
         <Container size="md" px={0}>
           <PageBarContext.Provider value={pageBar}>
-            <Outlet />
+            <PageTransition />
           </PageBarContext.Provider>
         </Container>
         <CareDetailsHost />

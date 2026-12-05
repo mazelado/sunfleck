@@ -114,3 +114,27 @@ test("a segmented control's choices fill it on a touch screen", async () => {
     expect(label?.width).toBeGreaterThan((control?.width ?? 0) * 0.45);
   }
 });
+
+test("fades from page to page, but not when only the filters change", async () => {
+  await goTo("Today");
+  // Count the browser's view transitions from here on.
+  await page.evaluate(() => {
+    const counted = window as Window & { pageFades?: number };
+    counted.pageFades = 0;
+    const start = document.startViewTransition.bind(document);
+    document.startViewTransition = (update) => {
+      counted.pageFades = (counted.pageFades ?? 0) + 1;
+      return start(update);
+    };
+  });
+  const fades = () => page.evaluate(() => (window as Window & { pageFades?: number }).pageFades);
+
+  await goTo("Plants");
+  await expect.poll(fades).toBe(1);
+
+  // A filter changes the address's query, not the page: no fade, so nothing seems to freeze.
+  await page.getByRole("button", { name: "Filter" }).click();
+  await page.getByText("Only plants without a care routine").click();
+  await expect(page).toHaveURL(/needs_routine=true/);
+  expect(await fades()).toBe(1);
+});
