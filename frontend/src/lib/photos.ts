@@ -4,20 +4,8 @@
  * The server resizes them again anyway and removes their metadata.
  */
 
-/** Photos are stored at most this many pixels on their long edge (matches the server). */
-const MAX_EDGE = 2048;
-
-interface Format {
-  type: string;
-  quality: number;
-  extension: string;
-}
-
-// The server stores photos as WebP at quality 82, so sending WebP just above that loses nothing
-// it keeps, at about half the size of a JPEG (a 12-megapixel phone photo: 280 KB, not 567 KB).
-const WEBP: Format = { type: "image/webp", quality: 0.85, extension: "webp" };
-// For browsers that can't make WebP.
-const JPEG: Format = { type: "image/jpeg", quality: 0.9, extension: "jpg" };
+import { JPEG, type Format, type Shrunk, shrunkSize, WEBP } from "./photoFormats";
+import type { Answer } from "./shrinkPhoto.worker";
 
 export interface PreparedPhoto {
   file: Blob;
@@ -41,6 +29,60 @@ export async function preparePhoto(file: File): Promise<PreparedPhoto> {
   return { file: shrunk.blob, filename, takenAt };
 }
 
+/**
+ * A smaller copy of the photo, or null if it's small enough already (or can't be decoded).
+ * Made in a worker where the browser can, so the page keeps answering taps; else here.
+ */
+async function shrink(file: File): Promise<Shrunk | null> {
+  const answer = await shrinkInWorker(file).catch((): Answer => ({ failed: true }));
+  return "shrunk" in answer ? answer.shrunk : shrinkHere(file);
+}
+
+function shrinkInWorker(file: File): Promise<Answer> {
+  if (typeof Worker === "undefined" || typeof OffscreenCanvas === "undefined") {
+    return Promise.resolve({ failed: true });
+  }
+  const worker = new Worker(new URL("./shrinkPhoto.worker.ts", import.meta.url), {
+    type: "module",
+  });
+  return new Promise<Answer>((resolve, reject) => {
+    worker.onmessage = (event: MessageEvent<Answer>) => {
+      resolve(event.data);
+    };
+    worker.onerror = reject;
+    worker.onmessageerror = reject;
+    worker.postMessage(file);
+  }).finally(() => {
+    worker.terminate();
+  });
+}
+
+/** The same as the worker, in the page: for browsers without OffscreenCanvas. */
+async function shrinkHere(file: File): Promise<Shrunk | null> {
+  // Browsers turn the picture upright (from its EXIF orientation) while decoding it.
+  const bitmap = await createImageBitmap(file);
+  try {
+    const size = shrunkSize(bitmap.width, bitmap.height);
+    if (!size) {
+      return null;
+    }
+    const canvas = document.createElement("canvas");
+    canvas.width = size.width;
+    canvas.height = size.height;
+    const context = canvas.getContext("2d");
+    if (!context) {
+      return null;
+    }
+    context.imageSmoothingQuality = "high";
+    context.drawImage(bitmap, 0, 0, size.width, size.height);
+    const format = await uploadFormat();
+    const blob = await encode(canvas, format);
+    return blob && { blob, format };
+  } finally {
+    bitmap.close();
+  }
+}
+
 /** WebP where the browser can make it (one that can't makes a PNG instead), else JPEG. */
 async function uploadFormat(): Promise<Format> {
   const canvas = document.createElement("canvas");
@@ -54,32 +96,6 @@ function encode(canvas: HTMLCanvasElement, format: Format): Promise<Blob | null>
   return new Promise((resolve) => {
     canvas.toBlob(resolve, format.type, format.quality);
   });
-}
-
-/** A smaller copy of the photo, or null if it's small enough already. */
-async function shrink(file: File): Promise<{ blob: Blob; format: Format } | null> {
-  // Browsers turn the picture upright (from its EXIF orientation) while decoding it.
-  const bitmap = await createImageBitmap(file);
-  try {
-    const scale = MAX_EDGE / Math.max(bitmap.width, bitmap.height);
-    if (scale >= 1) {
-      return null;
-    }
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.round(bitmap.width * scale);
-    canvas.height = Math.round(bitmap.height * scale);
-    const context = canvas.getContext("2d");
-    if (!context) {
-      return null;
-    }
-    context.imageSmoothingQuality = "high";
-    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-    const format = await uploadFormat();
-    const blob = await encode(canvas, format);
-    return blob && { blob, format };
-  } finally {
-    bitmap.close();
-  }
 }
 
 // --- Reading the date taken from a JPEG's EXIF data -------------------------------------------

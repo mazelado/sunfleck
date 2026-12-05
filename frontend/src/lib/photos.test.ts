@@ -129,6 +129,50 @@ describe("preparePhoto", () => {
       expect(toBlob).toHaveBeenLastCalledWith(expect.any(Function), "image/jpeg", 0.9);
     });
 
+    /** A browser with workers, whose worker answers as given. */
+    function withWorker(answer: unknown) {
+      vi.stubGlobal("OffscreenCanvas", vi.fn());
+      const sent: unknown[] = [];
+      vi.stubGlobal(
+        "Worker",
+        class {
+          onmessage: ((event: { data: unknown }) => void) | null = null;
+          postMessage(file: unknown) {
+            sent.push(file);
+            queueMicrotask(() => this.onmessage?.({ data: answer }));
+          }
+          terminate = vi.fn();
+        },
+      );
+      return { sent };
+    }
+
+    it("shrinks in a worker where it can, so the page keeps answering taps", async () => {
+      browser(4032, 3024, ["image/webp", "image/jpeg"]);
+      const blob = new Blob(["2048x1536"], { type: "image/webp" });
+      const { sent } = withWorker({
+        shrunk: { blob, format: { type: "image/webp", quality: 0.85, extension: "webp" } },
+      });
+      const photo = new File(["photo"], "IMG_3.jpg");
+
+      const prepared = await preparePhoto(photo);
+
+      expect(sent).toEqual([photo]);
+      expect(prepared).toEqual({ file: blob, filename: "IMG_3.webp", takenAt: null });
+      // Nothing was decoded in the page.
+      expect(createImageBitmap).not.toHaveBeenCalled();
+    });
+
+    it("shrinks in the page if the worker can't", async () => {
+      browser(4032, 3024, ["image/webp", "image/jpeg"]);
+      withWorker({ failed: true });
+
+      const prepared = await preparePhoto(new File(["photo"], "IMG_4.jpg"));
+
+      expect(prepared.filename).toBe("IMG_4.webp");
+      expect(await prepared.file.text()).toBe("2048x1536");
+    });
+
     it("uploads a photo that's small enough as it is", async () => {
       const { toBlob } = browser(1600, 1200, ["image/webp", "image/jpeg"]);
       const photo = new File(["photo"], "small.jpg");
