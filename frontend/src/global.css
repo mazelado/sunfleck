@@ -406,3 +406,38 @@ h1[tabindex="-1"]:focus-visible {
   outline: 2px solid var(--mantine-primary-color-filled);
   outline-offset: calc(0.125rem * var(--mantine-scale));
 }
+
+/*
+ * When another page opens, the old one fades out and the new one in (PageTransition.tsx). The
+ * header and tab bar stay put. Short, so the app never feels slower; none for people who
+ * prefer less motion.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 160ms;
+  }
+  ::view-transition-old(.sunfleck-page) {
+    animation: 90ms ease-out both sunfleck-page-out;
+  }
+  ::view-transition-new(.sunfleck-page) {
+    animation: 160ms ease-out both sunfleck-page-in;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+@keyframes sunfleck-page-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes sunfleck-page-in {
+  from {
+    opacity: 0;
+  }
+}

@@ -11,6 +11,11 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 
 ### Changed
 
+- **Pages fade into each other:** moving to another page is a short cross-fade (under a fifth
+  of a second) instead of a jump, while the header and tab bar stay put. Changing a list's
+  filters doesn't fade. With "reduce motion" turned on in your device's settings, pages change
+  without any animation, as before. Browsers without view transitions also change pages as
+  before.
 - **Screen readers say which page has opened:** when you move to another page, focus moves to
   its title, so a screen reader reads it and reading starts there. Before, focus was often lost
   when the link you used disappeared with the old page. With a keyboard, the title shows a
