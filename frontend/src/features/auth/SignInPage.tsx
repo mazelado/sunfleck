@@ -9,6 +9,7 @@ import { AuthCard } from "../../components/AuthCard";
 import { PasswordField } from "../../components/PasswordField";
 import { ErrorAlert } from "../../components/ErrorAlert";
 import { FullPageLoader } from "../../components/FullPageLoader";
+import { focusFirstError } from "../../lib/focusFirstError";
 import { safeNextPath } from "../layout/safeNextPath";
 
 export function SignInPage() {
@@ -39,18 +40,23 @@ export function SignInPage() {
     return <Navigate to={next} replace />;
   }
 
-  const handleSubmit = form.onSubmit(async (values) => {
-    try {
-      await signIn.mutateAsync(values);
-      if (serverPage) {
-        window.location.replace(next);
-      } else {
-        await navigate(next, { replace: true });
+  const handleSubmit = form.onSubmit(
+    async (values) => {
+      try {
+        await signIn.mutateAsync(values);
+        if (serverPage) {
+          window.location.replace(next);
+        } else {
+          await navigate(next, { replace: true });
+        }
+      } catch {
+        // The error is shown by ErrorAlert.
       }
-    } catch {
-      // The error is shown by ErrorAlert.
-    }
-  });
+    },
+    (errors) => {
+      focusFirstError(form, errors);
+    },
+  );
 
   return (
     <AuthCard title={t("signIn.title")}>
@@ -60,12 +66,15 @@ export function SignInPage() {
           <TextInput
             label={t("common.email")}
             type="email"
-            autoComplete="email"
+            name="email"
+            autoComplete="username"
+            spellCheck={false}
             required
             {...form.getInputProps("email")}
           />
           <PasswordField
             label={t("common.password")}
+            name="password"
             autoComplete="current-password"
             required
             {...form.getInputProps("password")}

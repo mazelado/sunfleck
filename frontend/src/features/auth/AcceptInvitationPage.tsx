@@ -8,6 +8,7 @@ import { AuthCard } from "../../components/AuthCard";
 import { PasswordField } from "../../components/PasswordField";
 import { ErrorAlert } from "../../components/ErrorAlert";
 import { FullPageLoader } from "../../components/FullPageLoader";
+import { focusFirstError } from "../../lib/focusFirstError";
 import { useApplyFieldErrors } from "./serverErrors";
 
 export function AcceptInvitationPage() {
@@ -43,14 +44,19 @@ export function AcceptInvitationPage() {
 
   const invitation = preview.data;
   const role = t(`roles.${invitation.role}`);
-  const handleSubmit = form.onSubmit(async (values) => {
-    try {
-      await accept.mutateAsync(values);
-      await navigate("/", { replace: true });
-    } catch (error) {
-      applyFieldErrors(form, error);
-    }
-  });
+  const handleSubmit = form.onSubmit(
+    async (values) => {
+      try {
+        await accept.mutateAsync(values);
+        await navigate("/", { replace: true });
+      } catch (error) {
+        focusFirstError(form, applyFieldErrors(form, error));
+      }
+    },
+    (errors) => {
+      focusFirstError(form, errors);
+    },
+  );
 
   return (
     <AuthCard title={t("invite.title", { household: invitation.household_name })}>
@@ -62,15 +68,25 @@ export function AcceptInvitationPage() {
       <form onSubmit={handleSubmit} noValidate>
         <Stack gap="sm">
           <ErrorAlert error={accept.error} />
-          <TextInput label={t("common.email")} value={invitation.email} readOnly disabled />
+          {/* Read-only, not disabled: password managers save it with the new password. */}
+          <TextInput
+            label={t("common.email")}
+            type="email"
+            name="email"
+            autoComplete="username"
+            value={invitation.email}
+            readOnly
+          />
           <TextInput
             label={t("common.displayName")}
+            name="name"
             autoComplete="name"
             required
             {...form.getInputProps("display_name")}
           />
           <PasswordField
             label={t("common.password")}
+            name="new-password"
             autoComplete="new-password"
             required
             {...form.getInputProps("password")}
