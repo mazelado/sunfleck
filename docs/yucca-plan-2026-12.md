@@ -251,3 +251,30 @@ reviewed in the PRs: **decisions 1 to 7 as recommended.**
 
 The name stays *Yucca*. The two new packages (the persister and its storage adapter) are from
 TanStack and MIT-licensed, as decision 2 says; the PR that adds them gives their size.
+
+## Released
+
+2.8 Yucca was released on 2026-12-06: the additions first (#426 to #429), then PRs 1 to 5 (#432
+to #437; the fourth was split into the Not sent list and the sign-out question), and a fix found
+by the browser tests (#438). What differs from the plan, for later releases:
+
+- **The `client_id` is unique per plant, not per household** (decision 3): a database rule can't
+  check a whole household, and the same care always goes to the same plant. Care for several
+  plants sends one id, and each plant's care keeps an id made from it (#433).
+- **Care isn't sent with `networkMode: "always"`** (addition 2): with it, nothing ever pauses.
+  Care pauses ("online"), and TanStack's `onlineManager` follows whether Sunfleck answered, not
+  the phone's network; every other request uses "always" (#434).
+- **The time care was done is sent only when it's sent a minute or more late** (addition 3), not
+  with every care: sent at once, the server's own time is the same (#427).
+- **Kept care isn't in the saved cache,** but in a list of its own for each person, so it
+  outlives app updates and sign-out and is only ever sent as them (#435). Signing out stops
+  sending it first: the sign-out's own answer would otherwise send it (#436).
+- **Signed out on the server** isn't a refusal: that care waits until the person signs in again,
+  rather than going to Not sent (#435).
+- **What the saved cache restores is asked for again** as each page opens: it's saved at most
+  once a second, so a change just before the app was closed could be missing (#438).
+- **A request that gets no answer** says "Sunfleck can't be reached. Check your connection, then
+  try again.", rather than the line in [the words](#the-words): care is kept, so the line about
+  it isn't needed there (#429).
+- **The soil reading of care sent late** (decision 7): the user guide says so in its Sensors
+  section from the release PR, as it hadn't been written with the PRs.

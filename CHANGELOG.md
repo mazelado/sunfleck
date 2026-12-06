@@ -9,6 +9,16 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 
 ## [Unreleased]
 
+## [2.8.0] - 2026-12-06
+
+**Yucca.** Care without a connection: with no signal in the garden, or the server down, the app
+now opens with what it last loaded, and care done there is kept on the phone and sent once
+Sunfleck can be reached again: once, and with the time it was done. Care Sunfleck refuses then
+is listed with the reason, never dropped, and signing out asks first. Alongside, pages open
+faster, fade into each other, and work better with screen readers. Nothing breaks: the API and
+the plugin interface only gain an optional `client_id` on care, the care dataset is unchanged
+(2026.12.7), and the export gains that one optional field (older exports still import).
+
 ### Added
 
 - **Signing out asks first when care hasn't been sent yet,** and **Sign out anyway** keeps it
@@ -1434,7 +1444,8 @@ plants between locations, and finding plants without a care routine.
 - **Docker image** for `linux/amd64` and `linux/arm64`, with SQLite by default, PostgreSQL and
   Redis optional, and a background worker.
 
-[Unreleased]: https://github.com/mazelado/sunfleck/compare/v2.7.0...HEAD
+[Unreleased]: https://github.com/mazelado/sunfleck/compare/v2.8.0...HEAD
+[2.8.0]: https://github.com/mazelado/sunfleck/compare/v2.7.0...v2.8.0
 [2.7.0]: https://github.com/mazelado/sunfleck/compare/v2.6.0...v2.7.0
 [2.6.0]: https://github.com/mazelado/sunfleck/compare/v2.5.0...v2.6.0
 [2.5.0]: https://github.com/mazelado/sunfleck/compare/v2.4.1...v2.5.0
