@@ -1,6 +1,7 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { api, unwrap } from "./client";
+import { noteLoggedAt, withLoggedAt } from "./loggedAt";
 import type { components } from "./schema";
 
 export type CareType = components["schemas"]["CareTypeOut"];
@@ -83,11 +84,13 @@ export function useTimeline(plantId: number) {
 export function useLogCare(plantId: number) {
   const invalidate = useInvalidatePlants();
   return useMutation({
+    // Sent late (the phone had no network), it carries when it was logged (see loggedAt.ts).
+    onMutate: noteLoggedAt,
     mutationFn: async (body: CareEventInput) =>
       unwrap(
         await api.POST("/api/v1/plants/{plant_id}/care-events", {
           params: { path: { plant_id: plantId } },
-          body,
+          body: withLoggedAt(body),
         }),
       ),
     onSuccess: invalidate,

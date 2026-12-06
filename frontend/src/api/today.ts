@@ -1,6 +1,7 @@
 import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { api, EARLY_FRESHNESS_MS, unwrap } from "./client";
+import { noteLoggedAt, withLoggedAt } from "./loggedAt";
 import type { components } from "./schema";
 
 export type Task = components["schemas"]["TaskOut"];
@@ -49,8 +50,10 @@ export function useSnooze() {
 export function useLogCareForPlants() {
   const invalidate = useInvalidatePlants();
   return useMutation({
+    // Sent late (the phone had no network), it carries when it was logged (see loggedAt.ts).
+    onMutate: noteLoggedAt,
     mutationFn: async (body: BulkCareInput) =>
-      unwrap(await api.POST("/api/v1/care-events/bulk", { body })),
+      unwrap(await api.POST("/api/v1/care-events/bulk", { body: withLoggedAt(body) })),
     onSuccess: invalidate,
   });
 }

@@ -61,6 +61,9 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 
 ### Fixed
 
+- **Care logged without a connection keeps its time:** care tapped while your phone had no
+  network was sent once the network was back, but recorded at that moment instead of when you
+  tapped it. It now keeps the time you tapped it (#427).
 - **Back returns to the plant list as you left it:** your search and filters (room, status,
   plants without a routine) are now kept in the page's address. When you open a plant and go
   back, the list is the same, instead of every plant again. A filtered list can also be

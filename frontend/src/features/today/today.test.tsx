@@ -1,6 +1,7 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
-import { describe, expect, it } from "vitest";
+import { onlineManager } from "@tanstack/react-query";
+import { describe, expect, it, vi } from "vitest";
 
 import type { Me } from "../../api/accounts";
 import type { CareEvent, CareType } from "../../api/care";
@@ -310,6 +311,42 @@ describe("today", () => {
     await waitFor(() => {
       expect(deleted).toBe(true);
     });
+  });
+
+  it("records care tapped without a network when it was tapped, not when it's sent", async () => {
+    signInAs(gardener);
+    withToday();
+    let logged: unknown = null;
+    server.use(
+      http.post("*/api/v1/plants/1/care-events", async ({ request }) => {
+        logged = await request.json();
+        return HttpResponse.json(event(99, 1), { status: 201 });
+      }),
+    );
+    const { user } = renderApp("/");
+    const done = await screen.findByRole("button", { name: "Done: Water Monty" });
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      vi.setSystemTime(new Date("2026-05-01T10:00:00Z"));
+      onlineManager.setOnline(false);
+      await user.click(done);
+      // The request waits for the network, which comes back 20 minutes later.
+      vi.setSystemTime(new Date("2026-05-01T10:20:00Z"));
+      expect(logged).toBeNull();
+      onlineManager.setOnline(true);
+
+      await waitFor(() => {
+        expect(logged).toEqual({
+          care_type_id: water.id,
+          notes: "",
+          skipped: false,
+          performed_at: "2026-05-01T10:00:00.000Z",
+        });
+      });
+    } finally {
+      onlineManager.setOnline(true);
+      vi.useRealTimers();
+    }
   });
 
   it("adds details to care done in one tap, after its row has gone", async () => {
