@@ -24,8 +24,8 @@ Today the app opens from its stored files, but only to say "Sunfleck can't be re
 tapped without a connection is either refused ("Something went wrong") or waits unseen and is
 recorded at the wrong time, or lost if the app is closed first (see
 [what the app does today](#what-the-app-does-today-checked-on-2026-12-06)). People then log the
-care later from memory, or not at all, and the predictions learn from what's logged: a watering that's never logged makes the next one look late, and the soil answer
-that came with it is lost.
+care later from memory, or not at all, and the predictions learn from what's logged: a watering
+that's never logged makes the next one look late, and the soil answer that came with it is lost.
 
 The goal for 2.8: **care logged without a connection is kept on the phone and sent when the
 server can be reached, once, with the time it was really done.**
