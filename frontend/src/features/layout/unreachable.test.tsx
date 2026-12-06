@@ -18,4 +18,16 @@ describe("when Sunfleck can't be reached", () => {
 
     expect(await screen.findByRole("heading", { name: "Today" })).toBeVisible();
   });
+
+  it("tries again by itself when the phone's network comes back", async () => {
+    signInAs(ada);
+    server.use(http.get("*/api/v1/setup", () => HttpResponse.error()));
+    renderApp("/");
+    expect(await screen.findByRole("heading", { name: "Sunfleck can't be reached" })).toBeVisible();
+
+    server.use(http.get("*/api/v1/setup", () => HttpResponse.json({ needs_setup: false })));
+    window.dispatchEvent(new Event("online"));
+
+    expect(await screen.findByRole("heading", { name: "Today" })).toBeVisible();
+  });
 });
