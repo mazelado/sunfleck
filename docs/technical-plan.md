@@ -571,6 +571,19 @@ language, and a test checks each translation's keys and placeholders against Eng
   again, also when two copies arrive at the same moment. Care for several plants at once sends
   one id; each plant's care keeps a UUID made from it and the plant's id (UUID version 5). It's
   exported and imported.
+- **Care logged offline (2.8):** care is logged with TanStack Query mutations that pause while
+  Sunfleck can't be reached, and are sent when it can (`src/api/careQueue.ts`). Their key,
+  `["care-log", …]`, has its options set on the query client (`setMutationDefaults`), so a
+  mutation restored from the saved cache knows how to send. They share one `scope`, so they're
+  sent one at a time, in the order logged, and they retry while the error is "unreachable".
+  `onlineManager` follows whether Sunfleck answered (`reachable.ts`), not the phone's network,
+  and the offline banner asks `/health` every minute while it didn't. Care mutations use
+  `networkMode: "online"` to pause; every other request uses `"always"`, so it's tried even when
+  the phone says it's offline (it may be on a local network). The moment care was logged and its
+  `client_id` are in the mutation's variables, so they survive being saved; care sent 60 s or
+  more after it was logged carries `performed_at`. Paused care mutations are saved with the
+  cache, only while someone is signed in, and restored whatever their age or the app's version
+  (care that really happened); sign-out drops them.
 
 ## 8. Deployment
 

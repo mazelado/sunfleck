@@ -1,15 +1,11 @@
 import { Button, Checkbox, Group, Modal, Select, Stack, Textarea, TextInput } from "@mantine/core";
+import { notifications } from "@mantine/notifications";
 import { IconPlus } from "@tabler/icons-react";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import {
-  type CareEvent,
-  type Feedback,
-  useCareTypes,
-  useLogCare,
-  useUpdateCareEvent,
-} from "../../api/care";
+import { type CareEvent, type Feedback, useCareTypes, useUpdateCareEvent } from "../../api/care";
+import { useLogCare } from "../../api/careQueue";
 import { useFertilizers } from "../../api/fertilizers";
 import { useSchedules } from "../../api/schedules";
 import { ErrorAlert } from "../../components/ErrorAlert";
@@ -140,8 +136,11 @@ export function CareEventDialog({ plantId, event, careTypeId, onClose }: CareEve
       if (event) {
         await updateEvent.mutateAsync({ id: event.id, body });
       } else {
-        await logCare.mutateAsync(body);
-        if (newPot) await repot.afterLogged();
+        if ((await logCare.log(body)) === null) {
+          notifications.show({ message: t("care.kept") });
+        } else if (newPot) {
+          await repot.afterLogged();
+        }
       }
       onClose();
     } catch (error) {

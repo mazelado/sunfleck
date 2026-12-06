@@ -1,7 +1,8 @@
 import { notifications } from "@mantine/notifications";
 import { useTranslation } from "react-i18next";
 
-import { type CareType, useLogCare } from "../../api/care";
+import type { CareType } from "../../api/care";
+import { useLogCare } from "../../api/careQueue";
 import { useErrorMessage } from "../../api/useErrorMessage";
 import { useCareTypeName } from "./useCareTypeName";
 import { useUndoable } from "./useUndoable";
@@ -16,8 +17,12 @@ export function useQuickLog(plantId: number, plantName: string) {
 
   async function log(type: CareType) {
     try {
-      const event = await logCare.mutateAsync({ care_type_id: type.id, notes: "", skipped: false });
-      undoable(t("care.logged", { action: done(type), plant: plantName }), [event], plantId);
+      const event = await logCare.log({ care_type_id: type.id, notes: "", skipped: false });
+      undoable(
+        t("care.logged", { action: done(type), plant: plantName }),
+        event && [event],
+        plantId,
+      );
     } catch (error) {
       notifications.show({ color: "red", message: errorMessage(error) });
     }
@@ -26,6 +31,9 @@ export function useQuickLog(plantId: number, plantName: string) {
   return {
     log: (type: CareType) => void log(type),
     /** Whether that care is being logged now. */
-    logging: (type: CareType) => logCare.isPending && logCare.variables.care_type_id === type.id,
+    logging: (type: CareType) =>
+      logCare.isPending &&
+      !logCare.isPaused &&
+      logCare.variables.care.body.care_type_id === type.id,
   };
 }

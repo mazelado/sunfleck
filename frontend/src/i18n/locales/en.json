@@ -1201,7 +1201,9 @@
       "newPotHelp": "Replaces the plant's pot, so the water it needs is worked out for the new one. Leave it as it is if the pot didn't change.",
       "relearnHelp": "A soil sensor reads differently in fresh soil, so from now on only new “How was the soil?” answers count.",
       "relearnFailed": "The repot is logged, but the soil sensor couldn't start learning again. Try again from the sensor's menu."
-    }
+    },
+    "kept": "Kept on this phone: it's sent when Sunfleck can be reached.",
+    "waitingToSend": "Waiting to send"
   },
   "crop": {
     "title": "Growing from seed",
@@ -1797,7 +1799,11 @@
   "offline": {
     "offline": "Offline",
     "updatedAt": "Offline · last updated at {{time}}",
-    "updatedOn": "Offline · last updated on {{date}} at {{time}}"
+    "updatedOn": "Offline · last updated on {{date}} at {{time}}",
+    "waiting_one": "Offline · {{count}} care waiting to send",
+    "waiting_other": "Offline · {{count}} cares waiting to send",
+    "sending_one": "Sending {{count}} care…",
+    "sending_other": "Sending {{count}} cares…"
   },
   "unreachable": {
     "title": "Sunfleck can't be reached",

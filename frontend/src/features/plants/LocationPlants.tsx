@@ -7,7 +7,7 @@ import { Link } from "react-router";
 import type { Location } from "../../api/places";
 import { useCareTypes } from "../../api/care";
 import { type PlantSummary, usePlants } from "../../api/plants";
-import { useLogCareForPlants } from "../../api/today";
+import { useLogCareForPlants } from "../../api/careQueue";
 import { useErrorMessage } from "../../api/useErrorMessage";
 import { ErrorAlert } from "../../components/ErrorAlert";
 import { RowLink } from "../../components/RowLink";
@@ -118,14 +118,14 @@ function WaterAllHere({ location, plants }: { location: Location; plants: PlantS
   async function waterAll() {
     if (!water) return;
     try {
-      const events = await logForPlants.mutateAsync({
+      const events = await logForPlants.log({
         plant_ids: watered.map((plant) => plant.id),
         care_type_id: water.id,
         notes: "",
         skipped: false,
       });
       undoable(
-        t("places.wateredAllHere", { count: events.length, location: location.name }),
+        t("places.wateredAllHere", { count: watered.length, location: location.name }),
         events,
       );
     } catch (error) {
@@ -138,7 +138,7 @@ function WaterAllHere({ location, plants }: { location: Location; plants: PlantS
       size="xs"
       variant="light"
       leftSection={<CareIcon icon={water.icon} size={14} />}
-      loading={logForPlants.isPending}
+      loading={logForPlants.isPending && !logForPlants.isPaused}
       aria-label={t("today.allIn", {
         care: name(water),
         count: watered.length,

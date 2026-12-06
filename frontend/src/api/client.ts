@@ -1,4 +1,9 @@
-import type { QueryClient, QueryExecuteOptions, QueryKey } from "@tanstack/react-query";
+import type {
+  DefaultOptions,
+  QueryClient,
+  QueryExecuteOptions,
+  QueryKey,
+} from "@tanstack/react-query";
 import createClient from "openapi-fetch";
 
 import { getCsrfToken, needsCsrfToken } from "./csrf";
@@ -52,6 +57,16 @@ api.use({
  * they invalidate what they touch.
  */
 export const EARLY_FRESHNESS_MS = 10_000;
+
+/**
+ * Requests are sent whatever TanStack Query thinks of the network, and fail when Sunfleck can't
+ * be reached, so a page says so ("unreachable") rather than waiting without a word. The app
+ * itself decides what "offline" is (reachable.ts); only care waits for it (careQueue.ts).
+ */
+export const queryClientDefaults = {
+  queries: { networkMode: "always" },
+  mutations: { networkMode: "always" },
+} satisfies DefaultOptions;
 
 /**
  * Start a query as navigation starts, unless its data is already cached; nothing waits for it.

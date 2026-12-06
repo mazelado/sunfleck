@@ -1,7 +1,6 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { api, unwrap } from "./client";
-import { asSent, noteLogged } from "./loggedCare";
 import type { components } from "./schema";
 
 export type CareType = components["schemas"]["CareTypeOut"];
@@ -78,22 +77,6 @@ export function useTimeline(plantId: number) {
         }),
       ),
     getNextPageParam: (lastPage) => lastPage.next_cursor,
-  });
-}
-
-export function useLogCare(plantId: number) {
-  const invalidate = useInvalidatePlants();
-  return useMutation({
-    // With its own id, and sent late (no network), when it was logged (see loggedCare.ts).
-    onMutate: noteLogged,
-    mutationFn: async (body: CareEventInput) =>
-      unwrap(
-        await api.POST("/api/v1/plants/{plant_id}/care-events", {
-          params: { path: { plant_id: plantId } },
-          body: asSent(body),
-        }),
-      ),
-    onSuccess: invalidate,
   });
 }
 

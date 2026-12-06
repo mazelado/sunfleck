@@ -1,13 +1,13 @@
 import { createAsyncStoragePersister } from "@tanstack/query-async-storage-persister";
 import {
   type PersistedClient,
-  persistQueryClientRestore,
   persistQueryClientSubscribe,
   removeOldestQuery,
 } from "@tanstack/query-persist-client-core";
-import type { Query, QueryClient } from "@tanstack/react-query";
+import { hydrate, type Query, type QueryClient } from "@tanstack/react-query";
 
 import { version } from "../../package.json";
+import { isKeptCare } from "./careQueue";
 
 /**
  * The saved cache: what the app last loaded, kept in the browser so the app opens without a
@@ -21,6 +21,9 @@ import { version } from "../../package.json";
  * in or out starts it afresh (the app resets its cache then), and signing out also deletes it.
  * It's kept for 7 days, and an update of the app starts it afresh, as what the server sends may
  * have changed.
+ *
+ * Care logged and not sent yet (careQueue.ts) is saved too, for the person who logged it, and is
+ * always restored, however old, and after an update: it's care that really happened.
  */
 const SAVED = new Set<unknown>(["me", "setup", "plants", "sites", "care-types"]);
 /** Saved even when nobody is signed in: it doesn't depend on who is. */
@@ -67,17 +70,30 @@ export async function startSavedCache(queryClient: QueryClient): Promise<() => v
   // Kept in memory as long as they're saved, or they'd be dropped from the saved cache once
   // unused for a few minutes.
   for (const key of SAVED) queryClient.setQueryDefaults([key], { gcTime: MAX_AGE_MS });
-  await persistQueryClientRestore({ queryClient, persister, maxAge: MAX_AGE_MS, buster: version });
+  try {
+    const saved = await persister.restoreClient();
+    if (saved) {
+      const fresh = Date.now() - saved.timestamp <= MAX_AGE_MS && saved.buster === version;
+      hydrate(queryClient, fresh ? saved.clientState : { ...saved.clientState, queries: [] });
+    }
+  } catch {
+    // Unreadable (e.g. written by a much older version): start afresh.
+    await persister.removeClient();
+  }
+  const signedIn = () => Boolean(queryClient.getQueryData<object | null>(["me"]));
   const saved = (query: Query) => {
     const key = query.queryKey[0];
     if (query.state.data === undefined || !SAVED.has(key)) return false;
-    return key === SHARED || Boolean(queryClient.getQueryData<object | null>(["me"]));
+    return key === SHARED || signedIn();
   };
   return persistQueryClientSubscribe({
     queryClient,
     persister,
     buster: version,
-    dehydrateOptions: { shouldDehydrateQuery: saved },
+    dehydrateOptions: {
+      shouldDehydrateQuery: saved,
+      shouldDehydrateMutation: (mutation) => isKeptCare(mutation) && signedIn(),
+    },
   });
 }
 

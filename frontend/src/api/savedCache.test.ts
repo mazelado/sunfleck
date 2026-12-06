@@ -4,6 +4,17 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { deleteSavedCache, startSavedCache } from "./savedCache";
 
 const KEY = "sunfleck-saved-cache";
+/** A mutation's state while it waits to be sent. */
+const keptState = {
+  context: undefined,
+  data: undefined,
+  error: null,
+  failureCount: 1,
+  failureReason: null,
+  isPaused: true,
+  status: "pending",
+  submittedAt: 1,
+};
 const stops: (() => void)[] = [];
 
 async function started() {
@@ -81,6 +92,32 @@ describe("the saved cache", () => {
       status: "success",
       data: { tasks: ["water Monty"] },
     });
+  });
+
+  it("after an update of the app, keeps only care not sent yet", async () => {
+    const client = await started();
+    client.setQueryData(["me"], { id: 1 });
+    client.setQueryData(["plants", "today", 7], { tasks: ["water Monty"] });
+    await savedWith((saved) => saved.includes("water Monty"));
+    for (const stop of stops.splice(0)) stop();
+    // As saved by an older version, with care kept to send.
+    const saved = JSON.parse(localStorage.getItem(KEY) ?? "{}") as {
+      buster: string;
+      clientState: { mutations: unknown[] };
+    };
+    saved.buster = "0.0.1";
+    saved.clientState.mutations = [
+      {
+        mutationKey: ["care-log", "one"],
+        state: { ...keptState, variables: { plantId: 1, care: { body: {}, at: 1, id: "x" } } },
+      },
+    ];
+    localStorage.setItem(KEY, JSON.stringify(saved));
+
+    const next = await started();
+
+    expect(next.getQueryData(["plants", "today", 7])).toBeUndefined();
+    expect(next.getMutationCache().getAll()).toHaveLength(1);
   });
 
   it("is deleted at sign-out", async () => {

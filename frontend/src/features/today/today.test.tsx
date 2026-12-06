@@ -4,12 +4,15 @@ import { onlineManager } from "@tanstack/react-query";
 import { describe, expect, it, vi } from "vitest";
 
 import type { Me } from "../../api/accounts";
+import { startCareQueue } from "../../api/careQueue";
+import { noteReachable } from "../../api/reachable";
+import { startSavedCache } from "../../api/savedCache";
 import type { CareEvent, CareType } from "../../api/care";
 import type { Location, Site } from "../../api/places";
 import type { Task } from "../../api/today";
 import { anyCareId } from "../../test/careId";
 import { accessibilityProblems } from "../../test/axe";
-import { renderApp } from "../../test/render";
+import { renderApp, testQueryClient } from "../../test/render";
 import { ada, builtinCareTypes, listOf, server, signInAs } from "../../test/server";
 import { addDays, groupBy } from "./grouping";
 
@@ -401,17 +404,95 @@ describe("today", () => {
     expect(screen.queryByRole("button", { name: "Add details or another day…" })).toBeNull();
   });
 
-  it("says when Sunfleck can't be reached, rather than that something went wrong", async () => {
+  it("keeps care done while Sunfleck can't be reached, and sends it once when it can", async () => {
     signInAs(gardener);
     withToday();
+    const sent: unknown[] = [];
     server.use(http.post("*/api/v1/plants/1/care-events", () => HttpResponse.error()));
     const { user } = renderApp("/");
 
     await user.click(await screen.findByRole("button", { name: "Done: Water Monty" }));
 
     expect(
-      await screen.findByText("Sunfleck can't be reached. Check your connection, then try again."),
+      await screen.findByText("Kept on this phone: it's sent when Sunfleck can be reached."),
     ).toBeVisible();
+    expect(await screen.findByText("Offline · 1 care waiting to send")).toBeVisible();
+    // Done, but not sent: no Done button to tap twice.
+    expect(screen.getByText("Waiting to send")).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Done: Water Monty" })).toBeNull();
+
+    // Sunfleck can be reached again (the phone says its network is back).
+    server.use(
+      http.post("*/api/v1/plants/1/care-events", async ({ request }) => {
+        sent.push(await request.json());
+        return HttpResponse.json(event(99, 1), { status: 201 });
+      }),
+    );
+    window.dispatchEvent(new Event("online"));
+
+    await waitFor(() => {
+      expect(screen.queryByText("Waiting to send")).toBeNull();
+    });
+    expect(sent).toEqual([
+      expect.objectContaining({ care_type_id: water.id, client_id: anyCareId }),
+    ]);
+    expect(screen.queryByText(/waiting to send|Sending/)).toBeNull();
+  });
+
+  it("keeps care done for a whole room, and doesn't offer it again", async () => {
+    signInAs(gardener);
+    withToday();
+    server.use(http.post("*/api/v1/care-events/bulk", () => HttpResponse.error()));
+    const { user } = renderApp("/");
+
+    await user.click(await screen.findByRole("button", { name: "Water all 2 in Living room" }));
+
+    expect(await screen.findByText("Offline · 2 cares waiting to send")).toBeVisible();
+    expect(screen.getAllByText("Waiting to send")).toHaveLength(2);
+    expect(screen.queryByRole("button", { name: "Water all 2 in Living room" })).toBeNull();
+  });
+
+  it("sends care kept from before the app was closed", async () => {
+    localStorage.clear();
+    signInAs(gardener);
+    withToday();
+    server.use(http.post("*/api/v1/plants/1/care-events", () => HttpResponse.error()));
+    const before = testQueryClient();
+    startCareQueue(before);
+    const stopSaving = await startSavedCache(before);
+    const first = renderApp("/", before);
+    await first.user.click(await screen.findByRole("button", { name: "Done: Water Monty" }));
+    expect(await screen.findByText("Waiting to send")).toBeVisible();
+    await waitFor(
+      () => {
+        expect(localStorage.getItem("sunfleck-saved-cache")).toContain("care-log");
+      },
+      { timeout: 3000 },
+    );
+    first.unmount();
+    stopSaving();
+
+    // Opened again, and Sunfleck can be reached.
+    const sent: unknown[] = [];
+    server.use(
+      http.post("*/api/v1/plants/1/care-events", async ({ request }) => {
+        sent.push(await request.json());
+        return HttpResponse.json(event(99, 1), { status: 201 });
+      }),
+    );
+    noteReachable(true);
+    const after = testQueryClient();
+    startCareQueue(after);
+    const stop = await startSavedCache(after);
+    renderApp("/", after);
+    await after.resumePausedMutations();
+
+    await waitFor(() => {
+      expect(sent).toHaveLength(1);
+    });
+    expect(sent[0]).toMatchObject({ care_type_id: water.id, client_id: anyCareId });
+    stop();
+    localStorage.clear();
   });
 
   it("waters everything in a room at once", async () => {

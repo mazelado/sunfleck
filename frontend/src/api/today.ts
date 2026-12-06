@@ -1,11 +1,9 @@
 import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { api, EARLY_FRESHNESS_MS, unwrap } from "./client";
-import { asSent, noteLogged } from "./loggedCare";
 import type { components } from "./schema";
 
 export type Task = components["schemas"]["TaskOut"];
-export type BulkCareInput = components["schemas"]["BulkCareIn"];
 export type SiteConditions = components["schemas"]["SiteConditionsOut"];
 export type EarlyWarning = components["schemas"]["WarningOut"];
 
@@ -42,18 +40,6 @@ export function useSnooze() {
           body: { until },
         }),
       ),
-    onSuccess: invalidate,
-  });
-}
-
-/** Log the same care for several plants at once, e.g. watering a whole room. */
-export function useLogCareForPlants() {
-  const invalidate = useInvalidatePlants();
-  return useMutation({
-    // With its own id, and sent late (no network), when it was logged (see loggedCare.ts).
-    onMutate: noteLogged,
-    mutationFn: async (body: BulkCareInput) =>
-      unwrap(await api.POST("/api/v1/care-events/bulk", { body: asSent(body) })),
     onSuccess: invalidate,
   });
 }
