@@ -9,6 +9,15 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 
 ## [Unreleased]
 
+### Added
+
+- **The app opens without a connection:** with no signal in the garden, or the server down,
+  Sunfleck now opens with Today, Plants, Places and the plant pages as they were last loaded on
+  that phone, instead of "Sunfleck can't be reached", and says so at the top ("Offline · last
+  updated at 10:42"). What was last loaded is kept in the browser for 7 days, only while you're
+  signed in, and deleted when you sign out. Logging care offline comes next. In English and
+  Spanish (#PR).
+
 ### Changed
 
 - **Adding several photos shows how far it has got:** while the photos you chose upload, the

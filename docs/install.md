@@ -383,8 +383,10 @@ a line, and change the value.
   `https://`, as `SUNFLECK_PUBLIC_URL` (or, for a second address, add it to
   `CSRF_TRUSTED_ORIGINS`); behind a reverse proxy, also set `SUNFLECK_BEHIND_PROXY=true`.
 - **"Sunfleck can't be reached"** in the installed app: the server isn't running or the phone
-  has no connection. `docker compose ps` shows whether it's up. The app tries again by itself
-  when the phone's network comes back, and with **Try again**.
+  has no connection, and nothing was saved on that phone to show instead (otherwise the app
+  opens with what it last loaded, under "Offline · last updated at…"). `docker compose ps`
+  shows whether it's up. The app tries again by itself when the phone's network comes back,
+  and with **Try again**.
 - **No reminders arrive**: check the worker is running and healthy (`docker compose ps`), then
   use **Send a test** on the Notifications page, which shows the error if sending fails. The
   worker is "unhealthy" when it hasn't finished a job for 30 minutes (it runs one at least

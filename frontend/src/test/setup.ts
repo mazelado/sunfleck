@@ -1,9 +1,11 @@
 import "@testing-library/jest-dom/vitest";
 
 import { notifications } from "@mantine/notifications";
+import { onlineManager } from "@tanstack/react-query";
 import { cleanup, configure } from "@testing-library/react";
 import { afterAll, afterEach, beforeAll } from "vitest";
 
+import { noteReachable } from "../api/reachable";
 import { server } from "./server";
 
 // Most pages are loaded when first opened, which can take over the default second when all
@@ -34,6 +36,9 @@ afterEach(() => {
   cleanup();
   notifications.clean(); // notifications live in a global store, not in the rendered tree
   server.resetHandlers();
+  // Whether Sunfleck answered, and whether the phone has a network, live in global stores too.
+  noteReachable(true);
+  onlineManager.setOnline(true);
   document.cookie = "csrftoken=; expires=Thu, 01 Jan 1970 00:00:00 GMT";
 });
 

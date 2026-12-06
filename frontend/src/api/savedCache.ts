@@ -1,0 +1,87 @@
+import { createAsyncStoragePersister } from "@tanstack/query-async-storage-persister";
+import {
+  type PersistedClient,
+  persistQueryClientRestore,
+  persistQueryClientSubscribe,
+  removeOldestQuery,
+} from "@tanstack/query-persist-client-core";
+import type { Query, QueryClient } from "@tanstack/react-query";
+
+import { version } from "../../package.json";
+
+/**
+ * The saved cache: what the app last loaded, kept in the browser so the app opens without a
+ * connection, and shows it as last loaded.
+ *
+ * What's saved: who's signed in and the setup check (every page waits for them), and the
+ * household's plants (Today, the plant list and each plant page opened, which all live under
+ * "plants"), places and care types. Not the household's members, invitations or sitter links.
+ *
+ * It's only for the person signed in: nothing of the household is saved while nobody is, signing
+ * in or out starts it afresh (the app resets its cache then), and signing out also deletes it.
+ * It's kept for 7 days, and an update of the app starts it afresh, as what the server sends may
+ * have changed.
+ */
+const SAVED = new Set<unknown>(["me", "setup", "plants", "sites", "care-types"]);
+/** Saved even when nobody is signed in: it doesn't depend on who is. */
+const SHARED = "setup";
+const MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+const KEY = "sunfleck-saved-cache";
+
+function browserStorage(): Storage | undefined {
+  try {
+    return window.localStorage;
+  } catch {
+    // Storage turned off in the browser's settings: nothing is saved.
+    return undefined;
+  }
+}
+
+/**
+ * Saved as last loaded: a list that couldn't be refreshed (offline) still has its data, and is
+ * saved as it was. Its error isn't saved: it wouldn't survive being written as text.
+ */
+function asLastLoaded(client: PersistedClient): PersistedClient {
+  const queries = client.clientState.queries.map((query) =>
+    query.state.status === "error"
+      ? { ...query, state: { ...query.state, status: "success" as const, error: null } }
+      : query,
+  );
+  return { ...client, clientState: { ...client.clientState, queries } };
+}
+
+const persister = createAsyncStoragePersister({
+  storage: browserStorage(),
+  key: KEY,
+  serialize: (client) => JSON.stringify(asLastLoaded(client)),
+  // When the browser's storage is full, the oldest list is left out.
+  retry: removeOldestQuery,
+});
+
+/**
+ * Restore the saved cache into `queryClient`, then keep saving it as it changes, until the
+ * function it returns is called. Call before anything reads from the cache: the routes start
+ * some requests as navigation starts.
+ */
+export async function startSavedCache(queryClient: QueryClient): Promise<() => void> {
+  // Kept in memory as long as they're saved, or they'd be dropped from the saved cache once
+  // unused for a few minutes.
+  for (const key of SAVED) queryClient.setQueryDefaults([key], { gcTime: MAX_AGE_MS });
+  await persistQueryClientRestore({ queryClient, persister, maxAge: MAX_AGE_MS, buster: version });
+  const saved = (query: Query) => {
+    const key = query.queryKey[0];
+    if (query.state.data === undefined || !SAVED.has(key)) return false;
+    return key === SHARED || Boolean(queryClient.getQueryData<object | null>(["me"]));
+  };
+  return persistQueryClientSubscribe({
+    queryClient,
+    persister,
+    buster: version,
+    dehydrateOptions: { shouldDehydrateQuery: saved },
+  });
+}
+
+/** Delete the saved cache, at sign-out. */
+export async function deleteSavedCache(): Promise<void> {
+  await persister.removeClient();
+}

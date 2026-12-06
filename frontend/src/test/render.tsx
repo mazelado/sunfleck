@@ -6,14 +6,13 @@ import { createMemoryRouter, RouterProvider } from "react-router";
 import { AppProviders } from "../AppProviders";
 import { createRoutes } from "../routes";
 
-function testQueryClient() {
+export function testQueryClient() {
   // Retrying failed requests would only slow tests down.
   return new QueryClient({ defaultOptions: { queries: { retry: false } } });
 }
 
-/** Render the whole app, starting at `path`. */
-export function renderApp(path: string) {
-  const queryClient = testQueryClient();
+/** Render the whole app, starting at `path`, with an empty cache unless given one. */
+export function renderApp(path: string, queryClient = testQueryClient()) {
   const router = createMemoryRouter(createRoutes(queryClient), { initialEntries: [path] });
   const user = userEvent.setup();
   const result = render(
