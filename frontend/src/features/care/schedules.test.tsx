@@ -7,6 +7,7 @@ import type { Plant } from "../../api/plants";
 import type { Factor, HistoryEntry, Schedule, SoilPeriod, Suggestion } from "../../api/schedules";
 import type { CareProfile } from "../../api/taxonomy";
 import i18n from "../../i18n";
+import { anyCareId } from "../../test/careId";
 import { accessibilityProblems } from "../../test/axe";
 import { renderApp } from "../../test/render";
 import { ada, builtinCareTypes, server, signInAs } from "../../test/server";
@@ -552,7 +553,12 @@ describe("the care schedule", () => {
     await user.click(screen.getByRole("button", { name: "Water" }));
 
     await waitFor(() => {
-      expect(logged).toEqual({ care_type_id: water.id, notes: "", skipped: false });
+      expect(logged).toEqual({
+        care_type_id: water.id,
+        notes: "",
+        skipped: false,
+        client_id: anyCareId,
+      });
     });
   });
 

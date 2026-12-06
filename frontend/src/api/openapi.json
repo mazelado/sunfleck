@@ -462,6 +462,19 @@
             "title": "Care Type Id",
             "type": "integer"
           },
+          "client_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "New care only: an id made by the app for this care, e.g. a random UUID. Sending care again with the same id (say, after a connection dropped before the answer came) returns the care already logged with it, unchanged, instead of logging it twice. Ignored when correcting care.",
+            "title": "Client Id"
+          },
           "feedback": {
             "anyOf": [
               {
@@ -748,6 +761,19 @@
             "title": "Care Type Id",
             "type": "integer"
           },
+          "client_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "New care only: an id made by the app for this care, e.g. a random UUID. Sending care again with the same id (say, after a connection dropped before the answer came) returns the care already logged with it, unchanged, instead of logging it twice. Ignored when correcting care.",
+            "title": "Client Id"
+          },
           "feedback": {
             "anyOf": [
               {
@@ -841,6 +867,19 @@
           },
           "care_type": {
             "$ref": "#/components/schemas/CareTypeOut"
+          },
+          "client_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The id the app made for this care when it logged it, if it did. For care logged for several plants at once, each plant's is made from the one sent.",
+            "title": "Client Id"
           },
           "estimated": {
             "description": "Estimated when the plant was added, rather than logged as it happened.",

@@ -3,8 +3,9 @@
 API endpoints call these functions; they never change care data directly.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, date, datetime, timedelta
+from uuid import UUID, uuid5
 
 from django.db import IntegrityError, transaction
 from django.db.models import Q, QuerySet
@@ -286,6 +287,8 @@ class CareEventData:
     sitter_name: str = ""
     # New repotting only (since 2.3): the new pot, saved on the plant with the care.
     pot: Pot | None = None
+    # New care from the app only (since 2.8): the id it made for it (see CareEvent.client_id).
+    client_id: UUID | None = None
 
 
 def _fertilizer_for(
@@ -381,10 +384,22 @@ def _apply_event(event: CareEvent, household: Household, data: CareEventData) ->
     event.save()
 
 
+def _logged_as(plant: Plant, client_id: UUID) -> CareEvent | None:
+    """The plant's care that the app logged with this id, if it was logged already."""
+    return (
+        plant.care_events.filter(client_id=client_id)
+        .select_related("care_type", "performed_by", "fertilizer")
+        .first()
+    )
+
+
 def log_care(plant: Plant, data: CareEventData, user: User | None) -> CareEvent:
     """Record care given to a plant, by default just now. With a "How was the soil?" answer,
     the plant's soil moisture reading from the hour before is kept with it. With a new pot
     (repotting only), the plant's pot is changed too, which updates its predictions.
+
+    With an id made by the app (`client_id`), care already logged with it for this plant is
+    returned as it is instead, so sending the same care again never logs it twice.
 
     Raises:
         CareError: If the care type isn't one of the household's, the time is in the future,
@@ -394,11 +409,21 @@ def log_care(plant: Plant, data: CareEventData, user: User | None) -> CareEvent:
             that isn't mixed, a pot for anything but repotting, or any of these for skipped
             care.
     """
-    event = CareEvent(plant=plant, performed_by=user, sitter_name=data.sitter_name)
-    with transaction.atomic():
-        _apply_event(event, plant.household, data)
-        if data.pot is not None:
-            _repot(event, data.pot)
+    if data.client_id is not None and (logged := _logged_as(plant, data.client_id)):
+        return logged
+    event = CareEvent(
+        plant=plant, performed_by=user, sitter_name=data.sitter_name, client_id=data.client_id
+    )
+    try:
+        with transaction.atomic():
+            _apply_event(event, plant.household, data)
+            if data.pot is not None:
+                _repot(event, data.pot)
+    except IntegrityError:
+        # The same care, sent twice at the same moment: the other request logged it.
+        if data.client_id is not None and (logged := _logged_as(plant, data.client_id)):
+            return logged
+        raise
     if event.feedback:
         keep_soil_reading(event)
     registry.call("on_care_event_logged", plant.household, event=event)
@@ -410,7 +435,8 @@ def log_care_for_plants(
     household: Household, plant_ids: list[int], data: CareEventData, user: User | None
 ) -> list[CareEvent]:
     """Record the same care for several plants at once (e.g. watering a whole room), all or
-    none.
+    none. With an id made by the app (`client_id`), each plant's care is kept with an id made
+    from it and the plant's, so sending the same care again returns what was logged.
 
     Raises:
         CareError: If a plant isn't the household's, or as for `log_care`.
@@ -421,7 +447,17 @@ def log_care_for_plants(
     by_id = {plant.pk: plant for plant in plants}
     if set(plant_ids) - set(by_id):
         raise CareError("plant_not_found", "Some of these plants don't exist.", "plant_ids")
-    return [log_care(by_id[plant_id], data, user) for plant_id in dict.fromkeys(plant_ids)]
+    return [
+        log_care(by_id[plant_id], _for_plant(data, plant_id), user)
+        for plant_id in dict.fromkeys(plant_ids)
+    ]
+
+
+def _for_plant(data: CareEventData, plant_id: int) -> CareEventData:
+    """The care for one plant of several: its own id, made from the one the app sent."""
+    if data.client_id is None:
+        return data
+    return replace(data, client_id=uuid5(data.client_id, str(plant_id)))
 
 
 def _repot(event: CareEvent, pot: Pot) -> None:
@@ -450,7 +486,8 @@ def _repot(event: CareEvent, pot: Pot) -> None:
 
 def update_care_event(event: CareEvent, data: CareEventData) -> CareEvent:
     """Correct a logged event (type, time, notes, feedback, amount, fertilizer, skipped).
-    A repot's pot isn't corrected here, but on the plant.
+    A repot's pot isn't corrected here, but on the plant, and the app's id (`client_id`) is
+    kept as it was.
 
     Raises:
         CareError: As for `log_care`, or for a new pot.

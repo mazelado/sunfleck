@@ -2736,6 +2736,11 @@ export interface components {
             amount_ml?: number | null;
             /** Care Type Id */
             care_type_id: number;
+            /**
+             * Client Id
+             * @description New care only: an id made by the app for this care, e.g. a random UUID. Sending care again with the same id (say, after a connection dropped before the answer came) returns the care already logged with it, unchanged, instead of logging it twice. Ignored when correcting care.
+             */
+            client_id?: string | null;
             /** @description Care types that count as watering only: how the soil was beforehand. */
             feedback?: components["schemas"]["Feedback"] | null;
             /**
@@ -2861,6 +2866,11 @@ export interface components {
             amount_ml?: number | null;
             /** Care Type Id */
             care_type_id: number;
+            /**
+             * Client Id
+             * @description New care only: an id made by the app for this care, e.g. a random UUID. Sending care again with the same id (say, after a connection dropped before the answer came) returns the care already logged with it, unchanged, instead of logging it twice. Ignored when correcting care.
+             */
+            client_id?: string | null;
             /** @description Care types that count as watering only: how the soil was beforehand. */
             feedback?: components["schemas"]["Feedback"] | null;
             /**
@@ -2897,6 +2907,11 @@ export interface components {
              */
             amount_ml: number | null;
             care_type: components["schemas"]["CareTypeOut"];
+            /**
+             * Client Id
+             * @description The id the app made for this care when it logged it, if it did. For care logged for several plants at once, each plant's is made from the one sent.
+             */
+            client_id?: string | null;
             /**
              * Estimated
              * @description Estimated when the plant was added, rather than logged as it happened.

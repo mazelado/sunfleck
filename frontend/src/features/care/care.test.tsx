@@ -6,6 +6,7 @@ import type { Me } from "../../api/accounts";
 import type { CareEvent, TimelineItem } from "../../api/care";
 import type { Schedule } from "../../api/schedules";
 import type { Photo, Plant } from "../../api/plants";
+import { anyCareId } from "../../test/careId";
 import { renderApp } from "../../test/render";
 import { ada, apiError, builtinCareTypes, server, signInAs } from "../../test/server";
 
@@ -111,7 +112,12 @@ describe("logging care", () => {
     await user.click(await screen.findByRole("button", { name: "Water" }));
 
     expect(await screen.findByText("Watered: Monty")).toBeVisible();
-    expect(logged).toEqual({ care_type_id: water.id, notes: "", skipped: false });
+    expect(logged).toEqual({
+      care_type_id: water.id,
+      notes: "",
+      skipped: false,
+      client_id: anyCareId,
+    });
     await user.click(screen.getByRole("button", { name: "Undo" }));
     expect(await screen.findByText("Removed.")).toBeVisible();
     expect(deleted).toBe(true);

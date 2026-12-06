@@ -7,6 +7,7 @@ import type { Me } from "../../api/accounts";
 import type { CareEvent, CareType } from "../../api/care";
 import type { Location, Site } from "../../api/places";
 import type { Task } from "../../api/today";
+import { anyCareId } from "../../test/careId";
 import { accessibilityProblems } from "../../test/axe";
 import { renderApp } from "../../test/render";
 import { ada, builtinCareTypes, listOf, server, signInAs } from "../../test/server";
@@ -305,7 +306,12 @@ describe("today", () => {
     await user.click(await screen.findByRole("button", { name: "Done: Water Monty" }));
 
     await waitFor(() => {
-      expect(logged).toEqual({ care_type_id: water.id, notes: "", skipped: false });
+      expect(logged).toEqual({
+        care_type_id: water.id,
+        notes: "",
+        skipped: false,
+        client_id: anyCareId,
+      });
     });
     await user.click(await screen.findByRole("button", { name: "Undo" }));
     await waitFor(() => {
@@ -341,6 +347,7 @@ describe("today", () => {
           notes: "",
           skipped: false,
           performed_at: "2026-05-01T10:00:00.000Z",
+          client_id: anyCareId,
         });
       });
     } finally {
@@ -429,6 +436,7 @@ describe("today", () => {
         care_type_id: water.id,
         notes: "",
         skipped: false,
+        client_id: anyCareId,
       });
     });
     expect(await screen.findByText("Watered: 2 plants")).toBeVisible();
@@ -463,7 +471,12 @@ describe("today", () => {
     await user.click(screen.getByRole("button", { name: "Later: Water Fern" }));
     await user.click(await screen.findByRole("menuitem", { name: "Skip this time" }));
     await waitFor(() => {
-      expect(skipped).toEqual({ care_type_id: water.id, notes: "", skipped: true });
+      expect(skipped).toEqual({
+        care_type_id: water.id,
+        notes: "",
+        skipped: true,
+        client_id: anyCareId,
+      });
     });
   });
 

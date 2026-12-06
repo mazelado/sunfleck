@@ -239,6 +239,11 @@ class CareEvent(models.Model):
     # Not logged as it happened, but estimated when the plant was added ("a few days ago"), so
     # its first due dates are right. Not used to learn the person's routine.
     estimated = models.BooleanField(_("estimated"), default=False)
+    # Made by the app for care it logs (since 2.8): sending the same care again, after a
+    # connection that dropped, returns this event instead of logging the care twice. Unique
+    # for each plant, which is as far as it needs to be: the same care is always sent for the
+    # same plant, and an export imported twice on one server (as two households) still works.
+    client_id = models.UUIDField(_("id from the app"), null=True, blank=True, editable=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -247,6 +252,11 @@ class CareEvent(models.Model):
         verbose_name_plural = _("care events")
         ordering = ["-performed_at", "-id"]
         indexes = [models.Index(fields=["plant", "-performed_at"], name="care_event_plant_time")]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["plant", "client_id"], name="care_event_unique_client_id"
+            )
+        ]
 
     def __str__(self) -> str:
         return f"{self.care_type} · {self.plant} ({self.performed_at:%Y-%m-%d})"

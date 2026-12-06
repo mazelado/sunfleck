@@ -565,6 +565,12 @@ language, and a test checks each translation's keys and placeholders against Eng
   It's restored before the first render, so an app opened offline shows what it last loaded.
   "Offline" means Sunfleck didn't answer the last request (`src/api/reachable.ts`), not only
   that the phone has no network.
+- **Care sent once (2.8):** each care the app logs gets a random UUID, sent as `client_id`
+  (`src/api/loggedCare.ts`). The server keeps it on the care event, unique for each plant (a
+  database constraint), and returns the care already logged with it instead of logging it
+  again, also when two copies arrive at the same moment. Care for several plants at once sends
+  one id; each plant's care keeps a UUID made from it and the plant's id (UUID version 5). It's
+  exported and imported.
 
 ## 8. Deployment
 

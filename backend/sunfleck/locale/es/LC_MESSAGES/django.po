@@ -486,6 +486,10 @@ msgid "estimated"
 msgstr "estimado"
 
 #: sunfleck/care/models.py:246
+msgid "id from the app"
+msgstr "id de la app"
+
+#: sunfleck/care/models.py:246
 msgid "care event"
 msgstr "cuidado registrado"
 
