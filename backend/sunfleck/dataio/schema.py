@@ -9,6 +9,7 @@ profiles by key, since those come from the care dataset rather than the househol
 from datetime import date, datetime, time
 from decimal import Decimal
 from typing import Any, Literal
+from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -153,6 +154,8 @@ class CareEvent(Model):
     strength: str = ""
     # Added in 2.0: a plant sitter's name, for care logged through their link.
     sitter_name: str = ""
+    # Added in 2.8: the id the app made for care it logged (unique for each plant).
+    client_id: UUID | None = None
 
 
 class Harvest(Model):

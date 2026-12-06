@@ -3,6 +3,7 @@
 
 from datetime import date, datetime
 from typing import Any, Literal
+from uuid import UUID
 
 from ninja import Schema
 from pydantic import Field
@@ -183,6 +184,11 @@ class CareEventOut(Schema):
     estimated: bool = Field(
         description="Estimated when the plant was added, rather than logged as it happened."
     )
+    client_id: UUID | None = Field(
+        default=None,
+        description="The id the app made for this care when it logged it, if it did. For care "
+        "logged for several plants at once, each plant's is made from the one sent.",
+    )
 
 
 class PotIn(Schema):
@@ -234,6 +240,13 @@ class CareEventIn(Schema):
         default=None,
         description="Logging repotting (the built-in `repot` type) only, not skipped: the new "
         "pot, which replaces the plant's pot size, material and soil. Not for corrections.",
+    )
+    client_id: UUID | None = Field(
+        default=None,
+        description="New care only: an id made by the app for this care, e.g. a random UUID. "
+        "Sending care again with the same id (say, after a connection dropped before the "
+        "answer came) returns the care already logged with it, unchanged, instead of logging "
+        "it twice. Ignored when correcting care.",
     )
 
     def to_data(self) -> "services.CareEventData":
@@ -846,6 +859,7 @@ def event_out(event: CareEvent) -> CareEventOut:
         strength=Strength(event.strength) if event.strength else None,
         skipped=event.skipped,
         estimated=event.estimated,
+        client_id=event.client_id,
     )
 
 

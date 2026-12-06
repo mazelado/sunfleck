@@ -387,6 +387,7 @@ class _Importer:
                 if event_item.performed_by is not None
                 else None,
                 sitter_name=event_item.sitter_name,
+                client_id=event_item.client_id,
                 notes=event_item.notes,
                 feedback=event_item.feedback,
                 amount_ml=event_item.amount_ml,

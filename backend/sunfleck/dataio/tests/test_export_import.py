@@ -1,5 +1,6 @@
 import io
 import json
+import uuid
 import zipfile
 from collections.abc import Callable, Iterator
 from datetime import UTC, date, datetime, time, timedelta
@@ -728,6 +729,51 @@ def test_a_sitters_care_and_note_are_kept(filled: Household) -> None:
     assert monty.sitter_note == "Water from the bottom"
     by_sitter = CareEvent.objects.get(plant=monty, sitter_name="Ana")
     assert by_sitter.performed_by is None
+
+
+def test_the_apps_id_for_care_is_kept(filled: Household) -> None:
+    care_id = uuid.UUID("0b6f6f6a-3c1e-4c55-9d0c-6f1f1b2a7e10")
+    CareEvent.objects.filter(plant__household=filled, notes="Very dry").update(client_id=care_id)
+    target = new_household()
+
+    importer.import_into(target, io.BytesIO(export_bytes(filled)))
+
+    monty = Plant.objects.get(household=target, nickname="Monty")
+    kept = CareEvent.objects.get(plant=monty, client_id=care_id)
+    assert kept.notes == "Very dry"
+    # The same export imported again elsewhere on this server: the ids don't get in the way.
+    importer.import_into(HouseholdFactory.create(), io.BytesIO(export_bytes(filled)))
+    assert CareEvent.objects.filter(client_id=care_id).count() == 3
+
+
+def test_exports_from_before_the_apps_ids_import(filled: Household) -> None:
+    target = new_household()
+
+    def drop_ids(exported: dict[str, Any]) -> None:
+        for plant in exported["plants"]:
+            for event in plant["care_events"]:
+                del event["client_id"]
+
+    importer.import_into(target, io.BytesIO(rewrite(export_bytes(filled), drop_ids)))
+
+    assert CareEvent.objects.filter(plant__household=target).count() == 3
+    assert not CareEvent.objects.filter(plant__household=target, client_id__isnull=False).exists()
+
+
+def test_an_export_with_an_id_twice_for_a_plant_is_invalid(filled: Household) -> None:
+    target = new_household()
+    care_id = "0b6f6f6a-3c1e-4c55-9d0c-6f1f1b2a7e10"
+
+    def twice(exported: dict[str, Any]) -> None:
+        monty = next(plant for plant in exported["plants"] if plant["nickname"] == "Monty")
+        for event in monty["care_events"]:
+            event["client_id"] = care_id
+
+    with pytest.raises(importer.DataImportError) as error:
+        importer.import_into(target, io.BytesIO(rewrite(export_bytes(filled), twice)))
+
+    assert error.value.code == "invalid_export"
+    assert not CareEvent.objects.filter(plant__household=target).exists()
 
 
 def test_exports_from_before_plant_sitters_import(filled: Household) -> None:

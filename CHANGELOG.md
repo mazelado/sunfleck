@@ -11,6 +11,11 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 
 ### Added
 
+- **Care sent twice is logged once:** each care the app logs now carries an id, so if it's
+  sent again (say, the connection dropped before the answer came), Sunfleck returns the care
+  it already logged instead of adding a second watering. For apps and scripts using the API,
+  this is a new optional `client_id` when logging care, on one plant or several; it's in
+  exports too (#PR).
 - **The app opens without a connection:** with no signal in the garden, or the server down,
   Sunfleck now opens with Today, Plants, Places and the plant pages as they were last loaded on
   that phone, instead of "Sunfleck can't be reached", and says so at the top ("Offline · last

@@ -156,6 +156,7 @@ def _plant(plant: Plant, readings: dict[int, list[CareReading]]) -> schema.Plant
                 performed_at=event.performed_at,
                 performed_by=event.performed_by_id,
                 sitter_name=event.sitter_name,
+                client_id=event.client_id,
                 notes=event.notes,
                 feedback=event.feedback,
                 amount_ml=event.amount_ml,
