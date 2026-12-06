@@ -16,7 +16,7 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   that phone, instead of "Sunfleck can't be reached", and says so at the top ("Offline · last
   updated at 10:42"). What was last loaded is kept in the browser for 7 days, only while you're
   signed in, and deleted when you sign out. Logging care offline comes next. In English and
-  Spanish (#PR).
+  Spanish (#432).
 
 ### Changed
 
