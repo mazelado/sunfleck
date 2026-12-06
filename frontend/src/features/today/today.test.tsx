@@ -502,6 +502,25 @@ describe("today", () => {
     expect(screen.queryByRole("menuitem", { name: "Snooze for 3 days" })).toBeNull();
   });
 
+  it("opens Later from the keyboard and gives focus back when it closes", async () => {
+    signInAs(gardener);
+    withToday();
+    const { user } = renderApp("/");
+
+    const later = await screen.findByRole("button", { name: "Later: Water Monty" });
+    expect(later).toHaveAttribute("aria-expanded", "false");
+    later.focus();
+    await user.keyboard("{Enter}");
+    expect(await screen.findByRole("menuitem", { name: "Skip this time" })).toBeInTheDocument();
+    await user.keyboard("{Escape}");
+    await waitFor(() => {
+      expect(screen.queryByRole("menuitem", { name: "Skip this time" })).toBeNull();
+    });
+    expect(screen.getByRole("button", { name: "Later: Water Monty" })).toHaveFocus();
+    await user.keyboard("{Enter}");
+    expect(await screen.findByRole("menuitem", { name: "Skip this time" })).toBeInTheDocument();
+  });
+
   it("shows snoozed care", async () => {
     signInAs(gardener);
     withToday([task(11, monty, water, 0, { snoozed_until: "2026-04-15" })]);
