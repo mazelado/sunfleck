@@ -5,6 +5,7 @@ import { createBrowserRouter, RouterProvider } from "react-router";
 
 import { startCareQueue } from "./api/careQueue";
 import { queryClientDefaults } from "./api/client";
+import { startKeptCare } from "./api/keptCare";
 import { startSavedCache } from "./api/savedCache";
 import { AppProviders } from "./AppProviders";
 import { createRoutes } from "./routes";
@@ -23,6 +24,8 @@ startCareQueue(queryClient);
 void startSavedCache(queryClient)
   .catch(() => undefined)
   .then(() => {
+    // Send care kept from before the app was closed (it waits again if it still can't be).
+    startKeptCare(queryClient);
     const router = createBrowserRouter(createRoutes(queryClient));
     createRoot(root).render(
       <StrictMode>
@@ -31,6 +34,4 @@ void startSavedCache(queryClient)
         </AppProviders>
       </StrictMode>,
     );
-    // Send care kept from before the app was closed (it waits again if it still can't be).
-    void queryClient.resumePausedMutations();
   });

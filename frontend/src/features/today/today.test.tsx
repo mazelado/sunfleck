@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { onlineManager } from "@tanstack/react-query";
 import { describe, expect, it, vi } from "vitest";
@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { Me } from "../../api/accounts";
 import { startCareQueue } from "../../api/careQueue";
 import { noteReachable } from "../../api/reachable";
-import { startSavedCache } from "../../api/savedCache";
+import { startKeptCare } from "../../api/keptCare";
 import type { CareEvent, CareType } from "../../api/care";
 import type { Location, Site } from "../../api/places";
 import type { Task } from "../../api/today";
@@ -459,18 +459,12 @@ describe("today", () => {
     server.use(http.post("*/api/v1/plants/1/care-events", () => HttpResponse.error()));
     const before = testQueryClient();
     startCareQueue(before);
-    const stopSaving = await startSavedCache(before);
+    const stopKeeping = startKeptCare(before);
     const first = renderApp("/", before);
     await first.user.click(await screen.findByRole("button", { name: "Done: Water Monty" }));
     expect(await screen.findByText("Waiting to send")).toBeVisible();
-    await waitFor(
-      () => {
-        expect(localStorage.getItem("sunfleck-saved-cache")).toContain("care-log");
-      },
-      { timeout: 3000 },
-    );
     first.unmount();
-    stopSaving();
+    stopKeeping();
 
     // Opened again, and Sunfleck can be reached.
     const sent: unknown[] = [];
@@ -483,16 +477,91 @@ describe("today", () => {
     noteReachable(true);
     const after = testQueryClient();
     startCareQueue(after);
-    const stop = await startSavedCache(after);
+    const stop = startKeptCare(after);
     renderApp("/", after);
-    await after.resumePausedMutations();
 
     await waitFor(() => {
       expect(sent).toHaveLength(1);
     });
     expect(sent[0]).toMatchObject({ care_type_id: water.id, client_id: anyCareId });
+    await waitFor(() => {
+      expect(localStorage.getItem(`sunfleck-kept-care-${String(gardener.id)}`)).toBeNull();
+    });
     stop();
+  });
+
+  it("lists care Sunfleck refused when it was finally sent, to send again or discard", async () => {
     localStorage.clear();
+    signInAs(gardener);
+    withToday();
+    server.use(http.post("*/api/v1/plants/1/care-events", () => HttpResponse.error()));
+    const client = testQueryClient();
+    startCareQueue(client);
+    const stop = startKeptCare(client);
+    const { user } = renderApp("/", client);
+    await user.click(await screen.findByRole("button", { name: "Done: Water Monty" }));
+    expect(await screen.findByText("Waiting to send")).toBeVisible();
+
+    // Monty was deleted meanwhile.
+    let deleted = true;
+    server.use(
+      http.post("*/api/v1/plants/1/care-events", () =>
+        deleted
+          ? HttpResponse.json(
+              { error: { code: "plant_not_found", message: "This plant doesn't exist." } },
+              { status: 404 },
+            )
+          : HttpResponse.json(event(99, 1), { status: 201 }),
+      ),
+    );
+    act(() => {
+      noteReachable(true);
+    });
+    await user.click(await screen.findByRole("link", { name: "See why" }));
+    expect(await screen.findByRole("heading", { name: "Not sent" })).toBeVisible();
+    expect(screen.getByText("Monty was deleted, so this care couldn't be added.")).toBeVisible();
+
+    // Sent again: refused again, it stays; then accepted, it's gone.
+    await user.click(screen.getByRole("button", { name: "Send again" }));
+    expect(await screen.findByText("Monty was deleted", { exact: false })).toBeVisible();
+    deleted = false;
+    await user.click(screen.getByRole("button", { name: "Send again" }));
+    expect(await screen.findByText("All care was sent.")).toBeVisible();
+    stop();
+  });
+
+  it("discards care Sunfleck refused", async () => {
+    localStorage.clear();
+    signInAs(gardener);
+    withToday();
+    server.use(http.post("*/api/v1/plants/1/care-events", () => HttpResponse.error()));
+    const client = testQueryClient();
+    startCareQueue(client);
+    const stop = startKeptCare(client);
+    const { user } = renderApp("/", client);
+    await user.click(await screen.findByRole("button", { name: "Done: Water Monty" }));
+    expect(await screen.findByText("Waiting to send")).toBeVisible();
+    server.use(
+      http.post("*/api/v1/plants/1/care-events", () =>
+        HttpResponse.json(
+          { error: { code: "permission_denied", message: "Your role doesn't allow this." } },
+          { status: 403 },
+        ),
+      ),
+    );
+    act(() => {
+      noteReachable(true);
+    });
+    await user.click(await screen.findByRole("link", { name: "See why" }));
+    expect(
+      await screen.findByText("Your role in the household doesn't allow logging care."),
+    ).toBeVisible();
+
+    await user.click(screen.getByRole("button", { name: "Discard" }));
+
+    expect(await screen.findByText("All care was sent.")).toBeVisible();
+    expect(localStorage.getItem(`sunfleck-kept-care-${String(gardener.id)}`)).toBeNull();
+    stop();
   });
 
   it("waters everything in a room at once", async () => {

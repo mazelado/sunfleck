@@ -581,9 +581,15 @@ language, and a test checks each translation's keys and placeholders against Eng
   `networkMode: "online"` to pause; every other request uses `"always"`, so it's tried even when
   the phone says it's offline (it may be on a local network). The moment care was logged and its
   `client_id` are in the mutation's variables, so they survive being saved; care sent 60 s or
-  more after it was logged carries `performed_at`. Paused care mutations are saved with the
-  cache, only while someone is signed in, and restored whatever their age or the app's version
-  (care that really happened); sign-out drops them.
+  more after it was logged carries `performed_at`.
+- **Care kept, and not sent (2.8):** kept care isn't in the saved cache but in its own list per
+  person, `sunfleck-kept-care-<user id>` in `localStorage` (`src/api/keptCare.ts`), written from
+  the care mutations' events: added when one pauses, removed when it's sent, marked "not sent"
+  with the error's code and message when Sunfleck refuses it (except `not_authenticated`: it
+  waits until they sign in again). Whenever someone is signed in (at start, and at sign-in), what
+  waits for them is sent again with a new `MutationObserver` on the same key, so the defaults
+  apply; nothing is ever sent for anyone else. Kept care survives app updates. The "Not sent"
+  page (`/care/not-sent`) sends again or discards; sign-out still clears the list.
 
 ## 8. Deployment
 

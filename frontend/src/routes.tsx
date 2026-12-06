@@ -99,6 +99,10 @@ export function createRoutes(queryClient: QueryClient): RouteObject[] {
                   ],
                 },
                 {
+                  path: "/care/not-sent",
+                  ...page(() => import("./features/notSent/NotSentPage"), "NotSentPage"),
+                },
+                {
                   path: "/away",
                   ...page(() => import("./features/away/GoingAwayPage"), "GoingAwayPage"),
                 },

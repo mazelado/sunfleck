@@ -1,5 +1,6 @@
 import {
   type Mutation,
+  MutationObserver,
   type MutationOptions,
   type QueryClient,
   useMutation,
@@ -20,24 +21,31 @@ type BulkCareInput = components["schemas"]["BulkCareIn"];
  * Care logged while Sunfleck can't be reached is kept, and sent when it can be: one at a time,
  * in the order it was logged, each with its id, so sending it again never logs it twice.
  *
- * TanStack Query does the keeping: care is logged with mutations that pause, rather than fail,
+ * TanStack Query does the sending: care is logged with mutations that pause, rather than fail,
  * while it says the app is offline, and `onlineManager` follows whether Sunfleck answers (see
- * reachable.ts), so they're sent when it answers again. Kept care is saved with the rest of the
- * cache (savedCache.ts), so it's still there, and sent, after the app was closed. For that, how
- * to send it is set on the query client by key (`startCareQueue`), not only in the hooks.
+ * reachable.ts), so they're sent when it answers again. Kept care is also written down for the
+ * person who logged it (keptCare.ts), so it's still there, and sent, after the app was closed;
+ * for that, how to send it is set on the query client by key (`startCareQueue`), not only in the
+ * hooks.
  */
-const CARE = "care-log";
+export const CARE = "care-log";
 const FOR_ONE = [CARE, "one"] as const;
 const FOR_SEVERAL = [CARE, "several"] as const;
 
-interface ForOne {
+/** Care for one plant, as sent; with the plant's name, to show if it's never sent. */
+export interface ForOne {
   plantId: number;
+  plantNames: string[];
   care: Logged<CareEventInput>;
 }
 
-interface ForSeveral {
+/** The same care for several plants, as sent; with their names, as for one. */
+export interface ForSeveral {
+  plantNames: string[];
   care: Logged<BulkCareInput>;
 }
+
+export type CareToSend = ForOne | ForSeveral;
 
 const isUnreachable = (error: Error) => error instanceof ApiError && error.code === "unreachable";
 
@@ -51,8 +59,9 @@ function queued(queryClient: QueryClient) {
     retryDelay: 0,
     // One at a time, in the order it was logged.
     scope: { id: CARE },
-    // Care changes plants (when they were last watered) and what's due.
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["plants"] }),
+    // Care changes plants (when they were last watered) and what's due; refused, the plants
+    // may have changed (e.g. one was deleted).
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ["plants"] }),
   } satisfies MutationOptions<unknown, Error, never>;
 }
 
@@ -94,9 +103,14 @@ export function dropCareInQueue(queryClient: QueryClient) {
   for (const mutation of cache.findAll({ mutationKey: [CARE] })) cache.remove(mutation);
 }
 
-/** Whether a mutation is care that's kept to send later, to save with the cache. */
-export function isKeptCare(mutation: Mutation): boolean {
-  return mutation.options.mutationKey?.[0] === CARE && mutation.state.isPaused;
+/** Send care again: kept from before the app was closed, or not sent and tried again. */
+export function sendCare(queryClient: QueryClient, care: CareToSend) {
+  const mutationKey = "plantId" in care ? FOR_ONE : FOR_SEVERAL;
+  // Its options come from the query client (startCareQueue); what's done with the answer is
+  // what keptCare.ts sees in the mutation cache.
+  void new MutationObserver<unknown, Error, CareToSend>(queryClient, { mutationKey })
+    .mutate(care)
+    .catch(() => undefined);
 }
 
 /**
@@ -129,16 +143,25 @@ function sentOrKept<Result, Variables>(
 }
 
 /**
- * Log care for a plant: `log(body)` resolves with the care logged, or null when it's kept to
+ * Log care for a plant (`plantName`: its name, shown if the care is never sent): `log(body)` resolves with the care logged, or null when it's kept to
  * send later.
  */
-export function useLogCare(plantId: number) {
+export function useLogCare(plantId: number, plantName?: string) {
   const queryClient = useQueryClient();
   const mutation = useMutation(forOne(queryClient));
+  // Its name, if not given: from the plant's page, when it was opened.
+  const name = () =>
+    plantName ??
+    queryClient.getQueryData<{ nickname?: string }>(["plants", plantId])?.nickname ??
+    "";
   return {
     ...mutation,
     log: (body: CareEventInput) =>
-      sentOrKept(queryClient, mutation.mutateAsync, { plantId, care: logged(body) }),
+      sentOrKept(queryClient, mutation.mutateAsync, {
+        plantId,
+        plantNames: [name()],
+        care: logged(body),
+      }),
   };
 }
 
@@ -151,8 +174,9 @@ export function useLogCareForPlants() {
   const mutation = useMutation(forSeveral(queryClient));
   return {
     ...mutation,
-    log: (body: BulkCareInput) =>
-      sentOrKept(queryClient, mutation.mutateAsync, { care: logged(body) }),
+    /** `plantNames`: the plants' names, in the order of `body.plant_ids`. */
+    log: (body: BulkCareInput, plantNames: string[]) =>
+      sentOrKept(queryClient, mutation.mutateAsync, { plantNames, care: logged(body) }),
   };
 }
 
@@ -166,7 +190,7 @@ export interface CareInQueue {
 }
 
 function inQueue(mutation: Mutation): CareInQueue {
-  const variables = mutation.state.variables as ForOne | ForSeveral;
+  const variables = mutation.state.variables as CareToSend;
   const { body, at } = variables.care;
   return {
     plantIds: "plantId" in variables ? [variables.plantId] : (body as BulkCareInput).plant_ids,

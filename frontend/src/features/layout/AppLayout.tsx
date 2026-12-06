@@ -35,6 +35,7 @@ import { PersonAvatar } from "../../components/PersonAvatar";
 import { useInstall } from "../../lib/useInstall";
 import { useOnScreenKeyboard } from "../../lib/useOnScreenKeyboard";
 import { CareDetailsHost } from "../care/CareDetailsHost";
+import { NotSentNotice } from "../notSent/NotSentNotice";
 import { OfflineBanner } from "./OfflineBanner";
 import { PageTransition } from "./PageTransition";
 
@@ -222,6 +223,7 @@ export function AppLayout() {
       >
         <Container size="md" px={0}>
           <OfflineBanner />
+          <NotSentNotice />
           <PageBarContext.Provider value={pageBar}>
             <PageTransition />
           </PageBarContext.Provider>

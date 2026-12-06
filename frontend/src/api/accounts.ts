@@ -9,6 +9,7 @@ import {
 import * as allauth from "./allauth";
 import { type AvatarCrop, uploadAvatar } from "./avatar";
 import { dropCareInQueue } from "./careQueue";
+import { forgetAllCare } from "./keptCare";
 import { api, EARLY_FRESHNESS_MS, unwrap } from "./client";
 import { deleteSavedCache } from "./savedCache";
 import type { components } from "./schema";
@@ -120,7 +121,9 @@ export function useSignOut(leave: () => unknown) {
     mutationFn: allauth.signOut,
     onSuccess: async () => {
       await leave();
+      const me = queryClient.getQueryData<Me | null>(keys.me);
       dropCareInQueue(queryClient);
+      if (me) forgetAllCare(me.id);
       await resetCache({ signingOut: true });
       await deleteSavedCache();
     },
