@@ -1,9 +1,7 @@
 import { Button, Center, Group, Menu, SimpleGrid, Stack, Text, TextInput } from "@mantine/core";
-import { useDebouncedValue } from "@mantine/hooks";
 import { IconChartLine, IconPlus, IconQrcode, IconSearch } from "@tabler/icons-react";
-import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useSearchParams } from "react-router";
+import { Link } from "react-router";
 
 import { useSites } from "../../api/places";
 import { usePlants } from "../../api/plants";
@@ -14,9 +12,10 @@ import { useAreas } from "../../lib/useAreas";
 import { ActiveFilters } from "./ActiveFilters";
 import { PlantCard } from "./PlantCard";
 import { PlantsSkeleton } from "./PlantsSkeleton";
-import { listFilters, needsRoutineIn } from "./plantsList";
+import { listFilters } from "./plantsList";
 import { PlantsViewsHeader } from "./PlantsViewsHeader";
-import { type PlantFilterValues, PlantFilters } from "./PlantFilters";
+import { useListFilters } from "./useListFilters";
+import { PlantFilters } from "./PlantFilters";
 
 /** All plants, as a grid of photo cards, with search and (folded away) filters. */
 export function PlantsPage() {
@@ -24,29 +23,9 @@ export function PlantsPage() {
   const areas = useAreas();
   const canEdit = useCanEdit();
   const sites = useSites().data ?? [];
-  const [search, setSearch] = useState("");
-  const [q] = useDebouncedValue(search.trim(), 250);
-  const [locationId, setLocationId] = useState<string | null>(null);
-  const [status, setStatus] = useState<PlantFilterValues["status"]>(null);
-  // In the address, so Today can link to the plants that need a routine.
-  const [searchParams, setSearchParams] = useSearchParams();
-  const needsRoutine = needsRoutineIn(searchParams);
-  const values: PlantFilterValues = { locationId, status, needsRoutine };
-  const changeFilters = (changed: Partial<PlantFilterValues>) => {
-    if ("locationId" in changed) setLocationId(changed.locationId ?? null);
-    if ("status" in changed) setStatus(changed.status ?? null);
-    if ("needsRoutine" in changed) {
-      setSearchParams(
-        (params) => {
-          if (changed.needsRoutine) params.set("needs_routine", "true");
-          else params.delete("needs_routine");
-          return params;
-        },
-        { replace: true, preventScrollReset: true },
-      );
-    }
-  };
-  const plants = usePlants(listFilters({ q, locationId, status, needsRoutine }));
+  const { values, changeFilters, search, changeSearch } = useListFilters();
+  const { q, locationId, status, needsRoutine } = values;
+  const plants = usePlants(listFilters(values));
   const items = plants.data?.pages.flatMap((page) => page.items) ?? [];
   const count = plants.data?.pages[0]?.count ?? 0;
   const filtered = Boolean(q || locationId || status || needsRoutine);
@@ -94,7 +73,7 @@ export function PlantsPage() {
             value={search}
             style={{ flexGrow: 1 }}
             onChange={(event) => {
-              setSearch(event.currentTarget.value);
+              changeSearch(event.currentTarget.value);
             }}
           />
           <PlantFilters sites={sites} values={values} onChange={changeFilters} />
