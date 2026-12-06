@@ -65,6 +65,9 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   plants without a routine) are now kept in the page's address. When you open a plant and go
   back, the list is the same, instead of every plant again. A filtered list can also be
   bookmarked or shared as a link. Tapping Plants in the tab bar starts afresh (#425).
+- **"Sunfleck can't be reached" goes away by itself:** opened without a connection, the app
+  says Sunfleck can't be reached. It now tries again as soon as your phone's network is back,
+  instead of waiting for you to tap **Try again** (#428).
 - **Pages open at the top, and Back takes you back to where you were:** a page used to open as
   far down as the last one had been scrolled, so a plant opened from far down the plant list
   showed its history instead of its photo. Now each new page opens at its top. Back and
