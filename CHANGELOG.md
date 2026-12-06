@@ -11,14 +11,16 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 
 ### Added
 
+- **Signing out asks first when care hasn't been sent yet,** and **Sign out anyway** keeps it
+  on the phone for you: it's sent when you sign in again there, never as someone else. In
+  English and Spanish (#PR).
 - **Care that couldn't be sent isn't lost:** if Sunfleck refuses care kept on the phone when
   it's finally sent (say, the plant was deleted meanwhile), the top of the page says so, and a
   **Not sent** page shows why, to send it again or discard it. In English and Spanish (#435).
 - **Logging care without a connection:** care done with no signal in the garden, or the server
   down, is kept on the phone ("Kept on this phone"), shown as **Waiting to send**, and counted at
   the top of the page. It's sent by itself, in order and with the time it was done, once Sunfleck
-  can be reached again, even if the app was closed in between. Signing out deletes care still
-  waiting. In English and Spanish (#434).
+  can be reached again, even if the app was closed in between. In English and Spanish (#434).
 - **Care sent twice is logged once:** each care the app logs now carries an id, so if it's
   sent again (say, the connection dropped before the answer came), Sunfleck returns the care
   it already logged instead of adding a second watering. For apps and scripts using the API,

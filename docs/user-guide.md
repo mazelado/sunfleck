@@ -59,8 +59,12 @@ from a plant's page as usual, and it says "Kept on this phone". On Today the pla
 how many cares are waiting. They're sent by themselves, in the order they were done and with
 the time they were done, as soon as Sunfleck can be reached again, also if the app was closed in
 between (it's checked every minute, so a server that comes back is noticed too). Care is never
-logged twice, even if it's sent again. Signing out deletes care that's still waiting, so send
-it first.
+logged twice, even if it's sent again.
+
+Signing out while care is still waiting (or not sent) asks first: "2 cares haven't been sent
+yet. They'll stay on this phone until you sign in again." **Sign out anyway** keeps them on the
+phone for you only: they're sent when you sign in again there, and never as anyone else who
+signs in on that phone meanwhile.
 
 Sometimes Sunfleck refuses care when it's finally sent: the plant was deleted in the meantime,
 say, or your role in the household changed. That care isn't lost: the top of the page says

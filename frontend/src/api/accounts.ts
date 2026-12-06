@@ -9,7 +9,7 @@ import {
 import * as allauth from "./allauth";
 import { type AvatarCrop, uploadAvatar } from "./avatar";
 import { dropCareInQueue } from "./careQueue";
-import { forgetAllCare } from "./keptCare";
+import { sendKeptCare } from "./keptCare";
 import { api, EARLY_FRESHNESS_MS, unwrap } from "./client";
 import { deleteSavedCache } from "./savedCache";
 import type { components } from "./schema";
@@ -119,11 +119,17 @@ export function useSignOut(leave: () => unknown) {
   const resetCache = useResetCache();
   return useMutation({
     mutationFn: allauth.signOut,
+    // Care kept on this phone stays, for this person only (keptCare.ts): it's sent when they
+    // sign in again. It stops being sent first: the sign-out's own answer would otherwise say
+    // Sunfleck can be reached, and send it as they sign out.
+    onMutate: () => {
+      dropCareInQueue(queryClient);
+    },
+    onError: () => {
+      sendKeptCare(queryClient);
+    },
     onSuccess: async () => {
       await leave();
-      const me = queryClient.getQueryData<Me | null>(keys.me);
-      dropCareInQueue(queryClient);
-      if (me) forgetAllCare(me.id);
       await resetCache({ signingOut: true });
       await deleteSavedCache();
     },

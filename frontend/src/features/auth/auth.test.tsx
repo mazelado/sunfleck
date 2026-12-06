@@ -1,9 +1,13 @@
 import { screen, waitFor } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
+
+import { startCareQueue } from "../../api/careQueue";
+import { startKeptCare } from "../../api/keptCare";
+import { noteReachable } from "../../api/reachable";
 
 import { ada, apiError, server, signInAs } from "../../test/server";
-import { renderApp } from "../../test/render";
+import { renderApp, testQueryClient } from "../../test/render";
 
 describe("first-run setup", () => {
   it("sends everyone to setup until the first account exists", async () => {
@@ -194,6 +198,112 @@ describe("signing in", () => {
     expect(await screen.findByRole("heading", { name: "Sign in" })).toBeVisible();
     // Signing in again starts afresh, rather than returning to the last page.
     expect(router.state.location.search).toBe("");
+  });
+
+  it("asks first when care hasn't been sent yet, and keeps it for that person", async () => {
+    signInAs(ada);
+    server.use(
+      http.delete("*/_allauth/browser/v1/auth/session", () => {
+        server.use(http.get("*/api/v1/me", () => apiError(401, "not_authenticated")));
+        return HttpResponse.json({ status: 401 }, { status: 401 });
+      }),
+    );
+    const key = `sunfleck-kept-care-${String(ada.id)}`;
+    const care = (id: string) => ({
+      care: {
+        plantId: 1,
+        plantNames: ["Monty"],
+        care: { body: { care_type_id: 1, notes: "", skipped: false }, at: 1, id },
+      },
+    });
+    localStorage.setItem(key, JSON.stringify([care("a"), care("b")]));
+    const { user } = renderApp("/plants");
+    const signOut = async () => {
+      await user.click(await screen.findByRole("button", { name: /^Account menu/ }));
+      await user.click(await screen.findByRole("menuitem", { name: "Sign out" }));
+    };
+
+    await signOut();
+    const question = await screen.findByRole("dialog", { name: "Sign out?" });
+    expect(question).toHaveTextContent(
+      "2 cares haven't been sent yet. They'll stay on this phone until you sign in again.",
+    );
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
+    expect(screen.getByRole("heading", { name: "Plants" })).toBeVisible();
+
+    await signOut();
+    await user.click(await screen.findByRole("button", { name: "Sign out anyway" }));
+
+    expect(await screen.findByRole("heading", { name: "Sign in" })).toBeVisible();
+    expect(JSON.parse(localStorage.getItem(key) ?? "[]")).toHaveLength(2);
+    localStorage.clear();
+  });
+
+  describe("with care that can't be sent yet", () => {
+    /** Signed in with one care waiting to send, as Sunfleck can't take it yet. */
+    async function waiting(signOut: () => Response) {
+      signInAs(ada);
+      let accepting = false;
+      const sent: unknown[] = [];
+      server.use(
+        http.post("*/api/v1/plants/1/care-events", async ({ request }) => {
+          if (!accepting) return HttpResponse.error();
+          sent.push(await request.json());
+          return HttpResponse.json({ id: 9 }, { status: 201 });
+        }),
+        http.delete("*/_allauth/browser/v1/auth/session", signOut),
+      );
+      localStorage.setItem(
+        `sunfleck-kept-care-${String(ada.id)}`,
+        JSON.stringify([
+          {
+            care: {
+              plantId: 1,
+              plantNames: ["Monty"],
+              care: { body: { care_type_id: 1, notes: "", skipped: false }, at: 1, id: "a" },
+            },
+          },
+        ]),
+      );
+      const client = testQueryClient();
+      startCareQueue(client);
+      const stop = startKeptCare(client);
+      const { user } = renderApp("/plants", client);
+      await user.click(await screen.findByRole("button", { name: /^Account menu/ }));
+      await user.click(await screen.findByRole("menuitem", { name: "Sign out" }));
+      accepting = true;
+      await user.click(await screen.findByRole("button", { name: "Sign out anyway" }));
+      return { sent, stop };
+    }
+
+    afterEach(() => {
+      localStorage.clear();
+      noteReachable(true);
+    });
+
+    it("doesn't send it as they sign out", async () => {
+      const { sent, stop } = await waiting(() => {
+        server.use(http.get("*/api/v1/me", () => apiError(401, "not_authenticated")));
+        return HttpResponse.json({ status: 401 }, { status: 401 });
+      });
+
+      expect(await screen.findByRole("heading", { name: "Sign in" })).toBeVisible();
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      expect(sent).toHaveLength(0);
+      stop();
+    });
+
+    it("sends it after all when signing out fails", async () => {
+      const { sent, stop } = await waiting(() => apiError(500, "unexpected"));
+
+      await waitFor(() => {
+        expect(sent).toHaveLength(1);
+      });
+      stop();
+    });
   });
 });
 
