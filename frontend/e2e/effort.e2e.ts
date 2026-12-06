@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page, type Route, test } from "@playwright/test";
 
 import { type Cost, withinBudget } from "./effort";
 
@@ -267,8 +267,11 @@ test("log care with no connection: kept, and sent once it's back, as done then",
   browser,
 }) => {
   // A phone of its own, with a clock the test can move on: five minutes behind, so the care is
-  // done five minutes before Sunfleck gets it (its own clock isn't moved).
-  const context = await browser.newContext();
+  // done five minutes before Sunfleck gets it (its own clock isn't moved). "No connection" is
+  // Sunfleck not answering, which the app treats as the phone being offline: Playwright can't
+  // reliably take a page offline once a service worker controls it (its requests can still
+  // reach the server), so the service worker is left out here.
+  const context = await browser.newContext({ serviceWorkers: "block" });
   const phone = await context.newPage();
   await phone.clock.install({ time: Date.now() - LATE_MS });
   await signIn(phone);
@@ -282,8 +285,10 @@ test("log care with no connection: kept, and sent once it's back, as done then",
       sent.push((request.postDataJSON() as { client_id: string }).client_id);
   });
 
+  const unreachable = (route: Route) => route.abort("internetdisconnected");
+
   // No signal in the garden: the same one tap as with it.
-  await context.setOffline(true);
+  await context.route("**/api/**", unreachable);
   const done = await phone.evaluate(() => Date.now());
   await withinBudget(phone, BUDGETS.waterOffline, async (effort) => {
     await effort.tap(phone.getByRole("button", { name: "Water", exact: true }));
@@ -291,13 +296,17 @@ test("log care with no connection: kept, and sent once it's back, as done then",
   });
   await expect(phone.getByText("Waiting to send", { exact: true })).toBeVisible();
 
-  // Still kept with the app opened again, offline.
+  // Opened again, still without a connection: the plant as last loaded, and the care still kept.
   await phone.reload();
+  await expect(phone.getByRole("heading", { name: "Flaming Katy", level: 1 })).toBeVisible();
+  await expect(phone.getByText("Offline · 1 care waiting to send")).toBeVisible();
   await expect(phone.getByText("Waiting to send", { exact: true })).toBeVisible();
 
-  // Back five minutes later.
+  // Five minutes later, Sunfleck can be reached again, and the app's minute check notices. (The
+  // clock moves first, so whatever is sent once it can be reached is sent late.)
   await phone.clock.fastForward(LATE_MS);
-  await context.setOffline(false);
+  await context.unroute("**/api/**", unreachable);
+  await phone.clock.fastForward(60_000);
   await expect(phone.getByText("Waiting to send", { exact: true })).toBeHidden();
 
   // Logged once, at the time it was done, not when it was sent.
