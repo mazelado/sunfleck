@@ -1,6 +1,7 @@
-import { QueryClient } from "@tanstack/react-query";
+import { QueryClient, QueryObserver } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { sitesQuery } from "./places";
 import { deleteSavedCache, startSavedCache } from "./savedCache";
 
 const KEY = "sunfleck-saved-cache";
@@ -46,6 +47,33 @@ describe("the saved cache", () => {
     expect(next.getQueryData(["plants", "today", 7])).toEqual({ tasks: ["water Monty"] });
     expect(next.getQueryData(["sites"])).toEqual([{ id: 2 }]);
     expect(next.getQueryData(["household", "members"])).toBeUndefined();
+  });
+
+  it("asks again for what it restored, even when it was saved a moment ago", async () => {
+    // Saved at most once a second: a change just before the app was closed can be missing.
+    const first = await started();
+    first.setQueryData(["me"], { id: 1 });
+    first.setQueryData(["sites"], [{ id: 2, name: "Home, before its new room" }]);
+    await savedWith((saved) => saved.includes("before its new room"));
+    const loaded = first.getQueryState(["sites"])?.dataUpdatedAt;
+
+    const next = await started();
+    let asked = 0;
+    const observer = new QueryObserver(next, {
+      ...sitesQuery,
+      queryFn: () => {
+        asked += 1;
+        return [];
+      },
+    });
+    const stop = observer.subscribe(() => undefined);
+
+    await vi.waitFor(() => {
+      expect(asked).toBe(1);
+    });
+    stop();
+    // The banner's "last updated" still says when it was loaded.
+    expect(next.getQueryState(["sites"])?.dataUpdatedAt).toBeLessThanOrEqual(loaded ?? 0);
   });
 
   it("keeps only the setup check while nobody is signed in", async () => {

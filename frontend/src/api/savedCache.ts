@@ -72,8 +72,14 @@ export async function startSavedCache(queryClient: QueryClient): Promise<() => v
   try {
     const saved = await persister.restoreClient();
     const fresh = saved && Date.now() - saved.timestamp <= MAX_AGE_MS && saved.buster === version;
-    if (fresh) hydrate(queryClient, { ...saved.clientState, mutations: [] });
-    else if (saved) await persister.removeClient();
+    if (fresh) {
+      hydrate(queryClient, { ...saved.clientState, mutations: [] });
+      // What's restored may be older than it says: it's saved at most once a second, so a
+      // change just before the app was closed can be missing. Each page asks for it again as
+      // it opens, rather than taking it as fresh because it was loaded seconds ago.
+      for (const { queryKey } of saved.clientState.queries)
+        void queryClient.invalidateQueries({ queryKey, exact: true, refetchType: "none" });
+    } else if (saved) await persister.removeClient();
   } catch {
     // Unreadable (e.g. written by a much older version): start afresh.
     await persister.removeClient();

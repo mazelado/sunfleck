@@ -563,6 +563,8 @@ language, and a test checks each translation's keys and placeholders against Eng
   setup check, and everything under the `plants`, `sites` and `care-types` keys, for 7 days,
   only while someone is signed in, started afresh by an app update and deleted at sign-out.
   It's restored before the first render, so an app opened offline shows what it last loaded.
+  What's restored is marked as needing a refresh (it keeps when it was loaded, for the banner):
+  it's saved at most once a second, so each page asks for its data again as it opens.
   "Offline" means Sunfleck didn't answer the last request (`src/api/reachable.ts`), not only
   that the phone has no network.
 - **Care sent once (2.8):** each care the app logs gets a random UUID, sent as `client_id`
