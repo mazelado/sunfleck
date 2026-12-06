@@ -11,12 +11,18 @@ const WITH_DETAILS_MS = 8000;
 /**
  * Undo for care just logged: deletes the events again. For care logged in one tap for one plant,
  * pass `plantId` to also offer adding details or another day: in the usability test, people
- * logged yesterday's watering as today, or left out how much they gave.
+ * logged yesterday's watering as today, or left out how much they gave. For care kept to send
+ * later (`events` null), says so instead.
  */
 export function useUndoable() {
   const { t } = useTranslation();
   const deleteEvent = useDeleteCareEvent();
-  return (message: string, events: CareEvent[], plantId?: number) => {
+  return (message: string, events: CareEvent[] | null, plantId?: number) => {
+    // Kept to send when Sunfleck can be reached: nothing to undo yet.
+    if (events === null) {
+      notifications.show({ message: t("care.kept") });
+      return;
+    }
     const id = `care-${events.map((event) => String(event.id)).join("-")}`;
     const [only] = events;
     const details = plantId !== undefined && events.length === 1 && only && !only.skipped;

@@ -8,6 +8,7 @@ import { ErrorAlert } from "../../components/ErrorAlert";
 import { CareEventDialog } from "./CareEventDialog";
 import { TimelineCareEntry } from "./TimelineCareEntry";
 import { TimelinePhotoEntry } from "./TimelinePhotoEntry";
+import { WaitingCareEntries } from "./WaitingCareEntries";
 
 interface PlantTimelineProps {
   plantId: number;
@@ -36,6 +37,7 @@ export function PlantTimeline({ plantId, canEdit, onOpenPhoto }: PlantTimelinePr
           {t("care.history")}
         </Title>
         <ErrorAlert error={timeline.error} />
+        <WaitingCareEntries plantId={plantId} />
         {!timeline.isPending && items.length === 0 && (
           <Text size="sm" c="dimmed">
             {t("care.noHistory")}

@@ -54,7 +54,11 @@
   "offline": {
     "offline": "Sin conexión",
     "updatedAt": "Sin conexión · actualizado por última vez a las {{time}}",
-    "updatedOn": "Sin conexión · actualizado por última vez el {{date}} a las {{time}}"
+    "updatedOn": "Sin conexión · actualizado por última vez el {{date}} a las {{time}}",
+    "waiting_one": "Sin conexión · {{count}} cuidado pendiente de enviar",
+    "waiting_other": "Sin conexión · {{count}} cuidados pendientes de enviar",
+    "sending_one": "Enviando {{count}} cuidado…",
+    "sending_other": "Enviando {{count}} cuidados…"
   },
   "unreachable": {
     "title": "No se puede conectar con Sunfleck",
@@ -330,7 +334,9 @@
       "newPotHelp": "Sustituye la maceta de la planta, para calcular el agua que necesita con la nueva. Déjala como está si la maceta no cambió.",
       "relearnHelp": "Un sensor de humedad lee distinto en tierra nueva, así que desde ahora solo cuentan las nuevas respuestas a «¿Cómo estaba la tierra?».",
       "relearnFailed": "El trasplante está registrado, pero el sensor de humedad no pudo empezar a aprender de nuevo. Inténtalo otra vez desde el menú del sensor."
-    }
+    },
+    "kept": "Guardado en este teléfono: se enviará cuando se pueda conectar con Sunfleck.",
+    "waitingToSend": "Pendiente de enviar"
   },
   "putOff": {
     "title": "Aplazar cuidados de {{plant}}",

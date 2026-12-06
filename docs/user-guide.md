@@ -52,7 +52,15 @@ Without a connection to Sunfleck (no signal in the garden, or the server is down
 opens, with **Today**, **Plants**, **Places** and the plant pages as they were last loaded on
 that phone, and says so at the top: "Offline · last updated at 10:42". What was last loaded is
 kept in the browser for 7 days, only while you're signed in, and deleted when you sign out.
-Logging care without a connection is planned for 2.8.
+
+Care done without a connection is kept on that phone: tap **Done**, **Water all**, or log it
+from a plant's page as usual, and it says "Kept on this phone". On Today the plant shows
+**Waiting to send**, on its page the care is listed at the top, and the top of the page says
+how many cares are waiting. They're sent by themselves, in the order they were done and with
+the time they were done, as soon as Sunfleck can be reached again, also if the app was closed in
+between (it's checked every minute, so a server that comes back is noticed too). Care is never
+logged twice, even if it's sent again. Signing out deletes care that's still waiting, so send
+it first.
 
 ## Places: homes, rooms and light
 

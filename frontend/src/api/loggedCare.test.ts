@@ -1,27 +1,31 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { anyCareId } from "../test/careId";
-import { asSent, noteLogged, randomId } from "./loggedCare";
+import { asSent, logged, randomId } from "./loggedCare";
+
+const body = { care_type_id: 1, client_id: null as string | null, performed_at: null };
 
 describe("care the app logs", () => {
-  it("is sent with the same id each time it's sent", () => {
-    const body = { care_type_id: 1, client_id: null as string | null };
-    noteLogged(body);
-
-    const first = asSent(body);
-    const again = asSent(body);
-
-    expect(first.client_id).toEqual(anyCareId);
-    expect(again.client_id).toBe(first.client_id);
+  afterEach(() => {
+    vi.useRealTimers();
   });
 
-  it("gives each care its own id", () => {
-    const one = { care_type_id: 1, client_id: null as string | null };
-    const other = { care_type_id: 1, client_id: null as string | null };
-    noteLogged(one);
-    noteLogged(other);
+  it("is sent with the same id each time it's sent", () => {
+    const care = logged(body);
 
-    expect(asSent(one).client_id).not.toBe(asSent(other).client_id);
+    expect(asSent(care).client_id).toEqual(anyCareId);
+    expect(asSent(care).client_id).toBe(asSent(care).client_id);
+    expect(asSent(logged(body)).client_id).not.toBe(asSent(care).client_id);
+  });
+
+  it("carries when it was logged once it's sent a minute late or more", () => {
+    vi.useFakeTimers({ now: new Date("2026-05-01T10:00:00Z"), toFake: ["Date"] });
+    const care = logged(body);
+    expect(asSent(care).performed_at).toBeNull();
+
+    vi.setSystemTime(new Date("2026-05-01T10:05:00Z"));
+
+    expect(asSent(care).performed_at).toBe("2026-05-01T10:00:00.000Z");
   });
 
   it("makes ids that are random version 4 UUIDs", () => {

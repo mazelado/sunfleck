@@ -8,6 +8,7 @@ import {
 
 import * as allauth from "./allauth";
 import { type AvatarCrop, uploadAvatar } from "./avatar";
+import { dropCareInQueue } from "./careQueue";
 import { api, EARLY_FRESHNESS_MS, unwrap } from "./client";
 import { deleteSavedCache } from "./savedCache";
 import type { components } from "./schema";
@@ -113,11 +114,13 @@ export function useSignIn() {
 /** Sign out. `leave` runs before the signed-in data is cleared: navigate away there, so the
  * page doesn't first see a signed-out person and remember itself as where to come back to. */
 export function useSignOut(leave: () => unknown) {
+  const queryClient = useQueryClient();
   const resetCache = useResetCache();
   return useMutation({
     mutationFn: allauth.signOut,
     onSuccess: async () => {
       await leave();
+      dropCareInQueue(queryClient);
       await resetCache({ signingOut: true });
       await deleteSavedCache();
     },

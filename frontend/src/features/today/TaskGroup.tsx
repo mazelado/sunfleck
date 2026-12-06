@@ -1,5 +1,6 @@
 import { Group, Paper, Stack, Title } from "@mantine/core";
 
+import { type CareInQueue, useCareInQueue } from "../../api/careQueue";
 import type { Task } from "../../api/today";
 import { DoAllButton } from "./DoAllButton";
 import { groupBy } from "./grouping";
@@ -17,7 +18,16 @@ export interface TaskGroupProps {
 
 /** Care due in one room (or on one day), with doing the same for all of them at once. */
 export function TaskGroup({ title, tasks, canEdit, bulk, place }: TaskGroupProps) {
-  const byCare = groupBy(tasks, (task) => String(task.care_type.id));
+  const queue = useCareInQueue();
+  const queued = (task: Task): CareInQueue | undefined =>
+    queue.find(
+      (care) => care.careTypeId === task.care_type.id && care.plantIds.includes(task.plant.id),
+    );
+  // Care logged and not sent yet isn't offered again "all at once".
+  const byCare = groupBy(
+    tasks.filter((task) => !queued(task)),
+    (task) => String(task.care_type.id),
+  );
   const shared = bulk ? [...byCare.values()].filter((group) => group.length > 1) : [];
   return (
     <Paper withBorder radius="lg" p="md">
@@ -31,7 +41,7 @@ export function TaskGroup({ title, tasks, canEdit, bulk, place }: TaskGroupProps
           ))}
         </Group>
         {tasks.map((task) => (
-          <TaskRow key={task.schedule_id} task={task} canEdit={canEdit} />
+          <TaskRow key={task.schedule_id} task={task} canEdit={canEdit} queued={queued(task)} />
         ))}
       </Stack>
     </Paper>

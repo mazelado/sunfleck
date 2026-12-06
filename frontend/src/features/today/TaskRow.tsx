@@ -5,7 +5,7 @@ import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
-import { useLogCare } from "../../api/care";
+import { type CareInQueue, useLogCare } from "../../api/careQueue";
 import { type Task } from "../../api/today";
 import { useErrorMessage } from "../../api/useErrorMessage";
 import { CareEventDialog } from "../care/CareEventDialog";
@@ -17,8 +17,15 @@ import { useUndoable } from "../care/useUndoable";
 import { PlantImage } from "../plants/PlantImage";
 import { LaterMenu } from "./LaterMenu";
 
+interface TaskRowProps {
+  task: Task;
+  canEdit: boolean;
+  /** This care, logged and not sent yet: kept to send later, or being sent. */
+  queued?: CareInQueue;
+}
+
 /** One plant's care: its photo and name, when it's due, done, and "Later" (snooze or skip). */
-export function TaskRow({ task, canEdit }: { task: Task; canEdit: boolean }) {
+export function TaskRow({ task, canEdit, queued }: TaskRowProps) {
   const { t } = useTranslation();
   const { name, done } = useCareTypeName();
   const errorMessage = useErrorMessage();
@@ -34,16 +41,12 @@ export function TaskRow({ task, canEdit }: { task: Task; canEdit: boolean }) {
   async function log(skipped: boolean) {
     setLeaving(true);
     try {
-      const event = await logCare.mutateAsync({
-        care_type_id: task.care_type.id,
-        notes: "",
-        skipped,
-      });
+      const event = await logCare.log({ care_type_id: task.care_type.id, notes: "", skipped });
       undoable(
         skipped
           ? t("today.skipped", labels)
           : t("care.logged", { action: done(task.care_type), plant: task.plant.nickname }),
-        [event],
+        event && [event],
         task.plant.id,
       );
     } catch (error) {
@@ -76,7 +79,8 @@ export function TaskRow({ task, canEdit }: { task: Task; canEdit: boolean }) {
   }
 
   return (
-    <div className="sunfleck-task" data-leaving={leaving || undefined}>
+    // Kept to send later, it stays, marked: it's done, but Sunfleck doesn't know yet.
+    <div className="sunfleck-task" data-leaving={(leaving && !queued?.kept) || undefined}>
       <Group justify="space-between" wrap="nowrap" gap="sm">
         <Group gap="sm" wrap="nowrap" style={{ minWidth: 0 }}>
           <Box w={44} style={{ flexShrink: 0 }}>
@@ -95,31 +99,37 @@ export function TaskRow({ task, canEdit }: { task: Task; canEdit: boolean }) {
             </Group>
           </Stack>
         </Group>
-        {canEdit && (
-          <Group gap={4} wrap="nowrap" style={{ flexShrink: 0 }}>
-            <ActionIcon
-              size="xl"
-              radius="xl"
-              // Care that's due stands out; care coming up can be done early, more quietly.
-              variant={task.days_until <= 0 ? "filled" : "light"}
-              className="sunfleck-done"
-              aria-label={t("today.done", labels)}
-              loading={logCare.isPending}
-              onClick={() => void log(false)}
-            >
-              <IconCheck size={22} />
-            </ActionIcon>
-            <LaterMenu
-              task={task}
-              onSkip={() => void log(true)}
-              onPutOff={() => {
-                setPuttingOff(true);
-              }}
-              onDetails={() => {
-                setDetailsOpen(true);
-              }}
-            />
-          </Group>
+        {queued?.kept ? (
+          <Badge variant="light" color="gray" tt="none" style={{ flexShrink: 0 }}>
+            {t("care.waitingToSend")}
+          </Badge>
+        ) : (
+          canEdit && (
+            <Group gap={4} wrap="nowrap" style={{ flexShrink: 0 }}>
+              <ActionIcon
+                size="xl"
+                radius="xl"
+                // Care that's due stands out; care coming up can be done early, more quietly.
+                variant={task.days_until <= 0 ? "filled" : "light"}
+                className="sunfleck-done"
+                aria-label={t("today.done", labels)}
+                loading={(logCare.isPending && !logCare.isPaused) || Boolean(queued)}
+                onClick={() => void log(false)}
+              >
+                <IconCheck size={22} />
+              </ActionIcon>
+              <LaterMenu
+                task={task}
+                onSkip={() => void log(true)}
+                onPutOff={() => {
+                  setPuttingOff(true);
+                }}
+                onDetails={() => {
+                  setDetailsOpen(true);
+                }}
+              />
+            </Group>
+          )
         )}
         {puttingOff && (
           <PutOffDialog
