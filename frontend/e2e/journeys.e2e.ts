@@ -23,6 +23,22 @@ test.afterAll(async () => {
   await page.close();
 });
 
+/** Wait until the page stops growing: all of it has loaded. */
+async function loaded() {
+  let last = -1;
+  await expect
+    .poll(
+      async () => {
+        const height = await page.evaluate(() => document.documentElement.scrollHeight);
+        const same = height === last;
+        last = height;
+        return same;
+      },
+      { intervals: [500] },
+    )
+    .toBe(true);
+}
+
 /** Go to one of the main pages, the way a person would: with the tab bar. */
 async function goTo(name: string) {
   const nav = page.getByRole("navigation", { name: "Main" });
@@ -107,6 +123,10 @@ test("opens each page at its top, and Back returns to where you were", async () 
   await goTo("Plants");
   await page.getByRole("link", { name: /Swiss cheese plant/ }).click();
   await expect(page.getByRole("heading", { name: "Swiss cheese plant", level: 1 })).toBeVisible();
+  // Its sections arrive over a second or so, and grow (the care card by 54px). Scrolled before
+  // they all had, the browser moved the page as one above the screen grew (scroll anchoring),
+  // and Back rightly restored where it was then, not where it had been scrolled to.
+  await loaded();
   await page.evaluate(() => {
     window.scrollTo(0, document.documentElement.scrollHeight);
   });
