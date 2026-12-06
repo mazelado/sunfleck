@@ -15,7 +15,7 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   down, is kept on the phone ("Kept on this phone"), shown as **Waiting to send**, and counted at
   the top of the page. It's sent by itself, in order and with the time it was done, once Sunfleck
   can be reached again, even if the app was closed in between. Signing out deletes care still
-  waiting. In English and Spanish (#PR).
+  waiting. In English and Spanish (#434).
 - **Care sent twice is logged once:** each care the app logs now carries an id, so if it's
   sent again (say, the connection dropped before the answer came), Sunfleck returns the care
   it already logged instead of adding a second watering. For apps and scripts using the API,
