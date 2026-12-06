@@ -13,7 +13,7 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 
 - **Signing out asks first when care hasn't been sent yet,** and **Sign out anyway** keeps it
   on the phone for you: it's sent when you sign in again there, never as someone else. In
-  English and Spanish (#PR).
+  English and Spanish (#436).
 - **Care that couldn't be sent isn't lost:** if Sunfleck refuses care kept on the phone when
   it's finally sent (say, the plant was deleted meanwhile), the top of the page says so, and a
   **Not sent** page shows why, to send it again or discard it. In English and Spanish (#435).
