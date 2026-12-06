@@ -418,20 +418,23 @@ h1[tabindex="-1"]:focus-visible {
 }
 
 /*
- * When another page opens, the old one fades out and the new one in (PageTransition.tsx). The
- * header and tab bar stay put. Short, so the app never feels slower; none for people who
- * prefer less motion.
+ * When another page opens, it fades in over the page background (PageTransition.tsx). The old
+ * page goes at once rather than fading out: React gives the two pages separate snapshots, so
+ * fading both shows them on top of each other for a few frames instead of a fade. The header
+ * and tab bar stay put. Short, so the app never feels slower; none for people who prefer less
+ * motion.
  */
 @media (prefers-reduced-motion: no-preference) {
   ::view-transition-old(root),
   ::view-transition-new(root) {
-    animation-duration: 160ms;
+    animation-duration: 200ms;
   }
   ::view-transition-old(.sunfleck-page) {
-    animation: 90ms ease-out both sunfleck-page-out;
+    animation: none;
+    opacity: 0;
   }
   ::view-transition-new(.sunfleck-page) {
-    animation: 160ms ease-out both sunfleck-page-in;
+    animation: 200ms ease-in-out both sunfleck-page-in;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -439,11 +442,6 @@ h1[tabindex="-1"]:focus-visible {
   ::view-transition-old(*),
   ::view-transition-new(*) {
     animation: none !important;
-  }
-}
-@keyframes sunfleck-page-out {
-  to {
-    opacity: 0;
   }
 }
 @keyframes sunfleck-page-in {

@@ -285,7 +285,7 @@ Project conventions (on top of PEP 8):
     moves to it (`lib/usePageHeadingFocus.ts`), so a screen reader says which page it is. On phones, a page with `back` shows its back
     arrow, title and menu in the top bar instead (`components/pageBar.ts`): give every
     page inside another one a `back`, to the page it belongs to (not the browser's history).
-  - Moving to another page cross-fades it (`features/layout/PageTransition.tsx`, about 160ms;
+  - Moving to another page fades the new page in (`features/layout/PageTransition.tsx`, 200ms;
     none with reduced motion). Only a new path fades: keep a page's filters and other state
     in its query or in React state, and they change without a fade.
   - Touch targets are 44×44px on touch screens, set once in `global.css`
