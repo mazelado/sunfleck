@@ -903,6 +903,7 @@
     "noPhotos": "Aún no hay fotos.",
     "addPhoto": "Añadir una foto",
     "addPhotoOf": "Añadir una foto de {{name}}",
+    "addingPhoto": "Añadiendo foto {{current}} de {{total}}",
     "photoAdded": "Foto añadida.",
     "photoOf": "Foto de {{name}}",
     "photoTakenOn": "Foto del {{date}}",

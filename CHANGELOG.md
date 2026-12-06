@@ -13,7 +13,7 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 
 - **Adding several photos shows how far it has got:** while the photos you chose upload, the
   button says "Adding photo 2 of 5" instead of only spinning. Adding one photo looks the same as
-  before (#423).
+  before. In English and Spanish (#423, #430).
 - **The app keeps answering while a photo is prepared:** a photo you add is now shrunk in the
   background, so the page no longer freezes for a moment after you choose it (about a quarter
   of a second on a slower phone). Browsers that can't do this shrink it as before (#422).
