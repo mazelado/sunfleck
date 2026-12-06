@@ -202,6 +202,9 @@ right. Every page also has a link back above its title on a wider screen.
   it's due today, and "Low light" when its spot is too dark for it. Search by name above the
   cards. **Filter** narrows them down by room, status, or plants without a care routine;
   the filters in use show as chips under the search field, and tapping a chip removes it.
+  Going back to the list from a plant keeps your search and filters, and they're part of the
+  page's address, so you can bookmark a filtered list. Tapping **Plants** in the tab bar
+  shows every plant again.
 - **Moving plants**: on a room's page, **Move plants here** moves plants from elsewhere
   (those without a room are listed first). Then choose, on each plant's page, which of
   the new room's windows and grow lights reach it; its schedules adjust.

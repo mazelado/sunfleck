@@ -445,6 +445,72 @@ describe("plant list", () => {
       expect(rooms).toContain("10");
     });
   });
+
+  /** The plant list's fake API, answering searches, and noting what each request asked for. */
+  function withSearchablePlants() {
+    const asked: string[] = [];
+    server.use(
+      http.get("*/api/v1/plants", ({ request }) => {
+        const params = new URL(request.url).searchParams;
+        const q = params.get("q") ?? "";
+        asked.push(["q", "location_id", "status"].map((name) => params.get(name) ?? "").join("|"));
+        const plants = [summary(), summary({ id: 8, nickname: "Old fern" })];
+        const items = plants.filter((each) => each.nickname.toLowerCase().includes(q));
+        return HttpResponse.json({ items, count: items.length });
+      }),
+    );
+    return asked;
+  }
+
+  it("keeps the search in the address, so Back returns to the same list", async () => {
+    signInAs(viewer);
+    withSearchablePlants();
+    withPlant(plant());
+    const { user, router } = renderApp("/plants");
+    await screen.findByRole("link", { name: /^Old fern/ });
+
+    await user.type(screen.getByRole("searchbox", { name: "Search plants" }), "mon");
+    await waitFor(() => {
+      expect(screen.queryByRole("link", { name: /^Old fern/ })).not.toBeInTheDocument();
+    });
+    expect(router.state.location.search).toBe("?q=mon");
+    await user.click(screen.getByRole("link", { name: /^Monty/ }));
+    await screen.findByRole("heading", { name: "Monty", level: 1 });
+    await router.navigate(-1);
+
+    expect(await screen.findByRole("searchbox", { name: "Search plants" })).toHaveValue("mon");
+    expect(await screen.findByRole("link", { name: /^Monty/ })).toBeVisible();
+    expect(screen.queryByRole("link", { name: /^Old fern/ })).not.toBeInTheDocument();
+  });
+
+  it("opens a list from its address, asking only for that list", async () => {
+    signInAs(viewer);
+    withSites([home]);
+    const asked = withSearchablePlants();
+    renderApp("/plants?q=fern&location=10&status=dormant");
+
+    expect(await screen.findByRole("link", { name: /^Old fern/ })).toBeVisible();
+    expect(screen.getByRole("searchbox", { name: "Search plants" })).toHaveValue("fern");
+    const chips = screen.getByRole("group", { name: "Filters in use" });
+    expect(within(chips).getByText("Dormant")).toBeVisible();
+    expect(await within(chips).findByText("Living room")).toBeVisible();
+    // The route asked for it before the page was drawn; the page used that answer.
+    expect(asked).toEqual(["fern|10|dormant"]);
+  });
+
+  it("clears the search when the tab bar opens the list again", async () => {
+    signInAs(viewer);
+    const asked = withSearchablePlants();
+    const { user } = renderApp("/plants?q=fern");
+    expect(await screen.findByRole("searchbox", { name: "Search plants" })).toHaveValue("fern");
+
+    const nav = screen.getByRole("navigation", { name: "Main" });
+    await user.click(within(nav).getByRole("link", { name: "Plants" }));
+
+    expect(await screen.findByRole("link", { name: /^Monty/ })).toBeVisible();
+    expect(screen.getByRole("searchbox", { name: "Search plants" })).toHaveValue("");
+    expect(asked).toEqual(["fern||", "||"]);
+  });
 });
 
 describe("plant form", () => {

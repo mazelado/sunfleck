@@ -1,4 +1,4 @@
-import type { PlantFilters, PlantSummary } from "../../api/plants";
+import { PLANT_STATUSES, type PlantFilters, type PlantSummary } from "../../api/plants";
 import type { PlantFilterValues } from "./PlantFilters";
 
 /**
@@ -8,9 +8,37 @@ import type { PlantFilterValues } from "./PlantFilters";
  */
 const LIST_PAGE_SIZE = 24;
 
-/** Whether the address asks for only the plants that need a routine (Today links there). */
-export const needsRoutineIn = (searchParams: URLSearchParams) =>
-  searchParams.get("needs_routine") === "true";
+/** The plant list's search and filters, as its address keeps them. */
+export type ListFilterValues = PlantFilterValues & { q: string };
+
+/**
+ * The search and filters in the plant list's address, so that Back (or a link, as Today's to
+ * the plants that need a routine) opens the same list. Anything unknown in it is ignored.
+ */
+export function filtersIn(params: URLSearchParams): ListFilterValues {
+  const location = params.get("location");
+  const status = params.get("status");
+  return {
+    q: params.get("q")?.trim() ?? "",
+    locationId: location && /^\d+$/.test(location) ? location : null,
+    status: PLANT_STATUSES.find((known) => known === status) ?? null,
+    needsRoutine: params.get("needs_routine") === "true",
+  };
+}
+
+/** The address's query with these filters changed (and the empty ones left out). */
+export function withFilters(params: URLSearchParams, changed: Partial<ListFilterValues>) {
+  const next = new URLSearchParams(params);
+  const put = (name: string, value: string | null | undefined) => {
+    if (value) next.set(name, value);
+    else next.delete(name);
+  };
+  if ("q" in changed) put("q", changed.q?.trim());
+  if ("locationId" in changed) put("location", changed.locationId);
+  if ("status" in changed) put("status", changed.status);
+  if ("needsRoutine" in changed) put("needs_routine", changed.needsRoutine ? "true" : null);
+  return next;
+}
 
 /**
  * The plant list's filters as the API takes them. The route starts loading the list before the
@@ -21,7 +49,7 @@ export function listFilters({
   locationId,
   status,
   needsRoutine,
-}: PlantFilterValues & { q: string }): PlantFilters {
+}: ListFilterValues): PlantFilters {
   return {
     q,
     locationId: locationId ? Number(locationId) : null,
@@ -32,13 +60,7 @@ export function listFilters({
 }
 
 /** The filters the plant list opens with, from its address. */
-export const openingFilters = (url: URL) =>
-  listFilters({
-    q: "",
-    locationId: null,
-    status: null,
-    needsRoutine: needsRoutineIn(url.searchParams),
-  });
+export const openingFilters = (url: URL) => listFilters(filtersIn(url.searchParams));
 
 /**
  * The photos of the first cards, fetched as soon as the list arrives rather than once the page
