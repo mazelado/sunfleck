@@ -9,6 +9,12 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 
 ## [Unreleased]
 
+## [2.8.1] - 2026-12-06
+
+**Yucca.** One fix: on phones, moving to another page no longer shows the old and the new page
+on top of each other. Nothing else changes: the API, the plugin interface, the care dataset
+(2026.12.7) and the export are the same as in 2.8.0.
+
 ### Fixed
 
 - **Pages fade in, instead of flashing both pages at once:** on phones, the fade between pages
@@ -1450,7 +1456,8 @@ plants between locations, and finding plants without a care routine.
 - **Docker image** for `linux/amd64` and `linux/arm64`, with SQLite by default, PostgreSQL and
   Redis optional, and a background worker.
 
-[Unreleased]: https://github.com/mazelado/sunfleck/compare/v2.8.0...HEAD
+[Unreleased]: https://github.com/mazelado/sunfleck/compare/v2.8.1...HEAD
+[2.8.1]: https://github.com/mazelado/sunfleck/compare/v2.8.0...v2.8.1
 [2.8.0]: https://github.com/mazelado/sunfleck/compare/v2.7.0...v2.8.0
 [2.7.0]: https://github.com/mazelado/sunfleck/compare/v2.6.0...v2.7.0
 [2.6.0]: https://github.com/mazelado/sunfleck/compare/v2.5.0...v2.6.0
