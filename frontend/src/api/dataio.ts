@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 
-import { api, unwrap } from "./client";
+import { api, fetchSunfleck, unwrap } from "./client";
 import { getCsrfToken } from "./csrf";
 import { toApiError } from "./errors";
 import type { components } from "./schema";
@@ -22,7 +22,7 @@ export function useImportStatus() {
 export async function importExport(file: File): Promise<ImportSummary> {
   const body = new FormData();
   body.append("file", file, file.name);
-  const response = await globalThis.fetch(`${window.location.origin}/api/v1/import`, {
+  const response = await fetchSunfleck(`${window.location.origin}/api/v1/import`, {
     method: "POST",
     body,
     headers: { "X-CSRFToken": getCsrfToken() },

@@ -1,4 +1,5 @@
 import type { Me } from "./accounts";
+import { fetchSunfleck } from "./client";
 import { getCsrfToken } from "./csrf";
 import { toApiError } from "./errors";
 
@@ -24,7 +25,7 @@ export async function uploadAvatar(
     body.append("crop_width", String(crop.width));
     body.append("crop_height", String(crop.height));
   }
-  const response = await globalThis.fetch(`${window.location.origin}/api/v1/me/avatar`, {
+  const response = await fetchSunfleck(`${window.location.origin}/api/v1/me/avatar`, {
     method: "POST",
     body,
     headers: { "X-CSRFToken": getCsrfToken() },

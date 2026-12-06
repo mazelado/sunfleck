@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 
 import type { PreparedPhoto } from "../lib/photos";
-import { api, unwrap } from "./client";
+import { api, fetchSunfleck, unwrap } from "./client";
 import { getCsrfToken } from "./csrf";
 import { toApiError } from "./errors";
 import type { components } from "./schema";
@@ -23,7 +23,7 @@ export async function identifyPlant(photos: PreparedPhoto[]): Promise<Identifica
   for (const photo of photos) {
     body.append("photos", photo.file, photo.filename);
   }
-  const response = await globalThis.fetch(`${window.location.origin}/api/v1/identify`, {
+  const response = await fetchSunfleck(`${window.location.origin}/api/v1/identify`, {
     method: "POST",
     body,
     headers: { "X-CSRFToken": getCsrfToken() },

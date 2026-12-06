@@ -402,6 +402,7 @@
     "too_many_login_attempts": "Demasiados intentos fallidos de iniciar sesión. Espera unos minutos y vuelve a intentarlo.",
     "rate_limited": "Demasiados intentos. Espera unos minutos y vuelve a intentarlo.",
     "unexpected": "Algo ha fallado. Vuelve a intentarlo.",
+    "unreachable": "No se puede conectar con Sunfleck. Comprueba tu conexión y vuelve a intentarlo.",
     "enter_current_password": "Tu contraseña actual no es correcta.",
     "unknown_timezone": "Elige una zona horaria de la lista.",
     "invalid_latitude": "La latitud tiene que estar entre -90 y 90.",

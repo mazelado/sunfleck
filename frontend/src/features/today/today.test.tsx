@@ -357,6 +357,19 @@ describe("today", () => {
     expect(screen.queryByRole("button", { name: "Add details or another day…" })).toBeNull();
   });
 
+  it("says when Sunfleck can't be reached, rather than that something went wrong", async () => {
+    signInAs(gardener);
+    withToday();
+    server.use(http.post("*/api/v1/plants/1/care-events", () => HttpResponse.error()));
+    const { user } = renderApp("/");
+
+    await user.click(await screen.findByRole("button", { name: "Done: Water Monty" }));
+
+    expect(
+      await screen.findByText("Sunfleck can't be reached. Check your connection, then try again."),
+    ).toBeVisible();
+  });
+
   it("waters everything in a room at once", async () => {
     signInAs(gardener);
     withToday();
