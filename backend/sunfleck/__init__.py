@@ -1,3 +1,3 @@
 """Sunfleck: self-hosted plant care for indoor and outdoor plants."""
 
-__version__ = "2.9.0.dev0"
+__version__ = "2.8.1"
