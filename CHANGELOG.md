@@ -59,6 +59,14 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   now asked for at once, instead of the cards waiting for the care list. On a slow phone and
   connection, Today is complete in about 0.7 seconds instead of 1.2 (#411).
 
+### Fixed
+
+- **Pages open at the top, and Back takes you back to where you were:** a page used to open as
+  far down as the last one had been scrolled, so a plant opened from far down the plant list
+  showed its history instead of its photo. Now each new page opens at its top. Back and
+  Forward return to where you were, also further down a list after "Show more". Choosing a
+  filter keeps your place.
+
 ## [2.7.0] - 2026-12-05
 
 **Xerochrysum.** Flowers and first fruits: Sunfleck now records when a plant is in flower and

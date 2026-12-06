@@ -45,7 +45,7 @@ export function GoingAwayPage() {
             from={from}
             to={to}
             onChange={(first, last) => {
-              setParams({ from: first, to: last }, { replace: true });
+              setParams({ from: first, to: last }, { replace: true, preventScrollReset: true });
             }}
           />
         </Paper>

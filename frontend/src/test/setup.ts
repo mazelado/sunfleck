@@ -63,6 +63,8 @@ class ResizeObserverStub {
 }
 window.ResizeObserver = ResizeObserverStub;
 Element.prototype.scrollIntoView = () => undefined;
+// The router opens each page at its top (ScrollRestoration); jsdom has no scrolling.
+window.scrollTo = () => undefined;
 // Textareas that grow with their text listen for web fonts loading.
 Object.defineProperty(document, "fonts", {
   value: { addEventListener: () => undefined, removeEventListener: () => undefined },
