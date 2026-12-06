@@ -593,7 +593,9 @@ just right, below the readings you called "still wet" and above the ones you cal
 dry". The card shows it: "Water at about 28%: learned from 5 answers". It needs at least 3
 answers, and two different ones (e.g. "just right" and "still wet"); until then it says how
 many it has. If some answers contradict others, the card says it's a rough guess. While
-it's learning, logging a watering says that your answer teaches it.
+it's learning, logging a watering says that your answer teaches it. An answer given without a
+connection, and sent later, usually finds no reading from the hour before it, so it doesn't
+teach the sensor.
 
 After repotting a plant, or moving the sensor in the pot, the old answers no longer fit:
 choose **Start learning again** in the **⋯** menu (a Gardener or an Admin), or leave it
