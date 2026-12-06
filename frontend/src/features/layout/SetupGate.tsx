@@ -20,7 +20,8 @@ export function SetupGate() {
   if (setup.isPending) {
     return <FullPageLoader />;
   }
-  if (setup.isError) {
+  // Not when the answer was saved (the app opened offline): the saved pages are shown instead.
+  if (!setup.data) {
     return (
       <Unreachable
         retrying={setup.isFetching}

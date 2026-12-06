@@ -3,6 +3,7 @@ import createClient from "openapi-fetch";
 
 import { getCsrfToken, needsCsrfToken } from "./csrf";
 import { ApiError, toApiError } from "./errors";
+import { noteReachable } from "./reachable";
 import type { paths } from "./schema";
 
 /**
@@ -14,17 +15,21 @@ import type { paths } from "./schema";
  * at all (the phone has no network, or the server is down) fails with an ApiError whose code is
  * "unreachable", which the app can explain, rather than the browser's own TypeError ("Failed to
  * fetch", "Load failed"), which it shows as "Something went wrong". A request that was cancelled
- * (a query that's no longer needed) fails as before. Looks up fetch on every request, so tests
- * can mock it.
+ * (a query that's no longer needed) fails as before. Either way, it notes whether Sunfleck
+ * answered (`useReachable`). Looks up fetch on every request, so tests can mock it.
  */
 export async function fetchSunfleck(input: RequestInfo | URL, init?: RequestInit) {
+  let response: Response;
   try {
-    return await globalThis.fetch(input, init);
+    response = await globalThis.fetch(input, init);
   } catch (error) {
     const signal = init?.signal ?? (input instanceof Request ? input.signal : null);
     if (signal?.aborted) throw error;
+    noteReachable(false);
     throw new ApiError(0, "unreachable", "Sunfleck can't be reached.");
   }
+  noteReachable(true);
+  return response;
 }
 
 export const api = createClient<paths>({

@@ -9,6 +9,7 @@ import {
 import * as allauth from "./allauth";
 import { type AvatarCrop, uploadAvatar } from "./avatar";
 import { api, EARLY_FRESHNESS_MS, unwrap } from "./client";
+import { deleteSavedCache } from "./savedCache";
 import type { components } from "./schema";
 
 export type Me = components["schemas"]["MeOut"];
@@ -118,6 +119,7 @@ export function useSignOut(leave: () => unknown) {
     onSuccess: async () => {
       await leave();
       await resetCache({ signingOut: true });
+      await deleteSavedCache();
     },
   });
 }

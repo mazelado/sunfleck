@@ -51,6 +51,11 @@
     "title": "No se encuentra la página",
     "home": "Ir a la página de inicio"
   },
+  "offline": {
+    "offline": "Sin conexión",
+    "updatedAt": "Sin conexión · actualizado por última vez a las {{time}}",
+    "updatedOn": "Sin conexión · actualizado por última vez el {{date}} a las {{time}}"
+  },
   "unreachable": {
     "title": "No se puede conectar con Sunfleck",
     "body": "Comprueba tu conexión a internet o si el servidor de Sunfleck está en marcha, y vuelve a intentarlo.",

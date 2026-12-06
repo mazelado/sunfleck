@@ -554,10 +554,17 @@ language, and a test checks each translation's keys and placeholders against Eng
   `favicon.svg`, including a maskable one) and a Workbox service worker that stores the app's
   files. Pages still come from the server first (which sets the CSRF cookie); only when it
   can't be reached does the app open from the stored copy, and then it says so with a "Try
-  again" button. API data is never stored. Most pages are loaded when first opened, and React
+  again" button. Most pages are loaded when first opened, and React
   and Mantine are in their own files, which phones keep across updates. The account menu has
   **Install app**: the browser's own prompt where there is one (Chrome, Edge, Android), and
   instructions on iPhone and iPad. Installing needs HTTPS (or `localhost`).
+- **As built (2.8, Yucca):** the service worker still stores no API data. Instead, TanStack
+  Query's cache is saved in `localStorage` (`src/api/savedCache.ts`): who's signed in, the
+  setup check, and everything under the `plants`, `sites` and `care-types` keys, for 7 days,
+  only while someone is signed in, started afresh by an app update and deleted at sign-out.
+  It's restored before the first render, so an app opened offline shows what it last loaded.
+  "Offline" means Sunfleck didn't answer the last request (`src/api/reachable.ts`), not only
+  that the phone has no network.
 
 ## 8. Deployment
 
