@@ -25,10 +25,13 @@ import {
 } from "@tabler/icons-react";
 import { useMediaQuery } from "@mantine/hooks";
 import { type ComponentType, useMemo, useState } from "react";
+import { notifications } from "@mantine/notifications";
 import { useTranslation } from "react-i18next";
 import { Link, NavLink, useNavigate } from "react-router";
 
 import { useMe, useSignOut } from "../../api/accounts";
+import { useKeptCare } from "../../api/keptCare";
+import { useErrorMessage } from "../../api/useErrorMessage";
 import { Logo } from "../../components/Logo";
 import { PageBarContext } from "../../components/pageBar";
 import { PersonAvatar } from "../../components/PersonAvatar";
@@ -37,6 +40,7 @@ import { useOnScreenKeyboard } from "../../lib/useOnScreenKeyboard";
 import { CareDetailsHost } from "../care/CareDetailsHost";
 import { NotSentNotice } from "../notSent/NotSentNotice";
 import { OfflineBanner } from "./OfflineBanner";
+import { SignOutQuestion } from "./SignOutQuestion";
 import { PageTransition } from "./PageTransition";
 
 interface Destination {
@@ -62,7 +66,10 @@ export function AppLayout() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const me = useMe().data;
+  const errorMessage = useErrorMessage();
   const signOut = useSignOut(() => navigate("/sign-in", { replace: true }));
+  const kept = useKeptCare().length;
+  const [asking, setAsking] = useState(false);
   const name = me?.display_name || me?.email || "";
   const { method: installMethod, install } = useInstall();
   const [iosHelp, setIosHelp] = useState(false);
@@ -75,8 +82,11 @@ export function AppLayout() {
   const [subPage, setSubPage] = useState(false);
   const pageBar = useMemo(() => ({ target: barTarget, setActive: setSubPage }), [barTarget]);
 
-  async function handleSignOut() {
-    await signOut.mutateAsync();
+  function handleSignOut() {
+    setAsking(false);
+    signOut.mutate(undefined, {
+      onError: (error) => notifications.show({ color: "red", message: errorMessage(error) }),
+    });
   }
 
   return (
@@ -181,7 +191,10 @@ export function AppLayout() {
                 )}
                 <Menu.Item
                   leftSection={<IconLogout size={16} />}
-                  onClick={() => void handleSignOut()}
+                  onClick={() => {
+                    if (kept > 0) setAsking(true);
+                    else handleSignOut();
+                  }}
                 >
                   {t("nav.signOut")}
                 </Menu.Item>
@@ -190,6 +203,13 @@ export function AppLayout() {
           </Group>
         </Group>
       </AppShell.Header>
+      <SignOutQuestion
+        kept={asking ? kept : 0}
+        onSignOut={handleSignOut}
+        onClose={() => {
+          setAsking(false);
+        }}
+      />
       <Modal
         opened={iosHelp}
         onClose={() => {

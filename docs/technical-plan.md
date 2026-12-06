@@ -589,7 +589,9 @@ language, and a test checks each translation's keys and placeholders against Eng
   waits until they sign in again). Whenever someone is signed in (at start, and at sign-in), what
   waits for them is sent again with a new `MutationObserver` on the same key, so the defaults
   apply; nothing is ever sent for anyone else. Kept care survives app updates. The "Not sent"
-  page (`/care/not-sent`) sends again or discards; sign-out still clears the list.
+  page (`/care/not-sent`) sends again or discards. Signing out while
+  anything is kept asks first (`SignOutQuestion`); signing out anyway stops sending (the care
+  mutations are dropped) but keeps the list, for that person's next sign-in.
 
 ## 8. Deployment
 

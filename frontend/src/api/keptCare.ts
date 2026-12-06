@@ -81,11 +81,6 @@ export function forgetCare(userId: number, careId: string) {
   keep(userId, (list) => list.filter((kept) => idOf(kept) !== careId));
 }
 
-/** Forget all care kept for a person (at sign-out, for now). */
-export function forgetAllCare(userId: number) {
-  keep(userId, () => []);
-}
-
 /** Send care again that Sunfleck refused, e.g. once the reason is dealt with. */
 export function sendAgain(queryClient: QueryClient, userId: number, kept: KeptCare) {
   upsert(userId, kept.care);
@@ -124,6 +119,12 @@ function sendWaiting(queryClient: QueryClient, userId: number) {
 
 const ME_HASH = JSON.stringify(["me"]);
 const signedIn = (queryClient: QueryClient) => queryClient.getQueryData<Me | null>(["me"])?.id;
+
+/** Send what's waiting for whoever is signed in again, e.g. when signing out failed. */
+export function sendKeptCare(queryClient: QueryClient) {
+  const userId = signedIn(queryClient);
+  if (userId !== undefined) sendWaiting(queryClient, userId);
+}
 
 /**
  * Keep care for whoever is signed in, and send what was kept for them: now, and whenever

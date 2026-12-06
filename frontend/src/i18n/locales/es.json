@@ -75,6 +75,12 @@
     "sendAgain": "Volver a enviar",
     "discard": "Descartar"
   },
+  "signOutKept": {
+    "title": "¿Cerrar sesión?",
+    "message_one": "{{count}} cuidado aún no se ha enviado. Se quedará en este teléfono hasta que vuelvas a iniciar sesión.",
+    "message_other": "{{count}} cuidados aún no se han enviado. Se quedarán en este teléfono hasta que vuelvas a iniciar sesión.",
+    "anyway": "Cerrar sesión de todos modos"
+  },
   "unreachable": {
     "title": "No se puede conectar con Sunfleck",
     "body": "Comprueba tu conexión a internet o si el servidor de Sunfleck está en marcha, y vuelve a intentarlo.",
