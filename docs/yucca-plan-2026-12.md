@@ -20,9 +20,11 @@ home network, a VPN or Tailscale, and care often happens where that doesn't reac
   didn't reconnect.
 - **At a holiday home, or a plant sitter's flat,** on a phone that isn't on the home network.
 
-Today the app opens from its stored files, but every list is empty and **Done** fails with an
-error. People then log the care later from memory, or not at all, and the predictions learn from
-what's logged: a watering that's never logged makes the next one look late, and the soil answer
+Today the app opens from its stored files, but only to say "Sunfleck can't be reached". Care
+tapped without a connection is either refused ("Something went wrong") or waits unseen and is
+recorded at the wrong time, or lost if the app is closed first (see
+[what the app does today](#what-the-app-does-today-checked-on-2026-12-06)). People then log the
+care later from memory, or not at all, and the predictions learn from what's logged: a watering that's never logged makes the next one look late, and the soil answer
 that came with it is lost.
 
 The goal for 2.8: **care logged without a connection is kept on the phone and sent when the
@@ -57,7 +59,12 @@ What is **not** in 2.8, and why:
   it sends again, there are two waterings.
 - **TanStack Query v5** for all server data. It can pause mutations while offline and resume
   them, and save its cache with a persister (`@tanstack/react-query-persist-client`, MIT), which
-  Sunfleck doesn't use yet.
+  Sunfleck doesn't use yet. It runs with its defaults (`new QueryClient()` in `main.tsx`): with
+  `networkMode: "online"`, it already pauses requests while the phone says it has no network, and
+  only then. Care logged from the app sends no `performed_at`.
+- **Every page waits for the setup check** (`SetupGate`, `useSetupStatus`): until the server says
+  whether Sunfleck is set up, a page shows a spinner; if it can't be reached, the whole app shows
+  "Sunfleck can't be reached", with **Try again**.
 - **Sign-in** is a session cookie (django-allauth); signing out goes through `allauth.signOut`.
   A few things are kept in the browser already (closed milestone notes, plugin cards' open state).
 
@@ -194,6 +201,34 @@ Each with its tests, its part of the user guide and changelog, and its Spanish.
    it costs in taps (nothing more than online).
 
 Then the release, 2.8.0 Yucca.
+
+## What the app does today (checked on 2026-12-06)
+
+Checked in Chromium on a phone-sized screen, with the demo household and a production build,
+before any of the PRs above. Playwright's `setOffline` stood for a phone without a network, and
+refused requests for a server that can't be reached while the phone is online.
+
+| Situation | What happens |
+|---|---|
+| **The phone has no network,** and **Done** is tapped on Today | No message. **Done** keeps spinning: TanStack Query paused the request. When the network is back, the care is sent without `performed_at`, so the server records it **when the network came back**, not when it was tapped (a minute later, in the test) |
+| **The server can't be reached, but the phone is online** (a VPN that didn't reconnect, the server down) | "Something went wrong. Please try again." for about four seconds; the care isn't kept |
+| **The app is opened without a network** | A spinner for 3 to 10 seconds while the setup check is tried again, then "Sunfleck can't be reached". When the network is back, that screen stays until **Try again** is tapped |
+| **Done** is tapped without a network, and the app is reloaded or closed before it's back | The care is lost, without a message |
+
+### What this adds to the PRs, for the maintainer to decide
+
+Each fits a PR already planned; none changes a decision above.
+
+| | Addition | In PR | Why |
+|---|---|---|---|
+| **1** | **The setup check and the person signed in** (`useSetupStatus`, `useMe`) are part of the saved cache, so the app opened offline gets past `SetupGate` and shows the saved Today. Without them, "Sunfleck can't be reached" covers everything else that was saved | 2 | Every page waits for that check; decision 2's list of what's saved doesn't name it |
+| **2** | **Requests and care use TanStack Query's `networkMode: "always"`**, with the app deciding what's offline as decision 4 says (a request that gets no answer). The default looks only at `navigator.onLine`, so the two cases in the table behave differently today, and a phone behind a VPN that can't reach the server would never be counted as offline | 3 | Decision 4 says what "offline" means; the default doesn't match it |
+| **3** | **Care logged from the app always sends `performed_at`**, the moment it was tapped, online or not, as `client_id` will be. The server already accepts a time in the past | 3 (or 1, which already touches every care sent) | The goal says "with the time it was really done", and today a paused care gets the time it arrived |
+| **4** | **"Sunfleck can't be reached" tries again by itself** when the phone says its network is back (the `online` event), as well as on **Try again** | 2 | Today it stays until it's tapped, even once the server is back |
+| **5** | **A request that gets no answer says so** ("This needs a connection to Sunfleck…", from [the words](#the-words)), rather than "Something went wrong", for whatever isn't kept offline | 3 | The words are planned; this names where they're missing today |
+
+**Recommended: all five,** each in the PR named. The browser test in PR 5 can cover the four
+situations in the table, so each is checked after 2.8 as it was before.
 
 ## Decided
 
