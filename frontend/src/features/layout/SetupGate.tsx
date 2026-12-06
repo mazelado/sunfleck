@@ -1,4 +1,5 @@
 import { Button, Center, Stack, Text, Title } from "@mantine/core";
+import { useWindowEvent } from "@mantine/hooks";
 import { IconCloudOff } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import { Navigate, Outlet, ScrollRestoration, useLocation } from "react-router";
@@ -45,9 +46,14 @@ export function SetupGate() {
   );
 }
 
-/** When the server can't be reached, e.g. an installed app opened without a connection. */
+/**
+ * When the server can't be reached, e.g. an installed app opened without a connection. It tries
+ * again by itself when the phone's network comes back. (TanStack Query doesn't: it starts out
+ * assuming a network, so an app opened without one never counts as having gone offline.)
+ */
 function Unreachable({ retrying, onRetry }: { retrying: boolean; onRetry: () => void }) {
   const { t } = useTranslation();
+  useWindowEvent("online", onRetry);
   return (
     <Center component="main" mih="100dvh" p="md">
       <Stack align="center" gap="sm" maw={360} ta="center">
