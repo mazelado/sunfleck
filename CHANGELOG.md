@@ -9,6 +9,12 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 
 ## [Unreleased]
 
+### Fixed
+
+- **Pages fade in, instead of flashing both pages at once:** on phones, the fade between pages
+  added in 2.8.0 showed the old and the new page on top of each other for a moment. Now the old
+  page goes at once and the new one fades in, still in a fifth of a second.
+
 ## [2.8.0] - 2026-12-06
 
 **Yucca.** Care without a connection: with no signal in the garden, or the server down, the app
