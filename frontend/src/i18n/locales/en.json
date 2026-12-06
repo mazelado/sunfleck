@@ -1805,6 +1805,21 @@
     "sending_one": "Sending {{count}} care…",
     "sending_other": "Sending {{count}} cares…"
   },
+  "notSent": {
+    "title": "Not sent",
+    "notice_one": "{{count}} care wasn't sent",
+    "notice_other": "{{count}} cares weren't sent",
+    "see": "See why",
+    "intro": "Sunfleck refused this care when it was finally sent. Send it again once that's sorted out, or discard it.",
+    "empty": "All care was sent.",
+    "deleted": "{{plant}} was deleted, so this care couldn't be added.",
+    "deletedUnnamed": "The plant was deleted, so this care couldn't be added.",
+    "someDeleted": "Some of these plants were deleted, so this care couldn't be added.",
+    "notAllowed": "Your role in the household doesn't allow logging care.",
+    "refused": "Sunfleck couldn't add it: {{message}}",
+    "sendAgain": "Send again",
+    "discard": "Discard"
+  },
   "unreachable": {
     "title": "Sunfleck can't be reached",
     "body": "Check your internet connection, or whether the Sunfleck server is running, then try again.",

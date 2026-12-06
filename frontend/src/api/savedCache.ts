@@ -7,7 +7,6 @@ import {
 import { hydrate, type Query, type QueryClient } from "@tanstack/react-query";
 
 import { version } from "../../package.json";
-import { isKeptCare } from "./careQueue";
 
 /**
  * The saved cache: what the app last loaded, kept in the browser so the app opens without a
@@ -22,8 +21,8 @@ import { isKeptCare } from "./careQueue";
  * It's kept for 7 days, and an update of the app starts it afresh, as what the server sends may
  * have changed.
  *
- * Care logged and not sent yet (careQueue.ts) is saved too, for the person who logged it, and is
- * always restored, however old, and after an update: it's care that really happened.
+ * Care not sent yet isn't kept here, but on its own, for the person who logged it (keptCare.ts):
+ * it's care that really happened, so it outlives an update and sign-out.
  */
 const SAVED = new Set<unknown>(["me", "setup", "plants", "sites", "care-types"]);
 /** Saved even when nobody is signed in: it doesn't depend on who is. */
@@ -72,10 +71,9 @@ export async function startSavedCache(queryClient: QueryClient): Promise<() => v
   for (const key of SAVED) queryClient.setQueryDefaults([key], { gcTime: MAX_AGE_MS });
   try {
     const saved = await persister.restoreClient();
-    if (saved) {
-      const fresh = Date.now() - saved.timestamp <= MAX_AGE_MS && saved.buster === version;
-      hydrate(queryClient, fresh ? saved.clientState : { ...saved.clientState, queries: [] });
-    }
+    const fresh = saved && Date.now() - saved.timestamp <= MAX_AGE_MS && saved.buster === version;
+    if (fresh) hydrate(queryClient, { ...saved.clientState, mutations: [] });
+    else if (saved) await persister.removeClient();
   } catch {
     // Unreadable (e.g. written by a much older version): start afresh.
     await persister.removeClient();
@@ -92,7 +90,7 @@ export async function startSavedCache(queryClient: QueryClient): Promise<() => v
     buster: version,
     dehydrateOptions: {
       shouldDehydrateQuery: saved,
-      shouldDehydrateMutation: (mutation) => isKeptCare(mutation) && signedIn(),
+      shouldDehydrateMutation: () => false,
     },
   });
 }

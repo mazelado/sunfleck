@@ -12,7 +12,7 @@ export function useQuickLog(plantId: number, plantName: string) {
   const { t } = useTranslation();
   const { done } = useCareTypeName();
   const errorMessage = useErrorMessage();
-  const logCare = useLogCare(plantId);
+  const logCare = useLogCare(plantId, plantName);
   const undoable = useUndoable();
 
   async function log(type: CareType) {

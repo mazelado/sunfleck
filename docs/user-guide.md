@@ -62,6 +62,11 @@ between (it's checked every minute, so a server that comes back is noticed too).
 logged twice, even if it's sent again. Signing out deletes care that's still waiting, so send
 it first.
 
+Sometimes Sunfleck refuses care when it's finally sent: the plant was deleted in the meantime,
+say, or your role in the household changed. That care isn't lost: the top of the page says
+"1 care wasn't sent · See why", and **Not sent** lists it with the reason. **Send again** once
+that's sorted out, or **Discard** it.
+
 ## Places: homes, rooms and light
 
 - A **site** is a place with an address: home, an allotment, an office. Its position on the

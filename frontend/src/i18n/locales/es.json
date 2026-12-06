@@ -60,6 +60,21 @@
     "sending_one": "Enviando {{count}} cuidado…",
     "sending_other": "Enviando {{count}} cuidados…"
   },
+  "notSent": {
+    "title": "No enviado",
+    "notice_one": "{{count}} cuidado no se envió",
+    "notice_other": "{{count}} cuidados no se enviaron",
+    "see": "Ver por qué",
+    "intro": "Sunfleck rechazó este cuidado cuando por fin se envió. Vuelve a enviarlo cuando esté resuelto, o descártalo.",
+    "empty": "Se envió todo el cuidado.",
+    "deleted": "{{plant}} se eliminó, así que este cuidado no se pudo añadir.",
+    "deletedUnnamed": "La planta se eliminó, así que este cuidado no se pudo añadir.",
+    "someDeleted": "Algunas de estas plantas se eliminaron, así que este cuidado no se pudo añadir.",
+    "notAllowed": "Tu rol en el hogar no permite registrar cuidados.",
+    "refused": "Sunfleck no pudo añadirlo: {{message}}",
+    "sendAgain": "Volver a enviar",
+    "discard": "Descartar"
+  },
   "unreachable": {
     "title": "No se puede conectar con Sunfleck",
     "body": "Comprueba tu conexión a internet o si el servidor de Sunfleck está en marcha, y vuelve a intentarlo.",

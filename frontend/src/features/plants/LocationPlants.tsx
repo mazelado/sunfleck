@@ -118,12 +118,15 @@ function WaterAllHere({ location, plants }: { location: Location; plants: PlantS
   async function waterAll() {
     if (!water) return;
     try {
-      const events = await logForPlants.log({
-        plant_ids: watered.map((plant) => plant.id),
-        care_type_id: water.id,
-        notes: "",
-        skipped: false,
-      });
+      const events = await logForPlants.log(
+        {
+          plant_ids: watered.map((plant) => plant.id),
+          care_type_id: water.id,
+          notes: "",
+          skipped: false,
+        },
+        watered.map((plant) => plant.nickname),
+      );
       undoable(
         t("places.wateredAllHere", { count: watered.length, location: location.name }),
         events,

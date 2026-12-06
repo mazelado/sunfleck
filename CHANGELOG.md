@@ -11,6 +11,9 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 
 ### Added
 
+- **Care that couldn't be sent isn't lost:** if Sunfleck refuses care kept on the phone when
+  it's finally sent (say, the plant was deleted meanwhile), the top of the page says so, and a
+  **Not sent** page shows why, to send it again or discard it. In English and Spanish (#PR).
 - **Logging care without a connection:** care done with no signal in the garden, or the server
   down, is kept on the phone ("Kept on this phone"), shown as **Waiting to send**, and counted at
   the top of the page. It's sent by itself, in order and with the time it was done, once Sunfleck

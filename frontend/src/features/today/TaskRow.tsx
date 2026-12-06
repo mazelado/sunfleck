@@ -29,7 +29,7 @@ export function TaskRow({ task, canEdit, queued }: TaskRowProps) {
   const { t } = useTranslation();
   const { name, done } = useCareTypeName();
   const errorMessage = useErrorMessage();
-  const logCare = useLogCare(task.plant.id);
+  const logCare = useLogCare(task.plant.id, task.plant.nickname);
   const undoable = useUndoable();
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [puttingOff, setPuttingOff] = useState(false);

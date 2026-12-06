@@ -21,12 +21,15 @@ export function DoAllButton({ tasks, place }: { tasks: Task[]; place?: string })
 
   async function doAll() {
     try {
-      const events = await logForPlants.log({
-        plant_ids: tasks.map((task) => task.plant.id),
-        care_type_id: careType.id,
-        notes: "",
-        skipped: false,
-      });
+      const events = await logForPlants.log(
+        {
+          plant_ids: tasks.map((task) => task.plant.id),
+          care_type_id: careType.id,
+          notes: "",
+          skipped: false,
+        },
+        tasks.map((task) => task.plant.nickname),
+      );
       undoable(t("today.loggedMany", { action: done(careType), count: tasks.length }), events);
     } catch (error) {
       notifications.show({ color: "red", message: errorMessage(error) });

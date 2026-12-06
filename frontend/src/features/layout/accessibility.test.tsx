@@ -22,6 +22,7 @@ const pages: [string, string, string][] = [
   ["Places", "/places", "Places"],
   ["Looking back", "/plants/looking-back", "Looking back"],
   ["Going away", "/away", "Going away"],
+  ["Not sent", "/care/not-sent", "Not sent"],
   ["Care guide", "/guide", "Care guide"],
   ["Glossary", "/guide/glossary", "Glossary"],
   ["Profile", "/settings/profile", "Profile"],
