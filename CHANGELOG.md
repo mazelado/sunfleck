@@ -19,7 +19,7 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   of a second on a slower phone). Browsers that can't do this shrink it as before (#422).
 - **Today opens a little faster with many tasks:** each task's **Later** menu is now prepared
   when you first open it, not with the page, so a long Today list appears sooner (with 48
-  tasks on a slow phone, about a tenth sooner). The menu looks and works as before (#PR).
+  tasks on a slow phone, about a tenth sooner). The menu looks and works as before (#431).
 - **Photos upload about twice as fast:** a photo you add is now shrunk to WebP instead of JPEG
   before it's sent, about half the size (a 12-megapixel phone photo: 280 KB instead of
   567 KB), with no visible difference: Sunfleck stores photos as WebP anyway. Browsers that
