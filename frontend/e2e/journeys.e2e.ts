@@ -99,6 +99,31 @@ test("signs out and back in", async () => {
   await expect(page.getByRole("button", { name: "Account menu: Ada" })).toBeVisible();
 });
 
+test("opens each page at its top, and Back returns to where you were", async () => {
+  const scrolled = () => page.evaluate(() => Math.round(window.scrollY));
+  // Seen before, so the care guide draws at once, at full height, as it usually does.
+  await goTo("Care guide");
+  await expect(page.getByRole("heading", { name: "Care guide", level: 1 })).toBeVisible();
+  await goTo("Plants");
+  await page.getByRole("link", { name: /Swiss cheese plant/ }).click();
+  await expect(page.getByRole("heading", { name: "Swiss cheese plant", level: 1 })).toBeVisible();
+  await page.evaluate(() => {
+    window.scrollTo(0, document.documentElement.scrollHeight);
+  });
+  const down = await scrolled();
+  expect(down).toBeGreaterThan(0);
+
+  // Before, the next page opened as far down as this one had been scrolled.
+  await goTo("Care guide");
+  await expect.poll(scrolled).toBe(0);
+  const tall = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+  expect(tall).toBeGreaterThan(down); // so it could have opened scrolled down
+
+  await page.goBack();
+  await expect(page.getByRole("heading", { name: "Swiss cheese plant", level: 1 })).toBeVisible();
+  await expect.poll(scrolled).toBe(down);
+});
+
 test("a segmented control's choices fill it on a touch screen", async () => {
   await page.goto("/settings/profile");
   const units = page.getByRole("radiogroup", { name: "Units" });
