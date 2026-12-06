@@ -76,6 +76,9 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   showed its history instead of its photo. Now each new page opens at its top. Back and
   Forward return to where you were, also further down a list after "Show more". Choosing a
   filter keeps your place (#424).
+- **"Sunfleck can't be reached" instead of "Something went wrong":** when your phone has no
+  network, or the server is down, what you tried now says Sunfleck can't be reached, and to
+  check your connection (#429).
 
 ## [2.7.0] - 2026-12-05
 

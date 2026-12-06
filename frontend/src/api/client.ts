@@ -2,17 +2,34 @@ import type { QueryClient, QueryExecuteOptions, QueryKey } from "@tanstack/react
 import createClient from "openapi-fetch";
 
 import { getCsrfToken, needsCsrfToken } from "./csrf";
-import { toApiError } from "./errors";
+import { ApiError, toApiError } from "./errors";
 import type { paths } from "./schema";
 
 /**
  * Typed client for the Sunfleck API. Request and response types are generated from the
  * backend's OpenAPI schema (`make api-types`), so they can't drift from the backend.
  */
+/**
+ * The browser's fetch, for every request to Sunfleck, except that a request that gets no answer
+ * at all (the phone has no network, or the server is down) fails with an ApiError whose code is
+ * "unreachable", which the app can explain, rather than the browser's own TypeError ("Failed to
+ * fetch", "Load failed"), which it shows as "Something went wrong". A request that was cancelled
+ * (a query that's no longer needed) fails as before. Looks up fetch on every request, so tests
+ * can mock it.
+ */
+export async function fetchSunfleck(input: RequestInfo | URL, init?: RequestInit) {
+  try {
+    return await globalThis.fetch(input, init);
+  } catch (error) {
+    const signal = init?.signal ?? (input instanceof Request ? input.signal : null);
+    if (signal?.aborted) throw error;
+    throw new ApiError(0, "unreachable", "Sunfleck can't be reached.");
+  }
+}
+
 export const api = createClient<paths>({
   baseUrl: window.location.origin,
-  // Look up fetch on every request (instead of once at startup) so tests can mock it.
-  fetch: (request) => globalThis.fetch(request),
+  fetch: (request) => fetchSunfleck(request),
 });
 
 api.use({

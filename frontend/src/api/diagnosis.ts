@@ -1,4 +1,5 @@
 import type { PreparedPhoto } from "../lib/photos";
+import { fetchSunfleck } from "./client";
 import { getCsrfToken } from "./csrf";
 import { toApiError } from "./errors";
 import type { components } from "./schema";
@@ -22,7 +23,7 @@ export async function diagnosePlant(
   body.append("file", request.photo.file, request.photo.filename);
   body.append("description", request.description);
   body.append("keep_photo", String(request.keepPhoto));
-  const response = await globalThis.fetch(
+  const response = await fetchSunfleck(
     `${window.location.origin}/api/v1/plants/${String(plantId)}/diagnosis`,
     {
       method: "POST",

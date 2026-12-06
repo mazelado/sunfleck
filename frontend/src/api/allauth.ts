@@ -1,3 +1,4 @@
+import { fetchSunfleck } from "./client";
 import { getCsrfToken, needsCsrfToken } from "./csrf";
 import { toApiError } from "./errors";
 
@@ -17,7 +18,7 @@ async function request(
   if (needsCsrfToken(method)) {
     headers["X-CSRFToken"] = getCsrfToken();
   }
-  const response = await globalThis.fetch(`${window.location.origin}${BASE}${path}`, {
+  const response = await fetchSunfleck(`${window.location.origin}${BASE}${path}`, {
     method,
     headers,
     credentials: "same-origin",

@@ -211,6 +211,7 @@
     "too_many_login_attempts": "Too many failed sign-in attempts. Please wait a few minutes and try again.",
     "rate_limited": "Too many attempts. Please wait a few minutes and try again.",
     "unexpected": "Something went wrong. Please try again.",
+    "unreachable": "Sunfleck can't be reached. Check your connection, then try again.",
     "enter_current_password": "Your current password is incorrect.",
     "unknown_timezone": "Choose a time zone from the list.",
     "invalid_latitude": "Latitude must be between -90 and 90.",
