@@ -46,7 +46,7 @@ export function SymptomGuidePage() {
             multiple={false}
             value={symptom}
             onChange={(value) => {
-              setParams({ symptom: value }, { replace: true });
+              setParams({ symptom: value }, { replace: true, preventScrollReset: true });
             }}
           >
             <Group gap="xs" role="radiogroup" aria-labelledby={labelId}>

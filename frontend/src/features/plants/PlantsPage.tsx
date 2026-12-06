@@ -42,7 +42,7 @@ export function PlantsPage() {
           else params.delete("needs_routine");
           return params;
         },
-        { replace: true },
+        { replace: true, preventScrollReset: true },
       );
     }
   };
