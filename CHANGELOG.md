@@ -65,7 +65,7 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   far down as the last one had been scrolled, so a plant opened from far down the plant list
   showed its history instead of its photo. Now each new page opens at its top. Back and
   Forward return to where you were, also further down a list after "Show more". Choosing a
-  filter keeps your place.
+  filter keeps your place (#424).
 
 ## [2.7.0] - 2026-12-05
 
