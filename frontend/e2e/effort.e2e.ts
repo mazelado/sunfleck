@@ -28,18 +28,24 @@ const BUDGETS = {
   addRoomWithWindow: { taps: 7, fields: 1, pages: 3 },
   invite: { taps: 3, fields: 1, pages: 2 },
   calendar: { taps: 4, fields: 0, pages: 2 },
+  waterOffline: { taps: 1, fields: 0, pages: 0 },
 } satisfies Record<string, Cost>;
 
 let page: Page;
 
+/** Sign in as the demo household's Ada on `on`. */
+async function signIn(on: Page) {
+  await on.goto("/sign-in");
+  await on.getByLabel("Email").fill("ada@example.com");
+  await on.getByRole("textbox", { name: /^Password/ }).fill("a long and unusual passphrase");
+  await on.getByRole("button", { name: "Sign in" }).click();
+  await expect(on.getByRole("heading", { name: "Today" })).toBeVisible();
+}
+
 test.beforeAll(async ({ browser }) => {
   // Copying the calendar's address needs the clipboard.
   page = await browser.newPage({ permissions: ["clipboard-read", "clipboard-write"] });
-  await page.goto("/sign-in");
-  await page.getByLabel("Email").fill("ada@example.com");
-  await page.getByRole("textbox", { name: /^Password/ }).fill("a long and unusual passphrase");
-  await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page.getByRole("heading", { name: "Today" })).toBeVisible();
+  await signIn(page);
 });
 
 test.afterAll(async () => {
@@ -249,4 +255,61 @@ test("put care in a calendar app", async () => {
     await effort.tap(page.getByRole("button", { name: "Copy" }));
     await expect(page.getByRole("button", { name: "Copied" })).toBeVisible();
   });
+});
+
+const LATE_MS = 5 * 60_000;
+
+interface Timeline {
+  items: { care_event: { client_id: string | null; performed_at: string } | null }[];
+}
+
+test("log care with no connection: kept, and sent once it's back, as done then", async ({
+  browser,
+}) => {
+  // A phone of its own, with a clock the test can move on: five minutes behind, so the care is
+  // done five minutes before Sunfleck gets it (its own clock isn't moved).
+  const context = await browser.newContext();
+  const phone = await context.newPage();
+  await phone.clock.install({ time: Date.now() - LATE_MS });
+  await signIn(phone);
+  await phone.goto("/plants");
+  await phone.getByRole("link", { name: /^Flaming Katy/ }).click();
+  await expect(phone.getByRole("heading", { name: "Flaming Katy", level: 1 })).toBeVisible();
+  const plantId = new URL(phone.url()).pathname.split("/").pop() ?? "";
+  const sent: string[] = [];
+  phone.on("request", (request) => {
+    if (request.method() === "POST" && request.url().endsWith(`/plants/${plantId}/care-events`))
+      sent.push((request.postDataJSON() as { client_id: string }).client_id);
+  });
+
+  // No signal in the garden: the same one tap as with it.
+  await context.setOffline(true);
+  const done = await phone.evaluate(() => Date.now());
+  await withinBudget(phone, BUDGETS.waterOffline, async (effort) => {
+    await effort.tap(phone.getByRole("button", { name: "Water", exact: true }));
+    await expect(phone.getByText("Kept on this phone", { exact: false })).toBeVisible();
+  });
+  await expect(phone.getByText("Waiting to send", { exact: true })).toBeVisible();
+
+  // Still kept with the app opened again, offline.
+  await phone.reload();
+  await expect(phone.getByText("Waiting to send", { exact: true })).toBeVisible();
+
+  // Back five minutes later.
+  await phone.clock.fastForward(LATE_MS);
+  await context.setOffline(false);
+  await expect(phone.getByText("Waiting to send", { exact: true })).toBeHidden();
+
+  // Logged once, at the time it was done, not when it was sent.
+  const [id] = sent;
+  const logged = async () => {
+    const answer = await phone.request.get(`/api/v1/plants/${plantId}/timeline`);
+    return ((await answer.json()) as Timeline).items.filter(
+      (item) => id !== undefined && item.care_event?.client_id === id,
+    );
+  };
+  await expect.poll(async () => (await logged()).length).toBe(1);
+  const at = Date.parse((await logged())[0]?.care_event?.performed_at ?? "");
+  expect(Math.abs(at - done)).toBeLessThan(10_000);
+  await context.close();
 });

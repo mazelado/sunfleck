@@ -48,6 +48,7 @@ why in the pull request; when one gets cheaper, lower it.
 | Give a plant a grow light its room doesn't have yet | Plants | 6 | 0 | 3 |
 | Invite someone to the household | Today | 3 | 1 | 2 |
 | Put care in a calendar app | Today | 4 | 0 | 2 |
+| Water a plant with no connection (2.8; sent once it's back) | The plant | 1 | 0 | 0 |
 | Set up a place, a room with a window and a first plant (first-run flow; in `journeys.e2e.ts`, on an empty household) | Today | 10 | 4 | 2 |
 
 Measured on 2026-11-05, for 0.7, and all again on 2026-11-13 after the 1.0 UI plan, which lowered
@@ -57,11 +58,15 @@ menu to a Settings page (the gear at the top), which said what each setting is f
 someone and the calendar now pass through it, one page change more for the same taps. In 1.3,
 the first-run flow went up from 9 taps to 10 on purpose: in a new household, an Admin is first
 asked **What do you grow?**, which turns on Garden or Collection (or neither, for houseplants).
+In 2.8, watering with no connection was added: one tap, as with one.
 
 ## What the numbers say
 
 - **Everyday care is cheap.** Watering, a whole room at once, and snoozing take one or two
   taps from Today, without leaving it.
+- **No connection costs nothing more.** Care done offline takes the same tap; it's kept on the
+  phone and sent by itself once Sunfleck can be reached. The journey also checks it's logged once,
+  at the time it was done, after five minutes offline and the app reopened.
 - **Giving a plant a light its room doesn't have** took leaving the plant form for the room's
   page and coming back; with #98 it's 6 taps without losing the form.
 - **Adding a room with a window** is the costliest task: 7 taps over 3 pages (8 over 4 until
