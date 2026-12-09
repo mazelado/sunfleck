@@ -1372,6 +1372,24 @@
       "items[].updated_at": "string"
     }
   },
+  "GET /api/v1/plants/{plant_id}/findings": {
+    "request": {
+      "fields": {
+        "path:plant_id": "integer"
+      },
+      "required": [
+        "path:plant_id"
+      ]
+    },
+    "response": {
+      "(body)": "object",
+      "findings": "array",
+      "findings[].code": "string",
+      "findings[].details": "object",
+      "findings[].good": "boolean",
+      "soil_answers": "integer"
+    }
+  },
   "GET /api/v1/plants/{plant_id}/flowerings": {
     "request": {
       "fields": {

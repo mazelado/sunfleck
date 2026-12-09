@@ -45,6 +45,7 @@ from sunfleck.places.time import site_today
 from sunfleck.plants.api import PhotoOut, PlantLocationOut, location_out, photo_out
 from sunfleck.plants.models import ContainerMaterial, Plant, PropagationMethod, SoilType
 from sunfleck.plugins.types import SiteConditions
+from sunfleck.prediction.engine import FEEDBACK_MEMORY
 
 # --- Schemas ----------------------------------------------------------------------------------
 
@@ -727,6 +728,23 @@ class SymptomGuideOut(Schema):
 
 class SymptomQuery(Schema):
     symptom: str | None = None
+
+
+class FindingOut(Schema):
+    code: str = Field(
+        description="One of `at_limit`, `early_still_wet`, `routine`, `drying_out`, "
+        "`low_light`, `high_light`, `not_fed`, `fed_often`, `watering_point`."
+    )
+    good: bool = Field(description="Good news, rather than something to change.")
+    details: dict[str, Any] = Field(description="The facts behind it, to show with it.")
+
+
+class FindingsOut(Schema):
+    findings: list[FindingOut] = Field(description="Most important first; good news last.")
+    soil_answers: int = Field(
+        description="How many soil answers its watering has learned from (of the last "
+        f'{FEEDBACK_MEMORY}): with few, "nothing to change" means "not enough answers yet".'
+    )
 
 
 class WarningIn(Schema):

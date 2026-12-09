@@ -131,6 +131,12 @@ def _recent_answers(plant_ids: list[int]) -> dict[int, list[CareEvent]]:
     return by_plant
 
 
+def keeps_drying_out(plant: Plant, today: date) -> bool:
+    """Whether one plant's last soil answers were all "too dry", the latest recently (as for
+    the warning, without what was put aside)."""
+    return _keeps_drying_out(plant, _recent_answers([plant.pk]).get(plant.pk, []), today)
+
+
 def _keeps_drying_out(plant: Plant, answers: list[CareEvent], today: date) -> bool:
     if len(answers) < DRYING_ANSWERS or any(a.feedback != "too_dry" for a in answers):
         return False

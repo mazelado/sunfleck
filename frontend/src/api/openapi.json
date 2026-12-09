@@ -2512,6 +2512,56 @@
         "title": "FertilizingOut",
         "type": "object"
       },
+      "FindingOut": {
+        "properties": {
+          "code": {
+            "description": "One of `at_limit`, `early_still_wet`, `routine`, `drying_out`, `low_light`, `high_light`, `not_fed`, `fed_often`, `watering_point`.",
+            "title": "Code",
+            "type": "string"
+          },
+          "details": {
+            "additionalProperties": true,
+            "description": "The facts behind it, to show with it.",
+            "title": "Details",
+            "type": "object"
+          },
+          "good": {
+            "description": "Good news, rather than something to change.",
+            "title": "Good",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "code",
+          "good",
+          "details"
+        ],
+        "title": "FindingOut",
+        "type": "object"
+      },
+      "FindingsOut": {
+        "properties": {
+          "findings": {
+            "description": "Most important first; good news last.",
+            "items": {
+              "$ref": "#/components/schemas/FindingOut"
+            },
+            "title": "Findings",
+            "type": "array"
+          },
+          "soil_answers": {
+            "description": "How many soil answers its watering has learned from (of the last 10): with few, \"nothing to change\" means \"not enough answers yet\".",
+            "title": "Soil Answers",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "findings",
+          "soil_answers"
+        ],
+        "title": "FindingsOut",
+        "type": "object"
+      },
       "FloweringIn": {
         "properties": {
           "ended_on": {
@@ -14654,6 +14704,44 @@
         "summary": "Diagnose Plant",
         "tags": [
           "plants"
+        ]
+      }
+    },
+    "/api/v1/plants/{plant_id}/findings": {
+      "get": {
+        "description": "What the plant's data shows, most important first, each with the facts behind it, for\nthe app to word with one thing to try. Only for Gardeners and Admins, who can act on them.",
+        "operationId": "sunfleck_care_api_plant_findings",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "title": "Plant Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FindingsOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Plant Findings",
+        "tags": [
+          "care"
         ]
       }
     },
