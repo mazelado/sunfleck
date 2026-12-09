@@ -55,6 +55,7 @@ proposals until each release starts.
 | 2.6 | Wisteria |
 | 2.7 | Xerochrysum |
 | 2.8 | Yucca |
+| 2.9 | Zinnia |
 
 **Phases** group the work by what it's for ("Smarter care"), not by a version number. A phase
 ships in one release or a few, and when plans change, only the release plan below changes.
@@ -88,6 +89,7 @@ ships in one release or a few, and when plans change, only the release plan belo
 | **2.6 Wisteria** | [Gentle milestones](#wisteria-gentle-milestones-released) | Released 2026-12-04 |
 | **2.7 Xerochrysum** | [Flowers and first fruits](#xerochrysum-flowers-and-first-fruits-released) | Released 2026-12-05 |
 | **2.8 Yucca** | [Care without a connection](#yucca-care-without-a-connection-released) | Released 2026-12-06 |
+| **2.9 Zinnia** | [Feedback you can act on](#zinnia-feedback-you-can-act-on-planned) | Planned |
 
 Not yet scheduled: [more integrations](#more-integrations), split from Fuchsia,
 [more gardening](#more-gardening), split from Gardenia, and
@@ -601,6 +603,24 @@ it was really done.
 - **Not in Yucca:** editing plants, places, schedules or photos offline, plant sitter links
   offline, sending in the background with the app closed (later, if people ask), and a native
   app.
+
+### Zinnia: feedback you can act on (planned)
+
+As [its plan](zinnia-plan-2026-12.md) decided. Sunfleck is plant care that shows its work: for
+each plant, it says what its data shows, what to try, and later whether it helped. About the
+plants, never the people, and with the evidence one tap away.
+
+- **What its data shows,** on a plant's page: what Sunfleck already works out (soil answers,
+  watering timing, light, feeding, the routine, a soil sensor's watering point), each with its
+  evidence and one thing to try. New: when Sunfleck has moved the watering as far as it will and
+  the soil still says the same, and when early waterings keep finding the soil still wet.
+- **Worth a look,** at the top of Looking back: the plants with a finding.
+- **Show how Sunfleck learns:** a plant's "just right" answers by month, how many answers it has
+  learned from, and why its watering interval changed.
+- **I tried this:** remembered with its date, in exports, so the card later shows the soil
+  answers before and after.
+- **Not in Zinnia:** feedback about people, scores or grades, AI-written reports, reports by
+  email or PDF, and changes to the prediction engine.
 
 ### More platform
 

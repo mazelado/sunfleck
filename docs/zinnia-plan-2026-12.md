@@ -1,8 +1,7 @@
 # Feedback you can act on (2.9 Zinnia): the plan
 
 This plan is for the maintainer to decide on before any code is written, as the
-[Yucca plan](yucca-plan-2026-12.md) was for 2.8. The decisions are [at the end](#decided). One of
-them is already made: [how Sunfleck describes itself](#1-how-sunfleck-describes-itself).
+[Yucca plan](yucca-plan-2026-12.md) was for 2.8. The decisions are [at the end](#decided).
 
 Most of Zinnia is about what's shown, and can be changed later. One part can't be changed easily
 once it ships, because it goes into every export from then on: **remembering what was tried**
@@ -262,4 +261,23 @@ On 2026-12-09, the maintainer chose direction **B, "plant care that shows its wo
 the person who installs Sunfleck, with feedback about the plants rather than the people. The
 README and the app's words don't change yet.
 
-Decisions 1 to 7 are still to be made.
+Later the same day, the maintainer asked for 2.9 to go ahead with the recommendations, to be
+reviewed in the PRs: **decisions 1 to 7 as recommended.**
+
+- [1](#1-how-sunfleck-describes-itself): **A,** the README and docs stay as they are while
+  Zinnia is built; new first lines for the README are proposed in the release PR, once the
+  findings can be seen working.
+- [2](#2-where-findings-are-shown): **A,** a **What its data shows** card on the plant's page,
+  and **Worth a look** at the top of Looking back, up to 10 plants.
+- [3](#3-what-counts-as-a-finding): **A,** the existing signals, warnings, routine suggestions
+  and calibration, collected in `care/findings.py`, with the two new findings.
+- [4](#4-showing-how-sunfleck-learns): **A,** **Show how Sunfleck learns** on the plant's year,
+  with no single score, and "Not enough answers yet" below 5 answers.
+- [5](#5-remembering-what-was-tried): **B,** **I tried this**, stored with its date and an
+  optional note, in exports; a new pot or spot after a finding counts as tried by itself.
+- [6](#6-where-findings-reach-people): **A,** only in the app, for Gardeners and Admins; the
+  monthly line in the digest is the last PR, if there's room.
+- [7](#7-how-much-is-shown): **A,** the finding, its main fact and the thing to try; the rest
+  behind **Show the numbers**.
+
+The name stays *Zinnia*. No new dependencies.
