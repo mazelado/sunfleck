@@ -20,7 +20,7 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   suggests a change, the most important first, each linking to its page (#451).
 - **Show how Sunfleck learns,** under a plant's last 12 months: the soil answers it learned
   from, how far they move the interval now and can, "just right" month by month, and why the
-  interval changed lately (#PR).
+  interval changed lately (#452).
 
 ## [2.8.1] - 2026-12-06
 
