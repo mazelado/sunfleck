@@ -3688,6 +3688,54 @@
         "title": "LastFertilizingOut",
         "type": "object"
       },
+      "LearningOut": {
+        "properties": {
+          "changes": {
+            "description": "Its last 5 interval changes, newest first, each with the factor that moved it most.",
+            "items": {
+              "$ref": "#/components/schemas/IntervalChangeOut"
+            },
+            "title": "Changes",
+            "type": "array"
+          },
+          "feedback": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How much the soil answers stretch (above 1) or shorten (below 1) the interval now; null without answers, or for a fixed schedule.",
+            "title": "Feedback"
+          },
+          "highest": {
+            "description": "How far the soil answers can stretch it.",
+            "title": "Highest",
+            "type": "number"
+          },
+          "lowest": {
+            "description": "How far the soil answers can shorten it.",
+            "title": "Lowest",
+            "type": "number"
+          },
+          "soil_answers": {
+            "description": "How many soil answers it has learned from: the last 10 at most.",
+            "title": "Soil Answers",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "soil_answers",
+          "feedback",
+          "lowest",
+          "highest",
+          "changes"
+        ],
+        "title": "LearningOut",
+        "type": "object"
+      },
       "LightLevelOut": {
         "properties": {
           "dli": {
@@ -11267,6 +11315,44 @@
           }
         ],
         "summary": "Schedule History",
+        "tags": [
+          "care"
+        ]
+      }
+    },
+    "/api/v1/care-schedules/{schedule_id}/learning": {
+      "get": {
+        "description": "How Sunfleck learns a watering schedule: how many soil answers it learned from, how far\nthey move the interval now and can, and the last few changes of the interval, with why.\nWatering schedules only.",
+        "operationId": "sunfleck_care_api_schedule_learning",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "schedule_id",
+            "required": true,
+            "schema": {
+              "title": "Schedule Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LearningOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Schedule Learning",
         "tags": [
           "care"
         ]

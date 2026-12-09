@@ -56,6 +56,7 @@ from sunfleck.care.schemas import (
     HistoryEntryOut,
     HistoryQuery,
     LastFertilizingOut,
+    LearningOut,
     LookBackCareOut,
     LookBackLightOut,
     LookBackOut,
@@ -97,6 +98,7 @@ from sunfleck.care.schemas import (
     WorthALookOut,
     YearOfPlantsOut,
     care_type_out,
+    change_out,
     conditions_out,
     event_out,
     fertilizer_out,
@@ -117,6 +119,7 @@ from sunfleck.plants.selectors import get_plant
 from sunfleck.plants.time import plant_today
 from sunfleck.plugins.registry import registry
 from sunfleck.plugins.types import SiteConditions
+from sunfleck.prediction.engine import FEEDBACK_LIMITS
 from sunfleck.prediction.symptoms import rank, signals_of
 from sunfleck.taxonomy.selectors import symptom_guide
 
@@ -383,6 +386,30 @@ def soil_summary(request: HttpRequest, schedule_id: int) -> SoilSummaryOut:
         raise ApiError(422, "not_watering", "Only watering has soil feedback.")
     recent, earlier = selectors.soil_summary(schedule, plant_today(schedule.plant))
     return SoilSummaryOut(recent=_soil_period_out(recent), earlier=_soil_period_out(earlier))
+
+
+@router.get("/care-schedules/{schedule_id}/learning", response=LearningOut)
+def schedule_learning(request: HttpRequest, schedule_id: int) -> LearningOut:
+    """How Sunfleck learns a watering schedule: how many soil answers it learned from, how far
+    they move the interval now and can, and the last few changes of the interval, with why.
+    Watering schedules only."""
+    household = require_role(request, Role.VIEWER).household
+    schedule = _get_schedule(household, schedule_id)
+    if not schedule.care_type.counts_as_watering:
+        raise ApiError(422, "not_watering", "Only watering learns from the soil answers.")
+    factor = findings.stored_feedback(schedule)
+    lowest, highest = FEEDBACK_LIMITS
+    return LearningOut(
+        soil_answers=findings.soil_answers(schedule),
+        feedback=float(factor["multiplier"]) if factor else None,
+        lowest=lowest,
+        highest=highest,
+        changes=[
+            change
+            for change in map(change_out, selectors.interval_changes(schedule))
+            if change is not None
+        ],
+    )
 
 
 @router.get("/care-schedules/{schedule_id}/year", response=ScheduleYearOut)

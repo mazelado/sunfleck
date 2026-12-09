@@ -210,6 +210,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/care-schedules/{schedule_id}/learning": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Schedule Learning
+         * @description How Sunfleck learns a watering schedule: how many soil answers it learned from, how far
+         *     they move the interval now and can, and the last few changes of the interval, with why.
+         *     Watering schedules only.
+         */
+        get: operations["sunfleck_care_api_schedule_learning"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/care-schedules/{schedule_id}/routine": {
         parameters: {
             query?: never;
@@ -4138,6 +4160,34 @@ export interface components {
             fertilizer: components["schemas"]["FertilizerOut"] | null;
             strength: components["schemas"]["Strength"] | null;
         };
+        /** LearningOut */
+        LearningOut: {
+            /**
+             * Changes
+             * @description Its last 5 interval changes, newest first, each with the factor that moved it most.
+             */
+            changes: components["schemas"]["IntervalChangeOut"][];
+            /**
+             * Feedback
+             * @description How much the soil answers stretch (above 1) or shorten (below 1) the interval now; null without answers, or for a fixed schedule.
+             */
+            feedback: number | null;
+            /**
+             * Highest
+             * @description How far the soil answers can stretch it.
+             */
+            highest: number;
+            /**
+             * Lowest
+             * @description How far the soil answers can shorten it.
+             */
+            lowest: number;
+            /**
+             * Soil Answers
+             * @description How many soil answers it has learned from: the last 10 at most.
+             */
+            soil_answers: number;
+        };
         /** LightLevelOut */
         LightLevelOut: {
             /**
@@ -7260,6 +7310,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HistoryEntryOut"][];
+                };
+            };
+        };
+    };
+    sunfleck_care_api_schedule_learning: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                schedule_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LearningOut"];
                 };
             };
         };

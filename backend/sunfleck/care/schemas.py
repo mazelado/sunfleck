@@ -765,6 +765,23 @@ class WorthALookList(Schema):
     count: int = Field(description="How many plants there are in all.")
 
 
+class LearningOut(Schema):
+    soil_answers: int = Field(
+        description="How many soil answers it has learned from: the last "
+        f"{FEEDBACK_MEMORY} at most."
+    )
+    feedback: float | None = Field(
+        description="How much the soil answers stretch (above 1) or shorten (below 1) the "
+        "interval now; null without answers, or for a fixed schedule."
+    )
+    lowest: float = Field(description="How far the soil answers can shorten it.")
+    highest: float = Field(description="How far the soil answers can stretch it.")
+    changes: list[IntervalChangeOut] = Field(
+        description=f"Its last {selectors.LEARNING_CHANGES} interval changes, newest first, each "
+        "with the factor that moved it most."
+    )
+
+
 class WarningIn(Schema):
     kind: Literal["drying_out", "still_here"]
 

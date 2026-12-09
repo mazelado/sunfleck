@@ -940,6 +940,59 @@ describe("a schedule's history", () => {
     expect(await accessibilityProblems(careCard())).toEqual([]);
   });
 
+  it("shows how Sunfleck learns, when asked", async () => {
+    signInAs({ ...ada, role: "viewer" });
+    withPlant([waterSchedule]);
+    withYear(lastTwelveMonths());
+    let asked = false;
+    server.use(
+      http.get("*/api/v1/care-schedules/1/learning", () => {
+        asked = true;
+        return HttpResponse.json({
+          soil_answers: 7,
+          feedback: 0.81,
+          lowest: 0.6,
+          highest: 1.6,
+          changes: [
+            {
+              from_days: 8,
+              to_days: 6,
+              changed_on: "2026-04-02",
+              factor: {
+                code: "feedback",
+                before: null,
+                after: {
+                  code: "feedback",
+                  multiplier: 0.81,
+                  details: { too_dry: 2, just_right: 5, still_wet: 0 },
+                },
+              },
+            },
+          ],
+        });
+      }),
+    );
+    const { user } = renderApp("/plants/7");
+
+    await user.click(await screen.findByRole("button", { name: "History" }));
+    const show = await screen.findByRole("button", { name: "Show how Sunfleck learns" });
+    expect(asked).toBe(false);
+    await user.click(show);
+
+    expect(
+      await screen.findByText("Learned from its last 7 soil answers (it keeps the last 10)."),
+    ).toBeVisible();
+    expect(
+      screen.getByText(
+        "Right now the soil answers make its interval ×0.81 as long as it would be " +
+          "otherwise. They can take it from ×0.6 to ×1.6.",
+      ),
+    ).toBeVisible();
+    expect(screen.getByText("January: 1 of 3 answers")).toBeVisible();
+    expect(screen.getByText(/^More often since Apr 2, 2026: every 6 days, was 8\./)).toBeVisible();
+    expect(await accessibilityProblems(careCard())).toEqual([]);
+  });
+
   it("has no flowering row for a plant that didn't flower in those months", async () => {
     signInAs({ ...ada, role: "viewer" });
     withPlant([waterSchedule]);
