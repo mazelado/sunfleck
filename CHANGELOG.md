@@ -17,7 +17,7 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   as they can and still say the same, so timing can't fix it, and when early waterings keep
   finding the soil still wet. The offer to match watering to your routine is here too (#450).
 - **Worth a look,** first on Looking back, for Gardeners and Admins: the plants whose data
-  suggests a change, the most important first, each linking to its page (#PR).
+  suggests a change, the most important first, each linking to its page (#451).
 
 ## [2.8.1] - 2026-12-06
 
