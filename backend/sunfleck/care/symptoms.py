@@ -17,7 +17,7 @@ from typing import Any
 
 from django.utils import timezone
 
-from sunfleck.care.glance import light_glance
+from sunfleck.care.glance import LightLevel, light_glance
 from sunfleck.care.models import CareSchedule, Feedback
 from sunfleck.care.punctuality import late_after_days
 from sunfleck.care.selectors import HistoryEntry, care_for, schedule_history
@@ -159,17 +159,26 @@ def _timing(code: str, timing: _Timing | None) -> Signal | None:
 
 
 def _light(plant: Plant, today: date, add: Any) -> None:
-    profile = plant.effective_care_profile
     light = light_glance(plant, today)
-    if light is None or profile is None:
+    if light is None or plant.effective_care_profile is None:
         add(None, "low_light", "high_light", known=False)
         return
+    add(light_signal(plant, light))
+
+
+def light_signal(plant: Plant, light: LightLevel) -> Signal | None:
+    """Less (or more) light at its spot than its care profile likes, from its light at a
+    glance. Needs a care profile; the findings use it for many plants at once."""
+    profile = plant.effective_care_profile
+    if profile is None:
+        return None
     values = profile.profile["light"]
     details = {"dli": light.dli, "location": plant.location.name if plant.location else ""}
     if light.dli < values["dli_min"]:
-        add(Signal("low_light", {**details, "limit": values["dli_min"]}))
-    elif light.dli > values["dli_max"]:
-        add(Signal("high_light", {**details, "limit": values["dli_max"]}))
+        return Signal("low_light", {**details, "limit": values["dli_min"]})
+    if light.dli > values["dli_max"]:
+        return Signal("high_light", {**details, "limit": values["dli_max"]})
+    return None
 
 
 def _air(plant: Plant, add: Any) -> None:
@@ -252,9 +261,7 @@ def _feeding(plant: Plant, feed: CareSchedule | None, today: date, add: Any) -> 
     if interval is not None:
         zone = plant_zone(plant)
         last = events[0].performed_at if events else plant.created_at
-        days = (today - last.astimezone(zone).date()).days
-        if days > NOT_FED_INTERVALS * interval:
-            add(Signal("not_fed", {"days": days, "suggested_days": interval}))
+        add(not_fed((today - last.astimezone(zone).date()).days, interval))
     since = timezone.now() - timedelta(days=FED_DAYS)
     recent = {event.pk for event in events if event.performed_at >= since}
     history = [e for e in schedule_history(feed, limit=FED_LOOKED_AT) if e.event.pk in recent]
@@ -267,6 +274,14 @@ def _feeding(plant: Plant, feed: CareSchedule | None, today: date, add: Any) -> 
     ]
     if len(early) >= FED_EARLY:
         add(Signal("fed_often", {"count": len(early), "of": len(history)}))
+
+
+def not_fed(days: int, interval: int) -> Signal | None:
+    """Nothing fertilized for more than `NOT_FED_INTERVALS` of its intervals: `days` since it
+    last was (or since the plant was added)."""
+    if days > NOT_FED_INTERVALS * interval:
+        return Signal("not_fed", {"days": days, "suggested_days": interval})
+    return None
 
 
 def _resting(plant: Plant, today: date) -> Signal | None:

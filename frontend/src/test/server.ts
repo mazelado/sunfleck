@@ -49,6 +49,7 @@ export const server = setupServer(
   http.get("*/api/v1/plants/:plantId/findings", () =>
     HttpResponse.json({ findings: [], soil_answers: 0 }),
   ),
+  http.get("*/api/v1/household/worth-a-look", () => HttpResponse.json(listOf([]))),
   // Never in flower, unless a test says so.
   http.get("*/api/v1/plants/:plantId/flowerings", () => HttpResponse.json(listOf([]))),
   // Nothing to look back on yet, unless a test says so.

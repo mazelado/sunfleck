@@ -11,6 +11,7 @@ import { OnTimeCard } from "./OnTimeCard";
 import { PlantsByYearCard } from "./PlantsByYearCard";
 import { SoilAnswersCard } from "./SoilAnswersCard";
 import { UsageCard } from "./UsageCard";
+import { WorthALookCard } from "./WorthALookCard";
 
 /**
  * Looking back: the household's care over the last 12 months, as plain facts. No streaks,
@@ -29,6 +30,8 @@ export function LookingBackPage() {
         />
         {report.isError && <ErrorAlert error={report.error} />}
         {report.isPending && <Loader role="status" aria-label={t("common.loading")} mx="auto" />}
+        {/* First, so it's seen: what's worth a look now, before the year looking back. */}
+        {report.data && <WorthALookCard />}
         {report.data && !report.data.ready && (
           <EmptyState illustration="plant">{t("report.notYet")}</EmptyState>
         )}

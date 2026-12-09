@@ -7,16 +7,18 @@ from typing import Any
 
 import pytest
 import time_machine
+from django.db import connection
 from django.test import Client
+from django.test.utils import CaptureQueriesContext
 from pytest_django import DjangoAssertNumQueries
 
 from sunfleck.accounts.models import Household, Role
-from sunfleck.care.findings import plant_findings
+from sunfleck.care.findings import HOUSEHOLD_CODES, plant_findings, worth_a_look
 from sunfleck.care.models import CareSchedule, Feedback, ScheduleAdjustment, ScheduleMode
 from sunfleck.care.tests.factories import CareEventFactory, builtin
 from sunfleck.places.models import Location
-from sunfleck.places.tests.factories import LocationFactory
-from sunfleck.plants.models import Plant, PlantStatus
+from sunfleck.places.tests.factories import LocationFactory, WindowFactory
+from sunfleck.plants.models import Plant, PlantLight, PlantStatus
 from sunfleck.plants.tests.factories import PlantFactory
 from sunfleck.sensors.models import PlantSensor
 from sunfleck.sensors.tests.factories import CareReadingFactory, PlantSensorFactory
@@ -316,3 +318,117 @@ def test_not_for_another_households_plant(client_as: ClientAs, monty: Plant) -> 
     other = PlantFactory.create()
 
     assert client_as(Role.ADMIN).get(url(other)).status_code == 404
+
+
+# --- Worth a look ---------------------------------------------------------------------------
+
+
+def another(room: Location, nickname: str) -> Plant:
+    plant = PlantFactory.create(
+        household=room.site.household,
+        location=room,
+        nickname=nickname,
+        care_profile=CareArchetype.objects.get(key="tropical_aroid"),
+    )
+    Plant.objects.filter(pk=plant.pk).update(created_at=NOW - timedelta(days=180))
+    plant.refresh_from_db()
+    return plant
+
+
+def in_the_dark(plant: Plant) -> None:
+    assert plant.location is not None
+    PlantLight.objects.create(
+        plant=plant,
+        light_source=WindowFactory.create(location=plant.location, direction="N"),
+        distance_cm=300,
+    )
+
+
+def test_worth_a_look_names_the_plants_most_important_first(
+    household: Household, room: Location, monty: Plant
+) -> None:
+    predicted(monty)
+    watered(monty, 40, 32, 24, 16, 8, feedback=Feedback.TOO_DRY)
+    in_the_dark(monty)
+    fern = another(room, "Fern")
+    kept(fern, "fertilize", 14)
+    ivy = another(room, "Ivy")
+    kept(ivy, "water", 7)
+    watered(ivy, 21, 14, 7, feedback=Feedback.TOO_DRY)
+    aloe = another(room, "Aloe")
+    kept(aloe, "fertilize", 14)
+    calm = another(room, "Calm")
+    kept(calm, "water", 7)
+    watered(calm, 14, 7, feedback=Feedback.JUST_RIGHT)
+
+    found = worth_a_look(household)
+
+    assert [(item.plant.nickname, item.codes) for item in found] == [
+        ("Monty", ["at_limit", "low_light"]),
+        ("Ivy", ["drying_out"]),
+        ("Aloe", ["not_fed"]),
+        ("Fern", ["not_fed"]),
+    ]
+
+
+def test_worth_a_look_agrees_with_each_plants_page(
+    household: Household, room: Location, monty: Plant
+) -> None:
+    predicted(monty)
+    watered(monty, 40, 32, 24, 16, 8, feedback=Feedback.STILL_WET)
+    ivy = another(room, "Ivy")
+    kept(ivy, "water", 7)
+    watered(ivy, 21, 14, 7, feedback=Feedback.TOO_DRY)
+    in_the_dark(ivy)
+    fern = another(room, "Fern")
+    kept(fern, "fertilize", 14)
+    CareEventFactory.create(
+        plant=fern, care_type=builtin("fertilize"), performed_at=NOW - timedelta(days=40)
+    )
+
+    for item in worth_a_look(household):
+        on_its_page = [finding.code for finding in plant_findings(item.plant).findings]
+        assert item.codes == [code for code in on_its_page if code in HOUSEHOLD_CODES]
+
+
+def test_worth_a_look_in_the_same_queries_however_many_plants(
+    household: Household,
+    room: Location,
+    monty: Plant,
+    django_assert_num_queries: DjangoAssertNumQueries,
+) -> None:
+    def plant_with_findings(nickname: str) -> None:
+        plant = another(room, nickname)
+        predicted(plant)
+        kept(plant, "fertilize", 14)
+        watered(plant, 40, 32, 24, 16, 8, feedback=Feedback.TOO_DRY)
+        in_the_dark(plant)
+
+    plant_with_findings("Ivy")
+    worth_a_look(household)  # works out the schedules once
+    with CaptureQueriesContext(connection) as one:
+        worth_a_look(household)
+    for nickname in ("Fern", "Aloe", "Basil"):
+        plant_with_findings(nickname)
+    worth_a_look(household)
+
+    with django_assert_num_queries(len(one.captured_queries)):
+        assert len(worth_a_look(household)) == 4
+
+
+def test_looking_back_names_ten_and_counts_them_all(
+    client_as: ClientAs, room: Location, monty: Plant
+) -> None:
+    for number in range(12):
+        kept(another(room, f"Plant {number:02}"), "fertilize", 14)
+
+    body = client_as(Role.GARDENER).get("/api/v1/household/worth-a-look").json()
+
+    assert body["count"] == 12
+    assert len(body["items"]) == 10
+    assert body["items"][0]["nickname"] == "Plant 00"
+    assert body["items"][0]["findings"] == ["not_fed"]
+
+
+def test_worth_a_look_only_for_those_who_can_act_on_it(client_as: ClientAs) -> None:
+    assert client_as(Role.VIEWER).get("/api/v1/household/worth-a-look").status_code == 403

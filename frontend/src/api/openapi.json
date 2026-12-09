@@ -10652,6 +10652,56 @@
         "title": "WishSowingEntryOut",
         "type": "object"
       },
+      "WorthALookList": {
+        "properties": {
+          "count": {
+            "description": "How many plants there are in all.",
+            "title": "Count",
+            "type": "integer"
+          },
+          "items": {
+            "description": "At most 10: the most important finding first, then by name.",
+            "items": {
+              "$ref": "#/components/schemas/WorthALookOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items",
+          "count"
+        ],
+        "title": "WorthALookList",
+        "type": "object"
+      },
+      "WorthALookOut": {
+        "properties": {
+          "findings": {
+            "description": "Its findings' codes, most important first: only `at_limit`, `drying_out`, `low_light`, `high_light` and `not_fed`, which can be worked out for every plant at once.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Findings",
+            "type": "array"
+          },
+          "nickname": {
+            "title": "Nickname",
+            "type": "string"
+          },
+          "plant_id": {
+            "title": "Plant Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "plant_id",
+          "nickname",
+          "findings"
+        ],
+        "title": "WorthALookOut",
+        "type": "object"
+      },
       "YearOfPlantsOut": {
         "properties": {
           "added": {
@@ -12696,6 +12746,34 @@
         "summary": "End Link",
         "tags": [
           "sitters"
+        ]
+      }
+    },
+    "/api/v1/household/worth-a-look": {
+      "get": {
+        "description": "The plants whose data suggests a change, for the top of Looking back. Only for Gardeners\nand Admins, who can act on it.",
+        "operationId": "sunfleck_care_api_household_worth_a_look",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorthALookList"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Household Worth A Look",
+        "tags": [
+          "care"
         ]
       }
     },

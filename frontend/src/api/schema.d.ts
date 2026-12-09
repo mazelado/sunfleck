@@ -795,6 +795,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/household/worth-a-look": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Household Worth A Look
+         * @description The plants whose data suggests a change, for the top of Looking back. Only for Gardeners
+         *     and Admins, who can act on it.
+         */
+        get: operations["sunfleck_care_api_household_worth_a_look"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/identify": {
         parameters: {
             query?: never;
@@ -6901,6 +6922,31 @@ export interface components {
             /** Wish Id */
             wish_id: number;
         };
+        /** WorthALookList */
+        WorthALookList: {
+            /**
+             * Count
+             * @description How many plants there are in all.
+             */
+            count: number;
+            /**
+             * Items
+             * @description At most 10: the most important finding first, then by name.
+             */
+            items: components["schemas"]["WorthALookOut"][];
+        };
+        /** WorthALookOut */
+        WorthALookOut: {
+            /**
+             * Findings
+             * @description Its findings' codes, most important first: only `at_limit`, `drying_out`, `low_light`, `high_light` and `not_fed`, which can be worked out for every plant at once.
+             */
+            findings: string[];
+            /** Nickname */
+            nickname: string;
+            /** Plant Id */
+            plant_id: number;
+        };
         /** YearOfPlantsOut */
         YearOfPlantsOut: {
             /**
@@ -8114,6 +8160,26 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    sunfleck_care_api_household_worth_a_look: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorthALookList"];
+                };
             };
         };
     };

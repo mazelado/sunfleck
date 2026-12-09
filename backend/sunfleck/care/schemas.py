@@ -12,6 +12,7 @@ from sunfleck.accounts.api import avatar_url
 from sunfleck.accounts.models import User
 from sunfleck.care import (
     away,
+    findings,
     learning,
     look_back,
     milestones,
@@ -745,6 +746,23 @@ class FindingsOut(Schema):
         description="How many soil answers its watering has learned from (of the last "
         f'{FEEDBACK_MEMORY}): with few, "nothing to change" means "not enough answers yet".'
     )
+
+
+class WorthALookOut(Schema):
+    plant_id: int
+    nickname: str
+    findings: list[str] = Field(
+        description="Its findings' codes, most important first: only `at_limit`, `drying_out`, "
+        "`low_light`, `high_light` and `not_fed`, which can be worked out for every plant at once."
+    )
+
+
+class WorthALookList(Schema):
+    items: list[WorthALookOut] = Field(
+        description=f"At most {findings.WORTH_A_LOOK}: the most important finding first, then by "
+        "name."
+    )
+    count: int = Field(description="How many plants there are in all.")
 
 
 class WarningIn(Schema):

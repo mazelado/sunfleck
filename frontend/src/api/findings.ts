@@ -19,3 +19,14 @@ export function useFindings(plantId: number, enabled = true) {
     enabled,
   });
 }
+
+export type WorthALook = components["schemas"]["WorthALookList"];
+
+/** The household's plants whose data suggests a change (for Gardeners and Admins). */
+export function useWorthALook(enabled = true) {
+  return useQuery({
+    queryKey: ["household", "worth-a-look"],
+    queryFn: async () => unwrap(await api.GET("/api/v1/household/worth-a-look")),
+    enabled,
+  });
+}
