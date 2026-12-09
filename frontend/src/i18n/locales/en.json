@@ -2545,5 +2545,67 @@
         "todo": "Most plants grow slowly or not at all in winter, and need less water then. Growth starts again in spring."
       }
     }
+  },
+  "findings": {
+    "title": "What its data shows",
+    "showNumbers": "Show the numbers",
+    "try": "Try:",
+    "nothingToChange": "Nothing to change. Its soil answers are mostly just right.",
+    "notEnoughAnswers": "Sunfleck needs a few more soil answers to say anything about this plant.",
+    "at_limit": {
+      "title": "Timing can't fix this",
+      "too_dry_one": "{{plant}}'s soil was too dry {{count}} of the last {{of}} times, and Sunfleck already waters it as often as it will.",
+      "too_dry_other": "{{plant}}'s soil was too dry {{count}} of the last {{of}} times, and Sunfleck already waters it as often as it will.",
+      "still_wet_one": "{{plant}}'s soil was still wet {{count}} of the last {{of}} times, and Sunfleck already waits as long as it will between waterings.",
+      "still_wet_other": "{{plant}}'s soil was still wet {{count}} of the last {{of}} times, and Sunfleck already waits as long as it will between waterings.",
+      "try_too_dry": "Something besides timing is going on. Look for roots at the bottom of the pot (it may need a bigger one), and check how fast water runs through the soil.",
+      "try_still_wet": "Something besides timing is going on. Check that the pot drains and the soil isn't too dense, and that it gets enough light.",
+      "guide": "Open the symptom guide",
+      "numbers": "Each soil answer moves its watering a little, between ×0.6 and ×1.6. It's at ×{{limit}}, as far as it goes.",
+      "rule": "Shown when at least 4 of the last 5 soil answers are the same, the latest in the last 60 days."
+    },
+    "early_still_wet": {
+      "title": "Watered before it needed it",
+      "fact": "Watered about every {{every}} days when Sunfleck suggested every {{suggested}}, and the soil was still wet.",
+      "try": "Wait for the date Sunfleck gives, or until the top of the soil is dry.",
+      "rule": "Shown when more than half of the waterings in the last 60 days came early, and at least 2 of the last 3 soil answers were still wet."
+    },
+    "routine": {
+      "title": "Your routine",
+      "rule": "Shown when the last 3 gaps between waterings were all at least a quarter longer (or shorter) than the schedule, in the last 90 days, and the soil answers didn't say otherwise."
+    },
+    "drying_out": {
+      "title": "Keeps drying out",
+      "fact": "Its last 3 soil answers were all too dry, even with Sunfleck watering it sooner.",
+      "try": "It may have outgrown its pot. Look for roots at the bottom, and repot one size up.",
+      "tryPot": "It may have outgrown its {{size}} pot. Look for roots at the bottom, and repot one size up.",
+      "rule": "Shown when the last 3 soil answers were all too dry, the latest in the last 30 days."
+    },
+    "low_light": {
+      "title": "Too little light",
+      "try": "Move it closer to a window, or to a brighter one, or add a grow light.",
+      "numbers": "About {{dli}} mol/m²/day of light at its spot; plants like it need at least {{limit}}."
+    },
+    "high_light": {
+      "title": "Too much light",
+      "try": "Move it a little further from the window, or behind a sheer curtain.",
+      "numbers": "About {{dli}} mol/m²/day of light at its spot; plants like it take up to {{limit}}."
+    },
+    "not_fed": {
+      "title": "Not fed lately",
+      "try": "Fertilize it next time you water, unless it's resting.",
+      "rule": "Shown after more than twice its fertilizing interval without any."
+    },
+    "fed_often": {
+      "title": "Fed often",
+      "try": "Wait for the date Sunfleck gives: too much fertilizer can burn the roots.",
+      "rule": "Shown when 2 of its last 3 fertilizings, in the last half year, came early."
+    },
+    "watering_point": {
+      "title": "Its sensor knows when to water",
+      "fact": "Water when {{sensor}} reads below {{value}}%.",
+      "numbers_one": "Worked out from its last soil answer and the reading just before it.",
+      "numbers_other": "Worked out from its last {{count}} soil answers and the readings just before them."
+    }
   }
 }

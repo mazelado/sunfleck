@@ -10,6 +10,7 @@ import { useAreas } from "../../lib/useAreas";
 import { CareCard } from "../care/CareCard";
 import { PlantTimeline } from "../care/PlantTimeline";
 import { PlantFlowering } from "../flowering/PlantFlowering";
+import { FindingsCard } from "../findings/FindingsCard";
 import { PlantHarvests } from "../garden/PlantHarvests";
 import { PlantSowing } from "../garden/PlantSowing";
 import { SensorsCard } from "../sensors/SensorsCard";
@@ -68,6 +69,7 @@ export function PlantPage() {
     <>
       <FirstWeeksCard plant={data} canEdit={canEdit} />
       <CareCard plant={data} />
+      <FindingsCard plant={data} />
       <SymptomGuideButton plant={data} />
       <PlantConversations plantId={data.id} plantName={data.nickname} canEdit={canEdit} />
       <LightCard plant={data} />
