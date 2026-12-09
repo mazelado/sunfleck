@@ -15,7 +15,7 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   data shows and one thing to try for each, most important first, with **Show the numbers** for
   the counts and the rule behind it. New: when the soil answers have moved its watering as far
   as they can and still say the same, so timing can't fix it, and when early waterings keep
-  finding the soil still wet. The offer to match watering to your routine is here too (#PR).
+  finding the soil still wet. The offer to match watering to your routine is here too (#450).
 
 ## [2.8.1] - 2026-12-06
 
