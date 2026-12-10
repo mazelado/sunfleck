@@ -1,5 +1,6 @@
 """Read queries for care data."""
 
+import itertools
 import math
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, time, timedelta
@@ -322,6 +323,42 @@ def interval_change(schedule: CareSchedule) -> IntervalChange | None:
         changed_on=after["calculated_at"].astimezone(plant_zone(schedule.plant)).date(),
         factor=_moved_most(before["factors"], after["factors"], longer=current > previous),
     )
+
+
+# "Show how Sunfleck learns": how many interval changes it lists, newest first, and how many of
+# the latest predictions are searched for them.
+LEARNING_CHANGES = 5
+LEARNING_SEARCH = 400
+
+
+def interval_changes(schedule: CareSchedule) -> list[IntervalChange]:
+    """A predicted schedule's last few interval changes, newest first, each with the factor
+    that moved it most. Unlike `interval_change` (the card's note), every change counts, of
+    any size and whether or not the care was done since, but not a pause (a resting season)."""
+    if schedule.mode == ScheduleMode.FIXED:
+        return []
+    predictions = list(
+        ScheduleAdjustment.objects.filter(schedule=schedule)
+        .order_by("-calculated_at", "-pk")
+        .values("calculated_at", "interval_days", "factors")[:LEARNING_SEARCH]
+    )
+    zone = plant_zone(schedule.plant)
+    changes: list[IntervalChange] = []
+    for after, before in itertools.pairwise(predictions):
+        old, new = before["interval_days"], after["interval_days"]
+        if old is None or new is None or old == new:
+            continue
+        changes.append(
+            IntervalChange(
+                from_days=old,
+                to_days=new,
+                changed_on=after["calculated_at"].astimezone(zone).date(),
+                factor=_moved_most(before["factors"], after["factors"], longer=new > old),
+            )
+        )
+        if len(changes) == LEARNING_CHANGES:
+            break
+    return changes
 
 
 def _effect(code: str, before: dict[str, Any] | None, after: dict[str, Any] | None) -> float:

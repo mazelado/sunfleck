@@ -1,9 +1,12 @@
 import { Stack, Text, Title } from "@mantine/core";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { type Schedule, useScheduleYear } from "../../api/schedules";
 import { Chart } from "../../components/chart/Chart";
 import { UsageText } from "../report/UsageText";
+import { HowItLearns } from "./HowItLearns";
+import { WhyToggle } from "./WhyToggle";
 import { commonAnswer, describeFlowering, describeYear, hasYear, monthName } from "./yearText";
 
 const ANSWER_COLOR = { too_dry: "yellow", just_right: "leaf", still_wet: "blue" } as const;
@@ -12,11 +15,12 @@ const ANSWER_COLOR = { too_dry: "yellow", just_right: "leaf", still_wet: "blue" 
  * A watering schedule's last 12 months: the days between waterings each month, next to what
  * Sunfleck predicted, and the soil answer given most often; and, if the plant flowered in them,
  * a row under the chart for the months it was in flower. Shown once there are waterings in two
- * different months.
+ * different months. For a predicted schedule, Show how Sunfleck learns follows.
  */
 export function PlantYear({ schedule }: { schedule: Schedule }) {
   const { t, i18n } = useTranslation();
   const year = useScheduleYear(schedule);
+  const [learning, setLearning] = useState(false);
   const months = year.data?.months ?? [];
   if (!hasYear(months)) {
     return null;
@@ -106,6 +110,12 @@ export function PlantYear({ schedule }: { schedule: Schedule }) {
         {flowering && ` ${t("schedules.year.flowerLegend")}`}
       </Text>
       {year.data && <UsageText usage={year.data.usage} />}
+      {schedule.mode === "predicted" && (
+        <>
+          <WhyToggle shown={learning} onToggle={setLearning} label={t("learning.show")} />
+          {learning && <HowItLearns schedule={schedule} months={months} />}
+        </>
+      )}
     </Stack>
   );
 }

@@ -127,16 +127,18 @@ def plant_findings(plant: Plant) -> Findings:
     if point:
         found.append(point)
     found.sort(key=lambda finding: ORDER.index(finding.code))
-    return Findings(found, _soil_answers(water))
+    return Findings(found, soil_answers(water))
 
 
-def _feedback(schedule: CareSchedule) -> dict[str, Any] | None:
-    """The soil feedback factor of the prediction in force, as stored."""
+def stored_feedback(schedule: CareSchedule) -> dict[str, Any] | None:
+    """The soil feedback factor of the prediction in force, as stored (none without answers,
+    or for a fixed schedule)."""
     return next((f for f in schedule.factors if f.get("code") == "feedback"), None)
 
 
-def _soil_answers(schedule: CareSchedule | None) -> int:
-    factor = _feedback(schedule) if schedule else None
+def soil_answers(schedule: CareSchedule | None) -> int:
+    """How many soil answers its watering has learned from (of the last `FEEDBACK_MEMORY`)."""
+    factor = stored_feedback(schedule) if schedule else None
     if factor is None:
         return 0
     return sum(int(factor["details"].get(answer, 0)) for answer in Feedback.values)
@@ -159,7 +161,7 @@ def _limit(schedule: CareSchedule) -> tuple[str, float] | None:
     """The answer that put the soil feedback at its limit, and the limit, if it's there."""
     if schedule.mode != ScheduleMode.PREDICTED:
         return None
-    factor = _feedback(schedule)
+    factor = stored_feedback(schedule)
     if factor is None:
         return None
     multiplier = float(factor["multiplier"])

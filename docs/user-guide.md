@@ -505,6 +505,11 @@ lists the latest harvests. Exports include them.
   schedule moves through the year: plants drink more in summer than in winter. If the plant
   was in [flower](#flowering) in those months, a pink row under the chart marks the months, and
   the words say when: "In flower in March and April."
+  Under it, **Show how Sunfleck learns** (for a predicted schedule) says how many soil answers
+  it learned from (the last 10 count), how far they stretch or shorten the interval now (they
+  can take it from ×0.6 to ×1.6), how often the soil was just right month by month, and why
+  the interval changed lately, with the reason that moved it most each time. No score: the
+  facts, for when you want to see the workings.
 - **Your routine**: if you keep watering a plant clearly more or less often than its schedule
   (three times in a row), its page offers to match the schedule to how you water, on
   [What its data shows](#what-its-data-shows). It only changes if you accept, and you can go

@@ -2614,5 +2614,17 @@
       "numbers_one": "Worked out from its last soil answer and the reading just before it.",
       "numbers_other": "Worked out from its last {{count}} soil answers and the readings just before them."
     }
+  },
+  "learning": {
+    "show": "Show how Sunfleck learns",
+    "notEnough_one": "It has {{count}} soil answer so far: not enough yet to say how it's learning.",
+    "notEnough_other": "It has {{count}} soil answers so far: not enough yet to say how it's learning.",
+    "answers_one": "Learned from its last soil answer.",
+    "answers_other": "Learned from its last {{count}} soil answers (it keeps the last 10).",
+    "feedback": "Right now the soil answers make its interval {{now}} as long as it would be otherwise. They can take it from {{lowest}} to {{highest}}.",
+    "byMonth": "Just right, month by month:",
+    "month_one": "{{month}}: {{right}} of {{count}} answer",
+    "month_other": "{{month}}: {{right}} of {{count}} answers",
+    "changes": "Why its interval changed lately:"
   }
 }

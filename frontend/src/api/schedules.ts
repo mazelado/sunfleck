@@ -192,6 +192,20 @@ export function useScheduleYear(schedule: Schedule) {
   });
 }
 
+/** How Sunfleck learns a watering schedule: its soil answers, and why its interval changed. */
+export function useScheduleLearning(schedule: Schedule, enabled = true) {
+  return useQuery({
+    queryKey: [...plantKey(schedule.plant_id), "schedules", schedule.id, "learning"],
+    queryFn: async () =>
+      unwrap(
+        await api.GET("/api/v1/care-schedules/{schedule_id}/learning", {
+          params: { path: { schedule_id: schedule.id } },
+        }),
+      ),
+    enabled,
+  });
+}
+
 export type SoilSummary = components["schemas"]["SoilSummaryOut"];
 export type SoilPeriod = components["schemas"]["SoilPeriodOut"];
 

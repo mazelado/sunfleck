@@ -603,6 +603,34 @@
       "[].predicted_interval_days": "integer|null"
     }
   },
+  "GET /api/v1/care-schedules/{schedule_id}/learning": {
+    "request": {
+      "fields": {
+        "path:schedule_id": "integer"
+      },
+      "required": [
+        "path:schedule_id"
+      ]
+    },
+    "response": {
+      "(body)": "object",
+      "changes": "array",
+      "changes[].changed_on": "string",
+      "changes[].factor": "null|object",
+      "changes[].factor.after": "null|object",
+      "changes[].factor.before": "null|object",
+      "changes[].factor.before.code": "string",
+      "changes[].factor.before.details": "object",
+      "changes[].factor.before.multiplier": "number",
+      "changes[].factor.code": "string",
+      "changes[].from_days": "integer",
+      "changes[].to_days": "integer",
+      "feedback": "null|number",
+      "highest": "number",
+      "lowest": "number",
+      "soil_answers": "integer"
+    }
+  },
   "GET /api/v1/care-schedules/{schedule_id}/soil-summary": {
     "request": {
       "fields": {
