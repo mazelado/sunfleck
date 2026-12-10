@@ -1,0 +1,189 @@
+"""What a plant's data shows, and one thing to try (the Zinnia plan, decision 3).
+
+Most findings are what Sunfleck already works out elsewhere, gathered in one place: the symptom
+guide's signals (light, feeding), the "keeps drying out" warning, the routine suggestion and a
+soil sensor's watering point. They use the same rules, so the plant's page and the symptom guide
+never disagree. Two are new:
+
+- **At the limit:** the soil answers have moved the watering interval as far as they can
+  (`FEEDBACK_LIMITS`), and the last answers still say the same. Timing can't fix it any more:
+  something else is going on (the pot, the soil, the light).
+- **Watered early, soil still wet:** two of the symptom guide's signals, true together.
+
+Each finding has a code and the facts behind it (`details`), never words: the app words them,
+with one thing to try. Most important first; good news last. Worked out on each visit, never
+stored. About the plant's data, never about who did the care.
+"""
+
+from dataclasses import dataclass, field
+from datetime import date
+from typing import Any
+
+from sunfleck.care import warnings
+from sunfleck.care.learning import routine_suggestion
+from sunfleck.care.models import CareSchedule, Feedback, ScheduleMode
+from sunfleck.care.schedules import recalculate
+from sunfleck.care.selectors import care_for
+from sunfleck.care.symptoms import RECENT_DAYS, plant_signals
+from sunfleck.plants.models import CARED_FOR, Plant
+from sunfleck.plants.time import plant_today, plant_zone
+from sunfleck.prediction.engine import FEEDBACK_LIMITS
+from sunfleck.sensors import kinds
+from sunfleck.sensors.models import PlantSensor
+from sunfleck.sensors.selectors import calibration
+
+# At the limit: of the last few soil answers, at least this many the same (the latest from the
+# last RECENT_DAYS, as for the symptom guide). A proposal, not from a source (see the plan).
+LIMIT_ANSWERS = 5
+LIMIT_MATCHING = 4
+# The stored multiplier is rounded to 3 places.
+AT_LIMIT_WITHIN = 0.001
+
+# The order they're shown in: most important first, good news last.
+ORDER = (
+    "at_limit",
+    "early_still_wet",
+    "routine",
+    "drying_out",
+    "low_light",
+    "high_light",
+    "not_fed",
+    "fed_often",
+    "watering_point",
+)
+GOOD_NEWS = frozenset({"watering_point"})
+
+
+@dataclass(frozen=True)
+class Finding:
+    code: str
+    details: dict[str, Any] = field(default_factory=dict)
+
+    @property
+    def good(self) -> bool:
+        return self.code in GOOD_NEWS
+
+
+@dataclass(frozen=True)
+class Findings:
+    """The plant's findings, in `ORDER`, and how many soil answers its watering has learned
+    from (so the app can tell "nothing to change" from "not enough answers yet")."""
+
+    findings: list[Finding]
+    soil_answers: int
+
+
+def plant_findings(plant: Plant) -> Findings:
+    """What the plant's data shows now. Nothing for a plant no longer looked after."""
+    if plant.status not in CARED_FOR:
+        return Findings([], 0)
+    today = plant_today(plant)
+    water = (
+        CareSchedule.objects.filter(plant=plant, enabled=True, care_type__counts_as_watering=True)
+        .select_related("care_type")
+        .first()
+    )
+    if water is not None and water.calculated_on is None:
+        water.plant = plant
+        recalculate(water, today)
+    found: list[Finding] = []
+    signals = plant_signals(plant).true
+    limit = _at_limit(water, today) if water else None
+    if limit:
+        found.append(limit)
+    if "watered_often" in signals and "soil_still_wet" in signals:
+        details = {**signals["watered_often"].details, **signals["soil_still_wet"].details}
+        found.append(Finding("early_still_wet", details))
+    suggestion = routine_suggestion(water, today) if water else None
+    if water is not None and suggestion is not None:
+        found.append(
+            Finding(
+                "routine",
+                {
+                    "schedule_id": water.pk,
+                    "schedule_days": suggestion.schedule_days,
+                    "your_days": suggestion.your_days,
+                },
+            )
+        )
+    # At the limit with "too dry" already says it, and says more.
+    if not (limit and limit.details["answer"] == Feedback.TOO_DRY) and (
+        water is not None and warnings.keeps_drying_out(plant, today)
+    ):
+        found.append(Finding("drying_out", _pot(plant)))
+    found.extend(
+        Finding(code, signals[code].details)
+        for code in ("low_light", "high_light", "not_fed", "fed_often")
+        if code in signals
+    )
+    point = _watering_point(plant)
+    if point:
+        found.append(point)
+    found.sort(key=lambda finding: ORDER.index(finding.code))
+    return Findings(found, _soil_answers(water))
+
+
+def _feedback(schedule: CareSchedule) -> dict[str, Any] | None:
+    """The soil feedback factor of the prediction in force, as stored."""
+    return next((f for f in schedule.factors if f.get("code") == "feedback"), None)
+
+
+def _soil_answers(schedule: CareSchedule | None) -> int:
+    factor = _feedback(schedule) if schedule else None
+    if factor is None:
+        return 0
+    return sum(int(factor["details"].get(answer, 0)) for answer in Feedback.values)
+
+
+def _at_limit(schedule: CareSchedule, today: date) -> Finding | None:
+    if schedule.mode != ScheduleMode.PREDICTED:
+        return None
+    factor = _feedback(schedule)
+    if factor is None:
+        return None
+    multiplier = float(factor["multiplier"])
+    low, high = FEEDBACK_LIMITS
+    if multiplier <= low + AT_LIMIT_WITHIN:
+        answer, limit = Feedback.TOO_DRY, low
+    elif multiplier >= high - AT_LIMIT_WITHIN:
+        answer, limit = Feedback.STILL_WET, high
+    else:
+        return None
+    events = list(
+        care_for(schedule)
+        .exclude(feedback="")
+        .order_by("-performed_at", "-pk")
+        .only("performed_at", "feedback")[:LIMIT_ANSWERS]
+    )
+    if not events:
+        return None
+    latest = events[0].performed_at.astimezone(plant_zone(schedule.plant)).date()
+    matching = sum(1 for event in events if event.feedback == answer)
+    if (today - latest).days > RECENT_DAYS or matching < LIMIT_MATCHING:
+        return None
+    return Finding(
+        "at_limit",
+        {"answer": str(answer), "count": matching, "of": len(events), "limit": limit},
+    )
+
+
+def _pot(plant: Plant) -> dict[str, Any]:
+    """What's known about its pot, for "keeps drying out"."""
+    return {
+        "pot_diameter_cm": plant.container_diameter_cm,
+        "pot_material": plant.container_material or None,
+    }
+
+
+def _watering_point(plant: Plant) -> Finding | None:
+    """Good news: its soil sensor has a watering point the answers agree on."""
+    sensor = PlantSensor.objects.filter(plant=plant, kind=kinds.SOIL_MOISTURE).first()
+    if sensor is None:
+        return None
+    found = calibration(sensor)
+    if found is None or not found.ready or not found.agrees:
+        return None
+    return Finding(
+        "watering_point",
+        {"value": found.watering_point, "answers": found.answers, "sensor": sensor.name},
+    )

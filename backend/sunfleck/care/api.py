@@ -14,6 +14,7 @@ from sunfleck.accounts.permissions import require_role
 from sunfleck.care import (
     away,
     care_log,
+    findings,
     learning,
     look_back,
     milestones,
@@ -50,6 +51,8 @@ from sunfleck.care.schemas import (
     FertilizerOut,
     FertilizerPage,
     FertilizerUseOut,
+    FindingOut,
+    FindingsOut,
     HistoryEntryOut,
     HistoryQuery,
     LastFertilizingOut,
@@ -729,6 +732,25 @@ def plant_symptoms(
             unchecked=[code for code in signals_of(symptom) if code in found.unchecked],
         )
     return SymptomGuideOut(symptoms=[item.key for item in guide], ranking=ranking)
+
+
+# --- What its data shows ---------------------------------------------------------------------
+
+
+@router.get("/plants/{plant_id}/findings", response=FindingsOut)
+def plant_findings(request: HttpRequest, plant_id: int) -> FindingsOut:
+    """What the plant's data shows, most important first, each with the facts behind it, for
+    the app to word with one thing to try. Only for Gardeners and Admins, who can act on them."""
+    household = require_role(request, Role.GARDENER).household
+    plant = get_plant(household, plant_id)
+    found = findings.plant_findings(plant)
+    return FindingsOut(
+        findings=[
+            FindingOut(code=finding.code, good=finding.good, details=finding.details)
+            for finding in found.findings
+        ],
+        soil_answers=found.soil_answers,
+    )
 
 
 # --- Early warnings ---------------------------------------------------------------------------

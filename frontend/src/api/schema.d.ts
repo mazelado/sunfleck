@@ -1498,6 +1498,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/plants/{plant_id}/findings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Plant Findings
+         * @description What the plant's data shows, most important first, each with the facts behind it, for
+         *     the app to word with one thing to try. Only for Gardeners and Admins, who can act on them.
+         */
+        get: operations["sunfleck_care_api_plant_findings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/plants/{plant_id}/first-weeks": {
         parameters: {
             query?: never;
@@ -3594,6 +3615,39 @@ export interface components {
              * @description How strong to mix a liquid feed, compared with its label, where the profile's sources say so.
              */
             strength?: ("full" | "half" | "quarter") | null;
+        };
+        /** FindingOut */
+        FindingOut: {
+            /**
+             * Code
+             * @description One of `at_limit`, `early_still_wet`, `routine`, `drying_out`, `low_light`, `high_light`, `not_fed`, `fed_often`, `watering_point`.
+             */
+            code: string;
+            /**
+             * Details
+             * @description The facts behind it, to show with it.
+             */
+            details: {
+                [key: string]: unknown;
+            };
+            /**
+             * Good
+             * @description Good news, rather than something to change.
+             */
+            good: boolean;
+        };
+        /** FindingsOut */
+        FindingsOut: {
+            /**
+             * Findings
+             * @description Most important first; good news last.
+             */
+            findings: components["schemas"]["FindingOut"][];
+            /**
+             * Soil Answers
+             * @description How many soil answers its watering has learned from (of the last 10): with few, "nothing to change" means "not enough answers yet".
+             */
+            soil_answers: number;
         };
         /** FloweringIn */
         FloweringIn: {
@@ -9221,6 +9275,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DiagnosisOut"];
+                };
+            };
+        };
+    };
+    sunfleck_care_api_plant_findings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plant_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FindingsOut"];
                 };
             };
         };
