@@ -26,6 +26,7 @@ from sunfleck.care.models import (
     Feedback,
     Fertilizer,
     FertilizerForm,
+    FindingResponse,
     ScheduleAdjustment,
     ScheduleMode,
     Strength,
@@ -877,6 +878,39 @@ def test_exports_from_before_warnings_import_without_any_put_aside(filled: House
     importer.import_into(target, io.BytesIO(rewrite(export_bytes(filled), drop)))
 
     assert not WarningDismissal.objects.filter(plant__household=target).exists()
+
+
+def test_what_was_tried_goes_with_the_plant(filled: Household) -> None:
+    mystery = Plant.objects.get(household=filled, nickname="Mystery")
+    FindingResponse.objects.create(
+        plant=mystery, code="drying_out", kind="tried", on=date(2026, 3, 20), note="Plastic pot"
+    )
+    FindingResponse.objects.create(
+        plant=mystery, code="not_fed", kind="put_aside", on=date(2026, 4, 1)
+    )
+    target = new_household()
+
+    importer.import_into(target, io.BytesIO(export_bytes(filled)))
+
+    assert list(
+        FindingResponse.objects.filter(plant__household=target)
+        .order_by("on")
+        .values_list("plant__nickname", "code", "kind", "on", "note")
+    ) == [
+        ("Mystery", "drying_out", "tried", date(2026, 3, 20), "Plastic pot"),
+        ("Mystery", "not_fed", "put_aside", date(2026, 4, 1), ""),
+    ]
+
+
+def test_exports_from_before_findings_import_without_anything_tried(filled: Household) -> None:
+    def drop(exported: dict[str, Any]) -> None:
+        for plant in exported["plants"]:
+            plant.pop("finding_responses")
+
+    target = new_household()
+    importer.import_into(target, io.BytesIO(rewrite(export_bytes(filled), drop)))
+
+    assert not FindingResponse.objects.filter(plant__household=target).exists()
 
 
 def test_exports_from_before_the_wishlist_import(filled: Household) -> None:

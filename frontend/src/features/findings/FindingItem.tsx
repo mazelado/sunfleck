@@ -2,9 +2,13 @@ import { Anchor, List, Stack, Text } from "@mantine/core";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
-import type { Finding } from "../../api/findings";
+import type { Finding, FindingResponseInput } from "../../api/findings";
 import { RoutineOffer } from "../care/RoutineOffer";
+import { FindingActions } from "./FindingActions";
 import type { FindingWords } from "./findingText";
+import { TRIABLE, triedLines } from "./triedText";
+
+type FindingResponseCode = FindingResponseInput["code"];
 
 /** One finding: what the data shows, what to try, and (when asked) the numbers. */
 export function FindingItem({
@@ -18,8 +22,9 @@ export function FindingItem({
   plantId: number;
   numbers: boolean;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const d = finding.details;
+  const tried = finding.tried ? triedLines(finding.tried, t, i18n.language) : [];
   return (
     <Stack gap={4}>
       <Text fw={600} c={finding.good ? "teal" : undefined}>
@@ -44,6 +49,18 @@ export function FindingItem({
           plantId={plantId}
           scheduleId={Number(d.schedule_id)}
           yourDays={Number(d.your_days)}
+        />
+      )}
+      {tried.map((line) => (
+        <Text key={line} size="sm" c="dimmed">
+          {line}
+        </Text>
+      ))}
+      {TRIABLE.has(finding.code) && (
+        <FindingActions
+          plantId={plantId}
+          code={finding.code as FindingResponseCode}
+          title={words.title}
         />
       )}
       {numbers && (

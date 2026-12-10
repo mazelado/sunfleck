@@ -131,6 +131,7 @@ BODIES: dict[tuple[str, str], Any] = {
     ("POST", "/api/v1/plants/{plant_id}/conversations"): {"question": "How often?"},
     ("PUT", "/api/v1/plants/{plant_id}/cover"): {"photo_id": "{photo_id}"},
     ("POST", "/api/v1/plants/{plant_id}/warnings/put-aside"): {"kind": "still_here"},
+    ("POST", "/api/v1/plants/{plant_id}/findings/respond"): {"code": "not_fed", "kind": "tried"},
     ("PUT", "/api/v1/plants/{plant_id}/loss-cause"): {"cause": "not_sure"},
     ("PUT", "/api/v1/plants/{plant_id}/sensors/{kind}"): {
         "plugin_id": "homeassistant",

@@ -420,7 +420,12 @@ describe("the care schedule", () => {
     withPlant([schedule]);
     // The offer is on the "What its data shows" card; the schedule keeps what was chosen.
     let routine = [
-      { code: "routine", good: false, details: { schedule_id: 1, schedule_days: 6, your_days: 9 } },
+      {
+        code: "routine",
+        good: false,
+        still_true: true,
+        details: { schedule_id: 1, schedule_days: 6, your_days: 9 },
+      },
     ];
     server.use(
       http.get("*/api/v1/plants/7/schedules", () => HttpResponse.json([schedule])),

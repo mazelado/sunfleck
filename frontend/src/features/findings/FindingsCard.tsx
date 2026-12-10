@@ -11,6 +11,7 @@ import { WhyToggle } from "../care/WhyToggle";
 import { LOOKED_AFTER } from "../plants/lookedAfter";
 import { FindingItem } from "./FindingItem";
 import { findingWords } from "./findingText";
+import { NoLongerItem } from "./NoLongerItem";
 
 // With fewer soil answers than this, "nothing to change" means "not enough answers yet".
 const ENOUGH_ANSWERS = 5;
@@ -29,7 +30,10 @@ export function FindingsCard({ plant }: { plant: Plant }) {
     return null;
   }
   const context = { t, plantName: plant.nickname, units, locale: i18n.language };
-  const items = (findings.data?.findings ?? []).flatMap((finding) => {
+  const all = findings.data?.findings ?? [];
+  const noLonger = all.filter((finding) => !finding.still_true);
+  const items = all.flatMap((finding) => {
+    if (!finding.still_true) return [];
     const words = findingWords(finding, context);
     return words ? [{ finding, words }] : [];
   });
@@ -47,7 +51,7 @@ export function FindingsCard({ plant }: { plant: Plant }) {
           )}
         </Group>
         <ErrorAlert error={findings.error} />
-        {findings.data && items.length === 0 && (
+        {findings.data && items.length === 0 && noLonger.length === 0 && (
           <Text size="sm" c="dimmed">
             {enough ? t("findings.nothingToChange") : t("findings.notEnoughAnswers")}
           </Text>
@@ -60,6 +64,9 @@ export function FindingsCard({ plant }: { plant: Plant }) {
             plantId={plant.id}
             numbers={numbers}
           />
+        ))}
+        {noLonger.map((finding) => (
+          <NoLongerItem key={finding.code} finding={finding} />
         ))}
       </Stack>
     </Paper>

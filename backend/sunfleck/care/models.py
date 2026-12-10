@@ -388,3 +388,45 @@ class WarningDismissal(models.Model):
 
     def __str__(self) -> str:
         return f"{self.get_kind_display()} · {self.plant} ({self.dismissed_on})"
+
+
+class FindingCode(models.TextChoices):
+    """The findings on a plant's page that can be tried or put aside (the Zinnia plan). Your
+    routine has its own answer, and good news needs none."""
+
+    AT_LIMIT = "at_limit", _("Timing can't fix this")
+    EARLY_STILL_WET = "early_still_wet", _("Watered before it needed it")
+    DRYING_OUT = "drying_out", _("Keeps drying out")
+    LOW_LIGHT = "low_light", _("Too little light")
+    HIGH_LIGHT = "high_light", _("Too much light")
+    NOT_FED = "not_fed", _("Not fed lately")
+    FED_OFTEN = "fed_often", _("Fed often")
+
+
+class FindingResponseKind(models.TextChoices):
+    TRIED = "tried", _("Tried")
+    PUT_ASIDE = "put_aside", _("Put aside")
+
+
+class FindingResponse(models.Model):
+    """What was done about a finding on a plant's page (the Zinnia plan, decision 5): tried on
+    a day, with an optional note, so the page can show the soil answers before and after; or
+    put aside for a while. Every response is kept; the latest for a finding counts."""
+
+    plant = models.ForeignKey(Plant, on_delete=models.CASCADE, related_name="finding_responses")
+    code = models.CharField(_("finding"), max_length=24, choices=FindingCode.choices)
+    kind = models.CharField(_("response"), max_length=16, choices=FindingResponseKind.choices)
+    on = models.DateField(_("on"))
+    note = models.TextField(_("note"), blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = _("response to a finding")
+        verbose_name_plural = _("responses to findings")
+        ordering = ["plant_id", "-on", "-id"]
+        indexes = [
+            models.Index(fields=["plant", "code", "-on"], name="finding_response_latest"),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.get_kind_display()}: {self.get_code_display()} · {self.plant} ({self.on})"

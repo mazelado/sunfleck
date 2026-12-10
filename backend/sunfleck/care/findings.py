@@ -17,7 +17,7 @@ stored. About the plant's data, never about who did the care.
 
 from collections import defaultdict
 from collections.abc import Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date, datetime
 from typing import Any
 from zoneinfo import ZoneInfo
@@ -25,13 +25,14 @@ from zoneinfo import ZoneInfo
 from django.db.models import Max
 
 from sunfleck.accounts.models import Household
-from sunfleck.care import warnings
+from sunfleck.care import tried, warnings
 from sunfleck.care.glance import light_glance
 from sunfleck.care.learning import routine_suggestion
 from sunfleck.care.models import CareEvent, CareSchedule, Feedback, ScheduleMode
 from sunfleck.care.schedules import household_schedules, recalculate
 from sunfleck.care.selectors import care_for
 from sunfleck.care.symptoms import RECENT_DAYS, light_signal, not_fed, plant_signals
+from sunfleck.care.tried import Tried
 from sunfleck.plants.models import CARED_FOR, Plant
 from sunfleck.plants.time import plant_today, plant_zone
 from sunfleck.prediction.engine import FEEDBACK_LIMITS
@@ -63,8 +64,14 @@ GOOD_NEWS = frozenset({"watering_point"})
 
 @dataclass(frozen=True)
 class Finding:
+    """A finding: its code and the facts behind it; when it was tried, if it was (or the plant
+    was repotted since); and whether it's still true (a finding tried lately is shown either
+    way, so the person sees whether it helped)."""
+
     code: str
     details: dict[str, Any] = field(default_factory=dict)
+    tried: Tried | None = None
+    still_true: bool = True
 
     @property
     def good(self) -> bool:
@@ -126,6 +133,17 @@ def plant_findings(plant: Plant) -> Findings:
     point = _watering_point(plant)
     if point:
         found.append(point)
+    done = tried.responses(
+        plant, {finding.code: finding.details.get("answer") for finding in found}, water
+    )
+    found = [
+        replace(finding, tried=done.tried.get(finding.code))
+        for finding in found
+        if finding.code not in done.put_aside
+    ]
+    found.extend(
+        Finding(code, tried=result, still_true=False) for code, result in done.no_longer.items()
+    )
     found.sort(key=lambda finding: ORDER.index(finding.code))
     return Findings(found, soil_answers(water))
 
@@ -249,6 +267,7 @@ def worth_a_look(household: Household) -> list[PlantWorthALook]:
     answers = _last_answers(list(limits))
     drying = warnings.drying_out({pid: plants[pid] for pid in water}, todays)
     last_fed = _last_fed(feed)
+    aside = tried.put_aside(plants, todays)
     found = []
     for plant_id, plant in plants.items():
         today = todays[plant_id]
@@ -271,6 +290,7 @@ def worth_a_look(household: Household) -> list[PlantWorthALook]:
             days = (today - since.astimezone(plant_zone(plant)).date()).days
             if not_fed(days, feeding.interval_days):
                 codes.append("not_fed")
+        codes = [code for code in codes if (plant_id, code) not in aside]
         if codes:
             codes.sort(key=ORDER.index)
             found.append(PlantWorthALook(plant, codes))

@@ -30,6 +30,7 @@ from sunfleck.care.models import (
     DoseUnit,
     Fertilizer,
     FertilizerForm,
+    FindingResponse,
     ScheduleAdjustment,
     WarningDismissal,
 )
@@ -448,6 +449,17 @@ class _Importer:
             )
             _check(dismissal, f"warning put aside for {item.nickname!r}")
             dismissal.save()
+
+        for response_item in item.finding_responses:
+            response = FindingResponse(
+                plant=plant,
+                code=response_item.code,
+                kind=response_item.kind,
+                on=response_item.on,
+                note=response_item.note,
+            )
+            _check(response, f"response to a finding for {item.nickname!r}")
+            response.save()
 
         for conversation_item in item.conversations:
             self.import_conversation(plant, conversation_item)

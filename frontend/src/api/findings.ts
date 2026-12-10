@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { api, unwrap } from "./client";
 import type { components } from "./schema";
@@ -17,6 +17,26 @@ export function useFindings(plantId: number, enabled = true) {
         }),
       ),
     enabled,
+  });
+}
+
+export type FindingResponseInput = components["schemas"]["FindingResponseIn"];
+
+/** Note that a finding's suggestion was tried, or put it aside for a while. */
+export function useRespondToFinding(plantId: number) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (body: FindingResponseInput) =>
+      unwrap(
+        await api.POST("/api/v1/plants/{plant_id}/findings/respond", {
+          params: { path: { plant_id: plantId } },
+          body,
+        }),
+      ),
+    onSuccess: async (findings) => {
+      queryClient.setQueryData(["plants", plantId, "findings"], findings);
+      await queryClient.invalidateQueries({ queryKey: ["household", "worth-a-look"] });
+    },
   });
 }
 

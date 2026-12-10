@@ -1429,6 +1429,16 @@
       "findings[].code": "string",
       "findings[].details": "object",
       "findings[].good": "boolean",
+      "findings[].still_true": "boolean",
+      "findings[].tried": "null|object",
+      "findings[].tried.before": "null|object",
+      "findings[].tried.before.just_right": "integer",
+      "findings[].tried.before.still_wet": "integer",
+      "findings[].tried.before.too_dry": "integer",
+      "findings[].tried.note": "string",
+      "findings[].tried.on": "string",
+      "findings[].tried.repotted": "boolean",
+      "findings[].tried.since": "null|object",
       "soil_answers": "integer"
     }
   },
@@ -3430,6 +3440,39 @@
       "photo_clear": "boolean",
       "summary": "string",
       "urgent": "boolean"
+    }
+  },
+  "POST /api/v1/plants/{plant_id}/findings/respond": {
+    "request": {
+      "fields": {
+        "code": "string",
+        "kind": "string",
+        "note": "string",
+        "path:plant_id": "integer"
+      },
+      "required": [
+        "code",
+        "kind",
+        "path:plant_id"
+      ]
+    },
+    "response": {
+      "(body)": "object",
+      "findings": "array",
+      "findings[].code": "string",
+      "findings[].details": "object",
+      "findings[].good": "boolean",
+      "findings[].still_true": "boolean",
+      "findings[].tried": "null|object",
+      "findings[].tried.before": "null|object",
+      "findings[].tried.before.just_right": "integer",
+      "findings[].tried.before.still_wet": "integer",
+      "findings[].tried.before.too_dry": "integer",
+      "findings[].tried.note": "string",
+      "findings[].tried.on": "string",
+      "findings[].tried.repotted": "boolean",
+      "findings[].tried.since": "null|object",
+      "soil_answers": "integer"
     }
   },
   "POST /api/v1/plants/{plant_id}/flowerings": {

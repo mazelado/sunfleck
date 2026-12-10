@@ -20,6 +20,7 @@ from sunfleck.care.models import (
     CareSchedule,
     CareType,
     Fertilizer,
+    FindingResponse,
     ScheduleAdjustment,
     WarningDismissal,
 )
@@ -177,6 +178,10 @@ def _plant(plant: Plant, readings: dict[int, list[CareReading]]) -> schema.Plant
             schema.WarningPutAside(kind=item.kind, dismissed_on=item.dismissed_on)
             for item in plant.warning_dismissals.all()
         ],
+        finding_responses=[
+            schema.FindingResponse(code=item.code, kind=item.kind, on=item.on, note=item.note)
+            for item in plant.finding_responses.all()
+        ],
         harvests=[
             schema.Harvest(
                 harvested_on=harvest.harvested_on,
@@ -301,6 +306,7 @@ def build(household: Household) -> schema.Export:
             Prefetch("harvests", queryset=Harvest.objects.order_by("harvested_on", "pk")),
             Prefetch("flowerings", queryset=Flowering.objects.order_by("started_on", "pk")),
             Prefetch("warning_dismissals", queryset=WarningDismissal.objects.order_by("kind")),
+            Prefetch("finding_responses", queryset=FindingResponse.objects.order_by("on", "pk")),
             Prefetch(
                 "conversations",
                 queryset=Conversation.objects.order_by("created_at", "pk").prefetch_related(

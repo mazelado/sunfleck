@@ -21,6 +21,10 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 - **Show how Sunfleck learns,** under a plant's last 12 months: the soil answers it learned
   from, how far they move the interval now and can, "just right" month by month, and why the
   interval changed lately (#452).
+- **I tried this** and **Put aside,** under what a plant's data shows: note what you tried, and
+  for 60 days see the soil answers since next to the ones before, and whether the finding has
+  gone. Repotting counts as trying it for soil that keeps drying out. Put aside hides a finding
+  for 30 days. Both go with the plant in exports (#PR).
 
 ## [2.8.1] - 2026-12-06
 

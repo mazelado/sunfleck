@@ -307,6 +307,8 @@ def test_a_gardener_sees_what_the_data_shows(
         "code": "at_limit",
         "good": False,
         "details": {"answer": "too_dry", "count": 5, "of": 5, "limit": 0.6},
+        "tried": None,
+        "still_true": True,
     }
 
 
