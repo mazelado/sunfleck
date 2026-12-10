@@ -12,7 +12,7 @@ from sunfleck.accounts.models import Household, Membership, Role, User
 from sunfleck.care import schedules
 from sunfleck.care.models import ScheduleMode
 from sunfleck.care.tests.factories import CareEventFactory, builtin
-from sunfleck.notifications import delivery, services, tasks
+from sunfleck.notifications import delivery, digest, services, tasks
 from sunfleck.notifications.digest import compose
 from sunfleck.notifications.models import (
     NotificationChannel,
@@ -468,3 +468,63 @@ def test_a_channels_address_can_be_changed(client_as: ClientAs, apprise: FakeApp
     assert refused.json()["error"]["details"] == {"field": "url"}
     assert tested.status_code == 200
     assert apprise.sent[-1][0] == email
+
+
+# --- Worth a look, once a month ---------------------------------------------------------------
+
+FIRST = datetime(2026, 5, 1, 6, 0, tzinfo=UTC)  # 08:00 in Amsterdam, on May 1st
+
+
+@override_settings(PUBLIC_URL="https://plants.example.com")
+def test_on_the_first_the_digest_says_how_many_plants_are_worth_a_look(
+    ada: User, household: Household, living_room: Location
+) -> None:
+    due(living_room, "Monty", "fertilize", date(2026, 3, 1))  # not fed for 2 months
+
+    with time_machine.travel(FIRST, tick=False):
+        first = compose(ada, household, NotificationKind.DIGEST, date(2026, 5, 1))
+        second = compose(ada, household, NotificationKind.DIGEST, date(2026, 5, 2))
+        reminder = compose(ada, household, NotificationKind.REMINDER, date(2026, 5, 1))
+
+    assert first is not None
+    assert first.title == "1 plant needs care today"
+    assert first.body.splitlines()[-2:] == [
+        "1 plant is worth a look: https://plants.example.com/plants/looking-back",
+        "Open Sunfleck: https://plants.example.com/",
+    ]
+    assert second is not None
+    assert "worth a look" not in second.body
+    assert reminder is not None
+    assert "worth a look" not in reminder.body
+
+
+def test_viewers_dont_hear_about_plants_worth_a_look(
+    member_of: Callable[[Role], Membership], household: Household, living_room: Location
+) -> None:
+    viewer = member_of(Role.VIEWER).user
+    due(living_room, "Monty", "fertilize", date(2026, 3, 1))
+
+    with time_machine.travel(FIRST, tick=False):
+        message = compose(viewer, household, NotificationKind.DIGEST, date(2026, 5, 1))
+
+    assert message is not None
+    assert "worth a look" not in message.body
+
+
+def test_plants_worth_a_look_alone_are_worth_a_digest(
+    apprise: FakeApprise,
+    phone: NotificationChannel,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(digest, "worth_a_look", lambda household: [object(), object()])
+
+    with time_machine.travel(FIRST, tick=False):
+        assert services.send_due(FIRST) == 1
+
+    assert apprise.sent == [
+        (
+            NTFY,
+            "2 plants are worth a look",
+            "2 plants are worth a look: see Looking back in Sunfleck.",
+        )
+    ]
