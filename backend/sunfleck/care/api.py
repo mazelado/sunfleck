@@ -93,6 +93,8 @@ from sunfleck.care.schemas import (
     UsageOut,
     WarningIn,
     WaterMonthOut,
+    WorthALookList,
+    WorthALookOut,
     YearOfPlantsOut,
     care_type_out,
     conditions_out,
@@ -750,6 +752,21 @@ def plant_findings(request: HttpRequest, plant_id: int) -> FindingsOut:
             for finding in found.findings
         ],
         soil_answers=found.soil_answers,
+    )
+
+
+@router.get("/household/worth-a-look", response=WorthALookList)
+def household_worth_a_look(request: HttpRequest) -> WorthALookList:
+    """The plants whose data suggests a change, for the top of Looking back. Only for Gardeners
+    and Admins, who can act on it."""
+    household = require_role(request, Role.GARDENER).household
+    found = findings.worth_a_look(household)
+    return WorthALookList(
+        items=[
+            WorthALookOut(plant_id=item.plant.pk, nickname=item.plant.nickname, findings=item.codes)
+            for item in found[: findings.WORTH_A_LOOK]
+        ],
+        count=len(found),
     )
 
 

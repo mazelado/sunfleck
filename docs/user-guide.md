@@ -541,6 +541,11 @@ pattern.
 household's care over the last 12 months, once care has been logged for a month. Any member
 can see it. It's plain facts: no streaks, scores or badges, and nothing about who did what.
 
+- **Worth a look**, first, for Gardeners and Admins: up to 10 plants whose data suggests a
+  change, the most important first, each linking to its page, where
+  [What its data shows](#what-its-data-shows) says what to try. It covers what can be worked
+  out for every plant at once (timing that can't fix it, keeps drying out, light, not fed
+  lately); the plant's page also shows the rest. It's not there when there's nothing to look at.
 - **Care on time**: how much scheduled care was done on time, late or skipped, with a bar for
   each month. On time means by the day it was due, or up to a day after; two days for care
   every one or two weeks, and a fifth of the time between for care less often (6 days for

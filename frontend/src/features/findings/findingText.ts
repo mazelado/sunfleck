@@ -44,6 +44,11 @@ interface Context {
   locale: string;
 }
 
+/** A finding's title from its code, or null for one this version doesn't know. */
+export function findingTitle(code: string, t: TFunction): string | null {
+  return CODES.has(code) ? t(`findings.${code as FindingCode}.title`) : null;
+}
+
 /** A finding in words: what it shows, what to try, and the numbers behind it. */
 export function findingWords(
   finding: Finding,

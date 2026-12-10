@@ -134,7 +134,18 @@ def _recent_answers(plant_ids: list[int]) -> dict[int, list[CareEvent]]:
 def keeps_drying_out(plant: Plant, today: date) -> bool:
     """Whether one plant's last soil answers were all "too dry", the latest recently (as for
     the warning, without what was put aside)."""
-    return _keeps_drying_out(plant, _recent_answers([plant.pk]).get(plant.pk, []), today)
+    return plant.pk in drying_out({plant.pk: plant}, {plant.pk: today})
+
+
+def drying_out(plants: dict[int, Plant], todays: dict[int, date]) -> set[int]:
+    """The plants (by id) whose last soil answers were all "too dry", the latest recently, in
+    one query however many there are. Without what was put aside."""
+    answers = _recent_answers(list(plants))
+    return {
+        plant_id
+        for plant_id, plant in plants.items()
+        if _keeps_drying_out(plant, answers.get(plant_id, []), todays[plant_id])
+    }
 
 
 def _keeps_drying_out(plant: Plant, answers: list[CareEvent], today: date) -> bool:

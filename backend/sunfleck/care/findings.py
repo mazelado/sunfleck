@@ -15,16 +15,23 @@ with one thing to try. Most important first; good news last. Worked out on each 
 stored. About the plant's data, never about who did the care.
 """
 
+from collections import defaultdict
+from collections.abc import Sequence
 from dataclasses import dataclass, field
-from datetime import date
+from datetime import date, datetime
 from typing import Any
+from zoneinfo import ZoneInfo
 
+from django.db.models import Max
+
+from sunfleck.accounts.models import Household
 from sunfleck.care import warnings
+from sunfleck.care.glance import light_glance
 from sunfleck.care.learning import routine_suggestion
-from sunfleck.care.models import CareSchedule, Feedback, ScheduleMode
-from sunfleck.care.schedules import recalculate
+from sunfleck.care.models import CareEvent, CareSchedule, Feedback, ScheduleMode
+from sunfleck.care.schedules import household_schedules, recalculate
 from sunfleck.care.selectors import care_for
-from sunfleck.care.symptoms import RECENT_DAYS, plant_signals
+from sunfleck.care.symptoms import RECENT_DAYS, light_signal, not_fed, plant_signals
 from sunfleck.plants.models import CARED_FOR, Plant
 from sunfleck.plants.time import plant_today, plant_zone
 from sunfleck.prediction.engine import FEEDBACK_LIMITS
@@ -136,6 +143,20 @@ def _soil_answers(schedule: CareSchedule | None) -> int:
 
 
 def _at_limit(schedule: CareSchedule, today: date) -> Finding | None:
+    limit = _limit(schedule)
+    if limit is None:
+        return None
+    events = list(
+        care_for(schedule)
+        .exclude(feedback="")
+        .order_by("-performed_at", "-pk")
+        .only("performed_at", "feedback")[:LIMIT_ANSWERS]
+    )
+    return _limit_finding(limit, events, plant_zone(schedule.plant), today)
+
+
+def _limit(schedule: CareSchedule) -> tuple[str, float] | None:
+    """The answer that put the soil feedback at its limit, and the limit, if it's there."""
     if schedule.mode != ScheduleMode.PREDICTED:
         return None
     factor = _feedback(schedule)
@@ -144,26 +165,26 @@ def _at_limit(schedule: CareSchedule, today: date) -> Finding | None:
     multiplier = float(factor["multiplier"])
     low, high = FEEDBACK_LIMITS
     if multiplier <= low + AT_LIMIT_WITHIN:
-        answer, limit = Feedback.TOO_DRY, low
-    elif multiplier >= high - AT_LIMIT_WITHIN:
-        answer, limit = Feedback.STILL_WET, high
-    else:
-        return None
-    events = list(
-        care_for(schedule)
-        .exclude(feedback="")
-        .order_by("-performed_at", "-pk")
-        .only("performed_at", "feedback")[:LIMIT_ANSWERS]
-    )
+        return Feedback.TOO_DRY, low
+    if multiplier >= high - AT_LIMIT_WITHIN:
+        return Feedback.STILL_WET, high
+    return None
+
+
+def _limit_finding(
+    limit: tuple[str, float], events: Sequence[CareEvent], zone: ZoneInfo, today: date
+) -> Finding | None:
+    """At the limit, from the last `LIMIT_ANSWERS` soil answers, newest first."""
     if not events:
         return None
-    latest = events[0].performed_at.astimezone(plant_zone(schedule.plant)).date()
+    answer, value = limit
+    latest = events[0].performed_at.astimezone(zone).date()
     matching = sum(1 for event in events if event.feedback == answer)
     if (today - latest).days > RECENT_DAYS or matching < LIMIT_MATCHING:
         return None
     return Finding(
         "at_limit",
-        {"answer": str(answer), "count": matching, "of": len(events), "limit": limit},
+        {"answer": str(answer), "count": matching, "of": len(events), "limit": value},
     )
 
 
@@ -186,4 +207,109 @@ def _watering_point(plant: Plant) -> Finding | None:
     return Finding(
         "watering_point",
         {"value": found.watering_point, "answers": found.answers, "sensor": sensor.name},
+    )
+
+
+# --- Worth a look -------------------------------------------------------------------------------
+
+# How many plants Looking back names; the count says how many there are in all.
+WORTH_A_LOOK = 10
+# The findings that can be worked out for every plant at once. The others need each plant's
+# history, and are on its page.
+HOUSEHOLD_CODES = frozenset({"at_limit", "drying_out", "low_light", "high_light", "not_fed"})
+
+
+@dataclass(frozen=True)
+class PlantWorthALook:
+    plant: Plant
+    codes: list[str]
+
+
+def worth_a_look(household: Household) -> list[PlantWorthALook]:
+    """The household's plants with something to change, the most important first, then by
+    name. Only `HOUSEHOLD_CODES`, with the same rules as on a plant's page, in a few queries
+    however many plants there are."""
+    schedules, todays = household_schedules(household)
+    plants: dict[int, Plant] = {}
+    water: dict[int, CareSchedule] = {}
+    feed: dict[int, CareSchedule] = {}
+    for schedule in schedules:
+        plants.setdefault(schedule.plant_id, schedule.plant)
+        if schedule.care_type.counts_as_watering:
+            water.setdefault(schedule.plant_id, schedule)
+        elif schedule.care_type.key == "fertilize":
+            feed.setdefault(schedule.plant_id, schedule)
+    limits = {
+        plant_id: limit
+        for plant_id, schedule in water.items()
+        if (limit := _limit(schedule)) is not None
+    }
+    answers = _last_answers(list(limits))
+    drying = warnings.drying_out({pid: plants[pid] for pid in water}, todays)
+    last_fed = _last_fed(feed)
+    found = []
+    for plant_id, plant in plants.items():
+        today = todays[plant_id]
+        codes = []
+        limit = limits.get(plant_id)
+        at_limit = limit and _limit_finding(
+            limit, answers.get(plant_id, []), plant_zone(plant), today
+        )
+        if at_limit:
+            codes.append("at_limit")
+        if plant_id in drying and not (at_limit and limit and limit[0] == Feedback.TOO_DRY):
+            codes.append("drying_out")
+        light = light_glance(plant, today)
+        signal = light_signal(plant, light) if light else None
+        if signal:
+            codes.append(signal.code)
+        feeding = feed.get(plant_id)
+        if feeding is not None and feeding.interval_days:
+            since = last_fed.get(plant_id, plant.created_at)
+            days = (today - since.astimezone(plant_zone(plant)).date()).days
+            if not_fed(days, feeding.interval_days):
+                codes.append("not_fed")
+        if codes:
+            codes.sort(key=ORDER.index)
+            found.append(PlantWorthALook(plant, codes))
+    found.sort(
+        key=lambda item: (ORDER.index(item.codes[0]), item.plant.nickname.casefold(), item.plant.pk)
+    )
+    return found
+
+
+def _last_answers(plant_ids: list[int]) -> dict[int, list[CareEvent]]:
+    """Each plant's last `LIMIT_ANSWERS` soil answers when watering, newest first, as
+    `care_for` counts them, in one query."""
+    if not plant_ids:
+        return {}
+    events = (
+        CareEvent.objects.filter(
+            plant_id__in=plant_ids, care_type__counts_as_watering=True, estimated=False
+        )
+        .exclude(feedback="")
+        .only("plant_id", "performed_at", "feedback")
+        .order_by("plant_id", "-performed_at", "-pk")
+    )
+    by_plant: dict[int, list[CareEvent]] = defaultdict(list)
+    for event in events:
+        if len(by_plant[event.plant_id]) < LIMIT_ANSWERS:
+            by_plant[event.plant_id].append(event)
+    return by_plant
+
+
+def _last_fed(feed: dict[int, CareSchedule]) -> dict[int, datetime]:
+    """When each plant was last fertilized, as the symptom guide counts it, in one query."""
+    if not feed:
+        return {}
+    return dict(
+        CareEvent.objects.filter(
+            plant_id__in=list(feed),
+            care_type_id__in={schedule.care_type_id for schedule in feed.values()},
+            estimated=False,
+            skipped=False,
+        )
+        .values("plant_id")
+        .annotate(last=Max("performed_at"))
+        .values_list("plant_id", "last")
     )

@@ -951,6 +951,20 @@
       "items[].status": "string"
     }
   },
+  "GET /api/v1/household/worth-a-look": {
+    "request": {
+      "fields": {},
+      "required": []
+    },
+    "response": {
+      "(body)": "object",
+      "count": "integer",
+      "items": "array",
+      "items[].findings": "array",
+      "items[].nickname": "string",
+      "items[].plant_id": "integer"
+    }
+  },
   "GET /api/v1/identify": {
     "request": {
       "fields": {},
