@@ -232,15 +232,15 @@ blaming, and never sure of more than the data shows.
 
 In this order, each one usable on its own:
 
-| | PR | Size |
-|---|---|---|
-| 1 | `care/findings.py`: collect, rank and word the existing signals, warnings and suggestions; the two new findings; `GET /plants/{id}/findings` | M |
-| 2 | The plant page's **What its data shows** card, with **Show the numbers** | M |
-| 3 | **Worth a look** at the top of Looking back (household endpoint, up to 10 plants, query count tested) | S |
-| 4 | **Show how Sunfleck learns** on the plant's year (decision 4) | M |
-| 5 | **I tried this**: the model, the API, export and import, before and after on the card (decision 5) | M |
-| 6 | Docs: a "What its data shows" section in the user guide, the changelog, screenshots, new pages in the accessibility test | S |
-| 7 | *Optional:* the monthly line in the digest (decision 6, B) | S |
+| | PR | Size | Pull request |
+|---|---|---|---|
+| 1 | `care/findings.py`: collect, rank and word the existing signals, warnings and suggestions; the two new findings; `GET /plants/{id}/findings` | M | [#449](https://github.com/mazelado/sunfleck/pull/449) |
+| 2 | The plant page's **What its data shows** card, with **Show the numbers** | M | [#450](https://github.com/mazelado/sunfleck/pull/450) |
+| 3 | **Worth a look** at the top of Looking back (household endpoint, up to 10 plants, query count tested) | S | [#451](https://github.com/mazelado/sunfleck/pull/451) |
+| 4 | **Show how Sunfleck learns** on the plant's year (decision 4) | M | [#452](https://github.com/mazelado/sunfleck/pull/452) |
+| 5 | **I tried this**: the model, the API, export and import, before and after on the card (decision 5) | M | [#453](https://github.com/mazelado/sunfleck/pull/453) |
+| 6 | Docs: a "What its data shows" section in the user guide, the changelog, screenshots, new pages in the accessibility test | S | [#454](https://github.com/mazelado/sunfleck/pull/454) |
+| 7 | *Optional:* the monthly line in the digest (decision 6, B) | S | [#PR7](https://github.com/mazelado/sunfleck/pull/PR7) |
 
 PR 5 is the only one that changes the database. If 2.9 grows too big, PRs 4 and 7 can move to the
 next release without changing anything else.
