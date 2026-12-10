@@ -506,10 +506,34 @@ lists the latest harvests. Exports include them.
   was in [flower](#flowering) in those months, a pink row under the chart marks the months, and
   the words say when: "In flower in March and April."
 - **Your routine**: if you keep watering a plant clearly more or less often than its schedule
-  (three times in a row), its page offers to match the schedule to how you water. It only
-  changes if you accept, and you can go back to Sunfleck's own estimate at any time.
+  (three times in a row), its page offers to match the schedule to how you water, on
+  [What its data shows](#what-its-data-shows). It only changes if you accept, and you can go
+  back to Sunfleck's own estimate at any time, under the schedule.
 - **Snooze or skip**: on Today, the ⋯ menu skips a task this time, or snoozes it for a day,
   three days or a week.
+
+### What its data shows
+
+For Gardeners and Admins, a plant's page says what its own data shows, and one thing to try for
+each: findings, most important first. Each says what it's based on; **Show the numbers** adds
+the counts and the rule Sunfleck used. It's about the plant, never about who looked after it.
+
+- **Timing can't fix this:** each soil answer moves the plant's watering a little, between
+  ×0.6 and ×1.6. When it's as far as it goes and 4 of the last 5 answers still say "too dry"
+  (or "still wet"), watering sooner or later won't help: something else is going on, such as
+  a pot it has outgrown, soil that drains too fast or too slowly, or too little light.
+- **Watered before it needed it:** most waterings came early, and the soil was still wet.
+- **Your routine:** watering keeps coming at a different interval from the schedule (see
+  above).
+- **Keeps drying out**, **too little light** or **too much light**, **not fed lately** and
+  **fed often**: the same facts as the [symptom guide](#plants) and
+  [early warnings](#early-warnings) use, with the same rules, so they never disagree.
+- **Its sensor knows when to water:** good news, once a soil sensor's readings and the soil
+  answers agree on a watering point.
+
+With fewer than 5 soil answers, Sunfleck says it needs a few more before it can say anything.
+The rules are Sunfleck's own, not from gardening sources: they're how it decides a pattern is a
+pattern.
 
 ## Looking back
 

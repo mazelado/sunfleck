@@ -418,9 +418,17 @@ describe("the care schedule", () => {
       routine_suggestion: { schedule_days: 6, your_days: 9 },
     };
     withPlant([schedule]);
+    // The offer is on the "What its data shows" card; the schedule keeps what was chosen.
+    let routine = [
+      { code: "routine", good: false, details: { schedule_id: 1, schedule_days: 6, your_days: 9 } },
+    ];
     server.use(
       http.get("*/api/v1/plants/7/schedules", () => HttpResponse.json([schedule])),
+      http.get("*/api/v1/plants/7/findings", () =>
+        HttpResponse.json({ findings: routine, soil_answers: 0 }),
+      ),
       http.post("*/api/v1/care-schedules/1/routine", () => {
+        routine = [];
         schedule = {
           ...waterSchedule,
           interval_days: 9,
