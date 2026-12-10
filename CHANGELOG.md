@@ -26,7 +26,7 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   gone. Repotting counts as trying it for soil that keeps drying out. Put aside hides a finding
   for 30 days. Both go with the plant in exports (#453).
 - **Worth a look in the digest,** once a month: on the first, the daily digest tells Gardeners
-  and Admins how many plants are worth a look, with a link to Looking back (#PR).
+  and Admins how many plants are worth a look, with a link to Looking back (#455).
 
 ## [2.8.1] - 2026-12-06
 
