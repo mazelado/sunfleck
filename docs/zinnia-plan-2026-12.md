@@ -239,7 +239,7 @@ In this order, each one usable on its own:
 | 3 | **Worth a look** at the top of Looking back (household endpoint, up to 10 plants, query count tested) | S | [#451](https://github.com/mazelado/sunfleck/pull/451) |
 | 4 | **Show how Sunfleck learns** on the plant's year (decision 4) | M | [#452](https://github.com/mazelado/sunfleck/pull/452) |
 | 5 | **I tried this**: the model, the API, export and import, before and after on the card (decision 5) | M | [#453](https://github.com/mazelado/sunfleck/pull/453) |
-| 6 | Docs: a "What its data shows" section in the user guide, the changelog, screenshots, new pages in the accessibility test | S | [#PR6](https://github.com/mazelado/sunfleck/pull/PR6) |
+| 6 | Docs: a "What its data shows" section in the user guide, the changelog, screenshots, new pages in the accessibility test | S | [#454](https://github.com/mazelado/sunfleck/pull/454) |
 | 7 | *Optional:* the monthly line in the digest (decision 6, B) | S | [#PR7](https://github.com/mazelado/sunfleck/pull/PR7) |
 
 PR 5 is the only one that changes the database. If 2.9 grows too big, PRs 4 and 7 can move to the
