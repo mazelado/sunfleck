@@ -1562,6 +1562,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/plants/{plant_id}/findings/respond": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Respond To Finding
+         * @description Note that what a finding suggests was tried today (its page then shows the soil answers
+         *     before and since), or put it aside for a while. Answers the plant's findings, updated.
+         */
+        post: operations["sunfleck_care_api_respond_to_finding"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/plants/{plant_id}/first-weeks": {
         parameters: {
             query?: never;
@@ -2634,6 +2655,15 @@ export interface components {
              */
             on: string;
         };
+        /** AnswersOut */
+        AnswersOut: {
+            /** Just Right */
+            just_right: number;
+            /** Still Wet */
+            still_wet: number;
+            /** Too Dry */
+            too_dry: number;
+        };
         /** AvatarCropChange */
         AvatarCropChange: {
             /** @description None shows the middle of the photo. */
@@ -3659,6 +3689,13 @@ export interface components {
              */
             strength?: ("full" | "half" | "quarter") | null;
         };
+        /**
+         * FindingCode
+         * @description The findings on a plant's page that can be tried or put aside (the Zinnia plan). Your
+         *     routine has its own answer, and good news needs none.
+         * @enum {string}
+         */
+        FindingCode: "at_limit" | "early_still_wet" | "drying_out" | "low_light" | "high_light" | "not_fed" | "fed_often";
         /** FindingOut */
         FindingOut: {
             /**
@@ -3668,7 +3705,7 @@ export interface components {
             code: string;
             /**
              * Details
-             * @description The facts behind it, to show with it.
+             * @description The facts behind it, to show with it; empty when it's no longer true.
              */
             details: {
                 [key: string]: unknown;
@@ -3678,6 +3715,51 @@ export interface components {
              * @description Good news, rather than something to change.
              */
             good: boolean;
+            /**
+             * Still True
+             * @description False for a finding tried lately that its data no longer shows.
+             * @default true
+             */
+            still_true: boolean;
+            /** @description When it was tried, in the last 60 days, with the soil answers before and since. */
+            tried?: components["schemas"]["FindingTriedOut"] | null;
+        };
+        /** FindingResponseIn */
+        FindingResponseIn: {
+            code: components["schemas"]["FindingCode"];
+            /** @description `tried`, or `put_aside` (for 30 days). */
+            kind: components["schemas"]["FindingResponseKind"];
+            /**
+             * Note
+             * @description What was tried, if you like.
+             * @default
+             */
+            note: string;
+        };
+        /**
+         * FindingResponseKind
+         * @enum {string}
+         */
+        FindingResponseKind: "tried" | "put_aside";
+        /** FindingTriedOut */
+        FindingTriedOut: {
+            /** @description The last 5 soil answers before; null for a finding that isn't about watering. */
+            before: components["schemas"]["AnswersOut"] | null;
+            /** Note */
+            note: string;
+            /**
+             * On
+             * Format: date
+             * @description The day it was tried (or the plant was repotted), at the plant.
+             */
+            on: string;
+            /**
+             * Repotted
+             * @description Inferred from a repotting, rather than answered.
+             */
+            repotted: boolean;
+            /** @description The last 5 soil answers since; null for a finding that isn't about watering. */
+            since: components["schemas"]["AnswersOut"] | null;
         };
         /** FindingsOut */
         FindingsOut: {
@@ -9427,6 +9509,32 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FindingsOut"];
+                };
+            };
+        };
+    };
+    sunfleck_care_api_respond_to_finding: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plant_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FindingResponseIn"];
+            };
+        };
         responses: {
             /** @description OK */
             200: {

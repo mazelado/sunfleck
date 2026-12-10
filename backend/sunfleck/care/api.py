@@ -23,6 +23,7 @@ from sunfleck.care import (
     selectors,
     services,
     symptoms,
+    tried,
     usage,
     warnings,
     year,
@@ -37,6 +38,7 @@ from sunfleck.care.models import (
     WarningKind,
 )
 from sunfleck.care.schemas import (
+    AnswersOut,
     AwayCareOut,
     AwayOut,
     AwayPlantOut,
@@ -52,7 +54,9 @@ from sunfleck.care.schemas import (
     FertilizerPage,
     FertilizerUseOut,
     FindingOut,
+    FindingResponseIn,
     FindingsOut,
+    FindingTriedOut,
     HistoryEntryOut,
     HistoryQuery,
     LastFertilizingOut,
@@ -771,14 +775,50 @@ def plant_findings(request: HttpRequest, plant_id: int) -> FindingsOut:
     """What the plant's data shows, most important first, each with the facts behind it, for
     the app to word with one thing to try. Only for Gardeners and Admins, who can act on them."""
     household = require_role(request, Role.GARDENER).household
+    return _findings_out(get_plant(household, plant_id))
+
+
+@router.post("/plants/{plant_id}/findings/respond", response=FindingsOut)
+def respond_to_finding(request: HttpRequest, plant_id: int, data: FindingResponseIn) -> FindingsOut:
+    """Note that what a finding suggests was tried today (its page then shows the soil answers
+    before and since), or put it aside for a while. Answers the plant's findings, updated."""
+    household = require_role(request, Role.GARDENER).household
     plant = get_plant(household, plant_id)
+    tried.respond(plant, data.code, data.kind, data.note)
+    return _findings_out(plant)
+
+
+def _findings_out(plant: Plant) -> FindingsOut:
     found = findings.plant_findings(plant)
     return FindingsOut(
         findings=[
-            FindingOut(code=finding.code, good=finding.good, details=finding.details)
+            FindingOut(
+                code=finding.code,
+                good=finding.good,
+                details=finding.details,
+                tried=_tried_out(finding.tried) if finding.tried else None,
+                still_true=finding.still_true,
+            )
             for finding in found.findings
         ],
         soil_answers=found.soil_answers,
+    )
+
+
+def _tried_out(result: tried.Tried) -> FindingTriedOut:
+    def answers(counts: tried.Answers | None) -> AnswersOut | None:
+        if counts is None:
+            return None
+        return AnswersOut(
+            too_dry=counts.too_dry, just_right=counts.just_right, still_wet=counts.still_wet
+        )
+
+    return FindingTriedOut(
+        on=result.on,
+        note=result.note,
+        repotted=result.repotted,
+        before=answers(result.before),
+        since=answers(result.since),
     )
 
 

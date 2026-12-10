@@ -19,6 +19,7 @@ from sunfleck.care import (
     schedules,
     selectors,
     services,
+    tried,
     usage,
     warnings,
 )
@@ -35,6 +36,8 @@ from sunfleck.care.models import (
     Feedback,
     Fertilizer,
     FertilizerForm,
+    FindingCode,
+    FindingResponseKind,
     ScheduleMode,
     ScheduleOrigin,
     Strength,
@@ -731,13 +734,44 @@ class SymptomQuery(Schema):
     symptom: str | None = None
 
 
+class AnswersOut(Schema):
+    too_dry: int
+    just_right: int
+    still_wet: int
+
+
+class FindingTriedOut(Schema):
+    on: date = Field(description="The day it was tried (or the plant was repotted), at the plant.")
+    note: str
+    repotted: bool = Field(description="Inferred from a repotting, rather than answered.")
+    before: AnswersOut | None = Field(
+        description=f"The last {tried.ANSWERS_COMPARED} soil answers before; null for a finding "
+        "that isn't about watering."
+    )
+    since: AnswersOut | None = Field(
+        description=f"The last {tried.ANSWERS_COMPARED} soil answers since; null for a finding "
+        "that isn't about watering."
+    )
+
+
 class FindingOut(Schema):
     code: str = Field(
         description="One of `at_limit`, `early_still_wet`, `routine`, `drying_out`, "
         "`low_light`, `high_light`, `not_fed`, `fed_often`, `watering_point`."
     )
     good: bool = Field(description="Good news, rather than something to change.")
-    details: dict[str, Any] = Field(description="The facts behind it, to show with it.")
+    details: dict[str, Any] = Field(
+        description="The facts behind it, to show with it; empty when it's no longer true."
+    )
+    tried: FindingTriedOut | None = Field(
+        default=None,
+        description=f"When it was tried, in the last {tried.FOLLOW_UP_DAYS} days, with the soil "
+        "answers before and since.",
+    )
+    still_true: bool = Field(
+        default=True,
+        description="False for a finding tried lately that its data no longer shows.",
+    )
 
 
 class FindingsOut(Schema):
@@ -746,6 +780,14 @@ class FindingsOut(Schema):
         description="How many soil answers its watering has learned from (of the last "
         f'{FEEDBACK_MEMORY}): with few, "nothing to change" means "not enough answers yet".'
     )
+
+
+class FindingResponseIn(Schema):
+    code: FindingCode
+    kind: FindingResponseKind = Field(
+        description=f"`tried`, or `put_aside` (for {tried.PUT_ASIDE_DAYS} days)."
+    )
+    note: str = Field(default="", max_length=2000, description="What was tried, if you like.")
 
 
 class WorthALookOut(Schema):

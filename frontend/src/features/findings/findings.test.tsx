@@ -37,6 +37,7 @@ describe("what its data shows", () => {
         {
           code: "at_limit",
           good: false,
+          still_true: true,
           details: { answer: "too_dry", count: 4, of: 5, limit: 0.6 },
         },
       ],
@@ -70,10 +71,16 @@ describe("what its data shows", () => {
     withFindings({
       soil_answers: 6,
       findings: [
-        { code: "drying_out", good: false, details: { pot_diameter_cm: 14, pot_material: null } },
+        {
+          code: "drying_out",
+          good: false,
+          still_true: true,
+          details: { pot_diameter_cm: 14, pot_material: null },
+        },
         {
           code: "watering_point",
           good: true,
+          still_true: true,
           details: { value: 32, answers: 6, sensor: "Monty's soil" },
         },
       ],
@@ -126,6 +133,7 @@ describe("what its data shows", () => {
         {
           code: "routine",
           good: false,
+          still_true: true,
           details: { schedule_id: 1, schedule_days: 6, your_days: 9 },
         },
       ],
@@ -161,7 +169,14 @@ describe("what its data shows", () => {
     signInAs({ ...ada, role: "viewer" });
     withFindings({
       soil_answers: 8,
-      findings: [{ code: "not_fed", good: false, details: { days: 60, suggested_days: 14 } }],
+      findings: [
+        {
+          code: "not_fed",
+          good: false,
+          still_true: true,
+          details: { days: 60, suggested_days: 14 },
+        },
+      ],
     });
 
     renderApp("/plants/7");
@@ -175,8 +190,13 @@ describe("what its data shows", () => {
     withFindings({
       soil_answers: 8,
       findings: [
-        { code: "something_new", good: false, details: {} },
-        { code: "not_fed", good: false, details: { days: 60, suggested_days: 14 } },
+        { code: "something_new", good: false, still_true: true, details: {} },
+        {
+          code: "not_fed",
+          good: false,
+          still_true: true,
+          details: { days: 60, suggested_days: 14 },
+        },
       ],
     });
 
@@ -185,5 +205,116 @@ describe("what its data shows", () => {
     const here = within(await card());
     expect(here.getByText("Not fed lately")).toBeVisible();
     expect(here.queryByText(/something_new/)).not.toBeInTheDocument();
+  });
+
+  it("notes what was tried, and shows the soil answers before and since", async () => {
+    signInAs(gardener);
+    const finding = {
+      code: "drying_out",
+      good: false,
+      still_true: true,
+      details: { pot_diameter_cm: null, pot_material: null },
+    };
+    let findings: Findings = { soil_answers: 8, findings: [finding] };
+    let sent: unknown = null;
+    withFindings(findings);
+    server.use(
+      http.get("*/api/v1/plants/7/findings", () => HttpResponse.json(findings)),
+      http.post("*/api/v1/plants/7/findings/respond", async ({ request }) => {
+        sent = await request.json();
+        findings = {
+          soil_answers: 8,
+          findings: [
+            {
+              ...finding,
+              tried: {
+                on: "2026-04-15",
+                note: "Bigger saucer",
+                repotted: false,
+                before: { too_dry: 3, just_right: 0, still_wet: 0 },
+                since: { too_dry: 0, just_right: 0, still_wet: 0 },
+              },
+            },
+          ],
+        };
+        return HttpResponse.json(findings);
+      }),
+    );
+    const { user } = renderApp("/plants/7");
+
+    const here = within(await card());
+    await user.click(here.getByRole("button", { name: "I tried this: Keeps drying out" }));
+    await user.type(
+      here.getByLabelText("What did you try for “Keeps drying out”? (optional)"),
+      "Bigger saucer",
+    );
+    await user.click(here.getByRole("button", { name: "Save" }));
+
+    expect(await here.findByText("You tried this on Apr 15, 2026: Bigger saucer")).toBeVisible();
+    expect(sent).toEqual({ code: "drying_out", kind: "tried", note: "Bigger saucer" });
+    expect(here.getByText("Soil answers since: none yet. Before: 3 too dry.")).toBeVisible();
+    expect(await accessibilityProblems(await card())).toEqual([]);
+  });
+
+  it("puts a finding aside", async () => {
+    signInAs(gardener);
+    let findings: Findings = {
+      soil_answers: 8,
+      findings: [
+        {
+          code: "not_fed",
+          good: false,
+          still_true: true,
+          details: { days: 60, suggested_days: 14 },
+        },
+      ],
+    };
+    withFindings(findings);
+    server.use(
+      http.get("*/api/v1/plants/7/findings", () => HttpResponse.json(findings)),
+      http.post("*/api/v1/plants/7/findings/respond", () => {
+        findings = { soil_answers: 8, findings: [] };
+        return HttpResponse.json(findings);
+      }),
+    );
+    const { user } = renderApp("/plants/7");
+
+    const here = within(await card());
+    await user.click(here.getByRole("button", { name: "Put aside: Not fed lately" }));
+
+    expect(await here.findByText(/^Nothing to change\./)).toBeVisible();
+    expect(here.queryByText("Not fed lately")).not.toBeInTheDocument();
+  });
+
+  it("says when what was tried worked", async () => {
+    signInAs(gardener);
+    withFindings({
+      soil_answers: 8,
+      findings: [
+        {
+          code: "drying_out",
+          good: false,
+          still_true: false,
+          details: {},
+          tried: {
+            on: "2026-03-20",
+            note: "",
+            repotted: true,
+            before: { too_dry: 3, just_right: 0, still_wet: 0 },
+            since: { too_dry: 0, just_right: 2, still_wet: 1 },
+          },
+        },
+      ],
+    });
+
+    renderApp("/plants/7");
+
+    const here = within(await card());
+    expect(here.getByText("No longer showing: Keeps drying out")).toBeVisible();
+    expect(here.getByText("You repotted it on Mar 20, 2026.")).toBeVisible();
+    expect(
+      here.getByText("Soil answers since: 2 just right, 1 still wet. Before: 3 too dry."),
+    ).toBeVisible();
+    expect(here.queryByRole("button", { name: /^Put aside/ })).not.toBeInTheDocument();
   });
 });

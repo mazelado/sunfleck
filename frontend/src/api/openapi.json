@@ -106,6 +106,29 @@
         "title": "AlertOut",
         "type": "object"
       },
+      "AnswersOut": {
+        "properties": {
+          "just_right": {
+            "title": "Just Right",
+            "type": "integer"
+          },
+          "still_wet": {
+            "title": "Still Wet",
+            "type": "integer"
+          },
+          "too_dry": {
+            "title": "Too Dry",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "too_dry",
+          "just_right",
+          "still_wet"
+        ],
+        "title": "AnswersOut",
+        "type": "object"
+      },
       "AvatarCropChange": {
         "properties": {
           "crop": {
@@ -2512,6 +2535,20 @@
         "title": "FertilizingOut",
         "type": "object"
       },
+      "FindingCode": {
+        "description": "The findings on a plant's page that can be tried or put aside (the Zinnia plan). Your\nroutine has its own answer, and good news needs none.",
+        "enum": [
+          "at_limit",
+          "early_still_wet",
+          "drying_out",
+          "low_light",
+          "high_light",
+          "not_fed",
+          "fed_often"
+        ],
+        "title": "FindingCode",
+        "type": "string"
+      },
       "FindingOut": {
         "properties": {
           "code": {
@@ -2521,7 +2558,7 @@
           },
           "details": {
             "additionalProperties": true,
-            "description": "The facts behind it, to show with it.",
+            "description": "The facts behind it, to show with it; empty when it's no longer true.",
             "title": "Details",
             "type": "object"
           },
@@ -2529,6 +2566,23 @@
             "description": "Good news, rather than something to change.",
             "title": "Good",
             "type": "boolean"
+          },
+          "still_true": {
+            "default": true,
+            "description": "False for a finding tried lately that its data no longer shows.",
+            "title": "Still True",
+            "type": "boolean"
+          },
+          "tried": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FindingTriedOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When it was tried, in the last 60 days, with the soil answers before and since."
           }
         },
         "required": [
@@ -2537,6 +2591,88 @@
           "details"
         ],
         "title": "FindingOut",
+        "type": "object"
+      },
+      "FindingResponseIn": {
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/FindingCode"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/FindingResponseKind",
+            "description": "`tried`, or `put_aside` (for 30 days)."
+          },
+          "note": {
+            "default": "",
+            "description": "What was tried, if you like.",
+            "maxLength": 2000,
+            "title": "Note",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "kind"
+        ],
+        "title": "FindingResponseIn",
+        "type": "object"
+      },
+      "FindingResponseKind": {
+        "enum": [
+          "tried",
+          "put_aside"
+        ],
+        "title": "FindingResponseKind",
+        "type": "string"
+      },
+      "FindingTriedOut": {
+        "properties": {
+          "before": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AnswersOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The last 5 soil answers before; null for a finding that isn't about watering."
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "on": {
+            "description": "The day it was tried (or the plant was repotted), at the plant.",
+            "format": "date",
+            "title": "On",
+            "type": "string"
+          },
+          "repotted": {
+            "description": "Inferred from a repotting, rather than answered.",
+            "title": "Repotted",
+            "type": "boolean"
+          },
+          "since": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AnswersOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The last 5 soil answers since; null for a finding that isn't about watering."
+          }
+        },
+        "required": [
+          "on",
+          "note",
+          "repotted",
+          "before",
+          "since"
+        ],
+        "title": "FindingTriedOut",
         "type": "object"
       },
       "FindingsOut": {
@@ -14904,6 +15040,54 @@
           }
         ],
         "summary": "Plant Findings",
+        "tags": [
+          "care"
+        ]
+      }
+    },
+    "/api/v1/plants/{plant_id}/findings/respond": {
+      "post": {
+        "description": "Note that what a finding suggests was tried today (its page then shows the soil answers\nbefore and since), or put it aside for a while. Answers the plant's findings, updated.",
+        "operationId": "sunfleck_care_api_respond_to_finding",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "title": "Plant Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FindingResponseIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FindingsOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Respond To Finding",
         "tags": [
           "care"
         ]

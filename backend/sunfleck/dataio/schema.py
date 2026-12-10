@@ -266,6 +266,15 @@ class WarningPutAside(Model):
     dismissed_on: date
 
 
+class FindingResponse(Model):
+    """Added in 2.9: a finding on the plant's page, tried or put aside on a day."""
+
+    code: str
+    kind: str
+    on: date
+    note: str = ""
+
+
 class Plant(Model):
     ref: int
     nickname: str
@@ -309,6 +318,8 @@ class Plant(Model):
     took_on: date | None = None
     # Added in 2.7: the times it was in flower.
     flowerings: list[Flowering] = Field(default_factory=list)
+    # Added in 2.9: what was done about its findings.
+    finding_responses: list[FindingResponse] = Field(default_factory=list)
 
 
 class PluginSettings(Model):
