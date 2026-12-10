@@ -263,7 +263,7 @@ def _send_once(user: User, kind: NotificationKind, day: date) -> int:
         log.detail = ""
         log.save(update_fields=["status", "detail"])
     try:
-        message = compose(user, membership.household, kind)
+        message = compose(user, membership.household, kind, day)
         if message is None:
             log.status = NotificationStatus.NOTHING_DUE
             log.save(update_fields=["status"])
@@ -284,4 +284,7 @@ def _send_once(user: User, kind: NotificationKind, day: date) -> int:
 def preview(user: User, kind: NotificationKind = NotificationKind.DIGEST) -> Message | None:
     """What the person's digest would say now (without sending it)."""
     membership = get_membership(user)
-    return compose(user, membership.household, kind) if membership else None
+    if membership is None:
+        return None
+    day = timezone.now().astimezone(ZoneInfo(preferences_for(user).timezone)).date()
+    return compose(user, membership.household, kind, day)

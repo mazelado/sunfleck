@@ -742,7 +742,9 @@ Settings. Under **Notifications**, each person chooses where theirs go and when:
   `ntfys://ntfy.example.com/that-topic?token=yourtoken`.
 - **When**: a **daily digest** of what needs care (and frost warnings, and with
   [Garden](#parts-of-the-app) on, [what to sow](#seeds)), at the time you choose,
-  in your time zone, and optionally an **evening reminder** of what's still not done. Nothing
+  in your time zone. On the first of each month, for Gardeners and Admins, it also says how
+  many plants are [worth a look](#looking-back), with a link, never the findings themselves.
+  Optionally, an **evening reminder** of what's still not done. Nothing
   is sent on days with nothing to do, nor until this device or another way is added above.
 - **Calendar**: **Get a calendar address** to see the next two weeks of care in Google
   Calendar, Apple Calendar or another calendar app (add it there as a calendar "from URL" or

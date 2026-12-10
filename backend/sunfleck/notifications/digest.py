@@ -4,6 +4,7 @@
 Living room: Water Monty (2 days overdue), Mist Fern
 Garden: Water Rose
 Frost likely tonight at Home (low of -1°C).
+On the first of the month: 2 plants are worth a look: https://plants.example.com/plants/looking-back
 Open Sunfleck: https://plants.example.com/
 """
 
@@ -15,7 +16,9 @@ from django.utils import formats, translation
 from django.utils.text import get_text_list
 from django.utils.translation import gettext, ngettext
 
-from sunfleck.accounts.models import Household, UnitSystem, User
+from sunfleck.accounts.models import Household, Role, UnitSystem, User
+from sunfleck.accounts.permissions import get_membership
+from sunfleck.care.findings import worth_a_look
 from sunfleck.care.schedules import Task, due_tasks
 from sunfleck.care.warnings import EarlyWarning, weather_warnings
 from sunfleck.garden.reminders import Reminder, reminders
@@ -32,8 +35,11 @@ class Message:
     body: str
 
 
-def compose(user: User, household: Household, kind: NotificationKind) -> Message | None:
-    """The person's digest or reminder, or None if there's nothing to tell them."""
+def compose(
+    user: User, household: Household, kind: NotificationKind, day: date | None = None
+) -> Message | None:
+    """The person's digest or reminder for `day` (their own date), or None if there's nothing
+    to tell them."""
     with translation.override(user.locale or settings.LANGUAGE_CODE):
         tasks = due_tasks(household, days_ahead=0)
         digest = kind == NotificationKind.DIGEST
@@ -42,12 +48,49 @@ def compose(user: User, household: Household, kind: NotificationKind) -> Message
         by_id = {site.pk: conditions for site, conditions in forecasts.items()}
         weather = _weather_warning_lines(user, household, by_id) if digest else []
         garden = [_garden_line(item) for item in reminders(household)] if digest else []
-        if not tasks and not frost and not weather and not garden:
+        worth = _worth_a_look(user, household) if digest and day and day.day == 1 else 0
+        anything_else = bool(tasks or frost or weather or garden)
+        if not anything_else and not worth:
             return None
         lines = [*_task_lines(tasks), *garden, *frost, *weather]
+        if worth:
+            lines.append(_worth_a_look_line(worth))
         if settings.PUBLIC_URL:
             lines.append(gettext("Open Sunfleck: %(url)s/") % {"url": settings.PUBLIC_URL})
-        return Message(_title(tasks, kind, bool(frost), bool(weather)), "\n".join(lines))
+        if anything_else:
+            title = _title(tasks, kind, bool(frost), bool(weather))
+        else:
+            title = _worth_a_look_title(worth)
+        return Message(title, "\n".join(lines))
+
+
+def _worth_a_look(user: User, household: Household) -> int:
+    """How many plants are worth a look, for a Gardener or Admin, who can act on them."""
+    membership = get_membership(user)
+    if membership is None or not Role(membership.role).includes(Role.GARDENER):
+        return 0
+    return len(worth_a_look(household))
+
+
+def _worth_a_look_line(count: int) -> str:
+    """Once a month, never the findings themselves: they're on each plant's page."""
+    if settings.PUBLIC_URL:
+        return ngettext(
+            "%(count)d plant is worth a look: %(url)s/plants/looking-back",
+            "%(count)d plants are worth a look: %(url)s/plants/looking-back",
+            count,
+        ) % {"count": count, "url": settings.PUBLIC_URL}
+    return ngettext(
+        "%(count)d plant is worth a look: see Looking back in Sunfleck.",
+        "%(count)d plants are worth a look: see Looking back in Sunfleck.",
+        count,
+    ) % {"count": count}
+
+
+def _worth_a_look_title(count: int) -> str:
+    return ngettext(
+        "%(count)d plant is worth a look", "%(count)d plants are worth a look", count
+    ) % {"count": count}
 
 
 def _title(tasks: list[Task], kind: NotificationKind, frost: bool, weather: bool) -> str:
