@@ -24,7 +24,7 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 - **I tried this** and **Put aside,** under what a plant's data shows: note what you tried, and
   for 60 days see the soil answers since next to the ones before, and whether the finding has
   gone. Repotting counts as trying it for soil that keeps drying out. Put aside hides a finding
-  for 30 days. Both go with the plant in exports (#PR).
+  for 30 days. Both go with the plant in exports (#453).
 
 ## [2.8.1] - 2026-12-06
 
