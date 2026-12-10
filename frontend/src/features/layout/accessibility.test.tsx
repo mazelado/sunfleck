@@ -157,4 +157,73 @@ describe("accessibility", () => {
 
     expect(await accessibilityProblems()).toEqual([]);
   });
+
+  it("a plant's page, with what its data shows, has no problems axe can find", async () => {
+    signInAs(ada);
+    withPlant(montyPlant());
+    const answers = { too_dry: 3, just_right: 0, still_wet: 0 };
+    server.use(
+      http.get("*/api/v1/plants/7/findings", () =>
+        HttpResponse.json({
+          soil_answers: 8,
+          findings: [
+            {
+              code: "at_limit",
+              good: false,
+              still_true: true,
+              details: { answer: "too_dry", count: 4, of: 5, limit: 0.6 },
+              tried: {
+                on: "2026-04-01",
+                note: "",
+                repotted: false,
+                before: answers,
+                since: answers,
+              },
+            },
+            {
+              code: "not_fed",
+              good: false,
+              still_true: true,
+              details: { days: 60, suggested_days: 14 },
+            },
+            {
+              code: "drying_out",
+              good: false,
+              still_true: false,
+              details: {},
+              tried: {
+                on: "2026-03-20",
+                note: "",
+                repotted: true,
+                before: answers,
+                since: answers,
+              },
+            },
+          ],
+        }),
+      ),
+    );
+    renderApp("/plants/7");
+    await screen.findByText("No longer showing: Keeps drying out");
+
+    expect(await accessibilityProblems()).toEqual([]);
+  });
+
+  it("looking back, with plants worth a look, has no problems axe can find", async () => {
+    signInAs(ada);
+    server.use(
+      http.get("*/api/v1/household/worth-a-look", () =>
+        HttpResponse.json(
+          listOf([
+            { plant_id: 7, nickname: "Monty", findings: ["drying_out", "not_fed"] },
+            { plant_id: 8, nickname: "Fern", findings: ["low_light"] },
+          ]),
+        ),
+      ),
+    );
+    renderApp("/plants/looking-back");
+    await screen.findByRole("link", { name: /Fern/ });
+
+    expect(await accessibilityProblems()).toEqual([]);
+  });
 });
