@@ -382,8 +382,9 @@ a line, and change the value.
 - **"CSRF verification failed" or signing in fails**: set the address you use, with
   `https://`, as `SUNFLECK_PUBLIC_URL` (or, for a second address, add it to
   `CSRF_TRUSTED_ORIGINS`); behind a reverse proxy, also set `SUNFLECK_BEHIND_PROXY=true`.
-- **"Sunfleck can't be reached"** in the installed app: the server isn't running or the phone
-  has no connection, and nothing was saved on that phone to show instead (otherwise the app
+- **"Sunfleck can't be reached"** in the installed app: the server isn't running (a reverse
+  proxy in front of it then answers 502, 503 or 504, which counts the same) or the phone has no
+  connection, and nothing was saved on that phone to show instead (otherwise the app
   opens with what it last loaded, under "Offline · last updated at…"). `docker compose ps`
   shows whether it's up. The app tries again by itself when the phone's network comes back,
   and with **Try again**.

@@ -30,9 +30,34 @@ describe("fetchSunfleck", () => {
   });
 
   it("passes answers on, errors included", async () => {
-    const answer = new Response(null, { status: 503 });
+    const answer = new Response(null, { status: 500 });
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(answer));
 
     expect(await fetchSunfleck("/api/v1/today")).toBe(answer);
+  });
+
+  it.each([502, 503, 504])(
+    "says Sunfleck can't be reached when a proxy in front of it answers %i",
+    async (status) => {
+      const page = new Response("<html>Bad Gateway</html>", {
+        status,
+        headers: { "Content-Type": "text/html" },
+      });
+      vi.stubGlobal("fetch", vi.fn().mockResolvedValue(page));
+
+      const failed = await fetchSunfleck("/api/v1/today").catch((error: unknown) => error);
+
+      expect(failed).toMatchObject({ status: 0, code: "unreachable" });
+    },
+  );
+
+  it("passes on Sunfleck's own gateway errors, which are JSON", async () => {
+    const answer = Response.json(
+      { error: { code: "ai_unavailable", message: "The AI service didn't answer." } },
+      { status: 502 },
+    );
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(answer));
+
+    expect(await fetchSunfleck("/api/v1/ai/chat")).toBe(answer);
   });
 });
