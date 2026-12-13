@@ -5,18 +5,21 @@ from zoneinfo import ZoneInfo
 
 from django.utils import timezone
 
-from sunfleck.places.time import site_today, site_zone
+from sunfleck.places.time import household_zone_name, site_zone, zone_named
 from sunfleck.plants.models import Plant
 
 
 def plant_zone(plant: Plant) -> ZoneInfo:
-    """The time zone of the plant's site, which decides what "today" is for it."""
-    return site_zone(plant.location.site if plant.location else None)
+    """The time zone of the plant's site, which decides what "today" is for it; without a
+    location, its household's."""
+    if plant.location is not None:
+        return site_zone(plant.location.site)
+    return zone_named(household_zone_name(plant.household_id))
 
 
 def plant_today(plant: Plant) -> date:
     """Today where the plant grows."""
-    return site_today(plant.location.site if plant.location else None)
+    return timezone.now().astimezone(plant_zone(plant)).date()
 
 
 def plant_local(plant: Plant, when: datetime) -> datetime:

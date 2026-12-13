@@ -48,7 +48,8 @@ On a phone, a page inside another one (a plant, a room, one of the settings) has
 at the top left, to the page it belongs to, and its rarer actions in the **⋯** at the top
 right. Every page also has a link back above its title on a wider screen.
 
-Without a connection to Sunfleck (no signal in the garden, or the server is down), the app still
+Without a connection to Sunfleck (no signal in the garden, or the server is down or restarting,
+also behind a reverse proxy, which answers for it then), the app still
 opens, with **Today**, **Plants**, **Places** and the plant pages as they were last loaded on
 that phone, and says so at the top: "Offline · last updated at 10:42". What was last loaded is
 kept in the browser for 7 days, only while you're signed in, and deleted when you sign out.
@@ -542,10 +543,14 @@ Under a finding with something to try:
 
 - **I tried this** notes that you tried it, with a note if you like ("bigger saucer"). For the
   next 60 days the finding says when you tried it and, for one about watering, the soil answers
-  since next to the 5 before, so you can see whether it helped. Once the finding no longer
-  shows, it's listed as **No longer showing**, with the same answers, until the 60 days are up.
+  since (from the moment you tapped) next to the 5 before, so you can see whether it helped.
+  Once the finding no longer shows, it's listed as **No longer showing**, with the same answers,
+  until the 60 days are up. If it can't be worked out any more (say its schedule was removed),
+  it isn't listed: nothing says it was fixed.
 - Repotting the plant counts as trying it for **Keeps drying out**, and for **Timing can't fix
-  this** when the soil was too dry: you don't need to tap anything.
+  this** when the soil was too dry: you don't need to tap anything. If the soil kept being too
+  dry before the repotting and isn't since, "Keeps drying out" is listed as **No longer
+  showing**.
 - **Put aside** hides the finding for 30 days, here and in Worth a look. If it's still true
   after that, it comes back.
 

@@ -32,6 +32,17 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 
 - **Sunfleck starts on a USB drive formatted exFAT or FAT32 without a `SECRET_KEY`.** Making
   its own key on the first start needed a drive that supports links, and failed on those (#461).
+- **I tried this reads right:** a repotting that fixed soil that kept drying out is now shown as
+  **No longer showing**, with the answers before and since, as when you tap **I tried this**. A
+  finding that can't be worked out any more (its schedule removed) is no longer shown as gone. And
+  "since" starts when you tapped, so an answer from earlier that day counts as before (#459).
+- **A plant without a place uses its own household's time zone,** its first place's, for what
+  "today" is. With more than one household on a server, it used the first place on the server,
+  which could be another household's, so its care could be due a day early or late (#458).
+- **Care done while Sunfleck restarts behind a reverse proxy is kept,** and sent once it's back,
+  as when there's no connection at all. The proxy (such as Caddy) answers for Sunfleck while it
+  restarts; the app took that as Sunfleck answering, said "Something went wrong", and listed care
+  kept from earlier as Not sent (#457).
 
 ## [2.8.1] - 2026-12-06
 

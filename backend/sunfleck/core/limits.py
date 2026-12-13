@@ -3,8 +3,8 @@
 - Request bodies over a size are refused before anything reads them (the CSRF check reads a
   form, files included, before the session is looked at, so this needs no account).
 - Work that's slow or costs money (asking the AI, identifying a plant, testing a notification
-  channel, downloading the export or the care log) is limited per member and minute, counted
-  in the shared cache.
+  channel, downloading the export or the care log), or that's kept for good (responding to a
+  finding), is limited per member and minute, counted in the shared cache.
 - A plant sitter's link, used without an account, is limited per link and minute.
 """
 
@@ -55,6 +55,8 @@ IDENTIFY_PER_MINUTE = 10
 CHANNEL_TESTS_PER_MINUTE = 5
 # The export and the care log download each read the whole household; counted together.
 DOWNLOADS_PER_MINUTE = 5
+# Trying or putting aside what a plant's data shows: a few taps a day; each is kept.
+FINDING_RESPONSES_PER_MINUTE = 30
 
 
 def per_member(request: HttpRequest, action: str, per_minute: int) -> None:

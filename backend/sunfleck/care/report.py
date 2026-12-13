@@ -10,13 +10,15 @@ from dataclasses import dataclass, field, replace
 from datetime import date, datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
+from django.utils import timezone
+
 from sunfleck.accounts.models import Household
 from sunfleck.care.models import CareEvent, Feedback
 from sunfleck.care.punctuality import punctuality
 from sunfleck.care.selectors import SOIL_PERIOD_DAYS, household_care_history
 from sunfleck.care.usage import Usage, household_usage
 from sunfleck.care.year import year_months
-from sunfleck.places.time import site_today, site_zone
+from sunfleck.places.time import household_zone_name, zone_named
 from sunfleck.plants.models import CARED_FOR, Plant
 from sunfleck.plants.selectors import PlantYears, plants_by_year
 
@@ -95,9 +97,8 @@ def household_report(household: Household) -> Report:
     Sunfleck predicts best and worst; the plants that keep getting "too dry" or "still
     wet"; and the plants added, given away and lost, by year. Days are where each plant
     grows; the months end with this one at the first site."""
-    site = household.sites.order_by("pk").first()
-    today = site_today(site)
-    zone = site_zone(site)
+    zone = zone_named(household_zone_name(household.pk))
+    today = timezone.now().astimezone(zone).date()
     first = (
         CareEvent.objects.filter(plant__household=household, estimated=False)
         .order_by("performed_at")
