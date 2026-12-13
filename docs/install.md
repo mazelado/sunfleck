@@ -261,7 +261,7 @@ Two ways, best used together:
 ### Keeping the keys out of backups
 
 When `SECRET_KEY` isn't set in `.env`, Sunfleck makes one on its first start and keeps it in
-the volume, in a file called `secret_key`. Without `SUNFLECK_ENCRYPTION_KEY`, the stored
+the volume, in a file called `secret_key`, also on a USB drive formatted exFAT or FAT32. Without `SUNFLECK_ENCRYPTION_KEY`, the stored
 secrets are encrypted with a key made from it. So anyone with a backup of the volume can read
 them. To keep the keys in `.env` instead, outside the volume:
 

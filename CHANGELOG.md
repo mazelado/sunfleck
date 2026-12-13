@@ -30,6 +30,8 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 
 ### Fixed
 
+- **Sunfleck starts on a USB drive formatted exFAT or FAT32 without a `SECRET_KEY`.** Making
+  its own key on the first start needed a drive that supports links, and failed on those (#461).
 - **I tried this reads right:** a repotting that fixed soil that kept drying out is now shown as
   **No longer showing**, with the answers before and since, as when you tap **I tried this**. A
   finding that can't be worked out any more (its schedule removed) is no longer shown as gone. And
