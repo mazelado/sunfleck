@@ -3,17 +3,21 @@ follow-up once it's no longer true, and a repotting counted as trying it."""
 
 from collections.abc import Callable, Iterator
 from datetime import timedelta
+from typing import Any
 
 import pytest
 import time_machine
+from django.db.models import Q
 from django.test import Client
 
 from sunfleck.accounts.models import Household, Role
+from sunfleck.care import tried
 from sunfleck.care.findings import Finding, plant_findings, worth_a_look
 from sunfleck.care.models import Feedback, FindingResponse, FindingResponseKind
 from sunfleck.care.tests.factories import CareEventFactory, builtin
 from sunfleck.care.tests.test_findings import NOW, TODAY, kept, predicted, watered
 from sunfleck.care.tried import Answers, Tried
+from sunfleck.core import limits
 from sunfleck.places.models import Location
 from sunfleck.places.tests.factories import LocationFactory
 from sunfleck.plants.models import Plant
@@ -300,3 +304,37 @@ def test_not_for_another_households_plant(client_as: ClientAs) -> None:
     )
 
     assert response.status_code == 404
+
+
+def test_only_the_latest_response_for_each_finding_is_read(
+    monty: Plant, django_assert_num_queries: Any
+) -> None:
+    for days_ago in range(40, 0, -1):
+        respond(monty, "not_fed", FindingResponseKind.PUT_ASIDE, days_ago, note="x" * 200)
+    respond(monty, "low_light", FindingResponseKind.TRIED, 3)
+
+    latest = list(tried._latest(Q(plant=monty)))
+
+    assert sorted((r.code, r.on) for r in latest) == [
+        ("low_light", TODAY - timedelta(days=3)),
+        ("not_fed", TODAY - timedelta(days=1)),
+    ]
+    with django_assert_num_queries(1):
+        assert tried.put_aside([monty.pk], {monty.pk: TODAY}) == {(monty.pk, "not_fed")}
+
+
+def test_responding_is_limited_per_member(
+    client_as: ClientAs, monty: Plant, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(limits, "FINDING_RESPONSES_PER_MINUTE", 2)
+    client = client_as(Role.GARDENER)
+
+    statuses = [
+        client.post(
+            url(monty), {"code": "not_fed", "kind": "tried"}, content_type="application/json"
+        ).status_code
+        for _ in range(3)
+    ]
+
+    assert statuses == [200, 200, 429]
+    assert FindingResponse.objects.count() == 2
