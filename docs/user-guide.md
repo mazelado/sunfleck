@@ -543,10 +543,14 @@ Under a finding with something to try:
 
 - **I tried this** notes that you tried it, with a note if you like ("bigger saucer"). For the
   next 60 days the finding says when you tried it and, for one about watering, the soil answers
-  since next to the 5 before, so you can see whether it helped. Once the finding no longer
-  shows, it's listed as **No longer showing**, with the same answers, until the 60 days are up.
+  since (from the moment you tapped) next to the 5 before, so you can see whether it helped.
+  Once the finding no longer shows, it's listed as **No longer showing**, with the same answers,
+  until the 60 days are up. If it can't be worked out any more (say its schedule was removed),
+  it isn't listed: nothing says it was fixed.
 - Repotting the plant counts as trying it for **Keeps drying out**, and for **Timing can't fix
-  this** when the soil was too dry: you don't need to tap anything.
+  this** when the soil was too dry: you don't need to tap anything. If the soil kept being too
+  dry before the repotting and isn't since, "Keeps drying out" is listed as **No longer
+  showing**.
 - **Put aside** hides the finding for 30 days, here and in Worth a look. If it's still true
   after that, it comes back.
 

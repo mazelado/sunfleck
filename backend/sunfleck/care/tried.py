@@ -6,8 +6,14 @@
   watering, the soil answers since next to the ones before: whether the change helped, in facts,
   never a verdict. It's shown even once the finding is no longer true, so that's seen too.
 - **Repotted:** a repotting counts as trying the findings about the pot (keeps drying out, and
-  timing that can't fix "too dry"), without asking, from the day it was logged. Worked out when
-  read, never stored. A move to another spot can't be: Sunfleck doesn't keep when a plant moved.
+  timing that can't fix "too dry"), without asking, from when it was logged. When the answers
+  before it kept saying "too dry" and the finding has gone since, it's shown as no longer true,
+  as after "I tried this". Worked out when read, never stored. A move to another spot can't be:
+  Sunfleck doesn't keep when a plant moved.
+
+"Since" starts when the response was made (or the repotting done), so an answer from earlier that
+day counts as before. A finding that can't be checked any more (its schedule was removed, say)
+isn't shown as no longer true: nothing says it was fixed.
 
 The latest response for a finding counts; every one is kept (and exported).
 """
@@ -16,6 +22,7 @@ from collections import defaultdict
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 from datetime import date, datetime, time, timedelta
+from zoneinfo import ZoneInfo
 
 from sunfleck.care.models import (
     CareEvent,
@@ -26,6 +33,7 @@ from sunfleck.care.models import (
     FindingResponseKind,
 )
 from sunfleck.care.selectors import care_for
+from sunfleck.care.warnings import DRYING_ANSWERS
 from sunfleck.plants.models import Plant
 from sunfleck.plants.time import plant_today, plant_zone
 
@@ -71,10 +79,18 @@ class Responses:
     no_longer: dict[str, Tried] = field(default_factory=dict)
 
 
-def responses(plant: Plant, found: dict[str, str | None], water: CareSchedule | None) -> Responses:
+def responses(
+    plant: Plant,
+    found: dict[str, str | None],
+    water: CareSchedule | None,
+    checkable: Iterable[str],
+) -> Responses:
     """What was done about the plant's findings. `found`: the codes true now, each with the soil
-    answer it's about, if any (for "at the limit")."""
+    answer it's about, if any (for "at the limit"). `checkable`: the codes that could be worked
+    out now, true or not; only those can be "no longer" true."""
     today = plant_today(plant)
+    zone = plant_zone(plant)
+    checkable = set(checkable)
     latest = _latest(FindingResponse.objects.filter(plant=plant))
     put_aside = {
         code
@@ -82,7 +98,7 @@ def responses(plant: Plant, found: dict[str, str | None], water: CareSchedule | 
         if response.kind == FindingResponseKind.PUT_ASIDE
         and today < response.on + timedelta(days=PUT_ASIDE_DAYS)
     }
-    repotted = _repotted_on(plant, today)
+    repotted = _repotted_at(plant, today)
     tried: dict[str, Tried] = {}
     no_longer: dict[str, Tried] = {}
     for code, response in latest.items():
@@ -90,16 +106,28 @@ def responses(plant: Plant, found: dict[str, str | None], water: CareSchedule | 
             continue
         if today >= response.on + timedelta(days=FOLLOW_UP_DAYS):
             continue
-        result = _tried(plant, code, response.on, water, note=response.note)
+        if code not in found and code not in checkable:
+            continue
+        start = _start(response, zone)
+        result = _tried(code, response.on, start, water, note=response.note)
         (tried if code in found else no_longer)[code] = result
-    for code, answer in found.items():
-        if code in tried or code in put_aside or repotted is None:
-            continue
+    if repotted is None:
+        return Responses(put_aside, tried, no_longer)
+    repotted_on = repotted.astimezone(zone).date()
+    for code in ABOUT_THE_POT:
+        answer = found.get(code)
         explicit = latest.get(code)
-        if explicit is not None and explicit.on >= repotted:
+        if code in tried or code in no_longer or code in put_aside:
             continue
-        if code in ABOUT_THE_POT and answer != Feedback.STILL_WET:
-            tried[code] = _tried(plant, code, repotted, water, repotted=True)
+        if explicit is not None and explicit.on >= repotted_on:
+            continue
+        if code in found and answer != Feedback.STILL_WET:
+            tried[code] = _tried(code, repotted_on, repotted, water, repotted=True)
+        elif code == FindingCode.DRYING_OUT and code in checkable and code not in found:
+            # The repotting worked: the answers before it kept saying "too dry".
+            before = _answers_before(water, repotted) if water else []
+            if len(before) == DRYING_ANSWERS and set(before) == {Feedback.TOO_DRY}:
+                no_longer[code] = _tried(code, repotted_on, repotted, water, repotted=True)
     return Responses(put_aside, tried, no_longer)
 
 
@@ -131,8 +159,8 @@ def _latest(given: Iterable[FindingResponse]) -> dict[str, FindingResponse]:
     return latest
 
 
-def _repotted_on(plant: Plant, today: date) -> date | None:
-    """The day it was last repotted, if that's in the last `FOLLOW_UP_DAYS`."""
+def _repotted_at(plant: Plant, today: date) -> datetime | None:
+    """When it was last repotted, if that's in the last `FOLLOW_UP_DAYS`."""
     last = (
         CareEvent.objects.filter(
             plant=plant, care_type__key="repot", skipped=False, estimated=False
@@ -144,13 +172,33 @@ def _repotted_on(plant: Plant, today: date) -> date | None:
     if last is None:
         return None
     day = last.astimezone(plant_zone(plant)).date()
-    return day if today - day < timedelta(days=FOLLOW_UP_DAYS) else None
+    return last if today - day < timedelta(days=FOLLOW_UP_DAYS) else None
+
+
+def _start(response: FindingResponse, zone: ZoneInfo) -> datetime:
+    """When "since" starts for a response: when it was made, if that was on its day (in the
+    app, today); otherwise, as for one imported, the start of its day."""
+    made = response.created_at.astimezone(zone)
+    if made.date() == response.on:
+        return made
+    return datetime.combine(response.on, time.min, tzinfo=zone)
+
+
+def _answers_before(water: CareSchedule, start: datetime) -> list[str]:
+    """The last few soil answers before `start`, newest first."""
+    return list(
+        care_for(water)
+        .exclude(feedback="")
+        .filter(performed_at__lt=start)
+        .order_by("-performed_at", "-pk")
+        .values_list("feedback", flat=True)[:DRYING_ANSWERS]
+    )
 
 
 def _tried(
-    plant: Plant,
     code: str,
     on: date,
+    start: datetime,
     water: CareSchedule | None,
     *,
     note: str = "",
@@ -158,7 +206,6 @@ def _tried(
 ) -> Tried:
     if water is None or code not in ABOUT_WATERING:
         return Tried(on, note, repotted)
-    start = datetime.combine(on, time.min, tzinfo=plant_zone(plant))
     answers = care_for(water).exclude(feedback="").order_by("-performed_at", "-pk")
     before = answers.filter(performed_at__lt=start).values_list("feedback", flat=True)
     since = answers.filter(performed_at__gte=start).values_list("feedback", flat=True)

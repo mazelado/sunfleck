@@ -30,6 +30,10 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 
 ### Fixed
 
+- **I tried this reads right:** a repotting that fixed soil that kept drying out is now shown as
+  **No longer showing**, with the answers before and since, as when you tap **I tried this**. A
+  finding that can't be worked out any more (its schedule removed) is no longer shown as gone. And
+  "since" starts when you tapped, so an answer from earlier that day counts as before (#459).
 - **A plant without a place uses its own household's time zone,** its first place's, for what
   "today" is. With more than one household on a server, it used the first place on the server,
   which could be another household's, so its care could be due a day early or late (#458).
