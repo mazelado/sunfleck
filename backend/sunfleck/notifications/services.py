@@ -23,8 +23,7 @@ from sunfleck.notifications.models import (
     NotificationPreferences,
     NotificationStatus,
 )
-from sunfleck.places.models import Site
-from sunfleck.places.time import default_zone_name
+from sunfleck.places.time import default_zone_name, household_zone_name
 
 logger = logging.getLogger(__name__)
 
@@ -49,12 +48,7 @@ def preferences_for(user: User) -> NotificationPreferences:
     if existing:
         return existing
     membership = get_membership(user)
-    site = (
-        Site.objects.filter(household=membership.household).order_by("pk").first()
-        if membership
-        else None
-    )
-    zone = site.timezone if site else default_zone_name()
+    zone = household_zone_name(membership.household_id) if membership else default_zone_name()
     preferences, _ = NotificationPreferences.objects.get_or_create(
         user=user, defaults={"timezone": zone}
     )

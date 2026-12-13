@@ -23,7 +23,7 @@ from sunfleck.care.models import (
 )
 from sunfleck.care.selectors import last_fertilizing
 from sunfleck.core.errors import ServiceError
-from sunfleck.places.time import site_today
+from sunfleck.places import time as places_time
 from sunfleck.plants.models import Plant
 from sunfleck.plants.time import plant_local
 from sunfleck.plugins.registry import registry
@@ -217,8 +217,8 @@ def _apply_bottle(fertilizer: Fertilizer, household: Household, data: Fertilizer
 
 
 def household_today(household: Household) -> date:
-    """Today at the household's first place (the server's time zone without one)."""
-    return site_today(household.sites.order_by("pk").first())
+    """Today at the household's first place (the default zone without one)."""
+    return places_time.household_today(household.pk)
 
 
 def new_bottle(fertilizer: Fertilizer) -> Fertilizer:

@@ -16,7 +16,7 @@ from sunfleck.care.models import (
     ScheduleAdjustment,
     ScheduleMode,
 )
-from sunfleck.places.time import zone_named
+from sunfleck.places.time import household_zone_name, zone_named
 from sunfleck.plants.models import Photo, Plant
 from sunfleck.plants.time import plant_zone
 
@@ -253,6 +253,8 @@ def household_care_history(household: Household, since: date, until: date) -> li
     )
     entries = []
     for plant_id, schedule_id, performed_at, skipped, feedback, due, interval, zone in rows:
+        # A plant without a location grows in its household's zone.
+        zone = zone or household_zone_name(household.pk)
         done_on = performed_at.astimezone(zone_named(zone)).date()
         if since <= done_on <= until:
             entries.append(

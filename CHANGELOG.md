@@ -28,6 +28,12 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 - **Worth a look in the digest,** once a month: on the first, the daily digest tells Gardeners
   and Admins how many plants are worth a look, with a link to Looking back (#455).
 
+### Fixed
+
+- **A plant without a place uses its own household's time zone,** its first place's, for what
+  "today" is. With more than one household on a server, it used the first place on the server,
+  which could be another household's, so its care could be due a day early or late (#PR).
+
 ## [2.8.1] - 2026-12-06
 
 **Yucca.** One fix: on phones, moving to another page no longer shows the old and the new page

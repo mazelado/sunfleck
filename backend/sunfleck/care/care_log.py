@@ -15,7 +15,7 @@ from django.utils.translation import pgettext_lazy
 
 from sunfleck.accounts.models import Household, UnitSystem, User
 from sunfleck.care.models import CareEvent, CareType, Feedback, Strength
-from sunfleck.places.time import zone_named
+from sunfleck.plants.time import plant_zone
 
 CHUNK = 2000
 ML_PER_FL_OZ = 29.5735
@@ -93,8 +93,7 @@ def _care_name(care_type: CareType) -> str:
 
 
 def _row(event: CareEvent, imperial: bool) -> list[str]:
-    site = event.plant.location.site if event.plant.location else None
-    local = event.performed_at.astimezone(zone_named(site.timezone if site else None))
+    local = event.performed_at.astimezone(plant_zone(event.plant))
     water = ""
     if event.amount_ml:
         water = f"{event.amount_ml / ML_PER_FL_OZ:.1f}" if imperial else str(event.amount_ml)
