@@ -33,7 +33,7 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 - **Care done while Sunfleck restarts behind a reverse proxy is kept,** and sent once it's back,
   as when there's no connection at all. The proxy (such as Caddy) answers for Sunfleck while it
   restarts; the app took that as Sunfleck answering, said "Something went wrong", and listed care
-  kept from earlier as Not sent (#PR).
+  kept from earlier as Not sent (#457).
 
 ## [2.8.1] - 2026-12-06
 
