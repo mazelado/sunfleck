@@ -9,6 +9,7 @@ SUNFLECK_ENCRYPTION_KEY is set, so a backup of the data folder can then decrypt 
 import logging
 import os
 import secrets
+import time
 from pathlib import Path
 
 from django.core.exceptions import ImproperlyConfigured
@@ -36,32 +37,71 @@ def stored_key(data_dir: Path) -> str:
     """The key kept in `data_dir`, made there first if there isn't one.
 
     It's written to a file of its own, then linked into place, which fails if another process
-    got there first: so a key is never replaced, and nobody reads one half written.
+    got there first: so a key is never replaced, and nobody reads one half written. On a drive
+    without links (exFAT or FAT32, as on many USB drives, and some network shares), the file is
+    created only if it doesn't exist yet, then written; another process that finds it empty
+    meanwhile waits for it.
 
     Raises:
         ImproperlyConfigured: If the key file is empty.
     """
     path = data_dir / FILE_NAME
+    wait = False
     if not path.exists():
         data_dir.mkdir(parents=True, exist_ok=True)
+        key = secrets.token_urlsafe(48) + "\n"
         draft = data_dir / f".{FILE_NAME}.{os.getpid()}"
-        descriptor = os.open(draft, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-        with os.fdopen(descriptor, "w") as file:
-            file.write(secrets.token_urlsafe(48) + "\n")
+        _write(draft, key, os.O_TRUNC)
         try:
             os.link(draft, path)
-            logger.warning(
-                "SECRET_KEY isn't set, so Sunfleck made one and keeps it in %s. A backup of "
-                "the data folder holds it; see the install guide to keep it apart.",
-                path,
-            )
+            _made(path)
         except FileExistsError:
             pass  # another process made it first: use theirs
+        except OSError:
+            wait = not _create(path, key)
         finally:
             draft.unlink()
-    key = path.read_text().strip()
-    if not key:
-        raise ImproperlyConfigured(
-            f"{path} is empty. Delete it to have a new key made, or set SECRET_KEY."
-        )
-    return key
+    return _read(path, wait=wait)
+
+
+# Waiting for another process to write the key it just created, on a drive without links.
+READ_TRIES = 20
+READ_PAUSE_SECONDS = 0.05
+_pause = time.sleep  # replaced in tests
+
+
+def _write(path: Path, text: str, flags: int) -> None:
+    descriptor = os.open(path, os.O_WRONLY | os.O_CREAT | flags, 0o600)
+    with os.fdopen(descriptor, "w") as file:
+        file.write(text)
+
+
+def _create(path: Path, key: str) -> bool:
+    """Create the key file without links; False if another process created it first."""
+    try:
+        _write(path, key, os.O_EXCL)
+    except FileExistsError:
+        return False
+    _made(path)
+    return True
+
+
+def _made(path: Path) -> None:
+    logger.warning(
+        "SECRET_KEY isn't set, so Sunfleck made one and keeps it in %s. A backup of "
+        "the data folder holds it; see the install guide to keep it apart.",
+        path,
+    )
+
+
+def _read(path: Path, *, wait: bool) -> str:
+    """The key in the file. With `wait`, an empty file is read again for a moment first: it
+    was just created by another process that's writing it."""
+    for _ in range(READ_TRIES if wait else 1):
+        key = path.read_text().strip()
+        if key:
+            return key
+        _pause(READ_PAUSE_SECONDS)
+    raise ImproperlyConfigured(
+        f"{path} is empty. Delete it to have a new key made, or set SECRET_KEY."
+    )

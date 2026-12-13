@@ -28,6 +28,11 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 - **Worth a look in the digest,** once a month: on the first, the daily digest tells Gardeners
   and Admins how many plants are worth a look, with a link to Looking back (#455).
 
+### Fixed
+
+- **Sunfleck starts on a USB drive formatted exFAT or FAT32 without a `SECRET_KEY`.** Making
+  its own key on the first start needed a drive that supports links, and failed on those (#PR).
+
 ## [2.8.1] - 2026-12-06
 
 **Yucca.** One fix: on phones, moving to another page no longer shows the old and the new page
