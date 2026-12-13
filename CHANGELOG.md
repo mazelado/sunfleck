@@ -33,6 +33,10 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 - **A plant without a place uses its own household's time zone,** its first place's, for what
   "today" is. With more than one household on a server, it used the first place on the server,
   which could be another household's, so its care could be due a day early or late (#458).
+- **Care done while Sunfleck restarts behind a reverse proxy is kept,** and sent once it's back,
+  as when there's no connection at all. The proxy (such as Caddy) answers for Sunfleck while it
+  restarts; the app took that as Sunfleck answering, said "Something went wrong", and listed care
+  kept from earlier as Not sent (#457).
 
 ## [2.8.1] - 2026-12-06
 
