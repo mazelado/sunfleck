@@ -101,7 +101,8 @@ def plant_findings(plant: Plant) -> Findings:
         water.plant = plant
         recalculate(water, today)
     found: list[Finding] = []
-    signals = plant_signals(plant).true
+    checked = plant_signals(plant)
+    signals = checked.true
     limit = _at_limit(water, today) if water else None
     if limit:
         found.append(limit)
@@ -134,7 +135,10 @@ def plant_findings(plant: Plant) -> Findings:
     if point:
         found.append(point)
     done = tried.responses(
-        plant, {finding.code: finding.details.get("answer") for finding in found}, water
+        plant,
+        {finding.code: finding.details.get("answer") for finding in found},
+        water,
+        _checkable(water, checked.unchecked),
     )
     found = [
         replace(finding, tried=done.tried.get(finding.code))
@@ -146,6 +150,18 @@ def plant_findings(plant: Plant) -> Findings:
     )
     found.sort(key=lambda finding: ORDER.index(finding.code))
     return Findings(found, soil_answers(water))
+
+
+def _checkable(water: CareSchedule | None, unchecked: list[str]) -> set[str]:
+    """The findings that could be worked out now, true or not: those about watering need a
+    watering schedule (one Sunfleck predicts, for timing that can't fix it); light and feeding,
+    what the symptom guide could check."""
+    codes = {"low_light", "high_light", "not_fed", "fed_often"} - set(unchecked)
+    if water is not None:
+        codes |= {"early_still_wet", "drying_out"}
+        if water.mode == ScheduleMode.PREDICTED:
+            codes.add("at_limit")
+    return codes
 
 
 def stored_feedback(schedule: CareSchedule) -> dict[str, Any] | None:

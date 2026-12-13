@@ -173,6 +173,64 @@ def test_repotting_doesnt_count_for_soil_that_stays_wet(monty: Plant) -> None:
     assert found.tried is None
 
 
+def test_a_repotting_that_worked_is_shown_as_no_longer_true(monty: Plant) -> None:
+    kept(monty, "water", 7)
+    watered(monty, 40, 35, 30, feedback=Feedback.TOO_DRY)
+    CareEventFactory.create(
+        plant=monty, care_type=builtin("repot"), performed_at=NOW - timedelta(days=25)
+    )
+    watered(monty, 20, 10, 3, feedback=Feedback.JUST_RIGHT)
+
+    found = finding(monty, "drying_out")
+
+    assert found is not None
+    assert not found.still_true
+    assert found.tried == Tried(
+        on=TODAY - timedelta(days=25),
+        repotted=True,
+        before=Answers(too_dry=3),
+        since=Answers(just_right=3),
+    )
+
+
+def test_a_repotting_for_soil_that_wasnt_drying_out_says_nothing(monty: Plant) -> None:
+    kept(monty, "water", 7)
+    watered(monty, 40, 35, feedback=Feedback.TOO_DRY)
+    watered(monty, 30, feedback=Feedback.JUST_RIGHT)
+    CareEventFactory.create(
+        plant=monty, care_type=builtin("repot"), performed_at=NOW - timedelta(days=25)
+    )
+    watered(monty, 20, 10, 3, feedback=Feedback.JUST_RIGHT)
+
+    assert plant_findings(monty).findings == []
+
+
+def test_a_finding_that_cant_be_checked_any_more_isnt_shown_as_gone(monty: Plant) -> None:
+    feeding = kept(monty, "fertilize", 14)
+    respond(monty, "not_fed", FindingResponseKind.TRIED, 5)
+    feeding.delete()
+
+    assert plant_findings(monty).findings == []
+
+
+def test_an_answer_from_earlier_that_day_counts_as_before(monty: Plant) -> None:
+    kept(monty, "water", 7)
+    watered(monty, 30, 25, feedback=Feedback.TOO_DRY)
+    CareEventFactory.create(
+        plant=monty,
+        care_type=builtin("water"),
+        performed_at=NOW - timedelta(hours=3),
+        feedback=Feedback.TOO_DRY,
+    )
+    respond(monty, "drying_out", FindingResponseKind.TRIED, 0)  # made now, at 10:00
+
+    found = finding(monty, "drying_out")
+
+    assert found is not None
+    assert found.tried is not None
+    assert (found.tried.before, found.tried.since) == (Answers(too_dry=3), Answers())
+
+
 def test_worth_a_look_leaves_out_what_was_put_aside(household: Household, monty: Plant) -> None:
     kept(monty, "fertilize", 14)
     assert [item.codes for item in worth_a_look(household)] == [["not_fed"]]
