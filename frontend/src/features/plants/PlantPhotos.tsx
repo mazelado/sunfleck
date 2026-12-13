@@ -14,7 +14,8 @@ import { IconPlayerPlay } from "@tabler/icons-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { type Photo, type Plant, usePhotos } from "../../api/plants";
+import { usePhotos } from "../../api/photos";
+import type { Photo, Plant } from "../../api/plants";
 import { ErrorAlert } from "../../components/ErrorAlert";
 import { AddPhotoButton } from "./AddPhotoButton";
 import { formatDateTime } from "./dates";

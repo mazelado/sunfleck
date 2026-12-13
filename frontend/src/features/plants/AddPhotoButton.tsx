@@ -4,7 +4,8 @@ import { IconCamera } from "@tabler/icons-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { type Photo, useSetCoverPhoto, useUploadPhoto } from "../../api/plants";
+import { useSetCoverPhoto, useUploadPhoto } from "../../api/photos";
+import type { Photo } from "../../api/plants";
 import { useErrorMessage } from "../../api/useErrorMessage";
 import { preparePhoto } from "../../lib/photos";
 

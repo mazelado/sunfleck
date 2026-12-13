@@ -4,13 +4,8 @@ import { IconCrop, IconStar } from "@tabler/icons-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import {
-  type Photo,
-  useCropPhoto,
-  useDeletePhoto,
-  useSetCoverPhoto,
-  useUpdatePhoto,
-} from "../../api/plants";
+import { useCropPhoto, useDeletePhoto, useSetCoverPhoto, useUpdatePhoto } from "../../api/photos";
+import type { Photo } from "../../api/plants";
 import { ConfirmDeleteButton } from "../../components/ConfirmDeleteButton";
 import { ErrorAlert } from "../../components/ErrorAlert";
 import { type CropArea, PhotoCropper } from "../../components/PhotoCropper";
