@@ -43,7 +43,7 @@ describe("diagnosePlant", () => {
 
   it("turns error responses into API errors", async () => {
     const error = { error: { code: "ai_unsupported", message: "No.", details: {} } };
-    stubFetch(new Response(JSON.stringify(error), { status: 502 }));
+    stubFetch(Response.json(error, { status: 502 }));
 
     const diagnose = diagnosePlant(7, { photo, description: "", keepPhoto: false });
 
