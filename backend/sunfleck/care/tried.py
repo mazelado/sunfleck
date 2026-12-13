@@ -18,11 +18,12 @@ isn't shown as no longer true: nothing says it was fixed.
 The latest response for a finding counts; every one is kept (and exported).
 """
 
-from collections import defaultdict
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 from datetime import date, datetime, time, timedelta
 from zoneinfo import ZoneInfo
+
+from django.db.models import OuterRef, Q, QuerySet, Subquery
 
 from sunfleck.care.models import (
     CareEvent,
@@ -91,7 +92,7 @@ def responses(
     today = plant_today(plant)
     zone = plant_zone(plant)
     checkable = set(checkable)
-    latest = _latest(FindingResponse.objects.filter(plant=plant))
+    latest = {response.code: response for response in _latest(Q(plant=plant))}
     put_aside = {
         code
         for code, response in latest.items()
@@ -133,15 +134,12 @@ def responses(
 
 def put_aside(plant_ids: Iterable[int], todays: dict[int, date]) -> set[tuple[int, str]]:
     """The findings put aside now, by plant and code, for many plants in one query."""
-    latest_by_plant: dict[int, list[FindingResponse]] = defaultdict(list)
-    for response in FindingResponse.objects.filter(plant_id__in=list(plant_ids)):
-        latest_by_plant[response.plant_id].append(response)
+    latest = _latest(Q(plant_id__in=list(plant_ids))).defer("note")
     return {
-        (plant_id, code)
-        for plant_id, given in latest_by_plant.items()
-        for code, response in _latest(given).items()
+        (response.plant_id, response.code)
+        for response in latest
         if response.kind == FindingResponseKind.PUT_ASIDE
-        and todays[plant_id] < response.on + timedelta(days=PUT_ASIDE_DAYS)
+        and todays[response.plant_id] < response.on + timedelta(days=PUT_ASIDE_DAYS)
     }
 
 
@@ -152,11 +150,13 @@ def respond(plant: Plant, code: str, kind: str, note: str = "") -> FindingRespon
     )
 
 
-def _latest(given: Iterable[FindingResponse]) -> dict[str, FindingResponse]:
-    latest: dict[str, FindingResponse] = {}
-    for response in sorted(given, key=lambda r: (r.on, r.pk)):
-        latest[response.code] = response
-    return latest
+def _latest(plants: Q) -> QuerySet[FindingResponse]:
+    """The latest response for each of these plants' findings, by plant and code: only those
+    rows, found with the index on (plant, code, -on), however many were made over the years."""
+    newer = FindingResponse.objects.filter(plant=OuterRef("plant"), code=OuterRef("code")).order_by(
+        "-on", "-pk"
+    )
+    return FindingResponse.objects.filter(plants).filter(pk=Subquery(newer.values("pk")[:1]))
 
 
 def _repotted_at(plant: Plant, today: date) -> datetime | None:

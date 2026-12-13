@@ -784,6 +784,7 @@ def respond_to_finding(request: HttpRequest, plant_id: int, data: FindingRespons
     before and since), or put it aside for a while. Answers the plant's findings, updated."""
     household = require_role(request, Role.GARDENER).household
     plant = get_plant(household, plant_id)
+    limits.per_member(request, "finding_response", limits.FINDING_RESPONSES_PER_MINUTE)
     tried.respond(plant, data.code, data.kind, data.note)
     return _findings_out(plant)
 
