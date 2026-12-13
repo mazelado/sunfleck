@@ -32,7 +32,7 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 
 - **A plant without a place uses its own household's time zone,** its first place's, for what
   "today" is. With more than one household on a server, it used the first place on the server,
-  which could be another household's, so its care could be due a day early or late (#PR).
+  which could be another household's, so its care could be due a day early or late (#458).
 
 ## [2.8.1] - 2026-12-06
 
