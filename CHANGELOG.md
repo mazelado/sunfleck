@@ -9,6 +9,17 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 
 ## [Unreleased]
 
+## [2.9.0] - 2026-12-13
+
+**Zinnia.** Feedback you can act on: Sunfleck now shows its work. A plant's page says what its
+own data shows, with one thing to try for each and the numbers behind it one tap away; Looking
+back starts with the plants worth a look; a plant's year shows how Sunfleck learns from your
+soil answers; and **I tried this** follows up for 60 days on whether it helped. About the
+plants, never the people. Also fixed: care done while Sunfleck restarts behind a reverse proxy,
+the time zone of plants without a place, and a first start on exFAT drives. Nothing breaks: the
+API only gains four endpoints, the plugin interface and the care dataset are unchanged
+(2026.12.7), and the export gains what was tried for each plant (older exports still import).
+
 ### Added
 
 - **What its data shows,** on a plant's page, for Gardeners and Admins: what the plant's own
@@ -1491,7 +1502,8 @@ plants between locations, and finding plants without a care routine.
 - **Docker image** for `linux/amd64` and `linux/arm64`, with SQLite by default, PostgreSQL and
   Redis optional, and a background worker.
 
-[Unreleased]: https://github.com/mazelado/sunfleck/compare/v2.8.1...HEAD
+[Unreleased]: https://github.com/mazelado/sunfleck/compare/v2.9.0...HEAD
+[2.9.0]: https://github.com/mazelado/sunfleck/compare/v2.8.1...v2.9.0
 [2.8.1]: https://github.com/mazelado/sunfleck/compare/v2.8.0...v2.8.1
 [2.8.0]: https://github.com/mazelado/sunfleck/compare/v2.7.0...v2.8.0
 [2.7.0]: https://github.com/mazelado/sunfleck/compare/v2.6.0...v2.7.0
