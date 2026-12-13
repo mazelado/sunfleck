@@ -31,7 +31,7 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 ### Fixed
 
 - **Sunfleck starts on a USB drive formatted exFAT or FAT32 without a `SECRET_KEY`.** Making
-  its own key on the first start needed a drive that supports links, and failed on those (#PR).
+  its own key on the first start needed a drive that supports links, and failed on those (#461).
 
 ## [2.8.1] - 2026-12-06
 
