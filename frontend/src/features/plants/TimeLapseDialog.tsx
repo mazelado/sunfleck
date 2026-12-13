@@ -1,7 +1,7 @@
 import { Loader, Modal } from "@mantine/core";
 import { useTranslation } from "react-i18next";
 
-import { useAllPhotos } from "../../api/plants";
+import { useAllPhotos } from "../../api/photos";
 import { ErrorAlert } from "../../components/ErrorAlert";
 import { TimeLapsePlayer } from "./TimeLapsePlayer";
 
