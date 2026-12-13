@@ -353,7 +353,7 @@ a line, and change the value.
 | `SUNFLECK_LISTEN_ADDRESS` | `127.0.0.1` | Who can reach port 8000: only this computer, or `0.0.0.0` for every network it's on. Read by Compose |
 | `COMPOSE_FILE` | `compose.yaml` | The Compose files to use: `compose.yaml:compose.https.yaml` for [HTTPS included](#with-your-own-domain-https-included). Read by Compose |
 | `SUNFLECK_BEHIND_PROXY` | `false` | `true` behind a reverse proxy with HTTPS. Cookies are then only sent over HTTPS, so plain `http://` addresses can't be used to sign in |
-| `TIME_ZONE` | the first place's | The time zone for plants without a place. Each place has its own, from the browser that made it. Set it only when the first place's is wrong for them |
+| `TIME_ZONE` | the first place's | The time zone for plants without a place in a household that has no place yet. Each place has its own, from the browser that made it, and a plant without a place uses its household's first place's. Set it only when the server's first place's is wrong for a household without places |
 | `EMAIL_URL`, `EMAIL_FROM` | *(log only)* | Sending emails ([above](#email)) |
 | `DATABASE_URL` | SQLite in the volume | PostgreSQL ([above](#postgresql-and-redis-optional)) |
 | `HUEY_REDIS_URL` | *(file in the volume)* | Redis for the job queue |
@@ -382,8 +382,9 @@ a line, and change the value.
 - **"CSRF verification failed" or signing in fails**: set the address you use, with
   `https://`, as `SUNFLECK_PUBLIC_URL` (or, for a second address, add it to
   `CSRF_TRUSTED_ORIGINS`); behind a reverse proxy, also set `SUNFLECK_BEHIND_PROXY=true`.
-- **"Sunfleck can't be reached"** in the installed app: the server isn't running or the phone
-  has no connection, and nothing was saved on that phone to show instead (otherwise the app
+- **"Sunfleck can't be reached"** in the installed app: the server isn't running (a reverse
+  proxy in front of it then answers 502, 503 or 504, which counts the same) or the phone has no
+  connection, and nothing was saved on that phone to show instead (otherwise the app
   opens with what it last loaded, under "Offline · last updated at…"). `docker compose ps`
   shows whether it's up. The app tries again by itself when the phone's network comes back,
   and with **Try again**.

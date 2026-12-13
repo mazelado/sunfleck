@@ -19,8 +19,9 @@ import type { paths } from "./schema";
  * The browser's fetch, for every request to Sunfleck, except that a request that gets no answer
  * at all (the phone has no network, or the server is down) fails with an ApiError whose code is
  * "unreachable", which the app can explain, rather than the browser's own TypeError ("Failed to
- * fetch", "Load failed"), which it shows as "Something went wrong". A request that was cancelled
- * (a query that's no longer needed) fails as before. Either way, it notes whether Sunfleck
+ * fetch", "Load failed"), which it shows as "Something went wrong". So does a gateway error from
+ * a reverse proxy in front of Sunfleck, which is what answers while Sunfleck restarts. A request
+ * that was cancelled (a query that's no longer needed) fails as before. Either way, it notes whether Sunfleck
  * answered (`useReachable`). Looks up fetch on every request, so tests can mock it.
  */
 export async function fetchSunfleck(input: RequestInfo | URL, init?: RequestInit) {
@@ -33,8 +34,26 @@ export async function fetchSunfleck(input: RequestInfo | URL, init?: RequestInit
     noteReachable(false);
     throw new ApiError(0, "unreachable", "Sunfleck can't be reached.");
   }
+  if (fromGateway(response)) {
+    noteReachable(false);
+    throw new ApiError(0, "unreachable", "Sunfleck can't be reached.");
+  }
   noteReachable(true);
   return response;
+}
+
+/** Statuses a reverse proxy (e.g. Caddy) answers with when Sunfleck itself doesn't. */
+const GATEWAY_ERRORS = new Set([502, 503, 504]);
+
+/**
+ * An answer from a reverse proxy in front of Sunfleck, not from Sunfleck: a gateway error that
+ * isn't JSON. Sunfleck's own 502s (an AI service failed) and 503s (the health check) are JSON.
+ * While Sunfleck restarts, the proxy answers these, and Sunfleck can't be reached as much as
+ * when nothing answers.
+ */
+function fromGateway(response: Response): boolean {
+  if (!GATEWAY_ERRORS.has(response.status)) return false;
+  return !(response.headers.get("Content-Type") ?? "").includes("json");
 }
 
 export const api = createClient<paths>({

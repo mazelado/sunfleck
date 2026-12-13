@@ -22,7 +22,7 @@ from sunfleck.care.models import (
     FertilizerForm,
     Strength,
 )
-from sunfleck.places.time import zone_named
+from sunfleck.places.time import household_zone_name, zone_named
 from sunfleck.plants.models import Plant
 
 
@@ -111,7 +111,8 @@ def _usage(household: Household, plants: Q, months: list[date], today: date) -> 
     used: dict[int, FertilizerUse] = {}
     first = months[0]
     for plant_id, watering, at, amount, fertilizer_id, strength, zone in rows:
-        day = at.astimezone(zone_named(zone)).date()
+        # A plant without a location grows in its household's zone.
+        day = at.astimezone(zone_named(zone or household_zone_name(household.pk))).date()
         index = (day.year - first.year) * 12 + day.month - first.month
         if not first <= day <= today or not 0 <= index < len(months):
             continue
@@ -229,6 +230,7 @@ def bottles(fertilizers: list[Fertilizer], today: date) -> dict[int, Bottle]:
     for fertilizer_id, plant_id, at, amount, strength, zone in rows:
         fertilizer = with_bottle[fertilizer_id]
         opened_on = fertilizer.bottle_opened_on or today
+        zone = zone or household_zone_name(fertilizer.household_id)
         day = at.astimezone(zone_named(zone)).date()
         if day < opened_on or day > today:
             continue

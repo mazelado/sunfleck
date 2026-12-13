@@ -18,7 +18,7 @@ from sunfleck.accounts.models import Household, User
 from sunfleck.core import images
 from sunfleck.core.errors import ServiceError
 from sunfleck.places.models import Location
-from sunfleck.places.time import site_today
+from sunfleck.places.time import household_today, site_today
 from sunfleck.plants.models import (
     CARED_FOR,
     ContainerMaterial,
@@ -320,7 +320,7 @@ def propagate(parent: Plant, data: PropagationData) -> list[Plant]:
     same_spot = location is not None and location == parent.location
     parent_lights = list(parent.light_links.all()) if same_spot else []
     # Today where the new plants grow, as `plant_today` will say for them.
-    today = site_today(location.site if location else None)
+    today = site_today(location.site) if location else household_today(household.pk)
     plants = []
     for number in range(1, data.count + 1):
         plant = Plant.objects.create(

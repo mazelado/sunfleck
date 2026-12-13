@@ -48,7 +48,8 @@ On a phone, a page inside another one (a plant, a room, one of the settings) has
 at the top left, to the page it belongs to, and its rarer actions in the **⋯** at the top
 right. Every page also has a link back above its title on a wider screen.
 
-Without a connection to Sunfleck (no signal in the garden, or the server is down), the app still
+Without a connection to Sunfleck (no signal in the garden, or the server is down or restarting,
+also behind a reverse proxy, which answers for it then), the app still
 opens, with **Today**, **Plants**, **Places** and the plant pages as they were last loaded on
 that phone, and says so at the top: "Offline · last updated at 10:42". What was last loaded is
 kept in the browser for 7 days, only while you're signed in, and deleted when you sign out.

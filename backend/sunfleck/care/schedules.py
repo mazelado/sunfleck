@@ -458,6 +458,13 @@ def out_of_date() -> QuerySet[CareSchedule]:
     """
     now = timezone.now()
     default = default_zone_name()
+    # Plants without a location grow in their household's zone: its first site's, or the
+    # default zone for a household without a site.
+    first_zone: dict[int, str] = {}
+    for household_id, zone in Site.objects.order_by("household_id", "pk").values_list(
+        "household_id", "timezone"
+    ):
+        first_zone.setdefault(household_id, zone)
     zones = set(Site.objects.values_list("timezone", flat=True)) | {default}
     stale = Q()
     for zone in zones:
@@ -466,8 +473,13 @@ def out_of_date() -> QuerySet[CareSchedule]:
         except (ValueError, KeyError):  # pragma: no cover - sites' zones are checked when saved
             continue
         in_zone = Q(plant__location__site__timezone=zone)
+        homes = [household for household, first in first_zone.items() if first == zone]
+        if homes:
+            in_zone |= Q(plant__location__isnull=True, plant__household_id__in=homes)
         if zone == default:
-            in_zone |= Q(plant__location__isnull=True)
+            in_zone |= Q(plant__location__isnull=True) & ~Q(
+                plant__household_id__in=list(first_zone)
+            )
         stale |= in_zone & (Q(calculated_on__isnull=True) | ~Q(calculated_on=today))
     return CareSchedule.objects.filter(stale)
 

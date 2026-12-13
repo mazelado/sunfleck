@@ -439,6 +439,30 @@ describe("today", () => {
     expect(screen.queryByText(/waiting to send|Sending/)).toBeNull();
   });
 
+  it("keeps care done while a proxy answers for Sunfleck, as it restarts", async () => {
+    signInAs(gardener);
+    withToday();
+    server.use(
+      http.post(
+        "*/api/v1/plants/1/care-events",
+        () =>
+          new HttpResponse("<html>502 Bad Gateway</html>", {
+            status: 502,
+            headers: { "Content-Type": "text/html" },
+          }),
+      ),
+    );
+    const { user } = renderApp("/");
+
+    await user.click(await screen.findByRole("button", { name: "Done: Water Monty" }));
+
+    expect(
+      await screen.findByText("Kept on this phone: it's sent when Sunfleck can be reached."),
+    ).toBeVisible();
+    expect(screen.getByText("Waiting to send")).toBeVisible();
+    expect(screen.queryByText(/Something went wrong/)).toBeNull();
+  });
+
   it("keeps care done for a whole room, and doesn't offer it again", async () => {
     signInAs(gardener);
     withToday();
