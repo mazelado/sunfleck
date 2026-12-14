@@ -284,7 +284,7 @@ The name stays *Zinnia*. No new dependencies.
 
 ## Released
 
-2.9 Zinnia was released on 2026-12-13: PRs 1 to 7 (#449 to #455), then the fixes from
+2.9 Zinnia was released on 2026-12-14: PRs 1 to 7 (#449 to #455), then the fixes from
 [the review](review-2.9.md) (#457 to #462). What differs from the plan, for later releases:
 
 - **A move to another spot doesn't count as trying a finding** (decision 5, C): Sunfleck doesn't

@@ -9,7 +9,7 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 
 ## [Unreleased]
 
-## [2.9.0] - 2026-12-13
+## [2.9.0] - 2026-12-14
 
 **Zinnia.** Feedback you can act on: Sunfleck now shows its work. A plant's page says what its
 own data shows, with one thing to try for each and the numbers behind it one tap away; Looking
