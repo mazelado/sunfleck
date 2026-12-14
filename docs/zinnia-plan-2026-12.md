@@ -281,3 +281,27 @@ reviewed in the PRs: **decisions 1 to 7 as recommended.**
   behind **Show the numbers**.
 
 The name stays *Zinnia*. No new dependencies.
+
+## Released
+
+2.9 Zinnia was released on 2026-12-14: PRs 1 to 7 (#449 to #455), then the fixes from
+[the review](review-2.9.md) (#457 to #462). What differs from the plan, for later releases:
+
+- **A move to another spot doesn't count as trying a finding** (decision 5, C): Sunfleck doesn't
+  keep when a plant moved. A repotting does, but only for the findings about the pot (soil that
+  keeps drying out, and watering at its limit), and is worked out when read, never stored (#453,
+  #459).
+- **The follow-up lasts 60 days,** and shows the answers before and since side by side, without
+  a verdict, rather than saying something after 30 days or 5 answers (#453).
+- **Worth a look counts only the findings that can be worked out for every plant at once**
+  (watering at its limit, soil that keeps drying out, too little or too much light, not fed).
+  The others need each plant's history, so they're on its page only, and the query count stays
+  fixed (#451).
+- **The digest line was built** (decision 6, B): there was room, so it's on the first digest of
+  each month, for Gardeners and Admins (#455).
+- **Only the latest answer to each finding is read,** and members can answer at most 30 a minute
+  (#460).
+- **The check with people who self-host** (in [the PRs](#the-prs)) wasn't part of these PRs; it
+  can still be done with 2.9 as released.
+- **Names after Z** are still [an open question](#open-questions): the next minor version has no
+  name yet.

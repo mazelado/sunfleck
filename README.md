@@ -1,8 +1,9 @@
 # Sunfleck
 
-A self-hosted, open-source plant care app for hobbyists, for indoor and outdoor plants. It
-tells you when each plant needs care, from its type, where it grows, its light, its pot, the
-season and the weather, and learns from how you find the soil.
+A self-hosted, open-source plant care app that shows its work, for indoor and outdoor plants.
+It tells you when each plant needs care, from its type, where it grows, its light, its pot, the
+season and the weather, and why. It learns from how you find the soil, and when a plant's own
+data suggests a change, it says what to try and shows the numbers behind it.
 
 *A sunfleck is a brief patch of sunlight that reaches the forest floor through the canopy.*
 
@@ -28,6 +29,9 @@ season and the weather, and learns from how you find the soil.
 - **Care that's predicted, not just scheduled**: watering and fertilizing intervals worked out
   from each plant's care profile, light, temperature, pot, season and hemisphere, with an
   explanation of why. Tell it whether the soil was too dry or still wet, and it adapts.
+- **Feedback you can act on**: what each plant's own data shows, one thing to try, and the
+  numbers behind it; the plants worth a look; how Sunfleck learns from your answers; and, after
+  you try something, whether the soil answers changed. About the plants, never the people.
 - **One tap on your phone**: a Today page with what's due, snooze and skip, a care timeline,
   and an app you can install on your home screen.
 - **Reminders where you want them**: a daily digest and an evening reminder as notifications

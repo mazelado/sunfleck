@@ -89,7 +89,7 @@ ships in one release or a few, and when plans change, only the release plan belo
 | **2.6 Wisteria** | [Gentle milestones](#wisteria-gentle-milestones-released) | Released 2026-12-04 |
 | **2.7 Xerochrysum** | [Flowers and first fruits](#xerochrysum-flowers-and-first-fruits-released) | Released 2026-12-05 |
 | **2.8 Yucca** | [Care without a connection](#yucca-care-without-a-connection-released) | Released 2026-12-06 |
-| **2.9 Zinnia** | [Feedback you can act on](#zinnia-feedback-you-can-act-on-planned) | Planned |
+| **2.9 Zinnia** | [Feedback you can act on](#zinnia-feedback-you-can-act-on-released) | Released 2026-12-14 |
 
 Not yet scheduled: [more integrations](#more-integrations), split from Fuchsia,
 [more gardening](#more-gardening), split from Gardenia, and
@@ -604,9 +604,9 @@ it was really done.
   offline, sending in the background with the app closed (later, if people ask), and a native
   app.
 
-### Zinnia: feedback you can act on (planned)
+### Zinnia: feedback you can act on (released)
 
-As [its plan](zinnia-plan-2026-12.md) decided. Sunfleck is plant care that shows its work: for
+Built as [its plan](zinnia-plan-2026-12.md) decided (#449 to #455). Sunfleck is plant care that shows its work: for
 each plant, it says what its data shows, what to try, and later whether it helped. About the
 plants, never the people, and with the evidence one tap away.
 
@@ -618,7 +618,10 @@ plants, never the people, and with the evidence one tap away.
 - **Show how Sunfleck learns:** a plant's "just right" answers by month, how many answers it has
   learned from, and why its watering interval changed.
 - **I tried this:** remembered with its date, in exports, so the card later shows the soil
-  answers before and after.
+  answers before and after, for 60 days. A repotting counts as trying the findings about the
+  pot. **Put aside** hides a finding for 30 days.
+- **Worth a look in the digest:** once a month, how many plants are worth a look, with a link.
+- **Alongside:** the fixes from [the review after 2.9](review-2.9.md) (#457 to #462).
 - **Not in Zinnia:** feedback about people, scores or grades, AI-written reports, reports by
   email or PDF, and changes to the prediction engine.
 
