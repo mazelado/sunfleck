@@ -10927,7 +10927,7 @@
   "info": {
     "description": "",
     "title": "Sunfleck API",
-    "version": "2.9.0"
+    "version": "2.10.0.dev0"
   },
   "openapi": "3.1.0",
   "paths": {
