@@ -1,31 +1,14 @@
-import { Alert, Text } from "@mantine/core";
-import { IconAlertTriangle } from "@tabler/icons-react";
+import { Stack, Text } from "@mantine/core";
 import { useTranslation } from "react-i18next";
 
 import type { components } from "../../api/schema";
 import { ToxicitySources } from "./ToxicitySources";
 
-type Toxicity = components["schemas"]["ToxicityOut"];
+export type Toxicity = components["schemas"]["ToxicityOut"];
 
-/**
- * Known toxicity to pets, with its sources. Without it, says that it's not known, which
- * isn't the same as safe (`showUnknown`).
- */
-export function ToxicityNotice({
-  toxicity,
-  showUnknown = false,
-}: {
-  toxicity: Toxicity | null | undefined;
-  showUnknown?: boolean;
-}) {
+/** Known toxicity to pets, with its sources: a section of `SafetyNotice`. */
+export function ToxicityDetails({ toxicity }: { toxicity: Toxicity }) {
   const { t } = useTranslation();
-  if (!toxicity) {
-    return showUnknown ? (
-      <Text size="sm" c="dimmed">
-        {t("toxicity.unknown")}
-      </Text>
-    ) : null;
-  }
   const animals =
     toxicity.cats && toxicity.dogs
       ? t("toxicity.catsAndDogs")
@@ -33,14 +16,12 @@ export function ToxicityNotice({
         ? t("toxicity.cats")
         : t("toxicity.dogs");
   return (
-    <Alert
-      variant="light"
-      color="orange"
-      icon={<IconAlertTriangle />}
-      title={t("toxicity.title", { animals })}
-    >
+    <Stack gap={4}>
+      <Text size="sm" fw={700} c="var(--alert-color)">
+        {t("toxicity.title", { animals })}
+      </Text>
       {toxicity.note && <Text size="sm">{toxicity.note}</Text>}
       <ToxicitySources sources={toxicity.sources} />
-    </Alert>
+    </Stack>
   );
 }

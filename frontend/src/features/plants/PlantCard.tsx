@@ -6,6 +6,7 @@ import { Link } from "react-router";
 import type { PlantSummary } from "../../api/plants";
 import { URGENCY_TEXT } from "../care/urgency";
 import { lightVerdict, nextCare } from "./glanceText";
+import { VERDICT_COLOR } from "./lightVerdict";
 import { PlantImage } from "./PlantImage";
 import { PlantStatusBadge } from "./PlantStatusBadge";
 
@@ -50,7 +51,11 @@ export function PlantCard({ plant }: { plant: PlantSummary }) {
         )}
         {(light === "low" || light === "aBitLow") && (
           <Group gap={4} wrap="nowrap">
-            <IconSun size={16} aria-hidden color="var(--mantine-color-yellow-6)" />
+            <IconSun
+              size={16}
+              aria-hidden
+              color={VERDICT_COLOR[light === "low" ? "low" : "a_bit_low"]}
+            />
             <Text size="sm" c="dimmed">
               {t("glance.lowLight")}
             </Text>

@@ -9,6 +9,15 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 
 ## [Unreleased]
 
+### Changed
+
+- **A calmer look, with a sunfleck.** Today's count of plants to care for is now a patch of
+  warm sunlight in the logo's colours, rather than a dark tile. Labels and badges are written
+  as they are, no longer in capitals, so a room keeps the name you gave it. A plant's warnings
+  for pets and people share one alert, so its care is nearer the top. Cards no longer rise into
+  place on every page, and the sun beside "Low light" on a plant's card is now easy to see.
+  Why: [design review](docs/design-review-2026-12.md).
+
 ## [2.9.0] - 2026-12-14
 
 **Zinnia.** Feedback you can act on: Sunfleck now shows its work. A plant's page says what its

@@ -18,7 +18,7 @@ export function EmptyState({
   action?: ReactNode;
 }) {
   return (
-    <Stack align="center" gap="sm" py="lg" ta="center" className="sunfleck-empty">
+    <Stack align="center" gap="sm" py="lg" ta="center">
       <svg width={132} height={88} viewBox="0 0 120 80" aria-hidden focusable="false">
         {ILLUSTRATIONS[illustration]}
       </svg>

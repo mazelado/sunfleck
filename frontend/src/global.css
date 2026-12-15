@@ -99,7 +99,7 @@
 
 /*
  * The 1.0 look ("crisp modern"; see theme.ts): a soft grey-green page with white cards on it,
- * section headings in small capitals, and a translucent header and tab bar.
+ * small dimmed headings inside cards, and a translucent header and tab bar.
  */
 html,
 body,
@@ -123,10 +123,12 @@ body,
 }
 
 /*
- * Headings inside a card: small capitals, a step back from the content. Not for headings
- * that are a name (a plugin, a care profile: `data-name`), which read worse in capitals.
- * A heading on the page itself, between cards, stays in sentence case (its `fz="h4"` and
- * weight 700), so it stands out from the labels inside the cards below it.
+ * Headings inside a card: small and dimmed, a step back from the content. In sentence case,
+ * never capitals: they're often names people typed (a room), and capitals read worse and
+ * go wrong in some languages (docs/design-review-2026-12.md). Headings that are a name (a
+ * plugin, a care profile: `data-name`) keep a heading's own look. A heading on the page
+ * itself, between cards, is larger (its `fz="h4"`), so it stands out from the labels inside
+ * the cards below it.
  */
 .sunfleck-title[data-order="2"]:not([data-name]) {
   font-weight: 700;
@@ -134,11 +136,9 @@ body,
 
 /* `:is` gives the plain class the weight of the longer selector, so it wins over a Title's. */
 :is(.sunfleck-card .sunfleck-title[data-order="2"]:not([data-name]), .sunfleck-card-label) {
-  font-size: 0.8125rem;
+  font-size: var(--mantine-font-size-sm);
   line-height: 1.4;
-  font-weight: 750;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-weight: 700;
   color: var(--mantine-color-dimmed);
 }
 
@@ -147,25 +147,32 @@ body,
   letter-spacing: -0.01em;
 }
 
-/* Today's count of plants needing care: a dark tile beside the title (light in dark mode). */
+/*
+ * Today's count of plants needing care, beside the title: a sunfleck, the patch of sunlight
+ * that gives the app its name. The logo's sun colours, a little uneven like light through
+ * leaves, with dark text in both themes. The one bold thing in the app: keep it to Today.
+ */
 .sunfleck-count {
-  min-width: 64px;
-  padding: 8px 12px;
-  border-radius: var(--mantine-radius-md);
-  background-color: var(--mantine-color-text);
-  color: var(--sunfleck-page);
+  min-width: 76px;
+  min-height: 68px;
+  justify-content: center;
+  padding: 10px 16px;
+  border-radius: 46% 54% 52% 48% / 56% 46% 54% 44%;
+  background: radial-gradient(
+    120% 120% at 30% 25%,
+    var(--sunfleck-sun-from) 0%,
+    var(--sunfleck-sun-to) 100%
+  );
+  box-shadow: var(--sunfleck-sun-glow);
+  color: var(--sunfleck-on-sun);
 }
 
 /*
- * Gentle motion, for people who haven't asked their system for less: cards rise into place as
- * a page opens, and buttons give a little when pressed.
+ * Gentle motion, for people who haven't asked their system for less: the button that marks
+ * care done gives a little when pressed. Pages fade in as a whole (PageTransition.tsx); the
+ * cards on them don't animate on their own, so there's one movement, not many.
  */
 @media (prefers-reduced-motion: no-preference) {
-  .sunfleck-card,
-  .sunfleck-empty {
-    animation: sunfleck-rise 260ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
-  }
-
   .sunfleck-done {
     transition:
       transform 120ms ease,
@@ -174,18 +181,6 @@ body,
 
   .sunfleck-done:active {
     transform: scale(0.88);
-  }
-}
-
-@keyframes sunfleck-rise {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-
-  to {
-    opacity: 1;
-    transform: none;
   }
 }
 

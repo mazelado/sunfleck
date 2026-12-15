@@ -1159,6 +1159,39 @@ describe("plant page", () => {
     expect(screen.queryByText(/not known/)).not.toBeInTheDocument();
   });
 
+  it("warns about pets and people in one alert, so the care below stays near the top", async () => {
+    signInAs(gardener);
+    withSites([home]);
+    withPlant(
+      plant({
+        species: {
+          id: 3,
+          scientific_name: "Epipremnum aureum",
+          common_name: "golden pothos",
+          toxicity: {
+            cats: true,
+            dogs: true,
+            sources: ["https://www.aspca.org/pet-care/animal-poison-control/example"],
+            note: null,
+          },
+          harmful_to_people: {
+            if_eaten: "medium",
+            skin: true,
+            sources: ["https://plants.ces.ncsu.edu/plants/epipremnum-aureum/"],
+            note: null,
+          },
+        },
+      }),
+    );
+    renderApp("/plants/7");
+
+    const alert = (await screen.findByText("Known to be toxic to cats and dogs")).closest(
+      "[role=alert]",
+    );
+    expect(alert).toHaveTextContent("Harmful to people if eaten");
+    expect(screen.getAllByRole("alert")).toHaveLength(1);
+  });
+
   it("leaves out propagating and labels when the household has Collection off", async () => {
     const household = { id: 1, name: "Fern Gully", garden: true, collection: false };
     signInAs({ ...gardener, household });

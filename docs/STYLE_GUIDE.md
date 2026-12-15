@@ -277,8 +277,14 @@ Project conventions (on top of PEP 8):
   - Plus Jakarta Sans, bundled with the app (never loaded from a font service), with heavy
     page titles (`Title order={1}`).
   - Headings inside a card (`Title order={2}` in a card, or the `sunfleck-card-label` class)
-    appear as small capitals in the dimmed colour. Keep them short. A heading that sits on
-    the page between cards is sentence case, `fz="h4"`, weight 700, in the text colour.
+    are small, bold and dimmed, in sentence case. Keep them short. A heading that sits on the
+    page between cards is `fz="h4"`, weight 700, in the text colour. No text in capitals:
+    not labels, not badges (the theme turns Mantine's capital badges off), since they're
+    often names people typed, and capitals go wrong in some languages
+    ([design review](design-review-2026-12.md)).
+  - One sunfleck: Today's count is a patch of the logo's sun colours (`.sunfleck-count`,
+    `--sunfleck-sun-*` in `theme.ts`). It's the app's one bold element; don't reuse it for
+    ordinary badges or counts.
   - Every page inside the app starts with `PageHeader` (`components/PageHeader.tsx`): a way
     back (`back`), the `h1`, one main `action`, and rarer actions as `Menu.Item`s in its "⋯"
     `menu`. Don't build page headers by hand. A page has exactly one `h1`: when a page opens, focus
@@ -286,7 +292,8 @@ Project conventions (on top of PEP 8):
     arrow, title and menu in the top bar instead (`components/pageBar.ts`): give every
     page inside another one a `back`, to the page it belongs to (not the browser's history).
   - Moving to another page fades the new page in (`features/layout/PageTransition.tsx`, 200ms;
-    none with reduced motion). Only a new path fades: keep a page's filters and other state
+    none with reduced motion). That's the only entrance: cards don't animate on their own.
+    Other motion answers what someone did (a done task folding away). Only a new path fades: keep a page's filters and other state
     in its query or in React state, and they change without a fade.
   - Touch targets are 44×44px on touch screens, set once in `global.css`
     (`@media (pointer: coarse)`); don't resize buttons at call sites for it.

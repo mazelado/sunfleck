@@ -1,7 +1,7 @@
 import { Stack, Text } from "@mantine/core";
 import { useTranslation } from "react-i18next";
 
-/** How many plants need care today, as a tile beside the page title. */
+/** How many plants need care today, beside the page title: a sunfleck (`.sunfleck-count`). */
 export function DueCount({ count }: { count: number }) {
   const { t } = useTranslation();
   return (
