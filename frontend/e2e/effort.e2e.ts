@@ -285,6 +285,21 @@ test("log care with no connection: kept, and sent once it's back, as done then",
       sent.push((request.postDataJSON() as { client_id: string }).client_id);
   });
 
+  // The phone saves what it loaded for offline use at most once a second (savedCache.ts): it has
+  // this plant before the signal goes, as it would long before anyone walks into the garden.
+  // Without the wait, the test can cut the connection inside that second, and only depends on
+  // how slowly the page happened to settle.
+  const savedPlant = () =>
+    phone.evaluate((id) => {
+      const saved = JSON.parse(localStorage.getItem("sunfleck-saved-cache") ?? "null") as {
+        clientState: { queries: { queryKey: unknown[] }[] };
+      } | null;
+      return (saved?.clientState.queries ?? []).some(
+        ({ queryKey }) => queryKey[0] === "plants" && queryKey[1] === id && queryKey.length === 2,
+      );
+    }, Number(plantId));
+  await expect.poll(savedPlant).toBe(true);
+
   const unreachable = (route: Route) => route.abort("internetdisconnected");
 
   // No signal in the garden: the same one tap as with it.
