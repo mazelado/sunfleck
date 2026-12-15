@@ -15,8 +15,7 @@ import { PlantHarvests } from "../garden/PlantHarvests";
 import { PlantSowing } from "../garden/PlantSowing";
 import { SensorsCard } from "../sensors/SensorsCard";
 import { PlantMilestones } from "../milestones/PlantMilestones";
-import { HarmToPeopleNotice } from "../taxonomy/HarmToPeople";
-import { ToxicityNotice } from "../taxonomy/Toxicity";
+import { SafetyNotice } from "../taxonomy/SafetyNotice";
 import { BestSpotCard } from "../places/BestSpotCard";
 import { FirstWeeksCard } from "./FirstWeeksCard";
 import { LightCard } from "./LightCard";
@@ -61,8 +60,7 @@ export function PlantPage() {
     <>
       <PlantHeader plant={data} canEdit={canEdit} onOpenPhoto={open} />
       <LookBackOffer plant={data} />
-      <ToxicityNotice toxicity={data.species?.toxicity} />
-      <HarmToPeopleNotice harm={data.species?.harmful_to_people} />
+      <SafetyNotice toxicity={data.species?.toxicity} harm={data.species?.harmful_to_people} />
     </>
   );
   const care = (

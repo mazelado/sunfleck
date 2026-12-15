@@ -3,6 +3,7 @@ import "@fontsource-variable/plus-jakarta-sans";
 import {
   alpha,
   AppShell,
+  Badge,
   Container,
   createTheme,
   type CSSVariablesResolver,
@@ -17,8 +18,9 @@ import {
 
 /**
  * Sunfleck's look (1.0, "crisp modern"): Plus Jakarta Sans, bundled with the app (no font
- * service is asked), a vivid green, white cards without borders on a soft grey-green page, and
- * section headings as small capitals. See docs/STYLE_GUIDE.md ("Look and feel").
+ * service is asked), a vivid green, white cards without borders on a soft grey-green page,
+ * small dimmed headings inside cards, and one patch of the logo's sun on Today. See
+ * docs/STYLE_GUIDE.md ("Look and feel").
  */
 const FONT = '"Plus Jakarta Sans Variable", system-ui, -apple-system, "Segoe UI", sans-serif';
 
@@ -96,6 +98,11 @@ export const theme = createTheme({
       vars: (_theme, props) =>
         props.size === "reading" ? { root: { "--container-size": "40rem" } } : { root: {} },
     }),
+    // Badges in the case they're written in, not capitals: a badge is often a name, and
+    // capitals read worse and go wrong in some languages.
+    Badge: Badge.extend({
+      defaultProps: { tt: "none" },
+    }),
     Menu: Menu.extend({
       defaultProps: {
         // Inside the page's landmarks (the header, the main content), not after them.
@@ -113,7 +120,7 @@ export const theme = createTheme({
         root: props.withBorder && props.radius === "lg" ? "sunfleck-card" : undefined,
       }),
     }),
-    // Section and card headings (h2) are small capitals, with the page title (h1) above them.
+    // Headings inside cards (h2) are small and dimmed, with the page title (h1) above them.
     Title: Title.extend({
       classNames: { root: "sunfleck-title" },
     }),
@@ -143,7 +150,14 @@ function lightVariantText(shades: MantineColorsTuple): string {
  *   pale green, 3.8:1, or orange on pale yellow, 2.4:1: darkened until it's at least 4.6:1.
  */
 export const cssVariablesResolver: CSSVariablesResolver = (current) => ({
-  variables: {},
+  variables: {
+    // The sun of the logo (public/favicon.svg), for Today's count (`.sunfleck-count`). The
+    // text on it is light mode's text colour in both themes: 12.4:1 on the pale end, 7.6:1 on
+    // the deep end.
+    "--sunfleck-sun-from": "#ffd166",
+    "--sunfleck-sun-to": "#ff8a4c",
+    "--sunfleck-on-sun": "#0f1a14",
+  },
   light: {
     "--mantine-color-dimmed": "#59655f",
     "--mantine-color-text": "#0f1a14",
@@ -151,6 +165,7 @@ export const cssVariablesResolver: CSSVariablesResolver = (current) => ({
     "--sunfleck-bar": "rgba(242, 244, 243, 0.92)",
     "--sunfleck-card-shadow": current.shadows.sm,
     "--sunfleck-track": "#e8ecea",
+    "--sunfleck-sun-glow": "0 6px 18px rgba(255, 138, 76, 0.28)",
     // Links a shade darker than buttons, so they read well on tinted alerts too (5.4:1).
     "--mantine-color-anchor": leaf[8],
     ...Object.fromEntries(
@@ -170,6 +185,7 @@ export const cssVariablesResolver: CSSVariablesResolver = (current) => ({
     "--sunfleck-bar": "rgba(11, 16, 13, 0.92)",
     "--sunfleck-card-shadow": "none",
     "--sunfleck-track": current.colors.dark[5],
+    "--sunfleck-sun-glow": "0 0 28px rgba(255, 170, 90, 0.22)",
     // Mantine's "light" variants are opaque, deep shades in dark mode (a brick-red alert for
     // a toxic plant): here a translucent tint of the colour, with its pale shade as text.
     ...Object.fromEntries(
