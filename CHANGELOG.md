@@ -18,6 +18,13 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   place on every page, and the sun beside "Low light" on a plant's card is now easy to see.
   Why: [design review](docs/design-review-2026-12.md) (#469).
 
+### Fixed
+
+- **A page opened just before you close the app is there offline too:** the app saved what it
+  last loaded at most once a second, so a plant page opened in that last second was missing
+  when the app was opened again without a connection, and it showed "Loading…" instead. Now it
+  also saves at once when the app is hidden or closed, or loses its connection.
+
 ## [2.9.0] - 2026-12-14
 
 **Zinnia.** Feedback you can act on: Sunfleck now shows its work. A plant's page says what its

@@ -1,6 +1,8 @@
 import { createAsyncStoragePersister } from "@tanstack/query-async-storage-persister";
 import {
   type PersistedClient,
+  type PersistedQueryClientSaveOptions,
+  persistQueryClientSave,
   persistQueryClientSubscribe,
   removeOldestQuery,
 } from "@tanstack/query-persist-client-core";
@@ -52,13 +54,20 @@ function asLastLoaded(client: PersistedClient): PersistedClient {
   return { ...client, clientState: { ...client.clientState, queries } };
 }
 
-const persister = createAsyncStoragePersister({
+const persisterOptions = {
   storage: browserStorage(),
   key: KEY,
-  serialize: (client) => JSON.stringify(asLastLoaded(client)),
+  serialize: (client: PersistedClient) => JSON.stringify(asLastLoaded(client)),
   // When the browser's storage is full, the oldest list is left out.
   retry: removeOldestQuery,
-});
+};
+/** Saves as the cache changes, at most once a second. */
+const persister = createAsyncStoragePersister(persisterOptions);
+/**
+ * Saves at once, when the app is hidden, closed or loses its connection: what was loaded in the
+ * last second would otherwise be missing from the saved cache.
+ */
+const savesAtOnce = createAsyncStoragePersister({ ...persisterOptions, throttleTime: 0 });
 
 /**
  * Restore the saved cache into `queryClient`, then keep saving it as it changes, until the
@@ -74,8 +83,9 @@ export async function startSavedCache(queryClient: QueryClient): Promise<() => v
     const fresh = saved && Date.now() - saved.timestamp <= MAX_AGE_MS && saved.buster === version;
     if (fresh) {
       hydrate(queryClient, { ...saved.clientState, mutations: [] });
-      // What's restored may be older than it says: it's saved at most once a second, so a
-      // change just before the app was closed can be missing. Each page asks for it again as
+      // What's restored may be older than it says: it's saved at most once a second (and at
+      // once when the app is hidden or closed, but a browser may not say so when it's killed),
+      // so a change just before the app was closed can be missing. Each page asks for it again as
       // it opens, rather than taking it as fresh because it was loaded seconds ago.
       for (const { queryKey } of saved.clientState.queries)
         void queryClient.invalidateQueries({ queryKey, exact: true, refetchType: "none" });
@@ -90,7 +100,7 @@ export async function startSavedCache(queryClient: QueryClient): Promise<() => v
     if (query.state.data === undefined || !SAVED.has(key)) return false;
     return key === SHARED || signedIn();
   };
-  return persistQueryClientSubscribe({
+  const options: PersistedQueryClientSaveOptions = {
     queryClient,
     persister,
     buster: version,
@@ -98,7 +108,24 @@ export async function startSavedCache(queryClient: QueryClient): Promise<() => v
       shouldDehydrateQuery: saved,
       shouldDehydrateMutation: () => false,
     },
-  });
+  };
+  const stopSaving = persistQueryClientSubscribe(options);
+  const saveNow = () => {
+    // If it fails (storage full even with the oldest list left out), the last save stays.
+    persistQueryClientSave({ ...options, persister: savesAtOnce }).catch(() => undefined);
+  };
+  const onHidden = () => {
+    if (document.visibilityState === "hidden") saveNow();
+  };
+  document.addEventListener("visibilitychange", onHidden);
+  window.addEventListener("pagehide", saveNow);
+  window.addEventListener("offline", saveNow);
+  return () => {
+    stopSaving();
+    document.removeEventListener("visibilitychange", onHidden);
+    window.removeEventListener("pagehide", saveNow);
+    window.removeEventListener("offline", saveNow);
+  };
 }
 
 /** Delete the saved cache, at sign-out. */
