@@ -23,7 +23,7 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 - **A page opened just before you close the app is there offline too:** the app saved what it
   last loaded at most once a second, so a plant page opened in that last second was missing
   when the app was opened again without a connection, and it showed "Loading…" instead. Now it
-  also saves at once when the app is hidden or closed, or loses its connection.
+  also saves at once when the app is hidden or closed, or loses its connection (#470).
 
 ## [2.9.0] - 2026-12-14
 
