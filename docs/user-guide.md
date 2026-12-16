@@ -52,7 +52,8 @@ Without a connection to Sunfleck (no signal in the garden, or the server is down
 also behind a reverse proxy, which answers for it then), the app still
 opens, with **Today**, **Plants**, **Places** and the plant pages as they were last loaded on
 that phone, and says so at the top: "Offline · last updated at 10:42". What was last loaded is
-kept in the browser for 7 days, only while you're signed in, and deleted when you sign out.
+saved as you go and when you leave or close the app, kept in the browser for 7 days, only while
+you're signed in, and deleted when you sign out.
 
 Care done without a connection is kept on that phone: tap **Done**, **Water all**, or log it
 from a plant's page as usual, and it says "Kept on this phone". On Today the plant shows

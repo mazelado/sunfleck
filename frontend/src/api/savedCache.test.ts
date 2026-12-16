@@ -127,6 +127,55 @@ describe("the saved cache", () => {
     expect(next.getQueryData(["plants", "today", 7])).toBeUndefined();
   });
 
+  describe("saves at once what was just loaded", () => {
+    /** Signed in, and saved a moment ago: the next save would wait a second. */
+    async function justSaved() {
+      const client = await started();
+      client.setQueryData(["me"], { id: 1 });
+      await savedWith((saved) => saved.includes('"me"'));
+      client.setQueryData(["plants", "detail", 3], { name: "Monty, just opened" });
+      return client;
+    }
+    /** Let the save, started by the event, finish: well under the second it'd wait for. */
+    const settled = () => new Promise((done) => setTimeout(done, 0));
+    const hide = () => {
+      vi.spyOn(document, "visibilityState", "get").mockReturnValue("hidden");
+      document.dispatchEvent(new Event("visibilitychange"));
+    };
+
+    it.each([
+      ["the app is hidden", hide],
+      ["the app is closed", () => window.dispatchEvent(new Event("pagehide"))],
+      ["the connection is lost", () => window.dispatchEvent(new Event("offline"))],
+    ])("when %s", async (_, happens) => {
+      await justSaved();
+
+      happens();
+      await settled();
+
+      expect(localStorage.getItem(KEY)).toContain("Monty, just opened");
+    });
+
+    it("not when the app comes back into view", async () => {
+      await justSaved();
+
+      document.dispatchEvent(new Event("visibilitychange"));
+      await settled();
+
+      expect(localStorage.getItem(KEY)).not.toContain("Monty, just opened");
+    });
+
+    it("no longer once stopped", async () => {
+      await justSaved();
+      for (const stop of stops.splice(0)) stop();
+
+      hide();
+      await settled();
+
+      expect(localStorage.getItem(KEY)).not.toContain("Monty, just opened");
+    });
+  });
+
   it("is deleted at sign-out", async () => {
     const client = await started();
     client.setQueryData(["me"], { id: 1 });
