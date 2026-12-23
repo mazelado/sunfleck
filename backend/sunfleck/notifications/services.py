@@ -171,6 +171,15 @@ def _send(channel: NotificationChannel, message: Message) -> str | None:
         channel.last_error = str(exc)
         channel.save(update_fields=["last_error"])
         return str(exc)
+    except Exception as exc:  # one broken channel must never stop the others
+        logger.exception("Notification to channel %s failed unexpectedly", channel.pk)
+        # Not the exception's own text: it may hold the channel's address.
+        channel.last_error = (
+            f"It couldn't be sent ({type(exc).__name__}). Remove it and add it again, or see "
+            "the server's log."
+        )
+        channel.save(update_fields=["last_error"])
+        return channel.last_error
     channel.last_sent_at = timezone.now()
     channel.last_error = ""
     channel.save(update_fields=["last_sent_at", "last_error"])

@@ -1,7 +1,9 @@
 import base64
 import json
 from collections.abc import Callable
+from datetime import date, datetime, timedelta
 from typing import Any
+from zoneinfo import ZoneInfo
 
 import pytest
 from cryptography.hazmat.primitives import serialization
@@ -12,7 +14,8 @@ from pywebpush import WebPushException
 
 from sunfleck.accounts.models import Membership, Role, User
 from sunfleck.core.crypto import decrypt, encrypt
-from sunfleck.notifications import push, services
+from sunfleck.notifications import delivery, push, services
+from sunfleck.notifications.digest import Message
 from sunfleck.notifications.models import NotificationChannel, PushKey
 
 ClientAs = Callable[[Role], Client]
@@ -299,3 +302,36 @@ def test_a_device_stored_with_an_unknown_push_service_isnt_sent_to(
     assert service.pushes == []
     channel.refresh_from_db()
     assert "isn't a known one" in channel.last_error
+
+
+def test_a_broken_device_doesnt_stop_or_repeat_the_other_channels(
+    ada: User, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Keys no browser would make, which the push library fails on (nothing is mocked there).
+    keys = {"p256dh": "x", "auth": "y"}
+    broken = services.add_push_device(ada, "Tablet", {**SUBSCRIPTION, "keys": keys})
+    services.add_channel(ada, "Phone", "ntfy://ntfy.sh/plants")
+    sent: list[str] = []
+    monkeypatch.setattr(delivery, "send", lambda url, title, body: sent.append(title))
+    monkeypatch.setattr(services, "compose", lambda *_: Message("Plants", "Water Fern"))
+    prefs = services.preferences_for(ada)
+    assert prefs.digest_time is not None
+    due = datetime.combine(date(2026, 5, 1), prefs.digest_time, tzinfo=ZoneInfo(prefs.timezone))
+
+    for run in range(4):
+        services.send_due(due + timedelta(minutes=15 * run))
+
+    assert sent == ["Plants"]
+    broken.refresh_from_db()
+    assert broken.enabled
+    assert "couldn't be sent" in broken.last_error
+
+
+def test_testing_a_broken_device_says_so(ada: User) -> None:
+    keys = {"p256dh": "x", "auth": "y"}
+    broken = services.add_push_device(ada, "Tablet", {**SUBSCRIPTION, "keys": keys})
+
+    with pytest.raises(services.NotificationError) as refused:
+        services.send_test(broken)
+
+    assert refused.value.code == "delivery_failed"
