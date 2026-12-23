@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import type { Me } from "../../api/accounts";
 import type { CareEvent, TimelineItem } from "../../api/care";
@@ -577,6 +577,31 @@ describe("history", () => {
     });
   });
 
+  it("moves the soil question clear of the message, but only right after watering", async () => {
+    const moved = vi.spyOn(Element.prototype, "scrollIntoView");
+    signInAs(gardener);
+    withPlant();
+    server.use(
+      http.get("*/api/v1/plants/7/schedules", () => HttpResponse.json([waterSchedule])),
+      http.post("*/api/v1/plants/7/care-events", () => {
+        const watering = careEvent({ performed_at: new Date().toISOString() });
+        withPlant([careItem(watering)]);
+        return HttpResponse.json(watering, { status: 201 });
+      }),
+    );
+    const { user, unmount } = renderApp("/plants/7");
+    await user.click(await screen.findByRole("button", { name: "Water" }));
+    await screen.findByRole("group", { name: /^How was the soil/ });
+    expect(moved).toHaveBeenCalledWith({ block: "nearest" });
+
+    unmount();
+    moved.mockClear();
+    renderApp("/plants/7");
+    await screen.findByRole("group", { name: /^How was the soil/ });
+    expect(moved).not.toHaveBeenCalled();
+    moved.mockRestore();
+  });
+
   it("doesn't ask viewers about the soil", async () => {
     signInAs(viewer);
     withPlant([careItem(careEvent({ performed_at: new Date().toISOString() }))]);
@@ -632,7 +657,7 @@ describe("history", () => {
     );
     const { user } = renderApp("/plants/7");
 
-    await user.click(await screen.findByRole("button", { name: "Options for Watered" }));
+    await user.click(await screen.findByRole("button", { name: /^Options for Watered, / }));
     await user.click(await screen.findByRole("menuitem", { name: "Delete" }));
     // Asks first: it can't be undone.
     const dialog = await screen.findByRole("dialog", { name: "Delete “Watered”?" });

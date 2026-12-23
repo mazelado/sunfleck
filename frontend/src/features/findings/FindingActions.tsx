@@ -32,6 +32,8 @@ export function FindingActions({
     });
   };
   const [noting, setNoting] = useState(false);
+  // Closing the note gives focus back to the button that opened it.
+  const [noted, setNoted] = useState(false);
   const [note, setNote] = useState("");
   // Awaited, not `mutate`'s own callbacks: putting a finding aside takes this off the page.
   const send = async (kind: FindingResponseInput["kind"]) => {
@@ -56,6 +58,7 @@ export function FindingActions({
           <Textarea
             label={t("findings.tried.note", { finding: title })}
             autosize
+            autoFocus
             minRows={2}
             maxLength={2000}
             value={note}
@@ -90,7 +93,9 @@ export function FindingActions({
             size="xs"
             variant="light"
             aria-label={t("findings.tried.triedFor", { finding: title })}
+            autoFocus={noted}
             onClick={() => {
+              setNoted(true);
               setNoting(true);
             }}
           >

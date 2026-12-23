@@ -50,6 +50,10 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 - **Deleting care from a plant's history asks first**, since it can't be undone (#488).
 - **Put aside and Close for good can be undone:** on a plant's page, both now say what happened,
   with **Undo**, instead of the note just disappearing (#489).
+- **A plant's page is easier to use with a screen reader, a keyboard or a thumb:** each **Why?**
+  and **Options** says what it's for, **I tried this** keeps the focus, small links are easier to
+  tap, and red menu items and "Change" beside the pot are easier to see (#490).
+- **Messages such as "Watered: Monty" no longer cover the tab bar** on a phone (#490).
 
 ## [2.10.0] - 2026-12-23
 

@@ -59,6 +59,7 @@ export function ScheduleRow({
       care.plantIds.includes(schedule.plant_id),
   );
   const steps = useCareSteps();
+  const [justLogged, setJustLogged] = useState(false);
   const [dialog, setDialog] = useState<"putOff" | "details" | null>(null);
   const careName = name(schedule.care_type);
   const due = schedule.enabled && schedule.due_on !== null ? daysUntil(schedule.due_on) : null;
@@ -96,7 +97,8 @@ export function ScheduleRow({
                 </Text>
               )
             )}
-            <Text size="sm" c="dimmed">
+            {/* Apart from each other, so a thumb finds the one it wants. */}
+            <Group gap="8px 16px">
               {canEdit ? (
                 // Tapping how often it is changes it.
                 <Anchor
@@ -106,41 +108,40 @@ export function ScheduleRow({
                   c="dimmed"
                   td="underline"
                   ta="left"
+                  className="sunfleck-text-button"
                   aria-label={`${t("schedules.editTitle", { name: careName })}: ${interval}`}
                   onClick={onEdit}
                 >
                   {interval}
                 </Anchor>
               ) : (
-                interval
+                <Text size="sm" c="dimmed">
+                  {interval}
+                </Text>
               )}
               {schedule.interval_days === null && schedule.next_due && schedule.enabled && (
-                <>
-                  {" "}
-                  · {t("schedules.next", { date: formatDate(schedule.next_due, i18n.language) })}
-                </>
-              )}{" "}
-              ·{" "}
+                <Text size="sm" c="dimmed">
+                  {t("schedules.next", { date: formatDate(schedule.next_due, i18n.language) })}
+                </Text>
+              )}
               <WhyToggle
+                about={careName}
                 shown={steps.isOpen(2)}
                 onToggle={() => {
                   steps.toggle(2);
                 }}
               />
               {logged && (
-                <>
-                  {" "}
-                  ·{" "}
-                  <WhyToggle
-                    label={t("schedules.history")}
-                    shown={steps.isOpen(4)}
-                    onToggle={() => {
-                      steps.toggle(4);
-                    }}
-                  />
-                </>
+                <WhyToggle
+                  label={t("schedules.history")}
+                  about={careName}
+                  shown={steps.isOpen(4)}
+                  onToggle={() => {
+                    steps.toggle(4);
+                  }}
+                />
               )}
-            </Text>
+            </Group>
             {amount && (
               <Text size="sm" c="dimmed">
                 <TermText text={amount} />
@@ -158,6 +159,7 @@ export function ScheduleRow({
               leftSection={<IconCheck size={16} />}
               loading={quick.logging(schedule.care_type)}
               onClick={() => {
+                setJustLogged(true);
                 quick.log(schedule.care_type);
               }}
             >
@@ -180,7 +182,7 @@ export function ScheduleRow({
           </Group>
         )}
       </Group>
-      {canEdit && askSoil && <AskSoil event={askSoil} />}
+      {canEdit && askSoil && <AskSoil event={askSoil} reveal={justLogged} />}
       {canEdit && <YourRoutine schedule={schedule} />}
       <CareSteps
         schedule={schedule}

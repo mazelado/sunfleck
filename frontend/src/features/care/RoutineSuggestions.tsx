@@ -120,6 +120,7 @@ export function RoutineSuggestions({ plant, canEdit }: { plant: Plant; canEdit: 
             {item.mode === "predicted" && (
               <Group ml={32}>
                 <WhyToggle
+                  about={careName}
                   shown={choice.showWhy ?? false}
                   onToggle={(showWhy) => {
                     update(item, { showWhy });

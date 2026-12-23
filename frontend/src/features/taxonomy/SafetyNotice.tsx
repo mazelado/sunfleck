@@ -24,6 +24,8 @@ export function SafetyNotice({
     <>
       {(toxicity || harm) && (
         <Alert
+          // Always there, not news: an alert would interrupt a screen reader on every visit.
+          role="note"
           variant="light"
           color={harm?.if_eaten === "high" ? "red" : "orange"}
           icon={<IconAlertTriangle />}

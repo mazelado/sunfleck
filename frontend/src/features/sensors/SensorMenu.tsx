@@ -65,6 +65,7 @@ export function SensorMenu({ plantId, plantName, sensor, canChoose, onChange }: 
           )}
           <Menu.Item
             color="red"
+            c="var(--mantine-color-red-light-color)"
             leftSection={<IconTrash size={16} />}
             onClick={() => {
               remove.reset();

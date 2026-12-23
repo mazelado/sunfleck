@@ -103,7 +103,14 @@ export function TimelineCareEntry({ event, canEdit, askFeedback, onEdit }: Timel
       {canEdit && (
         <Menu position="bottom-end">
           <Menu.Target>
-            <ActionIcon variant="subtle" color="gray" aria-label={t("care.eventMenu", { action })}>
+            <ActionIcon
+              variant="subtle"
+              color="gray"
+              aria-label={t("care.eventMenu", {
+                action,
+                when: relativeDay(event.performed_at, i18n.language),
+              })}
+            >
               <IconDots size={18} />
             </ActionIcon>
           </Menu.Target>
@@ -118,6 +125,7 @@ export function TimelineCareEntry({ event, canEdit, askFeedback, onEdit }: Timel
             </Menu.Item>
             <Menu.Item
               color="red"
+              c="var(--mantine-color-red-light-color)"
               leftSection={<IconTrash size={16} />}
               onClick={() => {
                 setDeleting(true);

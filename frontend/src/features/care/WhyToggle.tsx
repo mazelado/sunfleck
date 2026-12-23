@@ -9,24 +9,30 @@ export function WhyToggle({
   shown,
   onToggle,
   label,
+  about,
 }: {
   shown: boolean;
   onToggle: (shown: boolean) => void;
   label?: string;
+  /** What it's for, for screen readers: a page can have several "Why?"s. */
+  about?: string;
 }) {
   const { t } = useTranslation();
+  const text = label ?? t("schedules.why");
   return (
     <Anchor
       component="button"
       type="button"
       size="sm"
+      className="sunfleck-text-button"
+      aria-label={about && `${text} ${about}`}
       aria-expanded={shown}
       style={{ whiteSpace: "nowrap" }}
       onClick={() => {
         onToggle(!shown);
       }}
     >
-      {label ?? t("schedules.why")}
+      {text}
     </Anchor>
   );
 }

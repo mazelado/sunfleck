@@ -104,6 +104,10 @@ export const theme = createTheme({
     // capitals read worse and go wrong in some languages.
     Badge: Badge.extend({
       defaultProps: { tt: "none" },
+      // Small badges are lower, but their words aren't smaller: 11px is small enough.
+      vars: (_theme, props) => ({
+        root: props.size === "sm" ? { "--badge-fz": "var(--badge-fz-md)" } : {},
+      }),
     }),
     Menu: Menu.extend({
       defaultProps: {
