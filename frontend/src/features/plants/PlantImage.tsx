@@ -28,15 +28,23 @@ export function PlantImage({ src, alt, height, radius }: PlantImageProps) {
 }
 
 /**
- * A plant's cover, at 4:3: its photo at full size, showing the part chosen for it (its crop), or
+ * A plant's cover, at 4:3 unless given another `ratio`: its photo at full size, showing the part chosen for it (its crop), or
  * the middle of it. The photo stays whole on the server, so the crop is applied here: the photo
  * is scaled so the crop fills the box, centred on the crop where the box's shape allows.
  */
-export function PlantCover({ photo, alt }: { photo: Photo | null | undefined; alt: string }) {
+export function PlantCover({
+  photo,
+  alt,
+  ratio = 4 / 3,
+}: {
+  photo: Photo | null | undefined;
+  alt: string;
+  ratio?: number;
+}) {
   const { ref, width, height } = useElementSize();
   if (!photo?.crop) {
     return (
-      <AspectRatio ratio={4 / 3}>
+      <AspectRatio ratio={ratio}>
         <PlantImage src={photo?.image_url} alt={alt} height="100%" radius="lg" />
       </AspectRatio>
     );
@@ -53,7 +61,7 @@ export function PlantCover({ photo, alt }: { photo: Photo | null | undefined; al
   const left = Math.min(0, Math.max(width - shownWidth, width / 2 - centreX));
   const top = Math.min(0, Math.max(height - shownHeight, height / 2 - centreY));
   return (
-    <AspectRatio ratio={4 / 3}>
+    <AspectRatio ratio={ratio}>
       <Box
         ref={ref}
         pos="relative"

@@ -7,7 +7,7 @@ import { SkeletonPage } from "../../components/SkeletonPage";
 export function PlantSkeleton() {
   const wide = useMediaQuery("(min-width: 62em)", false, { getInitialValueInEffect: false });
   const photo = (
-    <AspectRatio ratio={4 / 3}>
+    <AspectRatio ratio={wide ? 4 / 3 : 16 / 9}>
       <Skeleton radius="lg" />
     </AspectRatio>
   );

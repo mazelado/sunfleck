@@ -6,6 +6,7 @@ import type { Me } from "../../api/accounts";
 import type { CareEvent, TimelineItem } from "../../api/care";
 import type { Schedule } from "../../api/schedules";
 import type { Photo, Plant } from "../../api/plants";
+import { todayIso } from "../../lib/dates";
 import { anyCareId } from "../../test/careId";
 import { renderApp } from "../../test/render";
 import { ada, apiError, builtinCareTypes, server, signInAs } from "../../test/server";
@@ -85,6 +86,25 @@ function withPlant(timeline: TimelineItem[] = []) {
     ),
   );
 }
+
+const waterSchedule: Schedule = {
+  id: 1,
+  plant_id: 7,
+  care_type: water,
+  mode: "fixed",
+  fixed_interval_days: 7,
+  origin: "manual",
+  enabled: true,
+  started_on: "2026-04-01",
+  snoozed_until: null,
+  due_on: todayIso(),
+  routine_suggestion: null,
+  routine_since: null,
+  interval_days: 7,
+  next_due: todayIso(),
+  factors: [],
+  change: null,
+};
 
 function careItem(event: CareEvent): TimelineItem {
   return { kind: "care", at: event.performed_at, care_event: event, photo: null };
@@ -524,6 +544,68 @@ describe("history", () => {
         skipped: false,
       });
     });
+  });
+
+  it("asks about the soil in the Water row, right after watering, and not in the history too", async () => {
+    signInAs(gardener);
+    const watering = careEvent({ performed_at: new Date().toISOString() });
+    withPlant([careItem(watering)]);
+    let corrected: unknown;
+    server.use(
+      http.get("*/api/v1/plants/7/schedules", () => HttpResponse.json([waterSchedule])),
+      http.put("*/api/v1/care-events/20", async ({ request }) => {
+        corrected = await request.json();
+        const answered = careEvent({ ...watering, feedback: "too_dry" });
+        withPlant([careItem(answered)]);
+        return HttpResponse.json(answered);
+      }),
+    );
+    const { user } = renderApp("/plants/7");
+
+    const card = (await screen.findByRole("heading", { name: "Care" })).closest(
+      "div.mantine-Paper-root",
+    ) as HTMLElement;
+    const name = "How was the soil when you watered today?";
+    const ask = await within(card).findByRole("group", { name });
+    expect(screen.getAllByRole("group", { name })).toHaveLength(1);
+    await user.click(within(ask).getByText("Too dry"));
+
+    expect(await screen.findByText(/^Noted/)).toBeVisible();
+    expect(corrected).toMatchObject({ feedback: "too_dry" });
+    await waitFor(() => {
+      expect(screen.queryByRole("group", { name })).toBeNull();
+    });
+  });
+
+  it("doesn't ask viewers about the soil", async () => {
+    signInAs(viewer);
+    withPlant([careItem(careEvent({ performed_at: new Date().toISOString() }))]);
+    server.use(http.get("*/api/v1/plants/7/schedules", () => HttpResponse.json([waterSchedule])));
+    renderApp("/plants/7");
+
+    expect(await screen.findByText("Due today")).toBeVisible();
+    expect(await screen.findByText("Watered")).toBeVisible();
+    expect(screen.queryByText(/How was the soil/)).toBeNull();
+  });
+
+  it("shows care kept to send later as waiting, not as due", async () => {
+    signInAs(gardener);
+    withPlant();
+    server.use(
+      http.get("*/api/v1/plants/7/schedules", () => HttpResponse.json([waterSchedule])),
+      http.post("*/api/v1/plants/7/care-events", () => HttpResponse.error()),
+    );
+    const { user } = renderApp("/plants/7");
+
+    expect(await screen.findByText("Due today")).toBeVisible();
+    await user.click(await screen.findByRole("button", { name: "Water" }));
+
+    // In the Water row and at the top of the history.
+    await waitFor(() => {
+      expect(screen.getAllByText("Waiting to send")).toHaveLength(2);
+    });
+    expect(screen.queryByText("Due today")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Water" })).toBeNull();
   });
 
   it("is read-only for viewers", async () => {

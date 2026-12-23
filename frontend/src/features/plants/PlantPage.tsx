@@ -15,7 +15,6 @@ import { PlantHarvests } from "../garden/PlantHarvests";
 import { PlantSowing } from "../garden/PlantSowing";
 import { SensorsCard } from "../sensors/SensorsCard";
 import { PlantMilestones } from "../milestones/PlantMilestones";
-import { SafetyNotice } from "../taxonomy/SafetyNotice";
 import { BestSpotCard } from "../places/BestSpotCard";
 import { FirstWeeksCard } from "./FirstWeeksCard";
 import { LightCard } from "./LightCard";
@@ -25,11 +24,13 @@ import { PlantAbout } from "./PlantAbout";
 import { PlantConversations } from "./PlantConversations";
 import { PlantHeader } from "./PlantHeader";
 import { PlantPhotos } from "./PlantPhotos";
+import { PlantSafety } from "./PlantSafety";
 import { PlantSkeleton } from "./PlantSkeleton";
 import { SymptomGuideButton } from "./SymptomGuideButton";
 
 /**
- * A plant: on phones one column (its care first, what there is to know about it last); on
+ * A plant: on phones one column (its care first, so what's due is on the
+ * first screen, then whether it's toxic; what there is to know about it last); on
  * wider screens its photo, name and About stay in view on the left while the rest scrolls.
  */
 export function PlantPage() {
@@ -58,15 +59,14 @@ export function PlantPage() {
 
   const identity = (
     <>
-      <PlantHeader plant={data} canEdit={canEdit} onOpenPhoto={open} />
+      <PlantHeader plant={data} canEdit={canEdit} wide={wide} onOpenPhoto={open} />
       <LookBackOffer plant={data} />
-      <SafetyNotice toxicity={data.species?.toxicity} harm={data.species?.harmful_to_people} />
     </>
   );
-  const care = (
+  const safety = <PlantSafety plant={data} canEdit={canEdit} />;
+  const more = (
     <>
       <FirstWeeksCard plant={data} canEdit={canEdit} />
-      <CareCard plant={data} />
       <FindingsCard plant={data} />
       <SymptomGuideButton plant={data} />
       <PlantConversations plantId={data.id} plantName={data.nickname} canEdit={canEdit} />
@@ -96,17 +96,23 @@ export function PlantPage() {
           <Grid.Col span={5}>
             <Stack gap="lg" className="sunfleck-sticky">
               {identity}
+              {safety}
               <PlantAbout plant={data} canEdit={canEdit} />
             </Stack>
           </Grid.Col>
           <Grid.Col span={7}>
-            <Stack gap="lg">{care}</Stack>
+            <Stack gap="lg">
+              <CareCard plant={data} />
+              {more}
+            </Stack>
           </Grid.Col>
         </Grid>
       ) : (
         <Stack gap="lg">
           {identity}
-          {care}
+          <CareCard plant={data} />
+          {safety}
+          {more}
           <PlantAbout plant={data} canEdit={canEdit} />
         </Stack>
       )}

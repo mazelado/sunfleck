@@ -1,24 +1,18 @@
-import { ActionIcon, Badge, Chip, Group, Menu, Stack, Text, ThemeIcon } from "@mantine/core";
+import { ActionIcon, Badge, Group, Menu, Stack, Text, ThemeIcon } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { IconDots, IconPencil, IconTrash } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 
-import {
-  type CareEvent,
-  eventInput,
-  FEEDBACK,
-  useDeleteCareEvent,
-  useUpdateCareEvent,
-} from "../../api/care";
+import { type CareEvent, useDeleteCareEvent } from "../../api/care";
 import { ErrorAlert } from "../../components/ErrorAlert";
 import { PersonAvatar } from "../../components/PersonAvatar";
 import { waterFromMl } from "../../lib/units";
 import { useUnits } from "../../lib/useUnits";
 import { FertilizedBadge } from "../fertilizers/FertilizedBadge";
+import { AskSoil } from "./AskSoil";
 import { CareIcon } from "./icons";
 import { TimelineWhen } from "./TimelineWhen";
 import { useCareTypeName } from "./useCareTypeName";
-import { wateredWhen } from "./wateredWhen";
 
 interface TimelineCareEntryProps {
   event: CareEvent;
@@ -32,7 +26,6 @@ export function TimelineCareEntry({ event, canEdit, askFeedback, onEdit }: Timel
   const { t, i18n } = useTranslation();
   const { done } = useCareTypeName();
   const deleteEvent = useDeleteCareEvent();
-  const updateEvent = useUpdateCareEvent();
   const units = useUnits();
   const action = done(event.care_type);
   const given = event.amount_ml ? waterFromMl(event.amount_ml, units) : null;
@@ -102,31 +95,8 @@ export function TimelineCareEntry({ event, canEdit, askFeedback, onEdit }: Timel
             {event.notes}
           </Text>
         )}
-        {askFeedback && (
-          <Stack gap={4} mt={4}>
-            <Text size="xs" c="dimmed" id={`soil-${String(event.id)}`}>
-              {t("care.howWasSoilWhen", {
-                when: wateredWhen(event.performed_at, t, i18n.language),
-              })}
-            </Text>
-            <Group gap={6} role="group" aria-labelledby={`soil-${String(event.id)}`}>
-              {FEEDBACK.map((feedback) => (
-                <Chip
-                  key={feedback}
-                  size="xs"
-                  checked={false}
-                  disabled={updateEvent.isPending}
-                  onChange={() => {
-                    updateEvent.mutate({ id: event.id, body: { ...eventInput(event), feedback } });
-                  }}
-                >
-                  {t(`care.feedback.${feedback}`)}
-                </Chip>
-              ))}
-            </Group>
-          </Stack>
-        )}
-        <ErrorAlert error={updateEvent.error ?? deleteEvent.error} />
+        {askFeedback && <AskSoil event={event} />}
+        <ErrorAlert error={deleteEvent.error} />
       </Stack>
       {canEdit && (
         <Menu position="bottom-end">

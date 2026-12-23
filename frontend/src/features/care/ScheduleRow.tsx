@@ -1,12 +1,15 @@
-import { Anchor, Button, Group, Stack, Text } from "@mantine/core";
+import { Anchor, Badge, Button, Group, Stack, Text } from "@mantine/core";
 import { IconCheck } from "@tabler/icons-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import type { CareEvent } from "../../api/care";
+import { useCareInQueue } from "../../api/careQueue";
 import type { Schedule } from "../../api/schedules";
 import { useUnits } from "../../lib/useUnits";
 import type { CareLevel } from "../plants/glanceText";
 import { formatDate } from "../plants/dates";
+import { AskSoil } from "./AskSoil";
 import { CareEventDialog } from "./CareEventDialog";
 import { CareRing } from "./CareRing";
 import { CareSteps } from "./CareSteps";
@@ -27,6 +30,8 @@ interface ScheduleRowProps {
   plantName: string;
   level?: CareLevel | null;
   canEdit: boolean;
+  /** Just watered: the watering to ask how the soil was for. */
+  askSoil: CareEvent | null;
   onEdit: () => void;
 }
 
@@ -34,11 +39,25 @@ interface ScheduleRowProps {
  * One kind of care: its ring, when it's due in words (coloured by urgency), how often and why,
  * and a done button named for the care, with rarer actions in a "⋯" menu.
  */
-export function ScheduleRow({ schedule, plantName, level, canEdit, onEdit }: ScheduleRowProps) {
+export function ScheduleRow({
+  schedule,
+  plantName,
+  level,
+  canEdit,
+  askSoil,
+  onEdit,
+}: ScheduleRowProps) {
   const { t, i18n } = useTranslation();
   const { name } = useCareTypeName();
   const units = useUnits();
   const quick = useQuickLog(schedule.plant_id, plantName);
+  // Done while Sunfleck couldn't be reached: not due, nor to be done twice, as on Today.
+  const kept = useCareInQueue().some(
+    (care) =>
+      care.kept &&
+      care.careTypeId === schedule.care_type.id &&
+      care.plantIds.includes(schedule.plant_id),
+  );
   const steps = useCareSteps();
   const [dialog, setDialog] = useState<"putOff" | "details" | null>(null);
   const careName = name(schedule.care_type);
@@ -61,7 +80,11 @@ export function ScheduleRow({ schedule, plantName, level, canEdit, onEdit }: Sch
           <CareRing schedule={schedule} level={level} />
           <Stack gap={2} miw={0}>
             <Text fw={600}>{careName}</Text>
-            {!schedule.enabled ? (
+            {kept ? (
+              <Badge variant="light" color="gray" tt="none">
+                {t("care.waitingToSend")}
+              </Badge>
+            ) : !schedule.enabled ? (
               <Text size="sm" c="dimmed">
                 {t("schedules.paused")}
               </Text>
@@ -126,7 +149,7 @@ export function ScheduleRow({ schedule, plantName, level, canEdit, onEdit }: Sch
             {schedule.change && <IntervalChangeNote change={schedule.change} />}
           </Stack>
         </Group>
-        {canEdit && (
+        {canEdit && !kept && (
           <Group gap="xs" wrap="nowrap" ml="auto">
             <Button
               radius="xl"
@@ -154,6 +177,7 @@ export function ScheduleRow({ schedule, plantName, level, canEdit, onEdit }: Sch
           </Group>
         )}
       </Group>
+      {canEdit && askSoil && <AskSoil event={askSoil} />}
       {canEdit && <YourRoutine schedule={schedule} />}
       <CareSteps
         schedule={schedule}

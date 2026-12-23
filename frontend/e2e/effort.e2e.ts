@@ -309,13 +309,14 @@ test("log care with no connection: kept, and sent once it's back, as done then",
     await effort.tap(phone.getByRole("button", { name: "Water", exact: true }));
     await expect(phone.getByText("Kept on this phone", { exact: false })).toBeVisible();
   });
-  await expect(phone.getByText("Waiting to send", { exact: true })).toBeVisible();
+  // In its row in the Care card, and at the top of the history.
+  await expect(phone.getByText("Waiting to send", { exact: true })).toHaveCount(2);
 
   // Opened again, still without a connection: the plant as last loaded, and the care still kept.
   await phone.reload();
   await expect(phone.getByRole("heading", { name: "Flaming Katy", level: 1 })).toBeVisible();
   await expect(phone.getByText("Offline · 1 care waiting to send")).toBeVisible();
-  await expect(phone.getByText("Waiting to send", { exact: true })).toBeVisible();
+  await expect(phone.getByText("Waiting to send", { exact: true })).toHaveCount(2);
 
   // Five minutes later, Sunfleck can be reached again, and the app's minute check notices. (The
   // clock moves first, so whatever is sent once it can be reached is sent late.)

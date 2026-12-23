@@ -56,9 +56,9 @@ saved as you go and when you leave or close the app, kept in the browser for 7 d
 you're signed in, and deleted when you sign out.
 
 Care done without a connection is kept on that phone: tap **Done**, **Water all**, or log it
-from a plant's page as usual, and it says "Kept on this phone". On Today the plant shows
-**Waiting to send**, on its page the care is listed at the top, and the top of the page says
-how many cares are waiting. They're sent by themselves, in the order they were done and with
+from a plant's page as usual, and it says "Kept on this phone". On Today and on the plant's
+page the care shows **Waiting to send** instead of its button, the plant's history lists it at
+the top, and the top of the page says how many cares are waiting. They're sent by themselves, in the order they were done and with
 the time they were done, as soon as Sunfleck can be reached again, also if the app was closed in
 between (it's checked every minute, so a server that comes back is noticed too). Care is never
 logged twice, even if it's sent again.
@@ -147,8 +147,9 @@ that's sorted out, or **Discard** it.
   rest.
 - **Toxic plants:** a plant's page warns when its species is known to be toxic to cats or
   dogs, or harmful to people: how serious it is if eaten (mildly, harmful, or seriously), and
-  whether its sap irritates skin, with where that comes from. A species' page in the Care guide
-  also says when it isn't known, which never means it's safe. For food crops, only a part
+  whether its sap irritates skin, with where that comes from. Both that
+  page and the species' page in the Care guide also say when it isn't known, which never means
+  it's safe. For food crops, only a part
   people might eat counts, such as a potato's green tubers; the note says which.
 - **No care profile for its species?** If an Admin turned on an AI plugin, **Suggest with AI**
   asks which of the built-in care profiles fits it best, and why. It only suggests: check the
@@ -217,7 +218,8 @@ that's sorted out, or **Discard** it.
   address on a tag, so tapping it opens the page. Labels link to `SUNFLECK_PUBLIC_URL` if
   it's set, else to the address you're using: print them from an address your phone can
   reach. Labels are part of [Collection](#parts-of-the-app).
-- **A plant's page**: its photo, name and room at the top, then its **Care**, its **Light**
+- **A plant's page**: its photo, name and room at the top, then its **Care**, whether
+  it's toxic (on a computer, that's on the left), its **Light**
   (whether it gets enough now and what would help, then **Why?**: the windows and lamps that
   reach it, and **The numbers** for each season, in words: dim, medium, bright, very bright), photos
   and history. **About** comes last: its care profile, pot, soil, notes and where it was grown
@@ -487,7 +489,8 @@ lists the latest harvests. Exports include them.
     weather: heated winter air is dry, often 20–30%. The room's page shows the estimate.
   - **Every few days**: a fixed interval, for anything else, or if you prefer it.
 - **Soil feedback**: when you water, say whether the soil was **Too dry**, **Just right** or
-  **Still wet**. Sunfleck adjusts that plant's watering from your last few answers.
+  **Still wet**. On the plant's page, the question appears under **Water** once you've logged it.
+  Sunfleck adjusts that plant's watering from your last few answers.
 - **How much water you gave**: when logging a watering with details, you can also say how much
   you gave, in your units. Tap the suggested amount to fill it in. It shows in the plant's care
   history, so you can look back at it, but it doesn't change the schedule.

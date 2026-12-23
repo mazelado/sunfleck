@@ -346,6 +346,7 @@
     "estimated": "Estimado al añadirla",
     "addEarlier": "Añadir cuidados anteriores",
     "howWasSoilWhen": "¿Cómo estaba la tierra cuando regaste {{when}}?",
+    "soilNoted": "Anotado: tus respuestas ayudan a Sunfleck a aprender cuándo regar.",
     "wateredToday": "hoy",
     "wateredYesterday": "ayer",
     "wateredOn": "el {{date}}",
@@ -1390,6 +1391,8 @@
     "dogs": "perros",
     "source": "Fuente:",
     "unknown": "Toxicidad para mascotas: no se conoce. Eso no significa que sea segura: consulta a tu veterinario o la lista de la ASPCA.",
+    "noSpecies": "Sin una especie, Sunfleck no puede saber si es tóxica para mascotas o personas.",
+    "chooseSpecies": "Elegir su especie",
     "people": {
       "low": "Ligeramente dañina para las personas si se come",
       "medium": "Dañina para las personas si se come",

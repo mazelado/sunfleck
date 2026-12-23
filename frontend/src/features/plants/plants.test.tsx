@@ -1171,8 +1171,27 @@ describe("plant page", () => {
     renderApp("/plants/7");
 
     expect(await screen.findByText("Seriously harmful to people if eaten")).toBeVisible();
-    // Not known isn't said on every plant's page, only in the care guide.
-    expect(screen.queryByText(/not known/)).not.toBeInTheDocument();
+    // What isn't known is said too: silence would read as safe.
+    expect(screen.getByText(/^Toxicity to pets: not known/)).toBeVisible();
+    // After its care, so what's due is on a phone's first screen.
+    expect(
+      screen
+        .getByRole("heading", { name: "Care" })
+        .compareDocumentPosition(screen.getByText("Seriously harmful to people if eaten")),
+    ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
+  it("asks for its species to know whether it's toxic", async () => {
+    signInAs(gardener);
+    withSites([home]);
+    withPlant(plant({ species: null }));
+    renderApp("/plants/7");
+
+    expect(await screen.findByText(/can't tell whether it's toxic/)).toBeVisible();
+    expect(screen.getByRole("link", { name: "Choose its species" })).toHaveAttribute(
+      "href",
+      "/plants/7/edit",
+    );
   });
 
   it("warns about pets and people in one alert, so the care below stays near the top", async () => {

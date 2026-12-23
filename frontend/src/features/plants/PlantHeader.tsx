@@ -22,6 +22,8 @@ import { PropagateDialog } from "./PropagateDialog";
 interface PlantHeaderProps {
   plant: Plant;
   canEdit: boolean;
+  /** In one column (phones and tablets), the photo is shorter, so the care below it is in view. */
+  wide: boolean;
   /** Open a photo, on choosing the part it shows when `crop`. */
   onOpenPhoto: (photo: Photo, crop?: boolean) => void;
 }
@@ -30,9 +32,10 @@ interface PlantHeaderProps {
  * The top of a plant's page: its photo, name, species and room, Edit, and the rarer actions
  * (in flower, propagate, print a label, write an NFC tag) in the "⋯" menu.
  */
-export function PlantHeader({ plant, canEdit, onOpenPhoto }: PlantHeaderProps) {
+export function PlantHeader({ plant, canEdit, wide, onOpenPhoto }: PlantHeaderProps) {
   const { t, i18n } = useTranslation();
   const areas = useAreas();
+  const ratio = wide ? 4 / 3 : 16 / 9;
   const nfc = useNfcWriter(plant);
   const [propagating, setPropagating] = useState(false);
   const [flowering, setFlowering] = useState(false);
@@ -60,10 +63,14 @@ export function PlantHeader({ plant, canEdit, onOpenPhoto }: PlantHeaderProps) {
                   onOpenPhoto(cover);
                 }}
               >
-                <PlantCover photo={cover} alt="" />
+                <PlantCover photo={cover} alt="" ratio={ratio} />
               </UnstyledButton>
             ) : (
-              <PlantCover photo={null} alt={t("plants.photoOf", { name: plant.nickname })} />
+              <PlantCover
+                photo={null}
+                alt={t("plants.photoOf", { name: plant.nickname })}
+                ratio={ratio}
+              />
             )}
             {canEdit && (
               <Box pos="absolute" bottom={12} right={12}>
