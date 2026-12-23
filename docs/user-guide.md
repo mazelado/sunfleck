@@ -107,7 +107,7 @@ that's sorted out, or **Discard** it.
   window's form: stand at the window, hold the phone flat with its top pointing out, away from
   anything metal, and tap. The direction it finds is filled in for you to check. It needs
   Sunfleck over HTTPS, and iPhones ask for permission first.
-- **Finding the best spot:** on a plant's page, **Would it do better somewhere else?** →
+- **Finding the best spot:** in the **Light** card on a plant's page,
   **Find the best spot** compares your windows and grow lights with what its care profile
   likes, through the year: "Bedroom, south window: about 4.5 times the light it gets now · Good
   all year". Each window is taken at the same distance as the plant is from its own (or about a
@@ -120,11 +120,14 @@ that's sorted out, or **Discard** it.
   more, and one further away less. Without a distance, a plant is taken to be where the
   brightness was measured.
 - **Is it bright enough?** A plant's **Light** card says whether it gets enough light now,
-  and suggests moving it or adding a grow light when it's too dim. Then the same steps as the
+  and suggests moving it or adding a grow light when it's too dim. When its light is outside the
+  range its care profile likes, you can note that you tried something, or put it aside
+  ([how that works](#what-its-data-shows)). Then the same steps as the
   care cards: **Why?** shows the windows and grow lights that reach it and what each gives it
   now (for a plant outdoors, that it comes from its spot's sun); **The numbers** compares the
   light at its spot with what it likes in each season, in words (dim, medium, bright, very
-  bright) with the numbers beside them, and gives its care profile's range in DLI. A room's
+  bright) with the numbers beside them, and gives its care profile's range in DLI, which is for spring and
+  autumn: Sunfleck expects more in summer and less in winter. A room's
   page shows each window's light through the year the same way. Light is the day's total
   (DLI, in mol/m²/day), estimated for a typical day: about 5 is dim, 10 medium, 20 bright.
   With a light sensor chosen for the plant, **Measured** (also at the end of the numbers)
@@ -535,9 +538,10 @@ the counts and the rule Sunfleck used. It's about the plant, never about who loo
 - **Watered before it needed it:** most waterings came early, and the soil was still wet.
 - **Your routine:** watering keeps coming at a different interval from the schedule (see
   above).
-- **Keeps drying out**, **too little light** or **too much light**, **not fed lately** and
-  **fed often**: the same facts as the [symptom guide](#plants) and
+- **Keeps drying out**, **not fed lately** and **fed often**: the same facts as the [symptom guide](#plants) and
   [early warnings](#early-warnings) use, with the same rules, so they never disagree.
+- **Too little light** or **too much light** is in the **Light** card instead, next to the plant's
+  light. It's compared with what the plant likes at this time of year.
 - **Its sensor knows when to water:** good news, once a soil sensor's readings and the soil
   answers agree on a watering point.
 
@@ -571,7 +575,7 @@ can see it. It's plain facts: no streaks, scores or badges, and nothing about wh
 
 - **Worth a look**, first, for Gardeners and Admins: up to 10 plants whose data suggests a
   change, the most important first, each linking to its page, where
-  [What its data shows](#what-its-data-shows) says what to try. It covers what can be worked
+  [What its data shows](#what-its-data-shows) or its **Light** card says what to try. It covers what can be worked
   out for every plant at once (timing that can't fix it, keeps drying out, light, not fed
   lately); the plant's page also shows the rest. It's not there when there's nothing to look at.
 - **Care on time**: how much scheduled care was done on time, late or skipped, with a bar for

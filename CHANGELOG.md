@@ -36,6 +36,12 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   **Waiting to send**, as on Today, so it isn't done twice (#484).
 - **"How was the soil?" is asked where you water:** right under **Water** after you log it, not
   only far below in the history. Sunfleck learns when to water from the answers (#484).
+- **One Light card on a plant's page:** the same advice came in three cards. Now whether it gets
+  enough light, **I tried this**, **Put aside** and **Find the best spot** are together (#487).
+- **Light advice no longer contradicts itself:** in winter, a plant could have "enough light" in
+  one card and "too little light" in another, which used a fixed limit all year. Now both compare
+  its light with what it likes in that season, and so do **What's wrong?** and **Worth a look**:
+  some plants will leave that list in winter, and some may join it in summer (#487).
 - **Less motion for people who ask for it:** with reduced motion turned on in your phone's or
   computer's settings, menus, dialogs, messages, folding sections and the care rings now change
   at once. Before, only pages and finished tasks did (#486).

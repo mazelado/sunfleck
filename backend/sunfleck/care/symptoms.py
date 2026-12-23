@@ -26,6 +26,7 @@ from sunfleck.places.models import LocationKind
 from sunfleck.plants.models import Plant, PlantStatus
 from sunfleck.plants.time import plant_today, plant_zone
 from sunfleck.plugins.types import SiteConditions
+from sunfleck.prediction.light import light_verdict
 from sunfleck.prediction.seasons import season_of
 
 # Soil answers: at least this many of the last few, the latest this recent.
@@ -168,16 +169,22 @@ def _light(plant: Plant, today: date, add: Any) -> None:
 
 def light_signal(plant: Plant, light: LightLevel) -> Signal | None:
     """Less (or more) light at its spot than its care profile likes, from its light at a
-    glance. Needs a care profile; the findings use it for many plants at once."""
+    glance. Needs a care profile; the findings use it for many plants at once.
+
+    The profile's range is for spring and autumn, so it moves with the season as its ideal does:
+    else a plant could have "enough light" for winter in its Light card, and "too little" here."""
     profile = plant.effective_care_profile
     if profile is None:
         return None
     values = profile.profile["light"]
     details = {"dli": light.dli, "location": plant.location.name if plant.location else ""}
-    if light.dli < values["dli_min"]:
-        return Signal("low_light", {**details, "limit": values["dli_min"]})
-    if light.dli > values["dli_max"]:
-        return Signal("high_light", {**details, "limit": values["dli_max"]})
+    season = light.ideal / values["dli_ideal"]
+    low, high = round(values["dli_min"] * season, 1), round(values["dli_max"] * season, 1)
+    verdict = light_verdict(light.dli, light.ideal)
+    if light.dli < low and verdict in ("low", "a_bit_low"):
+        return Signal("low_light", {**details, "limit": low})
+    if light.dli > high and verdict == "bright":
+        return Signal("high_light", {**details, "limit": high})
     return None
 
 

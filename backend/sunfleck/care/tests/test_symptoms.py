@@ -9,8 +9,9 @@ import time_machine
 from django.test import Client
 
 from sunfleck.accounts.models import Household, Role
+from sunfleck.care.glance import LightLevel
 from sunfleck.care.models import CareSchedule, Feedback, ScheduleAdjustment
-from sunfleck.care.symptoms import plant_signals
+from sunfleck.care.symptoms import light_signal, plant_signals
 from sunfleck.care.tests.factories import CareEventFactory, builtin
 from sunfleck.places.models import Humidity, Location, LocationKind
 from sunfleck.places.tests.factories import LocationFactory, WindowFactory
@@ -138,6 +139,31 @@ def test_light_against_the_profile(room: Location) -> None:
     assert plant_signals(dark).true["low_light"].details["location"] == "Hall"
     assert "high_light" in plant_signals(sunny).true
     assert {"low_light", "high_light"} <= set(plant_signals(aroid(room)).unchecked)
+
+
+@pytest.mark.parametrize(
+    ("dli", "ideal", "code"),
+    [
+        # In spring, as the profile says: 6 to 14, ideally 10.
+        (5.9, 10.0, "low_light"),
+        (6.1, 10.0, None),
+        # In winter at 45°, 5.5 is ideal: 5 is enough, though it's under the profile's 6.
+        (5.0, 5.5, None),
+        (3.2, 5.5, "low_light"),
+        # In summer, 13.5 is ideal: 7 is too little, and 15 isn't too much.
+        (7.0, 13.5, "low_light"),
+        (15.0, 13.5, None),
+        # Over its range, but the Light card still says it's good.
+        (14.5, 10.0, None),
+        (15.5, 10.0, "high_light"),
+    ],
+)
+def test_light_is_compared_with_the_season(
+    room: Location, dli: float, ideal: float, code: str | None
+) -> None:
+    signal = light_signal(aroid(room), LightLevel(dli, ideal))
+
+    assert (signal.code if signal else None) == code
 
 
 def test_dry_air_and_a_cold_room(room: Location) -> None:

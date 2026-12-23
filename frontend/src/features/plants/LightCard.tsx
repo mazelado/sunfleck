@@ -5,6 +5,8 @@ import { type Plant, usePlantLight } from "../../api/plants";
 import { usePlantSensors } from "../../api/sensors";
 import { useCareSteps } from "../care/careSteps";
 import { WhyToggle } from "../care/WhyToggle";
+import { LightFindings } from "../findings/LightFindings";
+import { BestSpot } from "../places/BestSpot";
 import { measuredLightSensor } from "../sensors/measuredLight";
 import { LightRing } from "./LightRing";
 import { LightSteps } from "./LightSteps";
@@ -13,8 +15,9 @@ import { MissingLight } from "./MissingLight";
 
 /**
  * A plant's light in one card, in the same steps as the care cards: whether it gets enough now
- * and what to do if not (or, when its light isn't known, what to add); then Why? (the windows
- * and lamps that reach it), the numbers, and what a light sensor measured.
+ * and what to do if not (or, when its light isn't known, what to add), with the spot that would
+ * suit it best; then Why? (the windows and lamps that reach it), the numbers, and what a light
+ * sensor measured.
  */
 export function LightCard({ plant }: { plant: Plant }) {
   const { t } = useTranslation();
@@ -23,9 +26,6 @@ export function LightCard({ plant }: { plant: Plant }) {
   const steps = useCareSteps();
   const indoor = plant.location?.kind === "indoor";
   const missing = isSuccess && !report && Boolean(plant.location && plant.care_profile);
-  if (!report && !missing && !indoor && !measured) {
-    return null;
-  }
   const seasons = report?.seasons ?? [];
   const current = seasons.find((s) => s.season === report?.current_season);
   const list = (some: typeof seasons) =>
@@ -63,6 +63,9 @@ export function LightCard({ plant }: { plant: Plant }) {
           </Group>
         )}
         {missing && <MissingLight plant={plant} />}
+        <LightFindings plant={plant} />
+        {!current && !missing && <Text size="sm">{t("spots.intro")}</Text>}
+        <BestSpot plant={plant} />
         {(why || measured) && (
           <Text size="sm" c="dimmed">
             {why && (

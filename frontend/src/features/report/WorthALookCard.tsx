@@ -9,8 +9,8 @@ import { findingTitle } from "../findings/findingText";
 
 /**
  * Worth a look: the plants whose data suggests a change, the most important first, each
- * linking to its page, where "What its data shows" says what to try. For Gardeners and
- * Admins, who can act on it; not shown when there's nothing to look at.
+ * linking to its page, which says what to try. For Gardeners and Admins, who can act on it; not
+ * shown when there's nothing to look at.
  */
 export function WorthALookCard() {
   const { t } = useTranslation();

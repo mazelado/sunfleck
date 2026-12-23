@@ -98,6 +98,45 @@ describe("what its data shows", () => {
     ]);
   });
 
+  it("puts light in the Light card, once, with its buttons", async () => {
+    signInAs(gardener);
+    withFindings({
+      soil_answers: 8,
+      findings: [
+        {
+          code: "low_light",
+          good: false,
+          still_true: true,
+          details: { dli: 2.8, limit: 3.3, location: "Living room" },
+          tried: { on: "2026-04-01", note: "closer", repotted: false, before: null, since: null },
+        },
+      ],
+    });
+    server.use(
+      http.get("*/api/v1/plants/7/light", () =>
+        HttpResponse.json({
+          current_season: "winter",
+          seasons: [{ season: "winter", dli: 2.8, ideal: 5.5, verdict: "a_bit_low" }],
+          sources: [],
+        }),
+      ),
+    );
+    renderApp("/plants/7");
+
+    const light = (await screen.findByRole("heading", { name: "Light" })).closest<HTMLElement>(
+      ".mantine-Paper-root",
+    );
+    if (!light) throw new Error("no card");
+    const here = within(light);
+    expect(await here.findByText("A little too dark here for Monty now.")).toBeVisible();
+    expect(await here.findByText(/^You tried this on .*: closer$/)).toBeVisible();
+    expect(here.getByRole("button", { name: "I tried this: Too little light" })).toBeVisible();
+    expect(here.getByRole("button", { name: "Put aside: Too little light" })).toBeVisible();
+    // Nothing else to say: no second card, least of all one saying there's nothing to change.
+    expect(screen.queryByRole("heading", { name: "What its data shows" })).toBeNull();
+    expect(await accessibilityProblems(light)).toEqual([]);
+  });
+
   it("tells nothing to change from not enough answers yet", async () => {
     signInAs(gardener);
     withFindings({ soil_answers: 2, findings: [] });
