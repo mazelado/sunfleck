@@ -1,3 +1,4 @@
+import contextlib
 from collections.abc import Callable, Iterator
 from datetime import UTC, date, datetime, timedelta
 from typing import Any
@@ -5,7 +6,9 @@ from urllib.parse import parse_qs, urlparse
 
 import pytest
 import time_machine
+from django.db import connection
 from django.test import Client
+from django.test.utils import CaptureQueriesContext
 from sunfleck.accounts.models import Household, Role
 from sunfleck.care import schedules
 from sunfleck.care.models import CareSchedule, ScheduleMode
@@ -446,6 +449,42 @@ def test_indoor_plants_and_cool_weather_are_left_alone(
         "no_pot_size",
         "not_logged",
     ]
+
+
+@pytest.mark.parametrize("down", [False, True], ids=["with a forecast", "without one"])
+def test_plants_recalculated_together_read_their_sites_weather_once(
+    household: Household,
+    garden: Location,
+    service: FakeOpenMeteo,
+    down: bool,
+) -> None:
+    turn_on(household)
+    allotment = LocationFactory.create(
+        site=SiteFactory.create(household=household, latitude=51.9, longitude=4.5),
+        kind=LocationKind.OUTDOOR,
+    )
+    shrub = CareArchetype.objects.get(key="temperate_shrub")
+    for location in (garden, garden, garden, allotment):
+        plant = PlantFactory.create(household=household, location=location, care_profile=shrub)
+        CareSchedule.objects.get_or_create(
+            plant=plant,
+            care_type=builtin("water"),
+            defaults={"started_on": TODAY, "mode": ScheduleMode.PREDICTED},
+        )
+    service.answer = OSError("timed out") if down else open_meteo(rain=[0, 0, 5.0, 6.0] + [0] * 6)
+    for site in Site.objects.all():
+        with contextlib.suppress(weather.WeatherError):
+            weather.forecast_for(site)
+    CareSchedule.objects.update(calculated_on=None)
+
+    with CaptureQueriesContext(connection) as queries:
+        schedules.recalculate_out_of_date()
+
+    reads = [q for q in queries if SiteWeather._meta.db_table in q["sql"]]
+    assert len(reads) == 2  # one for each site
+    for schedule in CareSchedule.objects.filter(care_type=builtin("water")):
+        codes = {factor["code"] for factor in schedule.factors}
+        assert ("rain" in codes) is not down
 
 
 # --- Indoor humidity --------------------------------------------------------------------------

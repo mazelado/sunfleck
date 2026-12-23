@@ -74,7 +74,8 @@ least one minor release.
 What [docs/plugins.md](plugins.md) describes, and nothing else:
 
 - everything `sunfleck.plugins` exports (`PluginInfo`, `hookimpl`, `require_enabled`,
-  `is_enabled`, `mark_site_out_of_date`, and the types such as `AiTask` and `Adjustment`);
+  `is_enabled`, `mark_site_out_of_date`, `remembered`, and the types such as `AiTask` and
+  `Adjustment`);
 - the hooks, their arguments and what their answers mean;
 - the fields of the Sunfleck objects hooks receive (such as a `Site` or a `Plant`), for
   reading;

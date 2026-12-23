@@ -6,10 +6,10 @@ are never sent back to the browser: an empty value keeps the stored one.
 
 import logging
 import typing
-from collections.abc import Iterable, Iterator
+from collections.abc import Callable, Hashable, Iterable, Iterator
 from contextlib import contextmanager
 from contextvars import ContextVar
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any, ClassVar
 
 from django.db.models import Q, QuerySet
@@ -97,32 +97,50 @@ def _state(info: PluginInfo, row: PluginSetting | None) -> State:
     )
 
 
-# Within `remembered_states()`: each household's plugin states, read once.
-_remembered: ContextVar[dict[int, dict[str, State]] | None] = ContextVar(
-    "plugin_states", default=None
-)
+@dataclass
+class _Memory:
+    """What's read once within `remembering()`."""
+
+    # Each household's plugin states.
+    states: dict[int, dict[str, State]] = field(default_factory=dict)
+    # What plugins remember, by their own keys.
+    values: dict[Hashable, Any] = field(default_factory=dict)
+
+
+_memory: ContextVar[_Memory | None] = ContextVar("plugin_memory", default=None)
 
 
 @contextmanager
-def remembered_states() -> Iterator[None]:
-    """Read each household's plugin states once inside the block, rather than on every hook
-    call: for work that calls hooks for many plants at once, such as recalculating schedules.
-    Changes to plugin settings made inside the block aren't seen by it."""
-    token = _remembered.set({})
+def remembering() -> Iterator[None]:
+    """Read each household's plugin states, and what plugins ask to have `remembered`, once
+    inside the block, rather than on every hook call: for work that calls hooks for many plants
+    at once, such as recalculating schedules. Changes made inside the block aren't seen by it."""
+    token = _memory.set(_Memory())
     try:
         yield
     finally:
-        _remembered.reset(token)
+        _memory.reset(token)
+
+
+def remembered[T](key: Hashable, read: Callable[[], T]) -> T:
+    """What `read` returns: read once within `remembering()`, else each time."""
+    memory = _memory.get()
+    if memory is None:
+        return read()
+    if key not in memory.values:
+        memory.values[key] = read()
+    value: T = memory.values[key]
+    return value
 
 
 def states(household: Household, plugin_ids: Iterable[str] | None = None) -> dict[str, State]:
     """The state of each loaded plugin (or just `plugin_ids`) for the household."""
     ids = list(plugin_ids) if plugin_ids is not None else list(registry.plugins)
-    remembered = _remembered.get()
-    if remembered is not None:
-        if household.pk not in remembered:
-            remembered[household.pk] = _read_states(household, list(registry.plugins))
-        return {plugin_id: remembered[household.pk][plugin_id] for plugin_id in ids}
+    memory = _memory.get()
+    if memory is not None:
+        if household.pk not in memory.states:
+            memory.states[household.pk] = _read_states(household, list(registry.plugins))
+        return {plugin_id: memory.states[household.pk][plugin_id] for plugin_id in ids}
     return _read_states(household, ids)
 
 
