@@ -10,6 +10,7 @@ from sunfleck.accounts.models import Household, Role
 from sunfleck.care import schedules
 from sunfleck.care.models import CareSchedule, ScheduleMode
 from sunfleck.care.tests.factories import CareEventFactory, builtin
+from sunfleck.places import services as places
 from sunfleck.places.forecast import forecast_days
 from sunfleck.places.models import Location, LocationKind, Site
 from sunfleck.places.tests.factories import LocationFactory, SiteFactory
@@ -132,6 +133,50 @@ def test_the_forecast_is_read_and_kept(service: FakeOpenMeteo, site: Site) -> No
     stored = SiteWeather.objects.get(site=site)
     assert stored.fetched_at == NOW
     assert weather.Forecast.from_json(stored.data, NOW) == forecast
+
+
+def _move_to_sydney(site: Site) -> None:
+    data = places.SiteData("Home", -33.87, 151.21, "Australia/Sydney")
+    places.update_site(site, data)
+
+
+def test_a_site_that_moved_gets_the_weather_of_its_new_place(
+    service: FakeOpenMeteo, site: Site
+) -> None:
+    weather.forecast_for(site)
+    _move_to_sydney(site)
+
+    weather.forecast_for(site)
+    weather.forecast_for(site)
+
+    assert len(service.urls) == 2  # Once for each place.
+    query = parse_qs(urlparse(service.urls[1]).query)
+    assert (query["latitude"], query["longitude"]) == (["-33.87"], ["151.21"])
+
+
+def test_the_old_places_weather_isnt_used_when_open_meteo_is_down(
+    service: FakeOpenMeteo, site: Site
+) -> None:
+    weather.forecast_for(site)
+    _move_to_sydney(site)
+    service.answer = OSError("Name or service not known")
+
+    with pytest.raises(weather.WeatherError):
+        weather.forecast_for(site)
+
+
+def test_a_forecast_stored_without_its_place_is_still_used(
+    service: FakeOpenMeteo, site: Site
+) -> None:
+    # As stored before the place was kept with it.
+    weather.forecast_for(site)
+    stored = SiteWeather.objects.get(site=site)
+    del stored.data["place"]
+    stored.save()
+
+    weather.forecast_for(site)
+
+    assert len(service.urls) == 1
 
 
 def test_a_forecast_stored_before_dew_points_still_reads(

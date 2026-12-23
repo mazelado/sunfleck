@@ -1,7 +1,8 @@
 """Fetching forecasts from Open-Meteo, and keeping the latest one for each site.
 
 A forecast is fetched when it's asked for and the stored one is a few hours old. When
-Open-Meteo can't be reached, the stored forecast is used while it's less than a day old.
+Open-Meteo can't be reached, the stored forecast is used while it's less than a day old. A site
+that has moved needs a new one: the stored forecast says where it's for.
 """
 
 import json
@@ -109,10 +110,17 @@ class Forecast:
         )
 
 
-def request_url(latitude: float, longitude: float) -> str:
-    query = {
+def rounded(latitude: float, longitude: float) -> dict[str, float]:
+    """The place a forecast is asked for, and stored with."""
+    return {
         "latitude": round(latitude, COORDINATE_DECIMALS),
         "longitude": round(longitude, COORDINATE_DECIMALS),
+    }
+
+
+def request_url(latitude: float, longitude: float) -> str:
+    query = {
+        **rounded(latitude, longitude),
         "current": "temperature_2m,weather_code",
         "daily": (
             "temperature_2m_min,temperature_2m_max,precipitation_sum,weather_code,"
@@ -213,18 +221,22 @@ def check() -> SettingsCheck:
 
 
 def forecast_for(site: Site) -> Forecast:
-    """The site's forecast, fetching a new one if the stored one is a few hours old.
+    """The site's forecast, fetching a new one if the stored one is a few hours old, or for
+    where the site was before it moved.
 
     When a new forecast differs from the stored one, the site's plants' predictions are
     recalculated.
 
     Raises:
         WeatherError: If there's no usable forecast: none could be fetched, and any stored one
-            is more than a day old.
+            is more than a day old or for another place.
     """
     now = timezone.now()
     stored, _ = SiteWeather.objects.get_or_create(site=site)
-    fresh = stored.fetched_at is not None and now - stored.fetched_at < REFRESH_AFTER
+    place = rounded(site.latitude, site.longitude)
+    # Forecasts stored before the place was kept with them count as this place's.
+    moved = stored.data.get("place", place) != place
+    fresh = stored.fetched_at is not None and now - stored.fetched_at < REFRESH_AFTER and not moved
     tried_recently = stored.failed_at is not None and now - stored.failed_at < RETRY_AFTER
     failure: WeatherError | None = None
     if not fresh and not tried_recently:
@@ -236,14 +248,15 @@ def forecast_for(site: Site) -> Forecast:
             stored.failed_at = now
             stored.save(update_fields=["failed_at"])
         else:
-            changed = forecast.to_json() != stored.data
-            stored.data = forecast.to_json()
+            data = {**forecast.to_json(), "place": place}
+            changed = data != stored.data
+            stored.data = data
             stored.fetched_at = forecast.fetched_at
             stored.failed_at = None
             stored.save(update_fields=["data", "fetched_at", "failed_at"])
             if changed:
                 mark_site_out_of_date(site)
             return forecast
-    if stored.fetched_at is None or now - stored.fetched_at >= USABLE_FOR:
+    if stored.fetched_at is None or moved or now - stored.fetched_at >= USABLE_FOR:
         raise failure or WeatherError("There's no recent forecast for this site.")
     return Forecast.from_json(stored.data, stored.fetched_at)
