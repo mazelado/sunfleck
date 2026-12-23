@@ -220,6 +220,14 @@ def close_first_weeks(request: HttpRequest, plant_id: int) -> PlantOut:
     return plant_out(_get_plant(household, plant_id), language(request))
 
 
+@router.post("/plants/{plant_id}/first-weeks", response=PlantOut)
+def reopen_first_weeks(request: HttpRequest, plant_id: int) -> PlantOut:
+    """Undo closing the plant's tips for its first weeks."""
+    household = require_role(request, Role.GARDENER).household
+    services.reopen_first_weeks(selectors.get_plant(household, plant_id))
+    return plant_out(_get_plant(household, plant_id), language(request))
+
+
 @router.put("/plants/{plant_id}/loss-cause", response=PlantOut)
 def set_loss_cause(request: HttpRequest, plant_id: int, data: LossCauseIn) -> PlantOut:
     """For a plant that died: note what the household thinks happened, for themselves."""

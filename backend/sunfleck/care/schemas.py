@@ -790,6 +790,10 @@ class FindingResponseIn(Schema):
     note: str = Field(default="", max_length=2000, description="What was tried, if you like.")
 
 
+class FindingBringBackIn(Schema):
+    code: FindingCode
+
+
 class WorthALookOut(Schema):
     plant_id: int
     nickname: str

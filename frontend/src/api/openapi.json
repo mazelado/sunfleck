@@ -2535,6 +2535,18 @@
         "title": "FertilizingOut",
         "type": "object"
       },
+      "FindingBringBackIn": {
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/FindingCode"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "title": "FindingBringBackIn",
+        "type": "object"
+      },
       "FindingCode": {
         "description": "The findings on a plant's page that can be tried or put aside (the Zinnia plan). Your\nroutine has its own answer, and good news needs none.",
         "enum": [
@@ -15045,6 +15057,54 @@
         ]
       }
     },
+    "/api/v1/plants/{plant_id}/findings/bring-back": {
+      "post": {
+        "description": "Undo putting a finding aside. Answers the plant's findings, updated.",
+        "operationId": "sunfleck_care_api_bring_finding_back",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "title": "Plant Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FindingBringBackIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FindingsOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Bring Finding Back",
+        "tags": [
+          "care"
+        ]
+      }
+    },
     "/api/v1/plants/{plant_id}/findings/respond": {
       "post": {
         "description": "Note that what a finding suggests was tried today (its page then shows the soil answers\nbefore and since), or put it aside for a while. Answers the plant's findings, updated.",
@@ -15126,6 +15186,42 @@
           }
         ],
         "summary": "Close First Weeks",
+        "tags": [
+          "plants"
+        ]
+      },
+      "post": {
+        "description": "Undo closing the plant's tips for its first weeks.",
+        "operationId": "sunfleck_plants_api_reopen_first_weeks",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plant_id",
+            "required": true,
+            "schema": {
+              "title": "Plant Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlantOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Reopen First Weeks",
         "tags": [
           "plants"
         ]

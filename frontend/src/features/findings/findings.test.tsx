@@ -308,11 +308,16 @@ describe("what its data shows", () => {
         },
       ],
     };
+    const before = findings;
     withFindings(findings);
     server.use(
       http.get("*/api/v1/plants/7/findings", () => HttpResponse.json(findings)),
       http.post("*/api/v1/plants/7/findings/respond", () => {
         findings = { soil_answers: 8, findings: [] };
+        return HttpResponse.json(findings);
+      }),
+      http.post("*/api/v1/plants/7/findings/bring-back", () => {
+        findings = before;
         return HttpResponse.json(findings);
       }),
     );
@@ -323,6 +328,10 @@ describe("what its data shows", () => {
 
     expect(await here.findByText(/^Nothing to change\./)).toBeVisible();
     expect(here.queryByText("Not fed lately")).not.toBeInTheDocument();
+
+    expect(await screen.findByText(/^“Not fed lately” is put aside for 30 days\./)).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Undo" }));
+    expect(await here.findByText("Not fed lately")).toBeVisible();
   });
 
   it("says when what was tried worked", async () => {

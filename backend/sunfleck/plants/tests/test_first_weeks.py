@@ -90,6 +90,20 @@ def test_a_gardener_adds_a_plant_with_tips_and_closes_them(
     assert not Plant.objects.get(pk=added["id"]).first_weeks_tips
 
 
+def test_closing_the_tips_can_be_undone(client_as: ClientAs, household: Household) -> None:
+    plant = services.close_first_weeks(_new(household, acquired_on=TODAY - timedelta(days=7)))
+    old = PlantFactory.create(household=household, acquired_on=TODAY - timedelta(days=90))
+    url = "/api/v1/plants/{}/first-weeks"
+
+    refused = client_as(Role.VIEWER).post(url.format(plant.pk))
+    gardener = client_as(Role.GARDENER)
+
+    assert refused.status_code == 403
+    assert gardener.post(url.format(plant.pk)).json()["first_weeks_day"] == 7
+    # A plant that isn't new doesn't get them.
+    assert gardener.post(url.format(old.pk)).json()["first_weeks_day"] is None
+
+
 def test_viewers_cant_close_the_tips(client_as: ClientAs, household: Household) -> None:
     plant = _new(household)
 

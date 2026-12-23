@@ -48,6 +48,8 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 - **Snoozing and skipping work the same everywhere:** a plant's page now has **Skip this time** and
   **Don't snooze**, says "Snooze" as Today does, and every snooze can be undone (#488).
 - **Deleting care from a plant's history asks first**, since it can't be undone (#488).
+- **Put aside and Close for good can be undone:** on a plant's page, both now say what happened,
+  with **Undo**, instead of the note just disappearing (#489).
 
 ## [2.10.0] - 2026-12-23
 

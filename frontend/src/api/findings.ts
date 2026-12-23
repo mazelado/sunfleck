@@ -40,6 +40,24 @@ export function useRespondToFinding(plantId: number) {
   });
 }
 
+/** Undo putting a finding aside. */
+export function useBringFindingBack(plantId: number) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (code: FindingResponseInput["code"]) =>
+      unwrap(
+        await api.POST("/api/v1/plants/{plant_id}/findings/bring-back", {
+          params: { path: { plant_id: plantId } },
+          body: { code },
+        }),
+      ),
+    onSuccess: async (findings) => {
+      queryClient.setQueryData(["plants", plantId, "findings"], findings);
+      await queryClient.invalidateQueries({ queryKey: ["household", "worth-a-look"] });
+    },
+  });
+}
+
 export type WorthALook = components["schemas"]["WorthALookList"];
 
 /** The household's plants whose data suggests a change (for Gardeners and Admins). */

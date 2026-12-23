@@ -57,6 +57,10 @@ describe("a new plant's first weeks", () => {
         withPlant(montyPlant({ first_weeks_day: null }));
         return HttpResponse.json(montyPlant({ first_weeks_day: null }));
       }),
+      http.post("*/api/v1/plants/7/first-weeks", () => {
+        withPlant(montyPlant({ first_weeks_day: 0 }));
+        return HttpResponse.json(montyPlant({ first_weeks_day: 0 }));
+      }),
     );
 
     const { user, container } = renderApp("/plants/7");
@@ -74,6 +78,9 @@ describe("a new plant's first weeks", () => {
       expect(screen.queryByRole("region", { name: "Monty's first weeks" })).not.toBeInTheDocument();
     });
     expect(closed).toBe(true);
+
+    await user.click(await screen.findByRole("button", { name: "Undo" }));
+    expect(await card()).toBeVisible();
   });
 
   it("in the second week, says how dry its soil should get", async () => {

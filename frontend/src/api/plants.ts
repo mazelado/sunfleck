@@ -235,3 +235,17 @@ export function useCloseFirstWeeks(plantId: number) {
     onSuccess: invalidate,
   });
 }
+
+/** Undo closing the plant's tips for its first weeks. */
+export function useReopenFirstWeeks(plantId: number) {
+  const invalidate = useInvalidatePlants();
+  return useMutation({
+    mutationFn: async () =>
+      unwrap(
+        await api.POST("/api/v1/plants/{plant_id}/first-weeks", {
+          params: { path: { plant_id: plantId } },
+        }),
+      ),
+    onSuccess: invalidate,
+  });
+}

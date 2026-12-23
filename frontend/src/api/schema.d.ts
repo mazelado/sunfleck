@@ -1562,6 +1562,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/plants/{plant_id}/findings/bring-back": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Bring Finding Back
+         * @description Undo putting a finding aside. Answers the plant's findings, updated.
+         */
+        post: operations["sunfleck_care_api_bring_finding_back"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/plants/{plant_id}/findings/respond": {
         parameters: {
             query?: never;
@@ -1592,7 +1612,11 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post?: never;
+        /**
+         * Reopen First Weeks
+         * @description Undo closing the plant's tips for its first weeks.
+         */
+        post: operations["sunfleck_plants_api_reopen_first_weeks"];
         /**
          * Close First Weeks
          * @description Close the plant's tips for its first weeks for good.
@@ -3688,6 +3712,10 @@ export interface components {
              * @description How strong to mix a liquid feed, compared with its label, where the profile's sources say so.
              */
             strength?: ("full" | "half" | "quarter") | null;
+        };
+        /** FindingBringBackIn */
+        FindingBringBackIn: {
+            code: components["schemas"]["FindingCode"];
         };
         /**
          * FindingCode
@@ -9521,6 +9549,32 @@ export interface operations {
             };
         };
     };
+    sunfleck_care_api_bring_finding_back: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plant_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FindingBringBackIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FindingsOut"];
+                };
+            };
+        };
+    };
     sunfleck_care_api_respond_to_finding: {
         parameters: {
             query?: never;
@@ -9543,6 +9597,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FindingsOut"];
+                };
+            };
+        };
+    };
+    sunfleck_plants_api_reopen_first_weeks: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plant_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlantOut"];
                 };
             };
         };

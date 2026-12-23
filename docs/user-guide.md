@@ -256,7 +256,7 @@ gets a small card at the top of its page, with one tip for each week:
 4. **What Sunfleck has learned** from your answers to "How was the soil?".
 
 The tips were checked against gardening sources. **Close for good** hides them for that plant
-(a Gardener or an Admin). Plants grown from another plant, sown, or imported don't get them.
+(a Gardener or an Admin), with an **Undo** just after. Plants grown from another plant, sown, or imported don't get them.
 
 ### Flowering
 
@@ -561,7 +561,7 @@ Under a finding with something to try:
   dry before the repotting and isn't since, "Keeps drying out" is listed as **No longer
   showing**.
 - **Put aside** hides the finding for 30 days, here and in Worth a look. If it's still true
-  after that, it comes back.
+  after that, it comes back. **Undo**, in the message that follows, brings it back at once.
 
 What you tried and put aside goes with the plant when you export your data.
 
