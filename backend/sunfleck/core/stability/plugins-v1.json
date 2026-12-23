@@ -26,6 +26,7 @@
     "hookimpl",
     "is_enabled",
     "mark_site_out_of_date",
+    "remembered",
     "require_enabled",
     "soil_water_mm",
     "water_use"

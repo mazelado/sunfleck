@@ -20,7 +20,7 @@ from sunfleck.accounts.models import Household
 from sunfleck.care.models import CareEvent, CareSchedule
 from sunfleck.plants.time import plant_zone
 from sunfleck.plugins.registry import registry
-from sunfleck.plugins.services import remembered_states
+from sunfleck.plugins.services import remembering
 from sunfleck.plugins.types import SensorReading
 from sunfleck.sensors import kinds, selectors
 from sunfleck.sensors.models import CareReading, PlantSensor, SensorDay
@@ -141,7 +141,7 @@ def collect_readings() -> Collected:
         for sensor in each
     )
     to_summarize: list[tuple[PlantSensor, date, float]] = []
-    with remembered_states():
+    with remembering():
         for household, by_plugin in by_household.items():
             for plugin_id, sensors in by_plugin.items():
                 sensor_ids = sorted({sensor.sensor_id for sensor in sensors})

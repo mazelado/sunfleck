@@ -4,6 +4,7 @@ Importing this package doesn't import Django models, so a plugin's package can d
 (its PluginInfo) while Django is still starting up.
 """
 
+from collections.abc import Callable, Hashable
 from typing import TYPE_CHECKING
 
 import pluggy
@@ -65,6 +66,7 @@ __all__ = [
     "hookimpl",
     "is_enabled",
     "mark_site_out_of_date",
+    "remembered",
     "require_enabled",
     "soil_water_mm",
     "water_use",
@@ -102,3 +104,12 @@ def mark_site_out_of_date(site: "Site") -> None:
     from sunfleck.care.signals import mark_out_of_date
 
     mark_out_of_date(location__site=site.pk)
+
+
+def remembered[T](key: Hashable, read: Callable[[], T]) -> T:
+    """What `read` returns, read only once while Sunfleck calls your hooks for many plants (such
+    as when it recalculates their care), and each time otherwise. For what plants share, e.g.
+    their site's weather. Start the key with your plugin's id. Errors aren't remembered."""
+    from sunfleck.plugins import services
+
+    return services.remembered(key, read)

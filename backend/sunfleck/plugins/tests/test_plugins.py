@@ -29,6 +29,7 @@ from sunfleck.plugins import (
     SettingsCheck,
     discovery,
     hookimpl,
+    remembered,
     require_enabled,
     services,
 )
@@ -650,9 +651,39 @@ def test_plugin_states_can_be_read_once_for_many_hook_calls(
 ) -> None:
     turn_on(household)
 
-    with django_assert_num_queries(1), services.remembered_states():
+    with django_assert_num_queries(1), services.remembering():
         for _ in range(3):
             assert services.states(household, ["rain"])["rain"].enabled
     with django_assert_num_queries(2):
         services.states(household, ["rain"])
         services.states(household, ["rain"])
+
+
+def test_a_plugin_reads_what_plants_share_once_for_many_hook_calls() -> None:
+    reads: list[str] = []
+
+    def read(site: str) -> None:
+        remembered(("rain", site), lambda: reads.append(site))
+
+    with services.remembering():
+        for _ in range(3):
+            read("home")  # also when what it read is None
+        read("allotment")
+    assert reads == ["home", "allotment"]
+
+    # Read again in the next round, and each time outside one.
+    with services.remembering():
+        read("home")
+    read("home")
+    read("home")
+    assert reads == ["home", "allotment", "home", "home", "home"]
+
+
+def test_an_error_while_reading_isnt_remembered() -> None:
+    def fail() -> str:
+        raise ValueError("No answer")
+
+    with services.remembering():
+        with pytest.raises(ValueError, match="No answer"):
+            remembered(("rain", "home"), fail)
+        assert remembered(("rain", "home"), lambda: "dry") == "dry"

@@ -19,6 +19,7 @@ from sunfleck.plugins import (
     SiteConditions,
     hookimpl,
     is_enabled,
+    remembered,
     soil_water_mm,
     water_use,
 )
@@ -99,16 +100,25 @@ def care_factors(context: CareContext, settings: Settings) -> list[Adjustment]:
     """
     if context.site is None or context.conditions.indoor is not False:
         return []
-    try:
-        forecast = forecast_for(context.site)
-    except WeatherError:
-        # Predictions carry on without the weather; the Today page reports the problem.
+    site = context.site
+    # A site's plants share its forecast.
+    forecast = remembered((plugin.id, "forecast", site.pk), lambda: _usable_forecast(site))
+    if forecast is None:
         return []
     balance = _water_balance(context, forecast)
     if balance is not None:
         # It counts the rain and the heat itself.
         return [balance]
     return _rules_of_thumb(context, forecast, settings)
+
+
+def _usable_forecast(site: Site) -> Forecast | None:
+    """The site's forecast. None without one: predictions carry on without the weather, and the
+    Today page reports the problem."""
+    try:
+        return forecast_for(site)
+    except WeatherError:
+        return None
 
 
 def _water_balance(context: CareContext, forecast: Forecast) -> Adjustment | None:

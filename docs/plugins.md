@@ -152,6 +152,11 @@ def care_factors(context: CareContext, settings: Settings) -> list[Adjustment]:
   that isn't newer than the last one kept is counted once, however often it's read.
 - After your data changes what a prediction would say (e.g. new weather), call
   `mark_site_out_of_date(site)` so the site's plants are recalculated.
+- **What plants share, read once.** Sunfleck asks `care_factors` about one plant at a time, but
+  often about many in a row. For what they share, such as their site's weather, use
+  `remembered((plugin.id, site.pk), lambda: read_weather(site))`: it's read once while Sunfleck
+  goes through the plants, and each time otherwise. Start the key with your plugin's id. Errors
+  aren't remembered, so catch the expected ones inside. (After Sunfleck 2.9.)
 - The app explains a factor by its `code`; codes it doesn't know are shown as they are, until
   the app learns to explain them (plugins can't add translations yet).
 

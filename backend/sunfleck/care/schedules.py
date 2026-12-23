@@ -373,14 +373,14 @@ def plant_lights_prefetch(prefix: str = "") -> Prefetch[Any]:
 
 def refresh_all(schedules: list[CareSchedule], todays: dict[int, date]) -> None:
     """Recalculate those of the schedules that are out of date (`todays`: each plant's today,
-    by plant id), reading what they share once: the plants' care history, and the
-    households' plugin settings. Load the schedules with PLANT_RELATED and the lights
-    (`plant_lights_prefetch("plant__")`)."""
+    by plant id), reading what they share once: the plants' care history, the households'
+    plugin settings and what plugins remember (e.g. a site's weather). Load the schedules with
+    PLANT_RELATED and the lights (`plant_lights_prefetch("plant__")`)."""
     stale = [s for s in schedules if s.calculated_on != todays[s.plant_id]]
     if not stale:
         return
     histories = load_histories(s.plant_id for s in stale)
-    with plugin_services.remembered_states():
+    with plugin_services.remembering():
         for schedule in stale:
             recalculate(schedule, todays[schedule.plant_id], histories)
 
