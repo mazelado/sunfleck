@@ -1,3 +1,4 @@
+import { todayIso } from "../../lib/dates";
 import { screen, waitFor, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
@@ -7,7 +8,6 @@ import type { SitterLink } from "../../api/sitters";
 import { montyPlant, withPlant } from "../../test/plant";
 import { renderApp } from "../../test/render";
 import { ada, builtinCareTypes, listOf, server, signInAs } from "../../test/server";
-import { localToday } from "../sensors/chartDays";
 import { addDays } from "../today/grouping";
 
 const gardener: Me = { ...ada, role: "gardener" };
@@ -67,7 +67,7 @@ describe("plant sitters in the household's settings", () => {
 
     expect(await within(card).findByRole("status")).toHaveTextContent(/^A link for Ben/);
     expect(sent).toEqual([
-      { sitter_name: "Ben", starts_on: localToday(), ends_on: addDays(localToday(), 6) },
+      { sitter_name: "Ben", starts_on: todayIso(), ends_on: addDays(todayIso(), 6) },
     ]);
     expect(within(card).getByRole("textbox", { name: "Link for Ben" })).toHaveValue(
       "https://plants.example.com/sit/secret-token",
@@ -86,12 +86,12 @@ describe("plant sitters in the household's settings", () => {
     const last = within(card).getByLabelText(/^Last day/);
 
     await user.clear(last);
-    await user.type(last, addDays(localToday(), -1));
+    await user.type(last, addDays(todayIso(), -1));
     await user.click(within(card).getByRole("button", { name: "Make a link" }));
     expect(await within(card).findByText("The last day can't be before the first.")).toBeVisible();
 
     await user.clear(last);
-    await user.type(last, addDays(localToday(), 60));
+    await user.type(last, addDays(todayIso(), 60));
     await user.click(within(card).getByRole("button", { name: "Make a link" }));
     expect(await within(card).findByText("A link can be open for up to 60 days.")).toBeVisible();
     expect(sent).toEqual([]);

@@ -1,3 +1,4 @@
+import { todayIso } from "../../lib/dates";
 import { screen, waitFor, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
@@ -6,11 +7,10 @@ import type { Away, AwayPlant } from "../../api/away";
 import { accessibilityProblems } from "../../test/axe";
 import { renderApp } from "../../test/render";
 import { ada, builtinCareTypes, listOf, server, signInAs } from "../../test/server";
-import { localToday } from "../sensors/chartDays";
 import { addDays } from "../today/grouping";
 
-const firstDay = addDays(localToday(), 5);
-const lastDay = addDays(localToday(), 11);
+const firstDay = addDays(todayIso(), 5);
+const lastDay = addDays(todayIso(), 11);
 const fertilize = builtinCareTypes[1];
 const water = builtinCareTypes[0];
 
@@ -123,7 +123,7 @@ describe("going away", () => {
     renderApp("/away");
 
     expect(await screen.findByText("No plants being looked after yet.")).toBeVisible();
-    const tomorrow = addDays(localToday(), 1);
+    const tomorrow = addDays(todayIso(), 1);
     expect(asked).toEqual([`${tomorrow}/${addDays(tomorrow, 6)}`]);
   });
 

@@ -9,7 +9,7 @@ import { accessibilityProblems } from "../../test/axe";
 import { montyPlant, withPlant } from "../../test/plant";
 import { renderApp } from "../../test/render";
 import { ada, server, signInAs } from "../../test/server";
-import { todayIso } from "./dates";
+import { todayIso } from "../../lib/dates";
 
 const gardener: Me = { ...ada, role: "gardener" };
 const viewer: Me = { ...ada, role: "viewer" };

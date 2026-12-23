@@ -1,3 +1,4 @@
+import { todayIso } from "../../lib/dates";
 import { ActionIcon, Button, Menu } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import {
@@ -24,13 +25,6 @@ interface ScheduleMenuProps {
   onLogWithDetails: () => void;
 }
 
-/** Today on this device, as "YYYY-MM-DD". */
-function localToday(now = new Date()): string {
-  const month = String(now.getMonth() + 1).padStart(2, "0");
-  const day = String(now.getDate()).padStart(2, "0");
-  return `${String(now.getFullYear())}-${month}-${day}`;
-}
-
 /** A schedule's rarer actions: put it off (in one tap, or to a day), change it, log details. */
 export function ScheduleMenu({
   schedule,
@@ -44,7 +38,7 @@ export function ScheduleMenu({
   const snooze = useSnooze();
   const errorMessage = useErrorMessage();
   const care = name(schedule.care_type);
-  const today = localToday();
+  const today = todayIso();
   const canPutOff = schedule.enabled && schedule.due_on !== null;
   // From today when it's due, else from when it's due, so each choice puts it off.
   const notYetDue = schedule.due_on !== null && schedule.due_on > today;

@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { type Flowering, useUpdateFlowering } from "../../api/flowering";
 import { ErrorAlert } from "../../components/ErrorAlert";
 import { useApplyFieldErrors } from "../auth/serverErrors";
-import { todayIso } from "../garden/dates";
+import { todayIso } from "../../lib/dates";
 import { useForm } from "../../lib/useForm";
 
 interface FinishFloweringDialogProps {

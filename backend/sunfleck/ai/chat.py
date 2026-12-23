@@ -46,17 +46,11 @@ SCHEMA: dict[str, Any] = {
 }
 
 
-class ChatError(Exception):
-    def __init__(self, code: str, message: str) -> None:
-        super().__init__(message)
-        self.code = code
-
-
 def start(plant: Plant, question: str, user: User, language: str) -> Conversation:
     """A new conversation about the plant, with the question and the AI's answer.
 
     Raises:
-        ChatError: `question_empty`, `chat_unavailable` (no AI plugin on), or `ai_` and the
+        AiError: `question_empty`, `chat_unavailable` (no AI plugin on), or `ai_` and the
             plugin's problem code.
     """
     question = _clean(question)
@@ -74,12 +68,12 @@ def continue_(conversation: Conversation, question: str, user: User, language: s
     """Ask a further question in the conversation, and save it with the AI's answer.
 
     Raises:
-        ChatError: As `start`, and `conversation_too_long` after MAX_QUESTIONS questions.
+        AiError: As `start`, and `conversation_too_long` after MAX_QUESTIONS questions.
     """
     question = _clean(question)
     asked = conversation.messages.filter(role=MessageRole.QUESTION).count()
     if asked >= MAX_QUESTIONS:
-        raise ChatError(
+        raise ai.AiError(
             "conversation_too_long",
             "This conversation is as long as it can get. Start a new one.",
         )
@@ -96,7 +90,7 @@ def continue_(conversation: Conversation, question: str, user: User, language: s
 def _clean(question: str) -> str:
     question = question.strip()
     if not question:
-        raise ChatError("question_empty", "Write a question first.")
+        raise ai.AiError("question_empty", "Write a question first.", "question")
     return question[:MAX_QUESTION]
 
 
@@ -119,16 +113,13 @@ def _ask(plant: Plant, earlier: list[Message], question: str, language: str) -> 
         prompt=prompt,
         schema=SCHEMA,
     )
-    answer = ai.ask(plant.household, task)
-    if answer is None:
-        raise ChatError("chat_unavailable", "No AI plugin is turned on.")
-    if answer.problem or answer.data is None:
-        code = f"ai_{answer.problem or 'invalid_answer'}"
-        raise ChatError(code, f"The AI couldn't answer ({code}).")
-    text = str(answer.data["answer"]).strip()
+    data, attribution = ai.answer_to(
+        plant.household, task, unavailable="chat_unavailable", failed="The AI couldn't answer"
+    )
+    text = str(data["answer"]).strip()
     if not text:
-        raise ChatError("ai_invalid_answer", "The AI didn't answer.")
-    return text, answer.attribution
+        raise ai.AiError("ai_invalid_answer", "The AI didn't answer.")
+    return text, attribution
 
 
 def _save(

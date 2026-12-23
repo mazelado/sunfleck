@@ -30,7 +30,7 @@ import { useCanEdit } from "../../lib/useCanEdit";
 import { useUnits } from "../../lib/useUnits";
 import { useApplyFieldErrors } from "../auth/serverErrors";
 import { formatDate } from "../plants/dates";
-import { todayIso } from "./dates";
+import { todayIso } from "../../lib/dates";
 import { useForm } from "../../lib/useForm";
 
 /** Care profiles of plants grown for food, whose page offers to log harvests. */

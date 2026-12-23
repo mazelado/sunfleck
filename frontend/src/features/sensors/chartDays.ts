@@ -5,13 +5,6 @@ import { addDays } from "../today/grouping";
 /** How many days the chart shows, today included. */
 export const CHART_DAYS = 30;
 
-/** Today on this device, as "YYYY-MM-DD". */
-export function localToday(now = new Date()): string {
-  const month = String(now.getMonth() + 1).padStart(2, "0");
-  const day = String(now.getDate()).padStart(2, "0");
-  return `${String(now.getFullYear())}-${month}-${day}`;
-}
-
 /** Each of the last 30 days, oldest first, with its readings, or null for a day without any. */
 export function chartSlots(days: SensorDay[], today: string): Slots<SensorDay> {
   const first = addDays(today, 1 - CHART_DAYS);

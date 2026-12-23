@@ -5,9 +5,7 @@ Everyone in the household can see plants; Gardeners and Admins can change them.
 
 import io
 import logging
-from dataclasses import asdict
-from datetime import date, datetime
-from pathlib import PurePosixPath
+from datetime import datetime
 
 from django.db import transaction
 from django.db.models import (
@@ -22,55 +20,71 @@ from django.db.models import (
 )
 from django.db.models.functions import Coalesce
 from django.http import FileResponse, HttpRequest
-from django.urls import reverse
-from ninja import File, Form, Query, Router, Schema, Status
+from ninja import File, Form, Query, Router, Status
 from ninja.files import UploadedFile
 from ninja.security import django_auth
-from pydantic import Field
 
 from sunfleck.accounts.models import Household, Role
 from sunfleck.accounts.permissions import require_role
 from sunfleck.ai import diagnosis
 from sunfleck.care import services as care_services
-from sunfleck.care.glance import glance
 from sunfleck.care.models import CareEvent, CareSchedule
 from sunfleck.care.schedules import local_today
 from sunfleck.core import images, limits
 from sunfleck.core.errors import ApiError
 from sunfleck.core.pagination import ListQuery, paginate
 from sunfleck.places.api import (
-    LightSourceOut,
     PlantLightReportOut,
     SeasonLightOut,
-    light_source_out,
     source_light_out,
 )
 from sunfleck.places.light_report import plant_light_report
-from sunfleck.places.models import LocationKind
 from sunfleck.plants import selectors, services
 from sunfleck.plants.models import (
     CARED_FOR,
-    ContainerMaterial,
     Flowering,
-    LossCause,
     Photo,
     Plant,
     PlantLight,
-    PlantStatus,
-    PropagationMethod,
-    SoilType,
     Wish,
+)
+from sunfleck.plants.schemas import (
+    CauseOut,
+    CoverIn,
+    DiagnosisOut,
+    FloweringIn,
+    FloweringOut,
+    FloweringPage,
+    LossCauseIn,
+    MovePlantsIn,
+    PageQuery,
+    PhotoCropIn,
+    PhotoIn,
+    PhotoOut,
+    PhotoPage,
+    PlantCreateIn,
+    PlantFilters,
+    PlantIn,
+    PlantOut,
+    PlantPage,
+    PlantSummaryOut,
+    PropagateIn,
+    WishIn,
+    WishOut,
+    WishPage,
+    flowering_data,
+    flowering_out,
+    photo_out,
+    plant_data,
+    plant_out,
+    summary_out,
+    wish_out,
 )
 from sunfleck.plants.time import plant_today
 from sunfleck.taxonomy.api import (
-    HarmToPeopleOut,
-    ToxicityOut,
-    care_profile_ref,
-    harm_to_people_out,
     language,
-    toxicity_out,
 )
-from sunfleck.taxonomy.models import Taxon, fold, translated_names
+from sunfleck.taxonomy.models import fold
 
 logger = logging.getLogger(__name__)
 
@@ -78,489 +92,6 @@ router = Router(tags=["plants"], auth=django_auth)
 
 # Photos never change (only their caption does), so browsers may keep them.
 PHOTO_CACHE_CONTROL = "private, max-age=31536000, immutable"
-
-# --- Schemas ----------------------------------------------------------------------------------
-
-
-class PlantLightIn(Schema):
-    light_source_id: int
-    distance_cm: int | None = Field(
-        default=None,
-        ge=0,
-        le=10_000,
-        description="The plant's distance from the window, or below the grow light.",
-    )
-
-
-class PlantIn(Schema):
-    nickname: str = Field(min_length=1, max_length=100)
-    location_id: int | None = None
-    status: PlantStatus = PlantStatus.ACTIVE
-    status_since: date | None = Field(
-        default=None,
-        description="The day the status changed. Leave out to set it to today when the "
-        "status changes, and to keep it otherwise.",
-    )
-    container_diameter_cm: int | None = Field(default=None, ge=1, le=500)
-    container_height_cm: int | None = Field(default=None, ge=1, le=500)
-    container_material: ContainerMaterial | None = None
-    soil_type: SoilType | None = None
-    acquired_on: date | None = None
-    notes: str = Field(default="", max_length=5000)
-    sitter_note: str | None = Field(
-        default=None,
-        max_length=500,
-        description="For a plant sitter: what to know about this plant. Leave out to keep it.",
-    )
-    light_sources: list[PlantLightIn] = Field(
-        default=[], max_length=50, description="The windows and grow lights that reach it."
-    )
-    taxon_id: int | None = Field(default=None, description="Its genus or species.")
-    care_profile_key: str | None = Field(
-        default=None,
-        max_length=50,
-        description="A care profile chosen for it; leave out to use its species' profile.",
-    )
-
-
-class PlantCreateIn(PlantIn):
-    last_watered_days_ago: int | None = Field(
-        default=None,
-        ge=0,
-        le=365,
-        description="Roughly when it was last watered (0: today); leave out if not known.",
-    )
-    last_fertilized_days_ago: int | None = Field(
-        default=None,
-        ge=0,
-        le=365,
-        description="Roughly when it was last fertilized; leave out if not known or never.",
-    )
-    from_wish_id: int | None = Field(
-        default=None, description="The wishlist entry it was on; taken off the wishlist."
-    )
-
-
-class PlantLocationOut(Schema):
-    id: int
-    name: str
-    kind: LocationKind
-    site_id: int
-    site_name: str
-
-
-class PhotoCropAreaIn(Schema):
-    """A part of a photo, as fractions (0 to 1) of its width and height from the top left."""
-
-    x: float = Field(ge=0, le=1)
-    y: float = Field(ge=0, le=1)
-    width: float = Field(gt=0, le=1)
-    height: float = Field(gt=0, le=1)
-
-
-class PhotoCropOut(PhotoCropAreaIn):
-    pass
-
-
-class PhotoOut(Schema):
-    id: int
-    plant_id: int
-    caption: str
-    taken_at: datetime
-    width: int
-    height: int
-    image_url: str
-    thumbnail_url: str = Field(description="Shows the crop, when the photo has one.")
-    crop: PhotoCropOut | None = Field(
-        description="The part of the photo its thumbnail and the plant's cover show."
-    )
-
-
-class PhotoIn(Schema):
-    caption: str = Field(default="", max_length=200)
-
-
-class PhotoCropIn(Schema):
-    crop: PhotoCropAreaIn | None = Field(description="None shows the whole photo.")
-
-
-class CoverIn(Schema):
-    photo_id: int
-
-
-class PlantLightOut(Schema):
-    light_source: LightSourceOut
-    distance_cm: int | None
-
-
-class PlantSpeciesOut(Schema):
-    id: int
-    scientific_name: str
-    common_name: str | None
-    toxicity: ToxicityOut | None = Field(
-        default=None, description="Known toxicity to pets; None means unknown, never safe."
-    )
-    harmful_to_people: HarmToPeopleOut | None = Field(
-        default=None, description="Known harm to people; None means unknown, never safe."
-    )
-
-
-class WishIn(Schema):
-    name: str = Field(min_length=1, max_length=100)
-    taxon_id: int | None = Field(default=None, description="Its species, if known.")
-    link: str = Field(
-        default="",
-        max_length=500,
-        pattern=r"^(https?://\S+)?$",
-        description="Where to get it, e.g. a shop's page.",
-    )
-    notes: str = Field(default="", max_length=2000)
-
-
-class WishOut(Schema):
-    id: int
-    name: str
-    species: PlantSpeciesOut | None
-    link: str
-    notes: str
-    created_at: datetime
-
-
-class PlantCareProfileOut(Schema):
-    key: str
-    name: str
-    chosen: bool = Field(description="Chosen for this plant, rather than from its species.")
-
-
-class CareLevelOut(Schema):
-    level: float | None = Field(
-        description="1 just after the care, down to 0 when it's due; None while it rests."
-    )
-    due_in_days: int | None = Field(description="Negative when overdue; None while it rests.")
-    resting_until: date | None = Field(description="While it rests: when it starts again.")
-
-
-class LightLevelOut(Schema):
-    dli: float = Field(description="The light at the plant's spot, mol/m²/day.")
-    ideal: float = Field(description="What its care profile likes there at this time of year.")
-
-
-class GlanceOut(Schema):
-    """For the slim water, fertilizer and light bars. Each is None when it isn't known."""
-
-    water: CareLevelOut | None
-    fertilizer: CareLevelOut | None
-    light: LightLevelOut | None
-
-
-class PlantRefOut(Schema):
-    id: int
-    nickname: str
-
-
-class OffspringOut(Schema):
-    id: int
-    nickname: str
-    status: PlantStatus
-    propagation_method: PropagationMethod | None
-    acquired_on: date | None
-
-
-class LineageOut(Schema):
-    parent: PlantRefOut | None = Field(description="The plant it was grown from, if it's kept.")
-    propagation_method: PropagationMethod | None = Field(description="How it was grown.")
-    took_on: date | None = Field(
-        default=None,
-        description="The day it went from propagating to active or dormant; null while it's "
-        "propagating, if it never was, or if it took before 2.6.",
-    )
-    offspring: list[OffspringOut] = Field(description="The plants grown from it, newest first.")
-
-
-class PlantSummaryOut(Schema):
-    id: int
-    nickname: str
-    status: PlantStatus
-    location: PlantLocationOut | None
-    cover_thumbnail_url: str | None
-    last_watered_at: datetime | None
-    species: PlantSpeciesOut | None
-    needs_routine: bool = Field(
-        description="Looked after (active, dormant or propagating) but has no care schedule yet."
-    )
-    glance: GlanceOut
-
-
-class PlantOut(Schema):
-    id: int
-    nickname: str
-    status: PlantStatus
-    status_since: date | None = Field(
-        description="The day its status last changed; null if it hasn't since it was added "
-        "(or not since before 2.2)."
-    )
-    location: PlantLocationOut | None
-    container_diameter_cm: int | None
-    container_height_cm: int | None
-    container_material: ContainerMaterial | None
-    soil_type: SoilType | None
-    acquired_on: date | None
-    notes: str
-    sitter_note: str = Field(default="", description="For a plant sitter, on their page.")
-    loss_cause: LossCause | None = Field(
-        default=None,
-        description="For a plant that died: what the household thinks happened, if they said.",
-    )
-    cover_photo: PhotoOut | None
-    light_sources: list[PlantLightOut]
-    last_watered_at: datetime | None
-    first_weeks_day: int | None = Field(
-        default=None,
-        description="While its tips for the first weeks are shown: how many days ago it "
-        "arrived, 0 on the day, up to 27. Null when they aren't shown, or are closed.",
-    )
-    last_repotted_at: datetime | None = Field(
-        default=None, description="When it was last repotted (the built-in `repot` care)."
-    )
-    species: PlantSpeciesOut | None
-    care_profile: PlantCareProfileOut | None = Field(
-        description="The care profile that applies: chosen for it, or its species'."
-    )
-    created_at: datetime
-    glance: GlanceOut
-    lineage: LineageOut
-
-
-class PropagateIn(Schema):
-    method: PropagationMethod
-    count: int = Field(default=1, ge=1, le=services.MAX_PROPAGATED)
-    nickname: str = Field(
-        default="",
-        max_length=90,
-        description="Their name; by default the parent's with the method: 'Monty (cutting)'.",
-    )
-    location_id: int | None = Field(default=None, description="By default, the parent's.")
-    started_on: date | None = Field(default=None, description="By default, today.")
-
-
-class MovePlantsIn(Schema):
-    location_id: int
-    plant_ids: list[int] = Field(min_length=1, max_length=100)
-
-
-class PlantPage(Schema):
-    items: list[PlantSummaryOut]
-    count: int = Field(description="How many plants match, across all pages.")
-
-
-class PhotoPage(Schema):
-    items: list[PhotoOut]
-    count: int
-
-
-class PageQuery(Schema):
-    limit: int = Field(default=50, ge=1, le=100)
-    offset: int = Field(default=0, ge=0)
-
-
-class PlantFilters(PageQuery):
-    q: str = Field(default="", max_length=100, description="Search by name.")
-    location_id: int | None = None
-    status: PlantStatus | None = None
-    needs_routine: bool | None = Field(
-        default=None, description="Only plants that do (or don't) need a care schedule."
-    )
-    care_profile: str | None = Field(
-        default=None,
-        max_length=64,
-        description="Only plants with this care profile (its key): chosen, or from the species.",
-    )
-
-
-# --- Conversions ------------------------------------------------------------------------------
-
-
-def _photo_url(photo_id: int, variant: str) -> str:
-    return reverse(f"api-v1:photo_{variant}", kwargs={"photo_id": photo_id})
-
-
-def thumbnail_url(photo: Photo) -> str:
-    """The photo's thumbnail. It changes with the crop, and browsers keep thumbnails for good,
-    so its URL names the current file."""
-    version = PurePosixPath(photo.thumbnail.name or "").stem
-    return f"{_photo_url(photo.pk, 'thumbnail')}?v={version}"
-
-
-def photo_out(photo: Photo) -> PhotoOut:
-    """Convert a photo for the API. Also used by the care timeline."""
-    crop = photo.crop
-    return PhotoOut(
-        id=photo.pk,
-        plant_id=photo.plant_id,
-        caption=photo.caption,
-        taken_at=photo.taken_at,
-        width=photo.width,
-        height=photo.height,
-        image_url=_photo_url(photo.pk, "image"),
-        thumbnail_url=thumbnail_url(photo),
-        crop=PhotoCropOut(x=crop.x, y=crop.y, width=crop.width, height=crop.height)
-        if crop
-        else None,
-    )
-
-
-def location_out(plant: Plant) -> PlantLocationOut | None:
-    """The plant's location for the API. Also used by the Today list."""
-    location = plant.location
-    if location is None:
-        return None
-    return PlantLocationOut(
-        id=location.pk,
-        name=location.name,
-        kind=LocationKind(location.kind),
-        site_id=location.site_id,
-        site_name=location.site.name,
-    )
-
-
-def _last_watered_at(plant: Plant) -> datetime | None:
-    value = getattr(plant, "last_watered_at", None)  # see _plants
-    return value if isinstance(value, datetime) else None
-
-
-def _last_repotted_at(plant: Plant) -> datetime | None:
-    value = getattr(plant, "last_repotted_at", None)  # see _get_plant
-    return value if isinstance(value, datetime) else None
-
-
-def _species_out(plant: Plant, lang: str) -> PlantSpeciesOut | None:
-    return _taxon_out(plant.taxon, lang)
-
-
-def _taxon_out(taxon: Taxon | None, lang: str) -> PlantSpeciesOut | None:
-    if taxon is None:
-        return None
-    names = translated_names(taxon.common_names, lang)
-    return PlantSpeciesOut(
-        id=taxon.pk,
-        scientific_name=taxon.scientific_name,
-        common_name=names[0] if names else None,
-        toxicity=toxicity_out(taxon, lang),
-        harmful_to_people=harm_to_people_out(taxon, lang),
-    )
-
-
-def _care_profile_out(plant: Plant, lang: str) -> PlantCareProfileOut | None:
-    ref = care_profile_ref(plant.effective_care_profile, lang)
-    if ref is None:
-        return None
-    return PlantCareProfileOut(key=ref.key, name=ref.name, chosen=plant.care_profile_id is not None)
-
-
-def _summary_out(plant: Plant, lang: str) -> PlantSummaryOut:
-    return PlantSummaryOut(
-        id=plant.pk,
-        nickname=plant.nickname,
-        status=PlantStatus(plant.status),
-        location=location_out(plant),
-        cover_thumbnail_url=thumbnail_url(plant.cover_photo) if plant.cover_photo else None,
-        last_watered_at=_last_watered_at(plant),
-        species=_species_out(plant, lang),
-        needs_routine=_needs_routine(plant),
-        glance=_glance_out(plant),
-    )
-
-
-def _glance_out(plant: Plant) -> GlanceOut:
-    found = glance(plant)
-    return GlanceOut(
-        water=CareLevelOut(**asdict(found.water)) if found.water else None,
-        fertilizer=CareLevelOut(**asdict(found.fertilizer)) if found.fertilizer else None,
-        light=LightLevelOut(**asdict(found.light)) if found.light else None,
-    )
-
-
-def _needs_routine(plant: Plant) -> bool:
-    schedule_count: int = getattr(plant, "schedule_count", 0)
-    return plant.status in CARED_FOR and schedule_count == 0
-
-
-def _plant_out(plant: Plant, lang: str) -> PlantOut:
-    return PlantOut(
-        id=plant.pk,
-        nickname=plant.nickname,
-        status=PlantStatus(plant.status),
-        status_since=plant.status_since,
-        loss_cause=LossCause(plant.loss_cause) if plant.loss_cause else None,
-        location=location_out(plant),
-        container_diameter_cm=plant.container_diameter_cm,
-        container_height_cm=plant.container_height_cm,
-        container_material=(
-            ContainerMaterial(plant.container_material) if plant.container_material else None
-        ),
-        soil_type=SoilType(plant.soil_type) if plant.soil_type else None,
-        acquired_on=plant.acquired_on,
-        notes=plant.notes,
-        sitter_note=plant.sitter_note,
-        cover_photo=photo_out(plant.cover_photo) if plant.cover_photo else None,
-        light_sources=[
-            PlantLightOut(
-                light_source=light_source_out(link.light_source), distance_cm=link.distance_cm
-            )
-            for link in plant.light_links.all()
-        ],
-        last_watered_at=_last_watered_at(plant),
-        last_repotted_at=_last_repotted_at(plant),
-        first_weeks_day=services.first_weeks_day(plant),
-        species=_species_out(plant, lang),
-        care_profile=_care_profile_out(plant, lang),
-        created_at=plant.created_at,
-        glance=_glance_out(plant),
-        lineage=_lineage_out(plant),
-    )
-
-
-def _lineage_out(plant: Plant) -> LineageOut:
-    offspring = plant.offspring.order_by("-acquired_on", "-id")
-    return LineageOut(
-        parent=(
-            PlantRefOut(id=plant.parent.pk, nickname=plant.parent.nickname)
-            if plant.parent
-            else None
-        ),
-        propagation_method=(
-            PropagationMethod(plant.propagation_method) if plant.propagation_method else None
-        ),
-        took_on=plant.took_on,
-        offspring=[
-            OffspringOut(
-                id=child.pk,
-                nickname=child.nickname,
-                status=PlantStatus(child.status),
-                propagation_method=(
-                    PropagationMethod(child.propagation_method)
-                    if child.propagation_method
-                    else None
-                ),
-                acquired_on=child.acquired_on,
-            )
-            for child in offspring
-        ],
-    )
-
-
-def _plant_data(data: PlantIn) -> services.PlantData:
-    fields = data.model_dump(
-        exclude={
-            "light_sources",
-            "last_watered_days_ago",
-            "last_fertilized_days_ago",
-            "from_wish_id",
-        }
-    )
-    lights = [services.PlantLightData(**light.model_dump()) for light in data.light_sources]
-    return services.PlantData(**fields, light_sources=lights)
-
 
 # --- Lookups (always within the user's household) ---------------------------------------------
 
@@ -657,7 +188,7 @@ def list_plants(request: HttpRequest, filters: Query[PlantFilters]) -> PlantPage
         plants = plants.filter(needing if filters.needs_routine else ~needing)
     page = plants[filters.offset : filters.offset + filters.limit]
     lang = language(request)
-    return PlantPage(items=[_summary_out(plant, lang) for plant in page], count=plants.count())
+    return PlantPage(items=[summary_out(plant, lang) for plant in page], count=plants.count())
 
 
 @router.post("/plants", response={201: PlantOut})
@@ -667,7 +198,7 @@ def create_plant(request: HttpRequest, data: PlantCreateIn) -> Status[PlantOut]:
     membership = require_role(request, Role.GARDENER)
     household = membership.household
     with transaction.atomic():
-        plant = services.create_plant(household, _plant_data(data), new_arrival=True)
+        plant = services.create_plant(household, plant_data(data), new_arrival=True)
         care_services.log_last_care(
             plant,
             membership.user,
@@ -677,7 +208,7 @@ def create_plant(request: HttpRequest, data: PlantCreateIn) -> Status[PlantOut]:
         if data.from_wish_id is not None:
             # Got it: off the wishlist (if someone hasn't taken it off already).
             household.wishlist.filter(pk=data.from_wish_id).delete()
-    return Status(201, _plant_out(_get_plant(household, plant.pk), language(request)))
+    return Status(201, plant_out(_get_plant(household, plant.pk), language(request)))
 
 
 @router.delete("/plants/{plant_id}/first-weeks", response=PlantOut)
@@ -685,11 +216,7 @@ def close_first_weeks(request: HttpRequest, plant_id: int) -> PlantOut:
     """Close the plant's tips for its first weeks for good."""
     household = require_role(request, Role.GARDENER).household
     services.close_first_weeks(selectors.get_plant(household, plant_id))
-    return _plant_out(_get_plant(household, plant_id), language(request))
-
-
-class LossCauseIn(Schema):
-    cause: LossCause | None = Field(description="Null to clear it.")
+    return plant_out(_get_plant(household, plant_id), language(request))
 
 
 @router.put("/plants/{plant_id}/loss-cause", response=PlantOut)
@@ -697,7 +224,7 @@ def set_loss_cause(request: HttpRequest, plant_id: int, data: LossCauseIn) -> Pl
     """For a plant that died: note what the household thinks happened, for themselves."""
     household = require_role(request, Role.GARDENER).household
     services.set_loss_cause(selectors.get_plant(household, plant_id), data.cause)
-    return _plant_out(_get_plant(household, plant_id), language(request))
+    return plant_out(_get_plant(household, plant_id), language(request))
 
 
 @router.post("/plants/move", response=list[PlantSummaryOut])
@@ -708,13 +235,13 @@ def move_plants(request: HttpRequest, data: MovePlantsIn) -> list[PlantSummaryOu
     moved = services.move_plants(household, data.location_id, data.plant_ids)
     plants = _plants(household).filter(pk__in=[plant.pk for plant in moved])
     lang = language(request)
-    return [_summary_out(plant, lang) for plant in plants]
+    return [summary_out(plant, lang) for plant in plants]
 
 
 @router.get("/plants/{plant_id}", response=PlantOut)
 def get_plant(request: HttpRequest, plant_id: int) -> PlantOut:
     household = require_role(request, Role.VIEWER).household
-    return _plant_out(_get_plant(household, plant_id), language(request))
+    return plant_out(_get_plant(household, plant_id), language(request))
 
 
 @router.get("/plants/{plant_id}/light", response=PlantLightReportOut | None)
@@ -746,8 +273,8 @@ def plant_light(request: HttpRequest, plant_id: int) -> PlantLightReportOut | No
 def update_plant(request: HttpRequest, plant_id: int, data: PlantIn) -> PlantOut:
     household = require_role(request, Role.GARDENER).household
     plant = _get_plant(household, plant_id)
-    services.update_plant(plant, _plant_data(data))
-    return _plant_out(_get_plant(household, plant_id), language(request))
+    services.update_plant(plant, plant_data(data))
+    return plant_out(_get_plant(household, plant_id), language(request))
 
 
 @router.post("/plants/{plant_id}/propagate", response={201: list[PlantSummaryOut]})
@@ -762,7 +289,7 @@ def propagate_plant(
     added = services.propagate(parent, services.PropagationData(**data.model_dump()))
     plants = _plants(household).filter(pk__in=[plant.pk for plant in added]).order_by("id")
     lang = language(request)
-    return Status(201, [_summary_out(plant, lang) for plant in plants])
+    return Status(201, [summary_out(plant, lang) for plant in plants])
 
 
 @router.delete("/plants/{plant_id}", response={204: None})
@@ -779,7 +306,7 @@ def set_cover_photo(request: HttpRequest, plant_id: int, data: CoverIn) -> Plant
     household = require_role(request, Role.GARDENER).household
     plant = _get_plant(household, plant_id)
     services.set_cover_photo(plant, data.photo_id)
-    return _plant_out(_get_plant(household, plant_id), language(request))
+    return plant_out(_get_plant(household, plant_id), language(request))
 
 
 # --- Photos -----------------------------------------------------------------------------------
@@ -813,28 +340,6 @@ def add_photo(
     return Status(201, photo_out(photo))
 
 
-class CauseOut(Schema):
-    cause: str
-    likelihood: str = Field(description="`likely` or `possible`.")
-    signs: str = Field(description="What in the photo or the plant's history points to it.")
-
-
-class DiagnosisOut(Schema):
-    summary: str
-    causes: list[CauseOut]
-    next_steps: list[str]
-    urgent: bool = Field(description="The plant could be lost within days without action.")
-    photo_clear: bool = Field(description="False if the photo didn't clearly show the problem.")
-    attribution: str = Field(description="Which AI suggested it, to show with it.")
-    photo: PhotoOut | None = Field(description="The photo, if it was kept on the plant.")
-
-
-DIAGNOSIS_ERROR_STATUS = {
-    "diagnosis_unavailable": 404,
-    "ai_quota_exceeded": 429,
-}
-
-
 @router.post("/plants/{plant_id}/diagnosis", response=DiagnosisOut)
 def diagnose_plant(
     request: HttpRequest,
@@ -857,11 +362,7 @@ def diagnose_plant(
             422, "photo_too_large", f"Photos can be up to {limit} MB.", {"field": "file"}
         )
     data = file.read()
-    try:
-        found = diagnosis.diagnose(plant, io.BytesIO(data), description, language(request))
-    except diagnosis.DiagnosisError as exc:
-        status = DIAGNOSIS_ERROR_STATUS.get(exc.code, 502 if exc.code.startswith("ai_") else 422)
-        raise ApiError(status, exc.code, str(exc)) from exc
+    found = diagnosis.diagnose(plant, io.BytesIO(data), description, language(request))
     photo = None
     if keep_photo:
         caption = description.strip()[: services.MAX_CAPTION_LENGTH]
@@ -929,42 +430,6 @@ def get_photo_thumbnail(request: HttpRequest, photo_id: int) -> FileResponse:
 # --- Flowering -------------------------------------------------------------------------------
 
 
-class FloweringIn(Schema):
-    started_on: date
-    ended_on: date | None = Field(
-        default=None, description="Empty while it's still in flower; at most one can be."
-    )
-    notes: str = Field(default="", max_length=2000)
-
-
-class FloweringOut(Schema):
-    id: int
-    started_on: date
-    ended_on: date | None = Field(description="Empty while it's still in flower.")
-    notes: str
-    logged_by: str | None = Field(description="The name of who logged it.")
-    ask_if_still_in_flower: bool = Field(
-        description="It has been in flower 12 weeks since it started, or since someone last "
-        "said it still was: ask whether it still is. It's never closed for you."
-    )
-
-
-class FloweringPage(Schema):
-    items: list[FloweringOut] = Field(description="The latest first.")
-    count: int = Field(description="How many times it has flowered, across all pages.")
-
-
-def _flowering_out(flowering: Flowering, today: date) -> FloweringOut:
-    return FloweringOut(
-        id=flowering.pk,
-        started_on=flowering.started_on,
-        ended_on=flowering.ended_on,
-        notes=flowering.notes,
-        logged_by=flowering.logged_by.get_full_name() if flowering.logged_by else None,
-        ask_if_still_in_flower=services.asks_if_still_in_flower(flowering, today),
-    )
-
-
 def _get_flowering(household: Household, flowering_id: int) -> Flowering:
     flowering = (
         Flowering.objects.select_related("plant__location__site", "logged_by")
@@ -976,10 +441,6 @@ def _get_flowering(household: Household, flowering_id: int) -> Flowering:
     return flowering
 
 
-def _flowering_data(data: FloweringIn) -> services.FloweringData:
-    return services.FloweringData(**data.model_dump())
-
-
 @router.get("/plants/{plant_id}/flowerings", response=FloweringPage)
 def list_flowerings(request: HttpRequest, plant_id: int, query: Query[ListQuery]) -> FloweringPage:
     """The times the plant was in flower, the latest first."""
@@ -989,7 +450,7 @@ def list_flowerings(request: HttpRequest, plant_id: int, query: Query[ListQuery]
         plant.flowerings.select_related("logged_by").order_by("-started_on", "-id"), query
     )
     today = plant_today(plant)
-    return FloweringPage(items=[_flowering_out(item, today) for item in flowerings], count=count)
+    return FloweringPage(items=[flowering_out(item, today) for item in flowerings], count=count)
 
 
 @router.post("/plants/{plant_id}/flowerings", response={201: FloweringOut})
@@ -999,8 +460,8 @@ def start_flowering(request: HttpRequest, plant_id: int, data: FloweringIn) -> S
     plant = selectors.get_plant(
         membership.household, plant_id, Plant.objects.select_related("location__site")
     )
-    flowering = services.start_flowering(plant, _flowering_data(data), membership.user)
-    return Status(201, _flowering_out(flowering, plant_today(plant)))
+    flowering = services.start_flowering(plant, flowering_data(data), membership.user)
+    return Status(201, flowering_out(flowering, plant_today(plant)))
 
 
 @router.put("/flowerings/{flowering_id}", response=FloweringOut)
@@ -1008,9 +469,9 @@ def update_flowering(request: HttpRequest, flowering_id: int, data: FloweringIn)
     """Change when it was in flower, or say it has finished (with `ended_on`)."""
     household = require_role(request, Role.GARDENER).household
     flowering = services.update_flowering(
-        _get_flowering(household, flowering_id), _flowering_data(data)
+        _get_flowering(household, flowering_id), flowering_data(data)
     )
-    return _flowering_out(flowering, plant_today(flowering.plant))
+    return flowering_out(flowering, plant_today(flowering.plant))
 
 
 @router.post("/flowerings/{flowering_id}/still-in-flower", response=FloweringOut)
@@ -1018,7 +479,7 @@ def still_in_flower(request: HttpRequest, flowering_id: int) -> FloweringOut:
     """It's still in flower: the page asks again 12 weeks from today."""
     household = require_role(request, Role.GARDENER).household
     flowering = services.still_in_flower(_get_flowering(household, flowering_id))
-    return _flowering_out(flowering, plant_today(flowering.plant))
+    return flowering_out(flowering, plant_today(flowering.plant))
 
 
 @router.delete("/flowerings/{flowering_id}", response={204: None})
@@ -1031,27 +492,11 @@ def delete_flowering(request: HttpRequest, flowering_id: int) -> Status[None]:
 # --- The wishlist -----------------------------------------------------------------------------
 
 
-def _wish_out(wish: Wish, lang: str) -> WishOut:
-    return WishOut(
-        id=wish.pk,
-        name=wish.name,
-        species=_taxon_out(wish.taxon, lang),
-        link=wish.link,
-        notes=wish.notes,
-        created_at=wish.created_at,
-    )
-
-
 def _get_wish(household: Household, wish_id: int) -> Wish:
     wish = household.wishlist.select_related("taxon").filter(pk=wish_id).first()
     if wish is None:
         raise ApiError(404, "wish_not_found", "This isn't on the wishlist.")
     return wish
-
-
-class WishPage(Schema):
-    items: list[WishOut]
-    count: int = Field(description="How many wishes there are, across all pages.")
 
 
 @router.get("/wishlist", response=WishPage)
@@ -1060,14 +505,14 @@ def list_wishlist(request: HttpRequest, query: Query[ListQuery]) -> WishPage:
     household = require_role(request, Role.VIEWER).household
     lang = language(request)
     wishes, count = paginate(household.wishlist.select_related("taxon"), query)
-    return WishPage(items=[_wish_out(wish, lang) for wish in wishes], count=count)
+    return WishPage(items=[wish_out(wish, lang) for wish in wishes], count=count)
 
 
 @router.post("/wishlist", response={201: WishOut})
 def add_wish(request: HttpRequest, data: WishIn) -> Status[WishOut]:
     household = require_role(request, Role.GARDENER).household
     wish = services.save_wish(household, None, services.WishData(**data.model_dump()))
-    return Status(201, _wish_out(wish, language(request)))
+    return Status(201, wish_out(wish, language(request)))
 
 
 @router.put("/wishlist/{wish_id}", response=WishOut)
@@ -1075,7 +520,7 @@ def update_wish(request: HttpRequest, wish_id: int, data: WishIn) -> WishOut:
     household = require_role(request, Role.GARDENER).household
     wish = _get_wish(household, wish_id)
     services.save_wish(household, wish, services.WishData(**data.model_dump()))
-    return _wish_out(wish, language(request))
+    return wish_out(wish, language(request))
 
 
 @router.delete("/wishlist/{wish_id}", response={204: None})

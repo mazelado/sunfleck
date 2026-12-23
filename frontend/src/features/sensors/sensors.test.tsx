@@ -1,3 +1,4 @@
+import { todayIso } from "../../lib/dates";
 import { screen, waitFor, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
@@ -9,7 +10,6 @@ import { montyPlant, withPlant } from "../../test/plant";
 import { renderApp } from "../../test/render";
 import { ada, apiError, listOf, server, signInAs } from "../../test/server";
 import { addDays } from "../today/grouping";
-import { localToday } from "./chartDays";
 
 const gardener: Me = { ...ada, role: "gardener" };
 const viewer: Me = { ...ada, role: "viewer" };
@@ -162,7 +162,7 @@ describe("the Sensors card", () => {
 
   it("describes the last 30 days in words, with a gap for a day without readings", async () => {
     signInAs(viewer);
-    const today = localToday();
+    const today = todayIso();
     const day = (ago: number, low: number, high: number, mean: number): SensorDay => ({
       date: addDays(today, -ago),
       low,

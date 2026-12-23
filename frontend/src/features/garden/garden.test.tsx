@@ -9,7 +9,7 @@ import type { SpeciesHit } from "../../api/taxonomy";
 import { accessibilityProblems } from "../../test/axe";
 import { renderApp } from "../../test/render";
 import { ada, listOf, server, signInAs } from "../../test/server";
-import { todayIso } from "./dates";
+import { todayIso } from "../../lib/dates";
 
 const gardener: Me = { ...ada, role: "gardener" };
 const viewer: Me = { ...ada, role: "viewer" };

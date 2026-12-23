@@ -58,7 +58,7 @@ def glance(plant: Plant, today: date | None = None) -> Glance:
     today = today or local_today(plant)
     schedules = [schedule for schedule in plant.schedules.all() if schedule.enabled]
     water = next((s for s in schedules if s.care_type.counts_as_watering), None)
-    fertilizer = next((s for s in schedules if s.care_type.key == "fertilize"), None)
+    fertilizer = next((s for s in schedules if s.care_type.is_fertilizing), None)
     for schedule in (water, fertilizer):
         if schedule is not None and schedule.calculated_on is None:
             schedule.plant = plant  # already loaded, with its location and profile

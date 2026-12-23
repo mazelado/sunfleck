@@ -10,6 +10,7 @@ from django.db.models import Count, Max, OuterRef, Q, QuerySet, Subquery
 
 from sunfleck.accounts.models import Household
 from sunfleck.care.models import (
+    FERTILIZING,
     CareEvent,
     CareSchedule,
     Feedback,
@@ -101,13 +102,9 @@ def plant_timeline(
 def care_for(schedule: CareSchedule) -> QuerySet[CareEvent]:
     """The care given for a schedule: any kind of watering for a watering schedule, as for
     predictions. Care estimated when the plant was added is left out: no one did it on a day."""
-    care_type = schedule.care_type
-    same_care = (
-        Q(care_type__counts_as_watering=True)
-        if care_type.counts_as_watering
-        else Q(care_type=care_type)
+    return CareEvent.objects.filter(
+        schedule.care_type.same_care(), plant_id=schedule.plant_id, estimated=False
     )
-    return CareEvent.objects.filter(same_care, plant_id=schedule.plant_id, estimated=False)
 
 
 @dataclass(frozen=True)
@@ -457,8 +454,7 @@ def last_fertilizing(plant: Plant) -> CareEvent | None:
     """The last time the plant was fertilized with a fertilizer or a strength recorded, for
     what to use next time."""
     return (
-        plant.care_events.filter(care_type__household=None, care_type__key="fertilize")
-        .filter(skipped=False)
+        plant.care_events.filter(FERTILIZING, skipped=False)
         .filter(Q(fertilizer__isnull=False) | ~Q(strength=""))
         .select_related("fertilizer")
         .order_by("-performed_at", "-id")

@@ -9,10 +9,10 @@ from django.db.models import Max
 
 from sunfleck.care import schedules
 from sunfleck.care.models import CareEvent, CareSchedule
+from sunfleck.core.tokens import hash_token
 from sunfleck.plants.models import CARED_FOR, Photo
 from sunfleck.plants.time import plant_zone
 from sunfleck.sitters.models import SitterLink
-from sunfleck.sitters.services import hash_token
 
 # How long a sitter can take back care they logged: a mistaken tap, not a change of mind later.
 UNDO_MINUTES = 10

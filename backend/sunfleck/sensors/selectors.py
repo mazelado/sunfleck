@@ -46,10 +46,7 @@ class Choice:
 
 def plugin_on(household: Household) -> bool:
     """Whether a plugin that offers sensors is on for the household."""
-    implementers = registry.implementers(HOOK)
-    if not implementers:
-        return False
-    return any(state.enabled for state in plugin_services.states(household, implementers).values())
+    return plugin_services.any_enabled(household, HOOK)
 
 
 def sensor_choices(household: Household, kind: str | None = None) -> list[Choice]:

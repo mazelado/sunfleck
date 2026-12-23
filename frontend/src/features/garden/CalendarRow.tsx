@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 
 import type { CalendarItem } from "./calendarDates";
 import { daysBetween } from "./calendarDates";
-import { localDate } from "./dates";
+import { localDate } from "../../lib/dates";
 
 /** One step on the sowing calendar: for seeds the household has (with **Sown** while it's
  * time to sow them), or for a crop on its wishlist. */

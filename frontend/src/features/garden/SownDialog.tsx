@@ -7,7 +7,7 @@ import { type CalendarEntry, useSown } from "../../api/garden";
 import { useSites } from "../../api/places";
 import { ErrorAlert } from "../../components/ErrorAlert";
 import { locationOptions } from "../plants/locationOptions";
-import { todayIso } from "./dates";
+import { todayIso } from "../../lib/dates";
 
 /** "Sown": the seedlings become a plant, in a location if one is chosen. */
 export function SownDialog({ entry, onClose }: { entry: CalendarEntry; onClose: () => void }) {

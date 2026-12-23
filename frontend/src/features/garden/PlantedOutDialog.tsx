@@ -6,7 +6,7 @@ import { useSites } from "../../api/places";
 import { ErrorAlert } from "../../components/ErrorAlert";
 import { useApplyFieldErrors } from "../auth/serverErrors";
 import { locationOptions } from "../plants/locationOptions";
-import { todayIso } from "./dates";
+import { todayIso } from "../../lib/dates";
 import { useForm } from "../../lib/useForm";
 
 /** "Planted out": the day (today unless changed), and the bed or spot outdoors it moved to. */

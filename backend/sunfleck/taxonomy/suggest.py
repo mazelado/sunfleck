@@ -23,12 +23,6 @@ with low confidence rather than guessing. Give the reason in one or two short se
 written for someone who isn't a gardener, in the language with code "{language}"."""
 
 
-class SuggestError(Exception):
-    def __init__(self, code: str, message: str) -> None:
-        super().__init__(message)
-        self.code = code
-
-
 @dataclass(frozen=True)
 class Suggestion:
     profile: CareArchetype
@@ -51,7 +45,7 @@ def suggest(
     """The built-in care profile an AI thinks fits the plant best.
 
     Raises:
-        SuggestError: If no AI plugin is on (`suggestion_unavailable`), or it reported a
+        AiError: If no AI plugin is on (`suggestion_unavailable`), or it reported a
             problem (`ai_` and its code, e.g. `ai_invalid_api_key`).
     """
     profiles = list(CareArchetype.objects.order_by("key"))
@@ -70,19 +64,18 @@ def suggest(
             "additionalProperties": False,
         },
     )
-    answer = ai.ask(household, task)
-    if answer is None:
-        raise SuggestError("suggestion_unavailable", "No AI plugin is turned on.")
-    if answer.problem or answer.data is None:
-        # Codes of their own (ai_…), as the app explains each code in words.
-        code = f"ai_{answer.problem or 'invalid_answer'}"
-        raise SuggestError(code, f"The AI couldn't suggest a care profile ({code}).")
-    profile = next(p for p in profiles if p.key == answer.data["profile_key"])
+    data, attribution = ai.answer_to(
+        household,
+        task,
+        unavailable="suggestion_unavailable",
+        failed="The AI couldn't suggest a care profile",
+    )
+    profile = next(p for p in profiles if p.key == data["profile_key"])
     return Suggestion(
         profile=profile,
-        confidence=str(answer.data["confidence"]),
-        reason=str(answer.data["reason"]).strip(),
-        attribution=answer.attribution,
+        confidence=str(data["confidence"]),
+        reason=str(data["reason"]).strip(),
+        attribution=attribution,
     )
 
 

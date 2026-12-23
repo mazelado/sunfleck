@@ -1,7 +1,7 @@
 import type { TFunction } from "i18next";
 
 import type { Flowering } from "../../api/flowering";
-import { localDate, todayIso } from "../garden/dates";
+import { localDate, todayIso } from "../../lib/dates";
 import { formatDate } from "../plants/dates";
 
 const DAY_MS = 24 * 60 * 60 * 1000;

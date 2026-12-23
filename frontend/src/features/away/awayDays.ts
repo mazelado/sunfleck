@@ -1,11 +1,11 @@
-import { localToday } from "../sensors/chartDays";
+import { todayIso } from "../../lib/dates";
 import { addDays } from "../today/grouping";
 
 // As the server allows: up to 60 days, first and last included, as for a plant sitter link.
 export const MAX_AWAY_DAYS = 60;
 
 /** The days in the page's address, or a week from tomorrow to start with. */
-export function awayDays(params: URLSearchParams, today = localToday()) {
+export function awayDays(params: URLSearchParams, today = todayIso()) {
   const from = params.get("from") ?? addDays(today, 1);
   const to = params.get("to") ?? addDays(from, 6);
   return { from, to };
@@ -18,7 +18,7 @@ type AwayDaysProblem =
 export function awayDaysProblem(
   from: string,
   to: string,
-  today = localToday(),
+  today = todayIso(),
 ): AwayDaysProblem | null {
   if (!from || !to) return "away.daysRequired";
   if (from < today) return "away.startsInThePast";

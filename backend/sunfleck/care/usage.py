@@ -15,6 +15,7 @@ from django.db.models import Q
 
 from sunfleck.accounts.models import Household
 from sunfleck.care.models import (
+    FERTILIZING,
     STRENGTH_FRACTION,
     CareEvent,
     CareSchedule,
@@ -88,10 +89,9 @@ def _usage(household: Household, plants: Q, months: list[date], today: date) -> 
     # A day either side, for plants whose day starts before or after UTC's.
     start = datetime.combine(months[0] - timedelta(days=1), time.min, tzinfo=UTC)
     end = datetime.combine(today + timedelta(days=2), time.min, tzinfo=UTC)
-    fertilizing = Q(care_type__household=None, care_type__key="fertilize")
     rows = (
         CareEvent.objects.filter(plants, estimated=False, skipped=False)
-        .filter(Q(care_type__counts_as_watering=True) | fertilizing)
+        .filter(Q(care_type__counts_as_watering=True) | FERTILIZING)
         .filter(performed_at__gte=start, performed_at__lt=end)
         .values_list(
             "plant_id",

@@ -1,7 +1,5 @@
 """Making and ending plant sitter links."""
 
-import hashlib
-import secrets
 from datetime import date, timedelta
 from zoneinfo import ZoneInfo
 
@@ -10,6 +8,7 @@ from django.utils.translation import gettext as _
 
 from sunfleck.accounts.models import Household, User
 from sunfleck.core.errors import ServiceError
+from sunfleck.core.tokens import hash_token, new_token
 from sunfleck.places.time import household_zone_name
 from sunfleck.sitters.models import SitterLink
 
@@ -19,10 +18,6 @@ MAX_DAYS = 60
 
 class SittersError(ServiceError):
     pass
-
-
-def hash_token(token: str) -> str:
-    return hashlib.sha256(token.encode()).hexdigest()
 
 
 def household_zone(household: Household) -> str:
@@ -55,7 +50,7 @@ def create_link(
             _("A link can be open for up to %(days)d days.") % {"days": MAX_DAYS},
             "ends_on",
         )
-    token = secrets.token_urlsafe(32)
+    token = new_token()
     link = SitterLink.objects.create(
         household=household,
         sitter_name=sitter_name,

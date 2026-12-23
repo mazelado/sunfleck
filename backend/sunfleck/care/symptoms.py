@@ -69,7 +69,7 @@ def plant_signals(plant: Plant, forecast: SiteConditions | None = None) -> Signa
         CareSchedule.objects.filter(plant=plant, enabled=True).select_related("care_type")
     )
     water = next((s for s in schedules if s.care_type.counts_as_watering), None)
-    feed = next((s for s in schedules if s.care_type.key == "fertilize"), None)
+    feed = next((s for s in schedules if s.care_type.is_fertilizing), None)
 
     def add(signal: Signal | None, *codes: str, known: bool = True) -> None:
         if not known:

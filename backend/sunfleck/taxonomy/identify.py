@@ -5,11 +5,12 @@ Photos are sent as JPEG copies without metadata, so the place they were taken st
 """
 
 from dataclasses import dataclass
-from typing import IO
+from typing import IO, ClassVar
 
 from django.db.models import Q
 
 from sunfleck.accounts.models import Household
+from sunfleck.core.errors import ServiceError
 from sunfleck.core.images import MAX_UPLOAD_BYTES, ImageError, jpeg_for_identification
 from sunfleck.plugins import services as plugin_services
 from sunfleck.plugins.registry import registry
@@ -30,12 +31,17 @@ PROBLEMS = {
 }
 
 
-class IdentifyError(Exception):
-    """The plant couldn't be identified. `code` is stable and shown to API clients."""
+class IdentifyError(ServiceError):
+    """The plant couldn't be identified."""
 
-    def __init__(self, code: str, message: str) -> None:
-        super().__init__(message)
-        self.code = code
+    statuses: ClassVar[dict[str, int]] = {
+        "identification_unavailable": 404,
+        "quota_exceeded": 429,
+        "missing_api_key": 502,
+        "invalid_api_key": 502,
+        "unavailable": 502,
+        "identification_failed": 502,
+    }
 
 
 @dataclass(frozen=True)
@@ -58,8 +64,7 @@ class Result:
 
 def available(household: Household) -> bool:
     """Whether a plugin that identifies plants is on for the household."""
-    implementers = registry.implementers(HOOK)
-    return any(state.enabled for state in plugin_services.states(household, implementers).values())
+    return plugin_services.any_enabled(household, HOOK)
 
 
 def identify(household: Household, files: list[tuple[IO[bytes], int]], language: str) -> Result:
