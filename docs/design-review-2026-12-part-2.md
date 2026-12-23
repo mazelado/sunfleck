@@ -4,8 +4,8 @@
 looks at how the app **works**: every main page, on phones and wide screens, in light and dark
 mode, including the pages part 1 left out (forms, Settings, the Care guide).
 
-**Decided so far:** the maintainer took option A for findings 1, 2, 7 and 8, applied in the same
-branch as this document. The others have a recommendation, still to decide.
+**Decided so far:** the maintainer took option A for findings 1 to 5, 7 and 8, applied in the
+same branch as this document. The others have a recommendation, still to decide.
 
 ## How it was done
 
@@ -100,8 +100,8 @@ plant repeats the same sentence: "a low of 7°C, and plants like it need 10°C o
 | **A.** One warning, with the temperature said once and the first three plants named, then "and 11 more", which opens the list | One component | Low: a warning stays first and says how many plants |
 | B. Put warnings below **Needs care** | A few lines | Medium: a frost warning is the most urgent thing on the page |
 
-**Recommended: A.** The weather card's own "Frost likely" note says nearly the same just above:
-while there's a list of plants, show one of the two.
+**Decided: A.** Still open: the weather card's own "Frost likely" note says nearly the same just
+above. While there's a list of plants, one of the two would be enough.
 
 ### 4. Choosing a symptom seems to do nothing
 
@@ -118,7 +118,7 @@ it (`aria-live`), so only sighted people miss it.
 | **A.** Scroll the result's heading into view after a tap, without animation for people who prefer less motion | A few lines | Low: it must not run for arrow keys, which change the choice at each step |
 | B. Fold the symptoms to the one chosen, with "Change" | Medium | Medium: comparing two symptoms takes more taps |
 
-**Recommended: A.** Round 4 of the usability test (tasks 22 and 23) uses this page, so fix it
+**Decided: A.** Round 4 of the usability test (tasks 22 and 23) uses this page, so fix it
 before running it.
 
 ### 5. Delete stays on screen beside Save
@@ -135,7 +135,7 @@ second row. The three edit forms pass Delete as `extra`.
 | **A.** Show `extra` at the end of the form, above the bar, not in it | `FormActions` and its CSS; three forms follow | Low: deleting takes a scroll, which suits it |
 | B. Move Delete to the page's "⋯" menu | Three pages | Low, but people look for it on the edit form |
 
-**Recommended: A.** There's already a dialog that asks first, so this is about space and slips
+**Decided: A.** There's already a dialog that asks first, so this is about space and slips
 of the thumb, not lost data.
 
 ### 6. Today's rows wrap, and their buttons don't line up
@@ -299,7 +299,7 @@ Part 1 put the boldness in one place, and that's right. Two ideas fit it, for la
 ## Suggested order
 
 1. **One small PR of fixes:** 1, 2, 7 and 8 (done, with this document).
-2. **Phone comfort:** 3, 4, 5, 6 and 9, one PR each or in pairs.
+2. **Phone comfort:** 3, 4 and 5 (done, with this document), then 6 and 9.
 3. **A plant's page:** 10 and 11 together, with new screenshots.
 4. **Bigger households:** 13, then 12.
 

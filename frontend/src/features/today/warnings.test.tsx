@@ -172,6 +172,34 @@ describe("early warnings on Today", () => {
     expect(within(hot).getByText(/Water them well early that morning/)).toBeVisible();
   });
 
+  it("folds a long list of plants to the first three, so care stays near the top", async () => {
+    signInAs(ada);
+    withWarnings(
+      ["Aloe", "Basil", "Croton", "Fern", "Mint"].map((nickname, index) => ({
+        ...warning("cold", index + 1, nickname),
+        on: "2026-04-16",
+        temperature_c: index === 4 ? 6 : 7,
+        limit_c: 10 + index,
+      })),
+    );
+
+    const { user } = renderApp("/");
+
+    // The coldest of them, when the plants are in different places.
+    expect(await screen.findByText(/A low of 6°C is too cold for these 5 plants:/)).toBeVisible();
+    expect(screen.getByRole("link", { name: "Croton" })).toHaveAttribute("href", "/plants/3");
+    expect(screen.queryByRole("link", { name: "Fern" })).not.toBeInTheDocument();
+    expect(screen.getByText(/Bring pots inside for the night/)).toBeVisible();
+
+    await user.click(screen.getByRole("button", { name: "Show all 5" }));
+
+    expect(screen.getAllByRole("listitem").map((item) => item.textContent)).toContain(
+      "Fern: a low of 7°C, and plants like it need 13°C or more.",
+    );
+    await user.click(screen.getByRole("button", { name: "Show fewer" }));
+    expect(screen.queryByRole("link", { name: "Fern" })).not.toBeInTheDocument();
+  });
+
   it("opens the signs it's time to repot when linked to them", async () => {
     signInAs(ada);
     server.use(

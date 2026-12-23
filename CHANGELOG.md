@@ -20,6 +20,13 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 - **A new plant isn't asked about soil nobody saw:** after saying it was watered "about a week
   ago", its page asked how the soil was that day, and Sunfleck learned from the answer. Now it
   asks from the first watering you log (#482).
+- **A cold night no longer pushes care off Today:** a warning about many plants outside named each
+  on its own line, with **Needs care** more than a screen below. Now it names the first three, and
+  **Show all** opens the rest (#482).
+- **What's wrong? shows its answer:** on a phone, the likely causes appeared below the screen, so
+  tapping a symptom seemed to do nothing. Now the page moves to them (#482).
+- **Delete is no longer right under Save** while you edit a plant, place or room on a phone: it's
+  at the end of the form, which leaves more room for the form itself (#482).
 
 ## [2.10.0] - 2026-12-23
 

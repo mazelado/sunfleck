@@ -221,6 +221,11 @@ body,
   top: calc(60px + var(--mantine-spacing-md));
 }
 
+/* Scrolled to from code, it stops below the header rather than under it. */
+.sunfleck-below-header {
+  scroll-margin-top: calc(60px + var(--mantine-spacing-md));
+}
+
 /*
  * A sub-page's title in the phone top bar (PageBarContent): hidden while the page's own title
  * is in view, fading in once that has scrolled under the bar.
