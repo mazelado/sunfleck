@@ -61,6 +61,8 @@ const dark: MantineColorsTuple = [
 export const theme = createTheme({
   colors: { leaf, dark },
   primaryColor: "leaf",
+  // Menus, dialogs, messages and folding sections don't animate for people who ask for less motion.
+  respectReducedMotion: true,
   primaryShade: { light: 7, dark: 4 },
   // Text on filled buttons and badges is black or white, whichever reads better on the colour.
   autoContrast: true,

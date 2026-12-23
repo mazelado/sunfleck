@@ -42,6 +42,9 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   one card and "too little light" in another, which used a fixed limit all year. Now both compare
   its light with what it likes in that season, and so do **What's wrong?** and **Worth a look**:
   some plants will leave that list in winter, and some may join it in summer (#487).
+- **Less motion for people who ask for it:** with reduced motion turned on in your phone's or
+  computer's settings, menus, dialogs, messages, folding sections and the care rings now change
+  at once. Before, only pages and finished tasks did (#486).
 
 ## [2.10.0] - 2026-12-23
 

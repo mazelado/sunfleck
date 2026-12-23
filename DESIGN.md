@@ -325,8 +325,8 @@ a Leaf Tint pill; in the header, a pale background.
 ### Motion
 
 A new page fades in over 200ms, and that's the only entrance. Other motion answers something the
-person did. With reduced motion, pages, buttons and finished tasks don't animate. Menus, dialogs and
-folding sections still do: that's a gap, not a rule.
+person did. With reduced motion, only loading does: spinners, placeholders and a saving button's
+label.
 
 ## Do's and Don'ts
 
