@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 
+import { isAppleMobile, isInstalled } from "./device";
+
 /** The event Chrome, Edge and Android browsers fire when the app can be installed. */
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -9,21 +11,6 @@ interface BeforeInstallPromptEvent extends Event {
 /** How the app can be installed here: by the browser's own prompt, by hand (iPhone and iPad
  * Safari, which have no prompt), or not at all (already installed, or not supported). */
 export type InstallMethod = "prompt" | "ios" | null;
-
-function isInstalled(): boolean {
-  return (
-    window.matchMedia("(display-mode: standalone)").matches ||
-    (navigator as { standalone?: boolean }).standalone === true
-  );
-}
-
-function isIos(): boolean {
-  // iPads report themselves as Macs, but Macs have no touch screen.
-  return (
-    /iPad|iPhone|iPod/.test(navigator.userAgent) ||
-    (navigator.userAgent.includes("Macintosh") && navigator.maxTouchPoints > 1)
-  );
-}
 
 /** Whether and how the app can be installed on this device, and a function to start it. */
 export function useInstall(): { method: InstallMethod; install: () => Promise<void> } {
@@ -48,7 +35,13 @@ export function useInstall(): { method: InstallMethod; install: () => Promise<vo
     };
   }, []);
 
-  const method: InstallMethod = installed ? null : prompt ? "prompt" : isIos() ? "ios" : null;
+  const method: InstallMethod = installed
+    ? null
+    : prompt
+      ? "prompt"
+      : isAppleMobile()
+        ? "ios"
+        : null;
   return {
     method,
     install: async () => {
