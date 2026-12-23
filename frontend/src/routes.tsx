@@ -1,6 +1,6 @@
 import type { QueryClient } from "@tanstack/react-query";
 import type { ComponentType } from "react";
-import { Navigate, type RouteObject } from "react-router";
+import { Navigate, type RouteObject, type ShouldRevalidateFunction } from "react-router";
 
 import { startMe } from "./api/accounts";
 import { startPlants } from "./api/plants";
@@ -32,6 +32,14 @@ function page<Module>(load: () => Promise<Module>, name: keyof Module) {
 }
 
 /**
+ * The loaders only give a page a head start, so a change of just the query doesn't need them: the
+ * page asks for what it needs itself. The address then changes at once, so a link tapped right
+ * after typing in the plant list's search can't overtake it (see `useListFilters`).
+ */
+const onOtherPath: ShouldRevalidateFunction = ({ currentUrl, nextUrl }) =>
+  currentUrl.pathname !== nextUrl.pathname;
+
+/**
  * The app's pages. `queryClient` lets a route start the requests its page needs as soon as
  * navigation starts (in a loader that waits for nothing), alongside the setup check and the
  * page's code, rather than one after another as each layer is drawn.
@@ -57,6 +65,7 @@ export function createRoutes(queryClient: QueryClient): RouteObject[] {
             void startMe(queryClient);
             return null;
           },
+          shouldRevalidate: onOtherPath,
           children: [
             {
               element: <AppLayout />,
@@ -83,6 +92,7 @@ export function createRoutes(queryClient: QueryClient): RouteObject[] {
                     );
                     return null;
                   },
+                  shouldRevalidate: onOtherPath,
                   ...page(() => import("./features/plants/PlantsPage"), "PlantsPage"),
                 },
                 {

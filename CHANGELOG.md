@@ -24,6 +24,9 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   last loaded at most once a second, so a plant page opened in that last second was missing
   when the app was opened again without a connection, and it showed "Loading…" instead. Now it
   also saves at once when the app is hidden or closed, or loses its connection (#470).
+- **A plant tapped right after searching for it opens:** a tap within a quarter of a second of
+  typing in the plant list's search could be lost, leaving you on the list. Now the plant opens,
+  and Back returns to your search (#474).
 
 ## [2.9.0] - 2026-12-14
 
