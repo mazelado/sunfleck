@@ -82,6 +82,10 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   from the answers, and before, Today never asked (#495).
 - **Messages take less room on Today:** when you water one plant after another, the earlier message
   shrinks to one line, still with **Undo** (#495).
+- **Today's care comes before notes that can wait:** plants that keep drying out, "still with you?",
+  milestones and plants without a schedule are now below what's due, and several plants with the same
+  warning share one note. With many of them, care started two screens down. Warnings about the
+  weather stay at the top (#496).
 
 ## [2.10.0] - 2026-12-23
 

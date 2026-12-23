@@ -1,5 +1,4 @@
-import { Alert, Anchor, Container, Stack, Text, Title } from "@mantine/core";
-import { IconInfoCircle } from "@tabler/icons-react";
+import { Anchor, Container, Stack, Text, Title } from "@mantine/core";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
@@ -14,13 +13,13 @@ import { useAreas } from "../../lib/useAreas";
 import { GardenNote } from "../garden/GardenNote";
 import { HardeningOffCard } from "../garden/HardeningOffCard";
 import { GettingStarted } from "../home/GettingStarted";
-import { MilestonesNote } from "../milestones/MilestonesNote";
 import { DueCount } from "./DueCount";
 import { groupBy } from "./grouping";
+import { PlantNotes } from "./PlantNotes";
 import { TaskGroup } from "./TaskGroup";
 import { TodaySkeleton } from "./TodaySkeleton";
-import { WarningNotes } from "./WarningNotes";
 import { WeatherCard } from "./WeatherCard";
+import { WeatherWarningNotes } from "./WeatherWarningNotes";
 
 /** The household's care for today: what's overdue or due, by location, then what's coming up. */
 export function TodayPage() {
@@ -37,13 +36,7 @@ export function TodayPage() {
   if (!today.data) {
     return <ErrorAlert error={today.error} />;
   }
-  const {
-    sites,
-    tasks,
-    warnings,
-    unscheduled_plants: unscheduled,
-    unscheduled_plant_id: unscheduledPlantId,
-  } = today.data;
+  const { sites, tasks, warnings, unscheduled_plants: unscheduled } = today.data;
   const due = tasks.filter((task) => task.days_until <= 0);
   const upcoming = tasks.filter((task) => task.days_until > 0);
   // The room alone when there's only one place to be in; else which place it's in too.
@@ -86,26 +79,8 @@ export function TodayPage() {
           />
         ))}
 
-        <WarningNotes warnings={warnings} sites={sites} />
-        <MilestonesNote />
-
-        {unscheduled > 0 && (
-          <Alert variant="light" icon={<IconInfoCircle />}>
-            {t("today.unscheduled", { count: unscheduled })}{" "}
-            {/* Straight to the plant when there's one, else to the list of them. */}
-            <Anchor
-              component={Link}
-              to={
-                unscheduledPlantId === null
-                  ? "/plants?needs_routine=true"
-                  : `/plants/${String(unscheduledPlantId)}`
-              }
-              inherit
-            >
-              {t("today.unscheduledAction", { count: unscheduled })}
-            </Anchor>
-          </Alert>
-        )}
+        <WeatherWarningNotes warnings={warnings} sites={sites} />
+        {due.length === 0 && <PlantNotes today={today.data} />}
 
         {areas.garden && <GardenNote />}
         {areas.garden && <HardeningOffCard />}
@@ -130,6 +105,9 @@ export function TodayPage() {
                 />
               ))}
             </Stack>
+
+            {/* Today's care comes first; these can wait. */}
+            {due.length > 0 && <PlantNotes today={today.data} />}
 
             <Stack gap="sm">
               <Title order={2} fz="h4">

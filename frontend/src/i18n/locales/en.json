@@ -2341,14 +2341,16 @@
     "dryingOut": {
       "title": "{{plant}}'s soil was too dry the last 3 times.",
       "body": "Sunfleck already waters it sooner. If it keeps happening, it may have outgrown its pot, or be somewhere warmer or brighter than before.",
-      "whenToRepot": "When to repot?"
+      "whenToRepot": "When to repot?",
+      "several": "{{count}} plants keep drying out"
     },
     "stillHere": {
       "title": "Is {{plant}} still with you?",
       "body_one": "Nothing has been logged for it in {{count}} day.",
       "body_other": "Nothing has been logged for it in {{count}} days.",
       "logCare": "Log care",
-      "changeStatus": "Change its status"
+      "changeStatus": "Change its status",
+      "several": "Are these {{count}} plants still with you?"
     },
     "notNow": "Not now",
     "notNowFor": "Not now, for {{plant}}",

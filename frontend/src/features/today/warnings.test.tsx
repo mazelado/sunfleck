@@ -2,10 +2,11 @@ import { screen, waitFor, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
 
-import type { EarlyWarning } from "../../api/today";
+import type { CareType } from "../../api/care";
+import type { EarlyWarning, Task } from "../../api/today";
 import { montyPlant, withPlant } from "../../test/plant";
 import { renderApp } from "../../test/render";
-import { ada, server, signInAs } from "../../test/server";
+import { ada, builtinCareTypes, server, signInAs } from "../../test/server";
 
 function warning(kind: EarlyWarning["kind"], id: number, nickname: string, days?: number) {
   return {
@@ -19,12 +20,12 @@ function warning(kind: EarlyWarning["kind"], id: number, nickname: string, days?
   } satisfies EarlyWarning;
 }
 
-function withWarnings(warnings: EarlyWarning[]) {
+function withWarnings(warnings: EarlyWarning[], tasks: Task[] = []) {
   server.use(
     http.get("*/api/v1/today", () =>
       HttpResponse.json({
         sites: [],
-        tasks: [],
+        tasks,
         warnings,
         unscheduled_plants: 0,
         unscheduled_plant_id: null,
@@ -65,6 +66,42 @@ describe("early warnings on Today", () => {
       "href",
       "/plants/8/edit",
     );
+  });
+
+  it("puts today's care first, and folds several plants' warnings into one note", async () => {
+    signInAs(ada);
+    withWarnings(
+      [
+        warning("drying_out", 7, "Monty"),
+        warning("drying_out", 8, "Fern"),
+        warning("still_here", 9, "Aloe", 45),
+      ],
+      [
+        {
+          schedule_id: 1,
+          plant: { id: 3, nickname: "Basil", cover_thumbnail_url: null, location: null },
+          care_type: builtinCareTypes[0] as CareType,
+          due_on: "2026-04-15",
+          days_until: 0,
+          mode: "fixed",
+          interval_days: 7,
+          snoozed_until: null,
+        },
+      ],
+    );
+    const { user } = renderApp("/");
+
+    const done = await screen.findByRole("button", { name: "Done: Water Basil" });
+    const note = screen.getByText("2 plants keep drying out");
+    expect(done.compareDocumentPosition(note)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(screen.getByText("Monty and Fern")).toBeVisible();
+    expect(screen.queryByText(/Monty's soil was too dry/)).not.toBeInTheDocument();
+    // One plant's warning needs no folding.
+    expect(screen.getByText("Is Aloe still with you?")).toBeVisible();
+
+    await user.click(screen.getByRole("button", { name: "Show all 2" }));
+    expect(screen.getByText("Monty's soil was too dry the last 3 times.")).toBeVisible();
+    expect(screen.getByRole("button", { name: "Not now, for Fern" })).toBeVisible();
   });
 
   it("puts a warning aside with Not now", async () => {
