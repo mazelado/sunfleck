@@ -7,6 +7,7 @@ import httpx2
 import pytest
 from pydantic import SecretStr
 from sunfleck.accounts.models import Household
+from sunfleck.ai import chat, diagnosis
 from sunfleck.ai import services as ai
 from sunfleck.plugins import AiAnswer, AiImage, AiTask, SettingsCheck
 from sunfleck.plugins import services as plugin_services
@@ -303,3 +304,54 @@ def test_a_service_that_stops_answering_is_given_up_on_within_four_minutes() -> 
     assert sdk.timeout == client.TIMEOUT_SECONDS
     assert attempts == 2  # a brief error is still tried again once
     assert attempts * client.TIMEOUT_SECONDS < 4 * 60
+
+
+# What structured outputs take, of the JSON Schema keywords a task may use. Anything else (such
+# as `maxItems`) can answer 400.
+SUPPORTED = {
+    *("type", "properties", "required", "additionalProperties", "items", "enum", "anyOf"),
+    *("description", "title", "minItems", "format"),
+}
+
+
+def keywords(schema: dict[str, Any]) -> set[str]:
+    """Every keyword in the schema, those of its parts included."""
+    found = set(schema)
+    for part in [*schema.get("properties", {}).values(), schema.get("items")]:
+        if part is not None:
+            found |= keywords(part)
+    return found
+
+
+@pytest.mark.parametrize("schema", [chat.SCHEMA, diagnosis.SCHEMA], ids=["chat", "diagnosis"])
+def test_limits_the_api_refuses_are_sent_as_descriptions(
+    api: FakeApi, schema: dict[str, Any]
+) -> None:
+    api.responses = [httpx2.Response(200, json=message("{}"))]
+
+    client.complete(dataclasses.replace(TASK, schema=schema), "sk-ant-test", "claude-sonnet-5-5")
+
+    sent = api.body()["output_config"]["format"]["schema"]
+    assert keywords(sent) <= SUPPORTED
+    assert sent["required"] == schema["required"]
+
+
+def test_the_diagnosis_still_says_how_many_causes_to_give(api: FakeApi) -> None:
+    api.responses = [httpx2.Response(200, json=message("{}"))]
+    task = dataclasses.replace(TASK, schema=diagnosis.SCHEMA)
+
+    client.complete(task, "sk-ant-test", "claude-sonnet-5-5")
+
+    causes = api.body()["output_config"]["format"]["schema"]["properties"]["causes"]
+    assert causes["description"] == "{maxItems: 4}"
+    # The task's own schema, which the answer is checked against, is unchanged.
+    assert diagnosis.SCHEMA["properties"]["causes"]["maxItems"] == 4
+
+
+def test_a_schema_the_sdk_cant_rewrite_is_sent_as_it_is(api: FakeApi) -> None:
+    api.responses = [httpx2.Response(200, json=message('{"note": null}'))]
+    schema = {"type": "object", "properties": {"note": {"type": ["string", "null"]}}}
+
+    client.complete(dataclasses.replace(TASK, schema=schema), "sk-ant-test", "claude-sonnet-5-5")
+
+    assert api.body()["output_config"]["format"]["schema"] == schema
