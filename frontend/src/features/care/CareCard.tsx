@@ -6,6 +6,7 @@ import type { Plant } from "../../api/plants";
 import { type Schedule, useSchedules } from "../../api/schedules";
 import { ErrorAlert } from "../../components/ErrorAlert";
 import { useCanEdit } from "../../lib/useCanEdit";
+import { SymptomGuideButton } from "../plants/SymptomGuideButton";
 import { CareFooter } from "./CareFooter";
 import { RoutineSuggestions } from "./RoutineSuggestions";
 import { ScheduleDialog } from "./ScheduleDialog";
@@ -14,7 +15,8 @@ import { useSoilToAsk } from "./useSoilToAsk";
 
 /**
  * A plant's care in one card: each schedule with when it's due and a button to do it, or the
- * suggested routine when it has none; then other care, earlier care and a new schedule.
+ * suggested routine when it has none; then other care, earlier care, a new schedule, and
+ * what to do when something looks wrong.
  */
 export function CareCard({ plant }: { plant: Plant }) {
   const { t } = useTranslation();
@@ -66,6 +68,7 @@ export function CareCard({ plant }: { plant: Plant }) {
             />
           </>
         )}
+        <SymptomGuideButton plant={plant} />
       </Stack>
       {dialog && (
         <ScheduleDialog

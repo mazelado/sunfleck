@@ -30,12 +30,15 @@ interface PlantPhotosProps {
   onCrop: (photo: Photo) => void;
 }
 
-/** A plant's photos, newest first, with a button to add more. */
+/** A plant's photos, newest first, with a button to add more. Not shown while its cover is the
+ * only one. */
 export function PlantPhotos({ plant, canEdit, onOpen, onCrop }: PlantPhotosProps) {
   const { t, i18n } = useTranslation();
   const photos = usePhotos(plant.id);
   const items = photos.data?.pages.flatMap((page) => page.items) ?? [];
   const [timeLapse, setTimeLapse] = useState(false);
+  // Its only photo is already at the top of the page, with the button to add more.
+  if (items.length === 1 && items[0]?.id === plant.cover_photo?.id) return null;
 
   return (
     <Paper withBorder radius="lg" p="lg">

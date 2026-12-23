@@ -22,7 +22,7 @@ function withFindings(body: Findings) {
 }
 
 async function card() {
-  const title = await screen.findByRole("heading", { name: "What its data shows" });
+  const title = await screen.findByRole("heading", { name: "What Sunfleck noticed" });
   const found = title.closest<HTMLElement>(".mantine-Paper-root");
   if (!found) throw new Error("no card");
   return found;
@@ -133,7 +133,7 @@ describe("what its data shows", () => {
     expect(here.getByRole("button", { name: "I tried this: Too little light" })).toBeVisible();
     expect(here.getByRole("button", { name: "Put aside: Too little light" })).toBeVisible();
     // Nothing else to say: no second card, least of all one saying there's nothing to change.
-    expect(screen.queryByRole("heading", { name: "What its data shows" })).toBeNull();
+    expect(screen.queryByRole("heading", { name: "What Sunfleck noticed" })).toBeNull();
     expect(await accessibilityProblems(light)).toEqual([]);
   });
 
@@ -221,7 +221,7 @@ describe("what its data shows", () => {
     renderApp("/plants/7");
 
     expect(await screen.findByRole("heading", { name: "Monty" })).toBeVisible();
-    expect(screen.queryByText("What its data shows")).not.toBeInTheDocument();
+    expect(screen.queryByText("What Sunfleck noticed")).not.toBeInTheDocument();
   });
 
   it("leaves out a finding this version doesn't know", async () => {

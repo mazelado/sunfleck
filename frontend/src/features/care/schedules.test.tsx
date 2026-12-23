@@ -418,7 +418,7 @@ describe("the care schedule", () => {
       routine_suggestion: { schedule_days: 6, your_days: 9 },
     };
     withPlant([schedule]);
-    // The offer is on the "What its data shows" card; the schedule keeps what was chosen.
+    // The offer is on the "What Sunfleck noticed" card; the schedule keeps what was chosen.
     let routine = [
       {
         code: "routine",

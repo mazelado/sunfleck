@@ -1218,13 +1218,18 @@ describe("plant page", () => {
         },
       }),
     );
-    renderApp("/plants/7");
+    const { user } = renderApp("/plants/7");
 
     const alert = (await screen.findByText("Known to be toxic to cats and dogs")).closest(
       "[role=note]",
     );
     expect(alert).toHaveTextContent("Harmful to people if eaten");
     expect(screen.getAllByRole("note")).toHaveLength(1);
+    // Where it's from is a tap away; that it irritates skin isn't.
+    expect(alert).toHaveTextContent(/skin/);
+    expect(screen.queryByRole("link", { name: "aspca.org" })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Details and sources" }));
+    expect(screen.getByRole("link", { name: "aspca.org" })).toBeVisible();
   });
 
   it("leaves out propagating and labels when the household has Collection off", async () => {
@@ -1761,6 +1766,22 @@ describe("plant page", () => {
     });
   });
 
+  it("doesn't repeat its only photo below, when that's its cover", async () => {
+    signInAs(gardener);
+    withPlant(plant({ cover_photo: photo }), [photo]);
+    const { unmount } = renderApp("/plants/7");
+
+    expect(await screen.findByRole("button", { name: /^Open the photo of/ })).toBeVisible();
+    await waitFor(() => {
+      expect(screen.queryByRole("heading", { name: "Photos" })).not.toBeInTheDocument();
+    });
+    unmount();
+
+    withPlant(plant({ cover_photo: photo }), [photo, { ...photo, id: 6 }]);
+    renderApp("/plants/7");
+    expect(await screen.findAllByRole("button", { name: "New leaf" })).toHaveLength(2);
+  });
+
   it("crops the cover, and can show the whole photo again", async () => {
     signInAs(gardener);
     const cropped = { ...photo, crop: { x: 0.2, y: 0.1, width: 0.5, height: 0.5 } };
@@ -1774,7 +1795,7 @@ describe("plant page", () => {
     );
     const { user } = renderApp("/plants/7");
 
-    await user.click(await screen.findByRole("button", { name: "New leaf" }));
+    await user.click(await screen.findByRole("button", { name: /^Open the photo of/ }));
     const dialog = await screen.findByRole("dialog");
     await user.click(within(dialog).getByRole("button", { name: "Crop" }));
     expect(within(dialog).getByText(/The whole photo is kept/)).toBeVisible();

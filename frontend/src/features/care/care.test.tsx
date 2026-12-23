@@ -412,6 +412,21 @@ describe("the soil question", () => {
 });
 
 describe("history", () => {
+  it("shows the latest five first, and the rest on a tap", async () => {
+    signInAs(gardener);
+    withPlant(
+      [1, 2, 3, 4, 5, 6, 7].map((id) => careItem(careEvent({ id, notes: `Note ${String(id)}` }))),
+    );
+    const { user } = renderApp("/plants/7");
+
+    expect(await screen.findByText("Note 5")).toBeVisible();
+    expect(screen.queryByText("Note 6")).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Show more" }));
+
+    expect(screen.getByText("Note 7")).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Show more" })).not.toBeInTheDocument();
+  });
+
   it("records how much water was given, the suggested amount in one tap", async () => {
     signInAs(gardener);
     withPlant();

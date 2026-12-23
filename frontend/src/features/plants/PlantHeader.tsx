@@ -1,4 +1,5 @@
 import { Anchor, Box, Button, Group, Menu, Text, UnstyledButton } from "@mantine/core";
+import { useMediaQuery } from "@mantine/hooks";
 import { IconFlower, IconNfc, IconPencil, IconPlant, IconPrinter } from "@tabler/icons-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -35,7 +36,10 @@ interface PlantHeaderProps {
 export function PlantHeader({ plant, canEdit, wide, onOpenPhoto }: PlantHeaderProps) {
   const { t, i18n } = useTranslation();
   const areas = useAreas();
-  const ratio = wide ? 4 / 3 : 16 / 9;
+  // Mantine's "sm" breakpoint: a tablet's one column is wide, so its photo is flatter.
+  const tablet = useMediaQuery("(min-width: 48em)", false, { getInitialValueInEffect: false });
+  // Without a photo, only a band with the button to add one.
+  const ratio = !plant.cover_photo ? 4 : wide ? 4 / 3 : tablet ? 3 : 16 / 9;
   const nfc = useNfcWriter(plant);
   const [propagating, setPropagating] = useState(false);
   const [flowering, setFlowering] = useState(false);

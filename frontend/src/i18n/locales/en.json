@@ -2099,7 +2099,8 @@
       "skin": "Its sap can irritate skin or cause an allergy: wear gloves to handle it.",
       "skinOnly": "Touching it can irritate skin or cause an allergy",
       "unknown": "Toxicity to people: not known. That doesn't mean it's safe: if someone has eaten it, call a poison control centre."
-    }
+    },
+    "details": "Details and sources"
   },
   "putOff": {
     "title": "Snooze care for {{plant}}",
@@ -2563,7 +2564,7 @@
     }
   },
   "findings": {
-    "title": "What its data shows",
+    "title": "What Sunfleck noticed",
     "showNumbers": "Show the numbers",
     "try": "Try:",
     "nothingToChange": "Nothing to change. Its soil answers are mostly just right.",

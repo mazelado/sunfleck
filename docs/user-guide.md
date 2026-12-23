@@ -122,7 +122,7 @@ that's sorted out, or **Discard** it.
 - **Is it bright enough?** A plant's **Light** card says whether it gets enough light now,
   and suggests moving it or adding a grow light when it's too dim. When its light is outside the
   range its care profile likes, you can note that you tried something, or put it aside
-  ([how that works](#what-its-data-shows)). Then the same steps as the
+  ([how that works](#what-sunfleck-noticed)). Then the same steps as the
   care cards: **Why?** shows the windows and grow lights that reach it and what each gives it
   now (for a plant outdoors, that it comes from its spot's sun); **The numbers** compares the
   light at its spot with what it likes in each season, in words (dim, medium, bright, very
@@ -221,8 +221,9 @@ that's sorted out, or **Discard** it.
   address on a tag, so tapping it opens the page. Labels link to `SUNFLECK_PUBLIC_URL` if
   it's set, else to the address you're using: print them from an address your phone can
   reach. Labels are part of [Collection](#parts-of-the-app).
-- **A plant's page**: its photo, name and room at the top, then its **Care**, whether
-  it's toxic (on a computer, that's on the left), its **Light**
+- **A plant's page**: its photo, name and room at the top, then its **Care**, with
+  **What's wrong?** below it, whether it's toxic (on a computer, that's on the left; **Details and
+  sources** says more), its **Light**
   (whether it gets enough now and what would help, then **Why?**: the windows and lamps that
   reach it, and **The numbers** for each season, in words: dim, medium, bright, very bright), photos
   and history. **About** comes last: its care profile, pot, soil, notes and where it was grown
@@ -520,13 +521,13 @@ lists the latest harvests. Exports include them.
   facts, for when you want to see the workings.
 - **Your routine**: if you keep watering a plant clearly more or less often than its schedule
   (three times in a row), its page offers to match the schedule to how you water, on
-  [What its data shows](#what-its-data-shows). It only changes if you accept, and you can go
+  [What Sunfleck noticed](#what-sunfleck-noticed). It only changes if you accept, and you can go
   back to Sunfleck's own estimate at any time, under the schedule.
 - **Snooze or skip**: on Today and on a plant's page, **Later** (or ⋯) skips care this time, or
   snoozes it for a day, three days, a week, or until a day you choose. **Undo** takes it back,
   and **Don't snooze** ends a snooze later.
 
-### What its data shows
+### What Sunfleck noticed
 
 For Gardeners and Admins, a plant's page says what its own data shows, and one thing to try for
 each: findings, most important first. Each says what it's based on; **Show the numbers** adds
@@ -576,7 +577,7 @@ can see it. It's plain facts: no streaks, scores or badges, and nothing about wh
 
 - **Worth a look**, first, for Gardeners and Admins: up to 10 plants whose data suggests a
   change, the most important first, each linking to its page, where
-  [What its data shows](#what-its-data-shows) or its **Light** card says what to try. It covers what can be worked
+  [What Sunfleck noticed](#what-sunfleck-noticed) or its **Light** card says what to try. It covers what can be worked
   out for every plant at once (timing that can't fix it, keeps drying out, light, not fed
   lately); the plant's page also shows the rest. It's not there when there's nothing to look at.
 - **Care on time**: how much scheduled care was done on time, late or skipped, with a bar for

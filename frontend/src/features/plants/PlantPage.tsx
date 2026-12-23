@@ -1,5 +1,5 @@
-import { Grid, Stack } from "@mantine/core";
-import { useMediaQuery } from "@mantine/hooks";
+import { Grid, rem, Stack } from "@mantine/core";
+import { useElementSize, useMediaQuery } from "@mantine/hooks";
 import { useState } from "react";
 import { useParams } from "react-router";
 
@@ -25,7 +25,6 @@ import { PlantHeader } from "./PlantHeader";
 import { PlantPhotos } from "./PlantPhotos";
 import { PlantSafety } from "./PlantSafety";
 import { PlantSkeleton } from "./PlantSkeleton";
-import { SymptomGuideButton } from "./SymptomGuideButton";
 
 /**
  * A plant: on phones one column (its care first, so what's due is on the
@@ -48,6 +47,9 @@ export function PlantPage() {
     setOpenPhoto(photo);
   };
 
+  // On wide screens, how tall the left column is: see .sunfleck-sticky.
+  const { ref: column, height } = useElementSize();
+
   if (plant.isPending) {
     return <PlantSkeleton />;
   }
@@ -67,7 +69,6 @@ export function PlantPage() {
     <>
       <FirstWeeksCard plant={data} canEdit={canEdit} />
       <FindingsCard plant={data} />
-      <SymptomGuideButton plant={data} />
       <PlantConversations plantId={data.id} plantName={data.nickname} canEdit={canEdit} />
       <LightCard plant={data} />
       <SensorsCard plantId={data.id} plantName={data.nickname} canEdit={canEdit} />
@@ -92,7 +93,12 @@ export function PlantPage() {
       {wide ? (
         <Grid gap="lg">
           <Grid.Col span={5}>
-            <Stack gap="lg" className="sunfleck-sticky">
+            <Stack
+              ref={column}
+              gap="lg"
+              className="sunfleck-sticky"
+              style={{ "--sunfleck-sticky-height": rem(height) }}
+            >
               {identity}
               {safety}
               <PlantAbout plant={data} canEdit={canEdit} />

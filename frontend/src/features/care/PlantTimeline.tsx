@@ -18,12 +18,17 @@ interface PlantTimelineProps {
   onOpenPhoto: (photo: Photo) => void;
 }
 
-/** The plant's history: care and photos, newest first. */
+// What shows at first: enough to see how it has been lately, on a page with much else.
+const SHOWN_FIRST = 5;
+
+/** The plant's history: care and photos, newest first; the older ones on a tap. */
 export function PlantTimeline({ plantId, canEdit, onOpenPhoto }: PlantTimelineProps) {
   const { t } = useTranslation();
   const timeline = useTimeline(plantId);
   const [editing, setEditing] = useState<CareEvent | null>(null);
-  const items = timeline.data?.pages.flatMap((page) => page.items) ?? [];
+  const [expanded, setExpanded] = useState(false);
+  const loaded = timeline.data?.pages.flatMap((page) => page.items) ?? [];
+  const items = expanded ? loaded : loaded.slice(0, SHOWN_FIRST);
   const soil = useSoilToAsk(plantId);
   const askFeedbackFor = canEdit && soil && !soil.inRow ? soil.event.id : null;
 
@@ -57,13 +62,16 @@ export function PlantTimeline({ plantId, canEdit, onOpenPhoto }: PlantTimelinePr
             />
           ),
         )}
-        {timeline.hasNextPage && (
+        {(timeline.hasNextPage || items.length < loaded.length) && (
           <Center>
             <Button
               variant="default"
               size="xs"
               loading={timeline.isFetchingNextPage}
-              onClick={() => void timeline.fetchNextPage()}
+              onClick={() => {
+                if (items.length < loaded.length) setExpanded(true);
+                else void timeline.fetchNextPage();
+              }}
             >
               {t("plants.showMore")}
             </Button>

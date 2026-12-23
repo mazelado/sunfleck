@@ -8,9 +8,9 @@ export type Harm = components["schemas"]["HarmToPeopleOut"];
 
 /**
  * Known harm to people: how serious it is if eaten, and whether touching it irritates skin,
- * with its sources. A section of `SafetyNotice`.
+ * with its notes and sources unless `brief`. A section of `SafetyNotice`.
  */
-export function HarmToPeopleDetails({ harm }: { harm: Harm }) {
+export function HarmToPeopleDetails({ harm, brief }: { harm: Harm; brief: boolean }) {
   const { t } = useTranslation();
   const title = {
     low: t("toxicity.people.low"),
@@ -23,8 +23,8 @@ export function HarmToPeopleDetails({ harm }: { harm: Harm }) {
         {harm.if_eaten ? title[harm.if_eaten] : t("toxicity.people.skinOnly")}
       </Text>
       {harm.if_eaten && harm.skin && <Text size="sm">{t("toxicity.people.skin")}</Text>}
-      {harm.note && <Text size="sm">{harm.note}</Text>}
-      <ToxicitySources sources={harm.sources} />
+      {!brief && harm.note && <Text size="sm">{harm.note}</Text>}
+      {!brief && <ToxicitySources sources={harm.sources} />}
     </Stack>
   );
 }

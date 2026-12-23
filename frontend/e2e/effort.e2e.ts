@@ -164,7 +164,8 @@ test("add a photo of a plant", async () => {
     const chooser = page.waitForEvent("filechooser");
     await effort.tap(page.getByRole("button", { name: "Add a photo of Monty" })); // on the cover
     await effort.choosePhoto(await chooser, PHOTO);
-    await expect(page.getByRole("button", { name: /^Photo from/ })).toBeVisible();
+    // Its first photo is its cover, at the top of the page.
+    await expect(page.getByRole("button", { name: "Open the photo of Monty" })).toBeVisible();
   });
 });
 
