@@ -11,7 +11,6 @@ from django.db import transaction
 from django.db.models import (
     Count,
     IntegerField,
-    Max,
     OuterRef,
     Prefetch,
     Q,
@@ -96,19 +95,17 @@ PHOTO_CACHE_CONTROL = "private, max-age=31536000, immutable"
 # --- Lookups (always within the user's household) ---------------------------------------------
 
 
+def _last_done(**care_type: str | bool) -> Subquery:
+    """When care of the types these filters choose was last done for the plant. Skipped care
+    doesn't count.
+
+    A subquery per plant, which uses the index on care events by plant and time, rather than an
+    aggregate over a join, which groups every care event (second review after 2.4, V2)."""
+    events = CareEvent.objects.filter(plant=OuterRef("pk"), skipped=False, **care_type)
+    return Subquery(events.order_by("-performed_at").values("performed_at")[:1])
+
+
 def _plants(household: Household) -> QuerySet[Plant]:
-    # When the plant was last watered, from the care log (sunfleck.care): care of any type
-    # that counts as watering. Skipped waterings don't count. Both are subqueries per plant,
-    # which use the index on care events by plant and time, rather than aggregates over a
-    # join, which grouped every care event of the household before a page was taken (second
-    # review after 2.4, V2).
-    last_watered_at = (
-        CareEvent.objects.filter(
-            plant=OuterRef("pk"), care_type__counts_as_watering=True, skipped=False
-        )
-        .order_by("-performed_at")
-        .values("performed_at")[:1]
-    )
     schedule_count = (
         CareSchedule.objects.filter(plant=OuterRef("pk"))
         .order_by()
@@ -121,7 +118,8 @@ def _plants(household: Household) -> QuerySet[Plant]:
             "location__site", "taxon__archetype", "care_profile", "cover_photo"
         )
         .annotate(
-            last_watered_at=Subquery(last_watered_at),
+            # From the care log (sunfleck.care): care of any type that counts as watering.
+            last_watered_at=_last_done(care_type__counts_as_watering=True),
             schedule_count=Coalesce(Subquery(schedule_count, output_field=IntegerField()), 0),
         )
         # For the care bars: each plant's schedules and the lights that reach it.
@@ -136,15 +134,11 @@ def _plants(household: Household) -> QuerySet[Plant]:
 def _get_plant(household: Household, plant_id: int) -> Plant:
     """The plant, with what its page shows: for answering with it. To only find or change it,
     `selectors.get_plant` is much lighter."""
-    # When it was last repotted: the built-in type only (a household's own types have no key).
-    last_repotted_at = Max(
-        "care_events__performed_at",
-        filter=Q(care_events__care_type__key="repot", care_events__skipped=False),
-    )
     plants = (
         _plants(household)
         .select_related("cover_photo", "parent")
-        .annotate(last_repotted_at=last_repotted_at)
+        # The built-in type only (a household's own types have no key).
+        .annotate(last_repotted_at=_last_done(care_type__key="repot"))
     )
     return selectors.get_plant(household, plant_id, plants)
 
