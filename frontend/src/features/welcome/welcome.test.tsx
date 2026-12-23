@@ -70,18 +70,18 @@ describe("first-run flow", () => {
   it("sets up a place, a room with its window and a first plant, one question at a time", async () => {
     signInAs(gardener);
     const sent: Record<string, unknown> = {};
+    let roomTries = 0;
     server.use(
       http.post("*/api/v1/sites", async ({ request }) => {
         sent.site = await request.json();
         return HttpResponse.json(home, { status: 201 });
       }),
-      http.post("*/api/v1/sites/5/locations", async ({ request }) => {
-        sent.room = await request.json();
-        return HttpResponse.json(kitchen, { status: 201 });
-      }),
-      http.post("*/api/v1/locations/50/light-sources", async ({ request }) => {
-        sent.window = await request.json();
-        return HttpResponse.json(southWindow, { status: 201 });
+      http.post("*/api/v1/sites/5/locations/several", async ({ request }) => {
+        // The first try fails: trying again adds the room once, with its window.
+        roomTries += 1;
+        if (roomTries === 1) return apiError(500, "server_error");
+        sent.rooms = await request.json();
+        return HttpResponse.json([{ ...kitchen, light_sources: [southWindow] }], { status: 201 });
       }),
       http.post("*/api/v1/plants", async ({ request }) => {
         sent.plant = await request.json();
@@ -127,6 +127,8 @@ describe("first-run flow", () => {
     await user.click(screen.getByRole("combobox", { name: /Direction it faces/ }));
     await user.click(await screen.findByRole("option", { name: "south" }));
     await user.click(screen.getByRole("button", { name: "Next: the plant" }));
+    expect(await screen.findByRole("alert")).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Next: the plant" }));
 
     // 3: the plant.
     expect(await screen.findByText("Step 3 of 4")).toBeVisible();
@@ -146,8 +148,9 @@ describe("first-run flow", () => {
       expect(sent.opened).toBe(true);
     });
     expect(sent.site).toMatchObject({ name: "Home", latitude: 52.370216, longitude: 4.895168 });
-    expect(sent.room).toEqual({ name: "Kitchen", kind: "indoor" });
-    expect(sent.window).toMatchObject({ kind: "window", direction: "S" });
+    expect(sent.rooms).toEqual({
+      rooms: [{ name: "Kitchen", kind: "indoor", direction: "S" }],
+    });
     expect(sent.plant).toMatchObject({
       nickname: "Monty",
       location_id: 50,

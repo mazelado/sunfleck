@@ -468,6 +468,18 @@ describe("frost dates", () => {
 
     expect(await screen.findByText("Last spring frost: around May 15")).toBeVisible();
     expect(screen.getByText("Entered by your household.")).toBeVisible();
+    // Opened again, even after Cancel, it has the dates as they are now.
+    for (let time = 0; time < 2; time++) {
+      await user.click(screen.getAllByRole("button", { name: "Edit" }).at(-1) as HTMLElement);
+      const again = await screen.findByRole("dialog", { name: "Frost dates" });
+      expect(within(again).getByLabelText("Last spring frost")).toHaveValue(
+        `${String(new Date().getFullYear())}-05-15`,
+      );
+      await user.click(within(again).getByRole("button", { name: "Cancel" }));
+      await waitFor(() => {
+        expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+      });
+    }
     await user.click(screen.getByRole("button", { name: "Use the estimate instead" }));
 
     expect(await screen.findByText(/Not known yet/)).toBeVisible();

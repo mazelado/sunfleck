@@ -218,6 +218,22 @@ describe("logging care", () => {
     expect(typeof logged.performed_at).toBe("string");
   });
 
+  it("asks for a time when it was cleared", async () => {
+    signInAs(gardener);
+    withPlant();
+    const { user } = renderApp("/plants/7");
+
+    await user.click(await screen.findByRole("button", { name: "Add earlier care" }));
+    const dialog = await screen.findByRole("dialog", { name: "Log care" });
+    const when = within(dialog).getByLabelText(/^When/);
+    await user.clear(when);
+    await user.click(within(dialog).getByRole("button", { name: "Save" }));
+
+    // Nothing was sent (a request without a handler would fail the test).
+    expect(await within(dialog).findByText("Required")).toBeVisible();
+    expect(when).toHaveFocus();
+  });
+
   it("adds a care type while logging care, and chooses it", async () => {
     signInAs(gardener);
     withPlant();

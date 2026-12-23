@@ -239,35 +239,20 @@ export function useDeleteLightSource() {
   });
 }
 
-/** Add a room or spot to a site, with a window facing `direction` when there's one. */
+/** Add a room or spot to a site, with its window when it has a `direction`. */
 export function useAddRoom(siteId: number) {
   const invalidate = useInvalidateSites();
   return useMutation({
-    mutationFn: async ({ room, window }: { room: LocationInput; window: Direction | null }) => {
-      const location = unwrap(
-        await api.POST("/api/v1/sites/{site_id}/locations", {
+    // In one request, so either both are added or neither: trying again never adds it twice.
+    mutationFn: async (room: RoomInput) => {
+      const [location] = unwrap(
+        await api.POST("/api/v1/sites/{site_id}/locations/several", {
           params: { path: { site_id: siteId } },
-          body: room,
+          body: { rooms: [room] },
         }),
       );
-      const light = window
-        ? unwrap(
-            await api.POST("/api/v1/locations/{location_id}/light-sources", {
-              params: { path: { location_id: location.id } },
-              body: {
-                kind: "window",
-                name: "",
-                direction: window,
-                ppfd: null,
-                ppfd_distance_cm: 30,
-                on_time: null,
-                off_time: null,
-                enabled: true,
-              },
-            }),
-          )
-        : null;
-      return { location, light };
+      if (!location) throw new Error("The room added wasn't in the answer.");
+      return { location, light: location.light_sources[0] ?? null };
     },
     onSuccess: invalidate,
   });

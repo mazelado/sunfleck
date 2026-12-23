@@ -11,7 +11,7 @@ from PIL import ExifTags
 from sunfleck.accounts.models import Household
 from sunfleck.accounts.tests.factories import HouseholdFactory
 from sunfleck.places import services as places_services
-from sunfleck.places.models import LightSource, LightSourceKind, Location
+from sunfleck.places.models import Direction, LightSource, LightSourceKind, Location
 from sunfleck.places.tests.factories import LocationFactory, SiteFactory, WindowFactory
 from sunfleck.plants import services
 from sunfleck.plants.models import Photo, Plant
@@ -157,6 +157,40 @@ def test_deleting_a_location_keeps_its_plants(household: Household, location: Lo
 
     plant.refresh_from_db()
     assert plant.location is None
+
+
+@pytest.mark.django_db
+def test_changing_a_grow_light_keeps_plant_distances(
+    household: Household, location: Location, grow_light: LightSource
+) -> None:
+    plant = services.create_plant(
+        household, _data(location_id=location.pk, light_sources=[_light(grow_light, 60)])
+    )
+
+    places_services.update_light_source(
+        grow_light,
+        places_services.LightSourceData(
+            kind=LightSourceKind.GROW_LIGHT, ppfd=250, on_time=time(6), off_time=time(20)
+        ),
+    )
+
+    assert plant.light_links.get().distance_cm == 60
+
+
+@pytest.mark.django_db
+def test_turning_a_grow_light_into_a_window_clears_plant_distances(
+    household: Household, location: Location, grow_light: LightSource
+) -> None:
+    plant = services.create_plant(
+        household, _data(location_id=location.pk, light_sources=[_light(grow_light, 60)])
+    )
+
+    places_services.update_light_source(
+        grow_light,
+        places_services.LightSourceData(kind=LightSourceKind.WINDOW, direction=Direction.SOUTH),
+    )
+
+    assert plant.light_links.get().distance_cm is None
 
 
 @pytest.mark.django_db

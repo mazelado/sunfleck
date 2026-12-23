@@ -65,11 +65,7 @@ export function PlantSteps({ location, light, step, of, onBack }: PlantStepsProp
       const daysAgo = (value: string) => (value === "" ? null : Number(value));
       const plant = await createPlant.mutateAsync({
         // The room as it is now: with the window added just after it was made.
-        ...plantBody(
-          submitted,
-          light ? { ...location, light_sources: [...location.light_sources, light] } : location,
-          units,
-        ),
+        ...plantBody(submitted, location, units),
         last_watered_days_ago: daysAgo(submitted.lastWatered),
         last_fertilized_days_ago: daysAgo(submitted.lastFertilized),
         from_wish_id: null,

@@ -351,8 +351,11 @@ def seeds_sown(request: HttpRequest, seed_id: int, data: SownIn) -> Status[SownO
     """The seeds were sown today: add the seedlings as a plant, of the seeds' species."""
     household = require_role(request, Role.GARDENER).household
     packet = _get_seed(household, seed_id)
-    site = Site.objects.filter(household=household).order_by("pk").first()
-    plant = services.sown(packet, data.location_id, site_today(site), data.sown_on, data.indoors)
+    sites = Site.objects.filter(household=household)
+    # The day it is where they're sown; without a place, at the household's first.
+    site = sites.filter(locations=data.location_id).first() if data.location_id else None
+    today = site_today(site or sites.order_by("pk").first())
+    plant = services.sown(packet, data.location_id, today, data.sown_on, data.indoors)
     return Status(201, SownOut(plant_id=plant.pk))
 
 

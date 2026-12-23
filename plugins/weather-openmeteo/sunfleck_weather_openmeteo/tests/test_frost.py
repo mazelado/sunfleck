@@ -139,6 +139,20 @@ def test_without_an_answer_it_asks_again_later(service: FakeOpenMeteo, site: Sit
     assert places_frost.estimate_missing() == 1
 
 
+def test_households_without_the_plugin_dont_hold_up_the_others(
+    service: FakeOpenMeteo, household: Household
+) -> None:
+    SiteFactory.create_batch(places_frost.BATCH)  # each its own household, the plugin off
+    site = SiteFactory.create(household=household)
+    service.answer = archive(frost_on=northern)
+    turn_on(household)
+
+    assert places_frost.estimate_missing() == 1
+
+    site.refresh_from_db()
+    assert site.frost_source == FrostSource.ESTIMATED
+
+
 def test_entered_dates_are_never_replaced(service: FakeOpenMeteo, site: Site) -> None:
     service.answer = archive(frost_on=northern)
     turn_on(site.household)

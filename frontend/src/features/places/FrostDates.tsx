@@ -73,13 +73,15 @@ export function FrostDates({ site, canEdit }: { site: Site; canEdit: boolean }) 
         )}
         <ErrorAlert error={editing ? null : setFrostDates.error} />
       </Stack>
-      <FrostDatesForm
-        site={site}
-        opened={editing}
-        onClose={() => {
-          setEditing(false);
-        }}
-      />
+      {/* Made afresh each time it opens, so it always starts from the site's dates now. */}
+      {editing && (
+        <FrostDatesForm
+          site={site}
+          onClose={() => {
+            setEditing(false);
+          }}
+        />
+      )}
     </Paper>
   );
 }
@@ -94,27 +96,13 @@ const YEAR = new Date().getFullYear();
 const toField = (monthDay: string | null) => (monthDay ? `${String(YEAR)}-${monthDay}` : "");
 const fromField = (value: string) => (value ? value.slice(5) : null);
 
-function FrostDatesForm({
-  site,
-  opened,
-  onClose,
-}: {
-  site: Site;
-  opened: boolean;
-  onClose: () => void;
-}) {
+function FrostDatesForm({ site, onClose }: { site: Site; onClose: () => void }) {
   const { t } = useTranslation();
   const applyFieldErrors = useApplyFieldErrors();
   const save = useSetFrostDates(site.id);
   const form = useForm<FrostFormValues>({
     initialValues: { last_frost: toField(site.last_frost), first_frost: toField(site.first_frost) },
   });
-
-  function close() {
-    save.reset();
-    form.reset();
-    onClose();
-  }
 
   const handleSubmit = form.onSubmit(async (values) => {
     try {
@@ -129,7 +117,7 @@ function FrostDatesForm({
   });
 
   return (
-    <Modal opened={opened} onClose={close} title={t("places.frost.title")}>
+    <Modal opened onClose={onClose} title={t("places.frost.title")}>
       <form onSubmit={handleSubmit} noValidate>
         <Stack gap="sm">
           <ErrorAlert error={save.error} />
@@ -149,7 +137,7 @@ function FrostDatesForm({
             {...form.getInputProps("first_frost")}
           />
           <Group justify="flex-end">
-            <Button variant="default" onClick={close}>
+            <Button variant="default" onClick={onClose}>
               {t("common.cancel")}
             </Button>
             <Button type="submit" loading={save.isPending}>

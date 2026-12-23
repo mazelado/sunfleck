@@ -9,6 +9,7 @@ from datetime import date
 
 from sunfleck.places.models import FROST_YEAR, FrostSource, Site
 from sunfleck.plugins.registry import registry
+from sunfleck.plugins.services import households_with
 from sunfleck.plugins.types import FrostDates
 
 logger = logging.getLogger(__name__)
@@ -57,8 +58,13 @@ def estimate(site: Site) -> bool:
 
 
 def estimate_missing(batch: int = BATCH) -> int:
-    """Estimate the frost dates of sites that have none yet; how many were found."""
+    """Estimate the frost dates of sites that have none yet; how many were found. Only sites
+    whose household has such a plugin on, so the others don't take up the batch."""
     if not registry.implementers(HOOK):
         return 0
-    sites = Site.objects.filter(frost_source="").select_related("household").order_by("pk")
+    sites = (
+        Site.objects.filter(frost_source="", household__in=households_with(HOOK))
+        .select_related("household")
+        .order_by("pk")
+    )
     return sum(estimate(site) for site in sites[:batch])

@@ -1,22 +1,13 @@
 /** Web Push on this device: whether it can work here, and subscribing to it. */
 
+import { isAppleMobile, isInstalled } from "./device";
+
 export type PushSupport =
   | "supported"
   // iPhone and iPad only allow it in the app added to the Home Screen.
   | "needs_install"
   | "blocked"
   | "unsupported";
-
-function isAppleMobile(): boolean {
-  return /iPhone|iPad|iPod/.test(navigator.userAgent);
-}
-
-function isInstalled(): boolean {
-  return (
-    window.matchMedia("(display-mode: standalone)").matches ||
-    (navigator as Navigator & { standalone?: boolean }).standalone === true
-  );
-}
 
 export function pushSupport(): PushSupport {
   const available =
@@ -32,7 +23,7 @@ export function deviceLabel(): string {
   const agent = navigator.userAgent;
   const device = /iPhone/.test(agent)
     ? "iPhone"
-    : /iPad/.test(agent)
+    : isAppleMobile()
       ? "iPad"
       : /Android/.test(agent)
         ? "Android"

@@ -242,9 +242,10 @@ def create_light_source(location: Location, data: LightSourceData) -> LightSourc
 
 @transaction.atomic
 def update_light_source(light: LightSource, data: LightSourceData) -> LightSource:
+    old_kind = light.kind
     _apply_light_source(light, data)
     light.save()
-    if light.kind == LightSourceKind.GROW_LIGHT:
-        # Distances only mean something for windows (see sunfleck.plants.models.PlantLight).
+    if light.kind != old_kind:
+        # A distance from a window isn't one from a grow light, nor the other way round.
         light.plant_links.update(distance_cm=None)
     return light

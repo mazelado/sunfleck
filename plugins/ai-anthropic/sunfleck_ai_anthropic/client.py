@@ -49,7 +49,7 @@ def new_client(api_key: str) -> anthropic.Anthropic:
 def request(task: AiTask, model: str, without: frozenset[str] = frozenset()) -> dict[str, Any]:
     """The request for `task`, without the options in `without` (which `model` refused)."""
     output_config: dict[str, Any] = {
-        "format": {"type": "json_schema", "schema": _plain(task.schema)}
+        "format": {"type": "json_schema", "schema": _supported(task.schema)}
     }
     body: dict[str, Any] = {
         "model": model,
@@ -156,6 +156,18 @@ def _json_object(text: str | None) -> dict[str, Any] | None:
     except ValueError:
         return None
     return data if isinstance(data, dict) else None
+
+
+def _supported(schema: Mapping[str, Any]) -> dict[str, Any]:
+    """The task's schema as the API takes it. It answers 400 to limits it doesn't support (such
+    as `maxItems`): the SDK moves those into descriptions, for the model to follow, and
+    Sunfleck checks the answer against the task's own schema."""
+    plain: dict[str, Any] = _plain(schema)
+    try:
+        return anthropic.transform_schema(plain)
+    except (ValueError, AssertionError):
+        # The SDK can't rewrite every schema (e.g. several types at once): the API may take it.
+        return plain
 
 
 def _plain(value: Any) -> Any:

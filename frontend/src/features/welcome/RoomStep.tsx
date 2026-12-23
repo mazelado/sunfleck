@@ -58,8 +58,9 @@ export function RoomStep({ site, step, of, onBack, onDone }: RoomStepProps) {
     try {
       onDone(
         await addRoom.mutateAsync({
-          room: { name: submitted.name, kind: submitted.kind },
-          window: withWindow ? submitted.direction : null,
+          name: submitted.name,
+          kind: submitted.kind,
+          direction: withWindow ? submitted.direction : null,
         }),
       );
     } catch (error) {
