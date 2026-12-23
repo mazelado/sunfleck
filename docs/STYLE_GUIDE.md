@@ -271,8 +271,8 @@ Project conventions (on top of PEP 8):
 - Checking: `features/layout/accessibility.test.tsx` runs [axe](https://github.com/dequelabs/axe-core)
   on the main pages (add new pages to it). Colour contrast needs a real browser: check new
   colours with the axe DevTools extension or Lighthouse, in both themes. The theme
-  (`theme.ts`) already fixes Mantine's dimmed text, "light" badges and dark mode's buttons,
-  which are too faint.
+  (`theme.ts`) already fixes Mantine's dimmed text, placeholders, "light" badges and dark
+  mode's buttons, which are too faint.
 - **Look and feel** (since 1.0, "crisp modern"; set up in `theme.ts` and `global.css`):
   - Plus Jakarta Sans, bundled with the app (never loaded from a font service), with heavy
     page titles (`Title order={1}`).

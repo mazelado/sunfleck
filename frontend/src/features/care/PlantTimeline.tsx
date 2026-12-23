@@ -23,10 +23,14 @@ export function PlantTimeline({ plantId, canEdit, onOpenPhoto }: PlantTimelinePr
   const timeline = useTimeline(plantId);
   const [editing, setEditing] = useState<CareEvent | null>(null);
   const items = timeline.data?.pages.flatMap((page) => page.items) ?? [];
-  // Only the latest watering asks for soil feedback, so the history doesn't nag.
+  // Only the latest watering asks for soil feedback, so the history doesn't nag; and not one
+  // estimated when the plant was added, since nobody saw the soil that day.
   const latestWatering = items.find((item) => item.care_event?.care_type.counts_as_watering);
   const askFeedbackFor =
-    canEdit && latestWatering?.care_event && !latestWatering.care_event.feedback
+    canEdit &&
+    latestWatering?.care_event &&
+    !latestWatering.care_event.feedback &&
+    !latestWatering.care_event.estimated
       ? latestWatering.care_event.id
       : null;
 

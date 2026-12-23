@@ -4,8 +4,8 @@
 looks at how the app **works**: every main page, on phones and wide screens, in light and dark
 mode, including the pages part 1 left out (forms, Settings, the Care guide).
 
-**Decided:** nothing yet. Each finding has a recommendation for the maintainer to take or
-leave. Nothing in the app is changed by this document.
+**Decided so far:** the maintainer took option A for findings 1, 2, 7 and 8, applied in the same
+branch as this document. The others have a recommendation, still to decide.
 
 ## How it was done
 
@@ -68,7 +68,7 @@ A long address has nowhere to break. The addresses can't be tapped either.
 | **A.** Let long words break (`overflow-wrap: anywhere`) on the sources | One line | Very low. Tried: no sideways scroll on four profiles, at 320px and 375px |
 | B. Also take the address out and show it as a link with the site's name, as `ToxicitySources` does | Small: split the address from the text | Low: sources are free text, so some may not split cleanly |
 
-**Recommended: A** now, B later: a source people can open is worth more trust.
+**Decided: A.** B can come later: a source people can open is worth more trust.
 
 ### 2. The header and tab bar lost their blur in production
 
@@ -85,7 +85,7 @@ dev` doesn't minify, so it isn't seen there.
 | **A.** Delete the `-webkit-` line: the minifier adds it by itself, in the right order | One line less | Very low. Tried in the minifier: both are kept |
 | B. Make the bars solid | One colour in each theme | Low, but changes the look. Cheaper to draw on old phones |
 
-**Recommended: A.**
+**Decided: A.**
 
 ### 3. Weather warnings push care off Today's first screen
 
@@ -170,7 +170,7 @@ estimated waterings too, so a guess about a guess changes the plant's first pred
 | **A.** Don't ask when the watering is estimated | One condition and a test | Very low |
 | B. Also leave such answers out of the learning | One filter and a test | Low, but changes predictions for plants that already have some |
 
-**Recommended: A.** B only if the maintainer thinks old answers matter.
+**Decided: A.** B only if the maintainer thinks old answers matter.
 
 ### 8. Placeholder text is too faint
 
@@ -185,7 +185,7 @@ axe doesn't report it.
 | **A.** Set `--mantine-color-placeholder` to the dimmed colour in both themes (6.1:1 and 6.6:1) | One line per theme | Low: a darker example can look like a filled-in value; the "e.g." helps |
 | B. Move every "optional" to the field's description | Several fields | Low, but examples stay faint |
 
-**Recommended: A.** Later, say "optional" one way: today it's a description in some fields and
+**Decided: A.** Later, say "optional" one way: today it's a description in some fields and
 a placeholder in others.
 
 ### 9. Links in sentences are marked by colour alone
@@ -298,7 +298,7 @@ Part 1 put the boldness in one place, and that's right. Two ideas fit it, for la
 
 ## Suggested order
 
-1. **One small PR of fixes:** 1, 2, 7, 8, and C of 6 if A isn't taken.
+1. **One small PR of fixes:** 1, 2, 7 and 8 (done, with this document).
 2. **Phone comfort:** 3, 4, 5, 6 and 9, one PR each or in pairs.
 3. **A plant's page:** 10 and 11 together, with new screenshots.
 4. **Bigger households:** 13, then 12.

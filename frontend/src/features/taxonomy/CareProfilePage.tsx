@@ -107,8 +107,9 @@ export function ProfileDetails({ profile }: { profile: CareProfile }) {
               {t("guide.draftHelp")}
             </Text>
           )}
+          {/* Sources hold long web addresses, which must break to fit a phone. */}
           {profile.sources.map((source) => (
-            <Text key={source} size="sm">
+            <Text key={source} size="sm" style={{ overflowWrap: "anywhere" }}>
               {source}
             </Text>
           ))}
