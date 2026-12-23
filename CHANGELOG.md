@@ -19,7 +19,7 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   Why: [design review](docs/design-review-2026-12.md) (#469).
 - **Outdoor plants' care is worked out faster:** with the weather plugin on, a place's forecast
   is read once for all its plants, rather than once for each. Plugin authors can do the same
-  with the new `remembered` ([docs](docs/plugins.md)).
+  with the new `remembered` ([docs](docs/plugins.md)) (#477).
 
 ### Fixed
 
