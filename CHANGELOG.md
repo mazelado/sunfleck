@@ -36,6 +36,9 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   **Waiting to send**, as on Today, so it isn't done twice (#484).
 - **"How was the soil?" is asked where you water:** right under **Water** after you log it, not
   only far below in the history. Sunfleck learns when to water from the answers (#484).
+- **Less motion for people who ask for it:** with reduced motion turned on in your phone's or
+  computer's settings, menus, dialogs, messages, folding sections and the care rings now change
+  at once. Before, only pages and finished tasks did.
 
 ## [2.10.0] - 2026-12-23
 
