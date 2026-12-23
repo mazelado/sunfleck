@@ -27,6 +27,30 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 - **A plant tapped right after searching for it opens:** a tap within a quarter of a second of
   typing in the plant list's search could be lost, leaving you on the list. Now the plant opens,
   and Back returns to your search (#474).
+- **Diagnosis from a photo works with Claude:** the Anthropic plugin asked for the answer in a
+  way Claude's API refuses, so every diagnosis failed. Limits the API doesn't take are now sent
+  as hints, and Sunfleck still checks the answer against them.
+- **One broken device no longer repeats your digest:** when a device's push subscription was
+  damaged, the daily digest and reminder were sent again every 15 minutes to your other channels.
+  Now each gets it once, and the broken one shows an error under Notifications.
+- **Changing a grow light keeps your plants' distances from it:** saving any change to a grow
+  light, even its name, used to clear them. They're now cleared only when it becomes a window, or
+  a window becomes a grow light.
+- **A place that has moved gets its new weather at once,** rather than the old location's for up
+  to three hours, or a day if the weather service couldn't be reached.
+- **Frost dates stay as you entered them:** opening the form again after saving showed the dates
+  from before, and saving it put those back.
+- **Frost dates are estimated for every place:** on a server with many households, places whose
+  household has the weather plugin off could keep the others from ever getting an estimate.
+- **Setting up a first room never adds it twice:** if adding its window failed, trying again made
+  a second room. The room and its window are now added together or not at all.
+- **Seeds can be sown "today" wherever the room is:** with places in several time zones, today's
+  date could be refused as in the future.
+- **Logging care with the time cleared says it's needed,** where **Save** used to do nothing.
+- **A plant with an arrival year far in the future** (such as 9999) no longer breaks the
+  milestones on Today and Looking back.
+- **Notifications on an iPad say to add the app to the Home Screen first,** as on an iPhone, where
+  they used to say the browser doesn't support them.
 
 ## [2.9.0] - 2026-12-14
 
