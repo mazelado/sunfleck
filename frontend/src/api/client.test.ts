@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { fetchSunfleck } from "./client";
+import { fetchSunfleck, queryClientDefaults } from "./client";
 import { ApiError } from "./errors";
 
 afterEach(() => {
@@ -59,5 +59,19 @@ describe("fetchSunfleck", () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(answer));
 
     expect(await fetchSunfleck("/api/v1/ai/chat")).toBe(answer);
+  });
+});
+
+describe("asking again after an error", () => {
+  const { retry } = queryClientDefaults.queries;
+
+  it("doesn't for what isn't there", () => {
+    expect(retry(0, new ApiError(404, "not_found", "Not found."))).toBe(false);
+  });
+
+  it("does for anything else, three times", () => {
+    const error = new ApiError(502, "http_502", "Bad gateway");
+    expect(retry(2, error)).toBe(true);
+    expect(retry(3, error)).toBe(false);
   });
 });

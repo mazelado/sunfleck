@@ -18,7 +18,7 @@ export function useUndoable() {
   return (message: string, events: CareEvent[] | null, plantId?: number) => {
     // Kept to send when Sunfleck can be reached: nothing to undo yet.
     if (events === null) {
-      notifications.show({ message: t("care.kept") });
+      notifications.show({ message: `${message}. ${t("care.kept")}` });
       return;
     }
     const id = `care-${events.map((event) => String(event.id)).join("-")}`;

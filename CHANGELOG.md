@@ -60,6 +60,14 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   card, and "What its data shows" is now **What Sunfleck noticed** (#491).
 - **On a computer, a plant's About stays in reach** however long the rest of its page is (#491).
 - **Headings inside cards are the same size everywhere** (#491).
+- **A plant that isn't there says so at once,** with a way back to your plants. It took several
+  seconds before (#492).
+- **"How was the soil?" isn't asked about a watering from more than 3 days ago,** which few people
+  remember (#492).
+- **Add earlier care starts with yesterday,** not now (#492).
+- **Small things on a plant's page:** care that isn't due shows its own icon instead of a tick, "still
+  wet" has one colour everywhere, care kept without a connection is named, a name that's the same as
+  the scientific one shows once, and when no spot has enough light, it suggests a grow light (#492).
 
 ## [2.10.0] - 2026-12-23
 

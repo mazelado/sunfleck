@@ -13,6 +13,7 @@ import { useUnits } from "../../lib/useUnits";
 import { FertilizedBadge } from "../fertilizers/FertilizedBadge";
 import { AskSoil } from "./AskSoil";
 import { CareIcon } from "./icons";
+import { SOIL_COLOR } from "./soilColor";
 import { TimelineWhen } from "./TimelineWhen";
 import { useCareTypeName } from "./useCareTypeName";
 
@@ -54,11 +55,7 @@ export function TimelineCareEntry({ event, canEdit, askFeedback, onEdit }: Timel
             </Badge>
           )}
           {event.feedback && (
-            <Badge
-              size="sm"
-              variant="light"
-              color={event.feedback === "just_right" ? "leaf" : "yellow"}
-            >
+            <Badge size="sm" variant="light" color={SOIL_COLOR[event.feedback]}>
               {t("care.soil", { feedback: t(`care.feedback.${event.feedback}`) })}
             </Badge>
           )}

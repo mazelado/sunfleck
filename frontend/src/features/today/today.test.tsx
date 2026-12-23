@@ -414,7 +414,7 @@ describe("today", () => {
     await user.click(await screen.findByRole("button", { name: "Done: Water Monty" }));
 
     expect(
-      await screen.findByText("Kept on this phone: it's sent when Sunfleck can be reached."),
+      await screen.findByText(/^Watered: Monty\. Kept on this phone: it's sent when/),
     ).toBeVisible();
     expect(await screen.findByText("Offline · 1 care waiting to send")).toBeVisible();
     // Done, but not sent: no Done button to tap twice.
@@ -457,7 +457,7 @@ describe("today", () => {
     await user.click(await screen.findByRole("button", { name: "Done: Water Monty" }));
 
     expect(
-      await screen.findByText("Kept on this phone: it's sent when Sunfleck can be reached."),
+      await screen.findByText(/^Watered: Monty\. Kept on this phone: it's sent when/),
     ).toBeVisible();
     expect(screen.getByText("Waiting to send")).toBeVisible();
     expect(screen.queryByText(/Something went wrong/)).toBeNull();

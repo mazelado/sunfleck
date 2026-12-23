@@ -12,8 +12,8 @@ import { waterFromMl } from "../../lib/units";
 import { useUnits } from "../../lib/useUnits";
 import { formatDate } from "../plants/dates";
 import { describeFromDue, describeSoilSummary } from "./scheduleText";
+import { SOIL_COLOR } from "./soilColor";
 
-const FEEDBACK_COLOR = { too_dry: "yellow", just_right: "leaf", still_wet: "blue" } as const;
 // The strip shows up to 4 days either side of the due date, so a day or two stands out;
 // further is drawn at the edge (the list below says how far).
 const CHART_DAYS = 4;
@@ -86,7 +86,7 @@ function HistoryRow({ entry }: { entry: HistoryEntry }) {
         </Badge>
       )}
       {event.feedback && (
-        <Badge size="sm" variant="light" color={FEEDBACK_COLOR[event.feedback]}>
+        <Badge size="sm" variant="light" color={SOIL_COLOR[event.feedback]}>
           {t("care.soil", { feedback: t(`care.feedback.${event.feedback}`) })}
         </Badge>
       )}
@@ -156,7 +156,7 @@ function HistoryStrip({ entries }: { entries: HistoryEntry[] }) {
       {points.map((entry, index) => {
         const feedback = entry.care_event.feedback;
         const color = feedback
-          ? `var(--mantine-color-${FEEDBACK_COLOR[feedback]}-6)`
+          ? `var(--mantine-color-${SOIL_COLOR[feedback]}-6)`
           : "var(--mantine-color-gray-5)";
         return (
           <circle

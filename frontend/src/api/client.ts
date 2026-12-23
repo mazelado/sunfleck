@@ -83,7 +83,12 @@ export const EARLY_FRESHNESS_MS = 10_000;
  * itself decides what "offline" is (reachable.ts); only care waits for it (careQueue.ts).
  */
 export const queryClientDefaults = {
-  queries: { networkMode: "always" },
+  queries: {
+    networkMode: "always",
+    // What isn't there won't be a second later: say so at once. Anything else, up to 3 times.
+    retry: (failures: number, error: Error) =>
+      failures < 3 && !(error instanceof ApiError && error.status === 404),
+  },
   mutations: { networkMode: "always" },
 } satisfies DefaultOptions;
 
