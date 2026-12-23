@@ -8,7 +8,7 @@ import { accessibilityProblems } from "../../test/axe";
 import { montyPlant, withPlant } from "../../test/plant";
 import { renderApp } from "../../test/render";
 import { ada, listOf, server, signInAs } from "../../test/server";
-import { todayIso } from "../garden/dates";
+import { todayIso } from "../../lib/dates";
 import { floweringLength } from "./floweringWords";
 
 function flowering(fields: Partial<Flowering>): Flowering {

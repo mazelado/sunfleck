@@ -5,7 +5,7 @@ import { Link } from "react-router";
 import { useStartNow } from "../../api/garden";
 import { useSites } from "../../api/places";
 import { ErrorAlert } from "../../components/ErrorAlert";
-import { localDate } from "./dates";
+import { localDate } from "../../lib/dates";
 
 /** "What can I start now?": the crops whose sowing window is open this month at the place,
  * whether or not the household has their seeds. */

@@ -1,3 +1,4 @@
+import { todayIso } from "../../lib/dates";
 import { screen } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { describe, expect, it, vi } from "vitest";
@@ -6,7 +7,6 @@ import { accessibilityProblems } from "../../test/axe";
 import { montyPlant, withPlant } from "../../test/plant";
 import { renderApp } from "../../test/render";
 import { ada, listOf, server, signInAs } from "../../test/server";
-import { localToday } from "../sensors/chartDays";
 import { addDays } from "../today/grouping";
 
 // Leaflet can't draw maps in the test environment.
@@ -100,7 +100,7 @@ describe("accessibility", () => {
   it("a plant's page, with its sensors, has no problems axe can find", async () => {
     signInAs(ada);
     withPlant(montyPlant());
-    const today = localToday();
+    const today = todayIso();
     server.use(
       http.get("*/api/v1/plants/7/sensors", () =>
         HttpResponse.json({

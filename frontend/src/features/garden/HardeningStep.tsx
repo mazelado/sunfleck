@@ -8,7 +8,7 @@ import { ErrorAlert } from "../../components/ErrorAlert";
 import { formatTemperature } from "../../lib/units";
 import { useUnits } from "../../lib/useUnits";
 import { formatDate } from "../plants/dates";
-import { todayIso } from "./dates";
+import { todayIso } from "../../lib/dates";
 import { PlantingOutCheck } from "./PlantingOutCheck";
 
 /** One seedling's hardening off: time to start it (with **Start**), or today's step of it. On

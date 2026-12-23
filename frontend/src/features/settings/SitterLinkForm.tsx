@@ -1,3 +1,4 @@
+import { todayIso } from "../../lib/dates";
 import { Button, Group, Paper, Stack, Text, TextInput } from "@mantine/core";
 import { isNotEmpty } from "@mantine/form";
 import { useState } from "react";
@@ -8,7 +9,6 @@ import { CopyableLink } from "../../components/CopyableLink";
 import { ErrorAlert } from "../../components/ErrorAlert";
 import { QrCode } from "../../components/QrCode";
 import { formatDate } from "../plants/dates";
-import { localToday } from "../sensors/chartDays";
 import { addDays } from "../today/grouping";
 import { useForm } from "../../lib/useForm";
 
@@ -35,7 +35,7 @@ export function SitterLinkForm({ startsOn, endsOn }: SitterLinkFormProps = {}) {
   const { t, i18n } = useTranslation();
   const create = useCreateSitterLink();
   const [made, setMade] = useState<(SitterLink & { url: string }) | null>(null);
-  const today = localToday();
+  const today = todayIso();
   const form = useForm<Values>({
     initialValues: {
       sitterName: "",

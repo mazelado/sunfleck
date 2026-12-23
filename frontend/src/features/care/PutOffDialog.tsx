@@ -1,3 +1,4 @@
+import { todayIso } from "../../lib/dates";
 import { Button, Chip, Group, Modal, Radio, Stack, Text, TextInput } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { useState } from "react";
@@ -22,13 +23,6 @@ interface PutOffCare {
 // The furthest a snooze may go, as the server allows.
 const MAX_DAYS = 60;
 
-/** Today on this device, as "YYYY-MM-DD". */
-function localToday(now = new Date()): string {
-  const month = String(now.getMonth() + 1).padStart(2, "0");
-  const day = String(now.getDate()).padStart(2, "0");
-  return `${String(now.getFullYear())}-${month}-${day}`;
-}
-
 interface PutOffDialogProps {
   plantName: string;
   /** The plant's care that's due, or will be. */
@@ -44,7 +38,7 @@ export function PutOffDialog({ plantName, care, initialId, onClose }: PutOffDial
   const { name } = useCareTypeName();
   const snooze = useSnooze();
   const [chosen, setChosen] = useState(String(initialId ?? care[0]?.id ?? ""));
-  const today = localToday();
+  const today = todayIso();
   const [until, setUntil] = useState(addDays(today, 1));
   const item = care.find((each) => String(each.id) === chosen);
   const quick = [

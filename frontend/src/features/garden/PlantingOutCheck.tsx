@@ -7,7 +7,7 @@ import type { HardeningOff, PlantingOut } from "../../api/garden";
 import { formatTemperature } from "../../lib/units";
 import { useUnits } from "../../lib/useUnits";
 import { formatDate } from "../plants/dates";
-import { localDate } from "./dates";
+import { localDate } from "../../lib/dates";
 import { PlantedOutDialog } from "./PlantedOutDialog";
 
 /** Whether to plant a seedling out now, from the forecast ("Wait: frost likely on Thursday

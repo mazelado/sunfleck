@@ -4,7 +4,7 @@
  * The server resizes them again anyway and removes their metadata.
  */
 
-import { JPEG, type Format, type Shrunk, shrunkSize, WEBP } from "./photoFormats";
+import { type Canvas, shrinkOn, type Shrunk } from "./photoFormats";
 import type { Answer } from "./shrinkPhoto.worker";
 
 export interface PreparedPhoto {
@@ -35,7 +35,7 @@ export async function preparePhoto(file: File): Promise<PreparedPhoto> {
  */
 async function shrink(file: File): Promise<Shrunk | null> {
   const answer = await shrinkInWorker(file).catch((): Answer => ({ failed: true }));
-  return "shrunk" in answer ? answer.shrunk : shrinkHere(file);
+  return "shrunk" in answer ? answer.shrunk : shrinkOn(makeCanvas, file);
 }
 
 function shrinkInWorker(file: File): Promise<Answer> {
@@ -57,45 +57,22 @@ function shrinkInWorker(file: File): Promise<Answer> {
   });
 }
 
-/** The same as the worker, in the page: for browsers without OffscreenCanvas. */
-async function shrinkHere(file: File): Promise<Shrunk | null> {
-  // Browsers turn the picture upright (from its EXIF orientation) while decoding it.
-  const bitmap = await createImageBitmap(file);
-  try {
-    const size = shrunkSize(bitmap.width, bitmap.height);
-    if (!size) {
-      return null;
-    }
-    const canvas = document.createElement("canvas");
-    canvas.width = size.width;
-    canvas.height = size.height;
-    const context = canvas.getContext("2d");
-    if (!context) {
-      return null;
-    }
-    context.imageSmoothingQuality = "high";
-    context.drawImage(bitmap, 0, 0, size.width, size.height);
-    const format = await uploadFormat();
-    const blob = await encode(canvas, format);
-    return blob && { blob, format };
-  } finally {
-    bitmap.close();
-  }
-}
-
-/** WebP where the browser can make it (one that can't makes a PNG instead), else JPEG. */
-async function uploadFormat(): Promise<Format> {
+/** For shrinking in the page itself, in browsers without OffscreenCanvas. */
+function makeCanvas(width: number, height: number): Canvas {
   const canvas = document.createElement("canvas");
-  canvas.width = 1;
-  canvas.height = 1;
-  const blob = await encode(canvas, WEBP).catch(() => null);
-  return blob?.type === WEBP.type ? WEBP : JPEG;
-}
-
-function encode(canvas: HTMLCanvasElement, format: Format): Promise<Blob | null> {
-  return new Promise((resolve) => {
-    canvas.toBlob(resolve, format.type, format.quality);
-  });
+  canvas.width = width;
+  canvas.height = height;
+  const context = canvas.getContext("2d");
+  if (!context) {
+    throw new Error("No 2D canvas in this browser.");
+  }
+  return {
+    context,
+    encode: (format) =>
+      new Promise((resolve) => {
+        canvas.toBlob(resolve, format.type, format.quality);
+      }),
+  };
 }
 
 // --- Reading the date taken from a JPEG's EXIF data -------------------------------------------

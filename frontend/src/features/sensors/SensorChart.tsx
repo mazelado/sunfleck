@@ -1,3 +1,4 @@
+import { todayIso } from "../../lib/dates";
 import { useTranslation } from "react-i18next";
 
 import { useSensorDays } from "../../api/sensors";
@@ -5,7 +6,7 @@ import { Chart } from "../../components/chart/Chart";
 import { ErrorAlert } from "../../components/ErrorAlert";
 import { useUnits } from "../../lib/useUnits";
 import { formatDate } from "../plants/dates";
-import { CHART_DAYS, chartRange, chartSlots, localToday } from "./chartDays";
+import { CHART_DAYS, chartRange, chartSlots } from "./chartDays";
 import { chartValue, formatReading, kindName } from "./sensorKinds";
 
 interface SensorChartProps {
@@ -25,7 +26,7 @@ export function SensorChart({ plantId, kind }: SensorChartProps) {
   if (days.isError) {
     return <ErrorAlert error={days.error} />;
   }
-  const slots = chartSlots(days.data ?? [], localToday());
+  const slots = chartSlots(days.data ?? [], todayIso());
   const shown = slots.filter((day) => day !== null);
   if (shown.length === 0) {
     return null;

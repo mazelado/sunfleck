@@ -1,3 +1,4 @@
+import { todayIso } from "../../lib/dates";
 import type { EarlyWarning, SiteConditions } from "../../api/today";
 import { groupBy } from "./grouping";
 import { WarningNote } from "./WarningNote";
@@ -14,7 +15,7 @@ export function WarningNotes({
   const weather = warnings.filter((warning) => warning.kind === "cold" || warning.kind === "hot");
   const groups = groupBy(weather, (warning) => `${warning.kind}|${warning.on ?? ""}`);
   // The day it is where the plants are; the device's day without a forecast's.
-  const fallback = new Date().toLocaleDateString("sv");
+  const fallback = todayIso();
   const todayAt = (warning: EarlyWarning) =>
     sites.find((site) => site.site_id === warning.plant.location?.site_id)?.today ?? fallback;
   return (

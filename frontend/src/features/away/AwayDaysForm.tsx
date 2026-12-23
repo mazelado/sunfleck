@@ -1,7 +1,7 @@
+import { todayIso } from "../../lib/dates";
 import { Group, TextInput } from "@mantine/core";
 import { useTranslation } from "react-i18next";
 
-import { localToday } from "../sensors/chartDays";
 import { awayDaysProblem, MAX_AWAY_DAYS } from "./awayDays";
 
 interface AwayDaysFormProps {
@@ -22,7 +22,7 @@ export function AwayDaysForm({ from, to, onChange }: AwayDaysFormProps) {
       <TextInput
         type="date"
         label={t("away.firstDay")}
-        min={localToday()}
+        min={todayIso()}
         withAsterisk
         aria-required
         value={from}

@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import { type Sowing, useSaveSowing } from "../../api/garden";
 import { ErrorAlert } from "../../components/ErrorAlert";
 import { useApplyFieldErrors } from "../auth/serverErrors";
-import { todayIso } from "./dates";
+import { todayIso } from "../../lib/dates";
 import { useForm } from "../../lib/useForm";
 
 interface SowingFormValues {

@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 
 import type { Milestone } from "../../api/milestones";
-import { localDate } from "../garden/dates";
+import { localDate } from "../../lib/dates";
 
 /** "March 2025", for a day from the API. */
 function monthOf(isoDate: string, locale: string): string {

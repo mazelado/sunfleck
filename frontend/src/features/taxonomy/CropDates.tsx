@@ -2,7 +2,7 @@ import { Stack, Text } from "@mantine/core";
 import { useTranslation } from "react-i18next";
 
 import { type SowingDates, useSowingDates } from "../../api/garden";
-import { localDate } from "../garden/dates";
+import { localDate } from "../../lib/dates";
 
 /** A crop's dates at each of the household's places, from their frost dates: "At Home: sow
  * indoors Feb 25 – Mar 11 · plant out Apr 22 – May 6 · first harvest from Jun 21", and what's
