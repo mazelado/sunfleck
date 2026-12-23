@@ -12,6 +12,7 @@ from contextvars import ContextVar
 from dataclasses import dataclass
 from typing import Any, ClassVar
 
+from django.db.models import Q, QuerySet
 from django.utils import timezone
 from pydantic import BaseModel, SecretStr, ValidationError
 
@@ -137,6 +138,22 @@ def _read_states(household: Household, ids: list[str]) -> dict[str, State]:
 
 def is_enabled(household: Household, plugin_id: str) -> bool:
     return plugin_id in registry.plugins and states(household, [plugin_id])[plugin_id].enabled
+
+
+def households_with(hook: str) -> QuerySet[Household]:
+    """The households with a plugin on that implements `hook`."""
+    implementers = registry.implementers(hook)
+    on_by_default = [
+        plugin_id for plugin_id in implementers if registry.plugins[plugin_id].enabled_by_default
+    ]
+    turned_on = Q(plugin_settings__plugin_id__in=implementers, plugin_settings__enabled=True)
+    if on_by_default:
+        # On unless a household turned it off.
+        turned_off = Household.objects.filter(
+            plugin_settings__plugin_id__in=on_by_default, plugin_settings__enabled=False
+        )
+        turned_on |= ~Q(pk__in=turned_off)
+    return Household.objects.filter(turned_on).distinct().order_by("pk")
 
 
 def _plugin(plugin_id: str) -> PluginInfo:

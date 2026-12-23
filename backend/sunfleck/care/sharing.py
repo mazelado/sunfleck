@@ -2,7 +2,6 @@
 water" for each plant in Home Assistant (the `care_status` hook)."""
 
 from django.conf import settings
-from django.db.models import Q, QuerySet
 
 from sunfleck.accounts.models import Household
 from sunfleck.care.models import CareSchedule
@@ -14,6 +13,7 @@ from sunfleck.care.schedules import (
 )
 from sunfleck.plants.models import CARED_FOR
 from sunfleck.plugins.registry import registry
+from sunfleck.plugins.services import households_with
 from sunfleck.plugins.types import CareStatus
 
 HOOK = "care_status"
@@ -58,29 +58,13 @@ def care_statuses(household: Household) -> list[CareStatus]:
     return statuses
 
 
-def households_sharing() -> QuerySet[Household]:
-    """The households with a plugin on that implements `care_status`."""
-    implementers = registry.implementers(HOOK)
-    on_by_default = [
-        plugin_id for plugin_id in implementers if registry.plugins[plugin_id].enabled_by_default
-    ]
-    turned_on = Q(plugin_settings__plugin_id__in=implementers, plugin_settings__enabled=True)
-    if on_by_default:
-        # On unless a household turned it off.
-        turned_off = Household.objects.filter(
-            plugin_settings__plugin_id__in=on_by_default, plugin_settings__enabled=False
-        )
-        turned_on |= ~Q(pk__in=turned_off)
-    return Household.objects.filter(turned_on).distinct().order_by("pk")
-
-
 def share_care_status() -> int:
     """Tell the plugins that share it whether each plant needs watering; how many households
     were told. A plugin that fails keeps its error for the Admin, and the others still run."""
     if not registry.implementers(HOOK):
         return 0
     count = 0
-    for household in households_sharing():
+    for household in households_with(HOOK):
         registry.call(HOOK, household, household_id=household.pk, statuses=care_statuses(household))
         count += 1
     return count
