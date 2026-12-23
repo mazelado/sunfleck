@@ -172,8 +172,9 @@ A calm grey-green ground and one vivid green, with the logo's sun kept for a sin
 ### Tertiary
 
 - **Overdue Red** (#a12222) and **Due Orange** (#ae3a0c): words about care that's late or due
-  today, in light mode. Rings and badges use the same two colours. Care due later uses the ordinary
-  text colour. One rule, in `frontend/src/features/care/urgency.ts`.
+  today, in light mode. Care due later uses the ordinary text colour. Rings are graphics, not text,
+  so they use the brighter red and orange, or the care's own colour when it's due later. One rule, in
+  `frontend/src/features/care/urgency.ts`.
 
 ### Neutral
 
@@ -186,9 +187,9 @@ A calm grey-green ground and one vivid green, with the logo's sun kept for a sin
 
 ### Named Rules
 
-**The One Sunfleck Rule.** The sun colours appear once in the app: Today's count. Never on another
-badge, count, button or banner. (Drawings, such as the sun in an empty state, use an ordinary
-yellow.)
+**The One Sunfleck Rule.** Apart from the logo, the sun colours appear once in the app: Today's
+count. Never on another badge, count, button or banner. (Drawings, such as the sun in
+an empty state, use an ordinary yellow.)
 
 **The Text Shade Rule.** Coloured text always uses the colour's text shade
 (`--mantine-color-<name>-light-color`), never a plain shade, which is too faint on white.
@@ -212,7 +213,8 @@ playful, and clear at small sizes.
   plugin's, keeps a heading's own look.
 
 Descriptions under a field and tab labels are 12px, the smallest text for reading. Badges and the
-words in Today's count are 11px, in heavier weights.
+words in Today's count are 11px, in heavier weights; small badges and the labels on a chart's axes
+are 10px.
 
 ### Named Rules
 
@@ -305,8 +307,9 @@ is at the end of the form, away from them.
 
 ### Chips, views and badges
 
-Chips choose one of several things. Views (Plants, Seeds, Wishlist) are white pills on a Track Grey
-track. Badges are pale tints with dark text of the same colour, and can't be pressed.
+Chips choose one of several things, or, when adding several rooms, each adds one. Views
+(Plants, Seeds, Wishlist) are white pills on a Track Grey track. Badges are pale tints with dark
+text of the same colour, and can't be pressed.
 
 ### Alerts
 
@@ -322,7 +325,8 @@ a Leaf Tint pill; in the header, a pale background.
 ### Motion
 
 A new page fades in over 200ms, and that's the only entrance. Other motion answers something the
-person did. With reduced motion, there's none.
+person did. With reduced motion, pages, buttons and finished tasks don't animate. Menus, dialogs and
+folding sections still do: that's a gap, not a rule.
 
 ## Do's and Don'ts
 

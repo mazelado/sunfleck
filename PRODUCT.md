@@ -65,7 +65,7 @@ Being self-hosted and private supports that, but it doesn't come first.
 ## Capabilities and Constraints
 
 - **Plugins are optional** and off until an Admin turns them on: weather, plant identification,
-  AI and sensors. The app stays useful without them, so no page may depend on one.
+  AI and sensors. The app stays useful without them, so no main task may depend on one.
 - **AI output is a suggestion**, never the authority, above all about toxicity.
 - **Toxicity is only ever "toxic", never "safe".** When it isn't known, say so.
 - **Advice is about the plants, never the people.** No scores, streaks or blame. When a plant
@@ -118,7 +118,8 @@ any.
 
 ## Accessibility & Inclusion
 
-- **WCAG 2.2 AA**, in light and dark, with reduced motion respected.
+- **WCAG 2.2 AA**, in light and dark, with reduced motion respected (not yet in menus, dialogs and
+  folding sections).
 - **Phone first:** designed at 375px wide, with touch targets of at least 44×44px.
 - **For people who aren't comfortable with technology.** One usability test participant said: "It's
   technology, I'm never comfortable with technology."

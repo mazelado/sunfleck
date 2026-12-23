@@ -494,7 +494,7 @@
     "rules": [
       {
         "name": "The One Sunfleck Rule",
-        "body": "The sun colours appear once in the app: Today's count. Never on another badge, count, button or banner. (Drawings, such as the sun in an empty state, use an ordinary yellow.)",
+        "body": "Apart from the logo, the sun colours appear once in the app: Today's count. Never on another badge, count, button or banner. (Drawings, such as the sun in an empty state, use an ordinary yellow.)",
         "section": "colors"
       },
       {
@@ -543,6 +543,6 @@
   "designMdFingerprint": {
     "algorithm": "sha256",
     "normalization": "lf-v1",
-    "digest": "a486413f7cced800201a61d6e9c3045069601318d9ec4cca5da369a82031928e"
+    "digest": "afaa6b7d2dfc0bc2fa3b42b12a4b0e21376e0c85ff8c9fb4c62b37a57e52e938"
   }
 }
