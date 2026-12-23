@@ -94,8 +94,10 @@ export function PlantHeader({ plant, canEdit, wide, onOpenPhoto }: PlantHeaderPr
           <>
             {species && (
               <Anchor component={Link} to={`/guide/species/${String(species.id)}`} size="sm">
-                {/* The common name, unless the plant is already called that. */}
+                {/* The common name, unless the plant is already called that, or it's the same as
+                    the scientific one ("Aloe vera"). */}
                 {species.common_name &&
+                species.common_name.toLowerCase() !== species.scientific_name.toLowerCase() &&
                 species.common_name.toLowerCase() !== plant.nickname.toLowerCase() ? (
                   <>{sentenceCase(species.common_name)} · </>
                 ) : null}

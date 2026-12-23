@@ -387,7 +387,7 @@ describe("how much water", () => {
       "About 30 mm of water each time, as if that much rain fell",
     );
     expect(amount({ depth_mm: 25, in_ground: false }, "imperial")).toMatch(
-      /^About 1 in of water each time if it's in the ground/,
+      /^In the ground, about 1 in of water each time/,
     );
   });
 

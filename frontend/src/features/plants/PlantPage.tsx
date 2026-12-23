@@ -1,10 +1,12 @@
 import { Grid, rem, Stack } from "@mantine/core";
 import { useElementSize, useMediaQuery } from "@mantine/hooks";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useParams } from "react-router";
 
 import { type Photo, usePlant } from "../../api/plants";
 import { ErrorAlert } from "../../components/ErrorAlert";
+import { PageHeader } from "../../components/PageHeader";
 import { useCanEdit } from "../../lib/useCanEdit";
 import { useAreas } from "../../lib/useAreas";
 import { CareCard } from "../care/CareCard";
@@ -32,6 +34,7 @@ import { PlantSkeleton } from "./PlantSkeleton";
  * wider screens its photo, name and About stay in view on the left while the rest scrolls.
  */
 export function PlantPage() {
+  const { t } = useTranslation();
   const plantId = Number(useParams().plantId);
   const plant = usePlant(plantId);
   const canEdit = useCanEdit();
@@ -54,7 +57,15 @@ export function PlantPage() {
     return <PlantSkeleton />;
   }
   if (!plant.data) {
-    return <ErrorAlert error={plant.error} />;
+    return (
+      <Stack gap="lg">
+        <PageHeader
+          title={t("plants.notShown")}
+          back={{ to: "/plants", label: t("plants.title") }}
+        />
+        <ErrorAlert error={plant.error} />
+      </Stack>
+    );
   }
   const { data } = plant;
 

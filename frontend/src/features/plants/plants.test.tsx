@@ -1766,6 +1766,18 @@ describe("plant page", () => {
     });
   });
 
+  it("says when there's no such plant, with a way back", async () => {
+    signInAs(gardener);
+    server.use(http.get("*/api/v1/plants/7", () => apiError(404, "not_found")));
+    renderApp("/plants/7");
+
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "This plant can't be shown" }),
+    ).toBeVisible();
+    expect(screen.getByRole("alert")).toBeVisible();
+    expect(screen.getAllByRole("link", { name: "Plants" })[0]).toHaveAttribute("href", "/plants");
+  });
+
   it("doesn't repeat its only photo below, when that's its cover", async () => {
     signInAs(gardener);
     withPlant(plant({ cover_photo: photo }), [photo]);

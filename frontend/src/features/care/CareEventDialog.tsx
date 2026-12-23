@@ -31,6 +31,8 @@ interface CareEventDialogProps {
   event?: CareEvent;
   /** New care only: the care type to start with. */
   careTypeId?: number;
+  /** New care only: it was done before today, so start with yesterday. */
+  earlier?: boolean;
   onClose: () => void;
 }
 
@@ -44,11 +46,23 @@ interface CareFormValues {
   notes: string;
 }
 
+function yesterday(): Date {
+  const day = new Date();
+  day.setDate(day.getDate() - 1);
+  return day;
+}
+
 /**
  * Log care with a time, notes, and (for watering) how the soil was and how much water was given;
  * or correct logged care.
  */
-export function CareEventDialog({ plantId, event, careTypeId, onClose }: CareEventDialogProps) {
+export function CareEventDialog({
+  plantId,
+  event,
+  careTypeId,
+  earlier,
+  onClose,
+}: CareEventDialogProps) {
   const { t } = useTranslation();
   const careTypes = useCareTypes().data ?? [];
   const { name } = useCareTypeName();
@@ -62,7 +76,7 @@ export function CareEventDialog({ plantId, event, careTypeId, onClose }: CareEve
   const form = useForm<CareFormValues>({
     initialValues: {
       careTypeId: String(event?.care_type.id ?? careTypeId ?? careTypes[0]?.id ?? ""),
-      when: toLocalInput(event ? new Date(event.performed_at) : new Date()),
+      when: toLocalInput(event ? new Date(event.performed_at) : earlier ? yesterday() : new Date()),
       feedback: event?.feedback ?? null,
       amount: event?.amount_ml
         ? waterFromMl(event.amount_ml, units)

@@ -793,7 +793,7 @@
       "autumn": "otoño",
       "winter": "invierno"
     },
-    "none": "Ningún otro sitio le va bien: en el resto la luz es demasiado baja.",
+    "none": "Ningún otro sitio le va bien: en el resto la luz es demasiado baja. Con una lámpara de cultivo, alguno podría tener luz suficiente.",
     "noProfile": "Necesita su especie o un perfil de cuidados para compararlo.",
     "fewRooms_one": "Sunfleck conoce {{count}} habitación con su luz. Añade las demás donde podría ir una planta, con sus ventanas, para compararlas todas.",
     "fewRooms_other": "Sunfleck conoce {{count}} habitaciones con su luz. Añade las demás donde podría ir una planta, con sus ventanas, para compararlas todas.",
@@ -994,7 +994,8 @@
       "noSigns": "Sin señales, no hace falta: algunas plantas necesitan maceta nueva cada año y otras no en muchos años. Mejor en primavera, cuando la planta empieza a crecer.",
       "biggerPot": "Elige una maceta solo un poco más grande: unos {{size}} más ancha.",
       "log": "Registrar un trasplante"
-    }
+    },
+    "notShown": "No se puede mostrar esta planta"
   },
   "report": {
     "title": "Mirando atrás",
@@ -1943,7 +1944,7 @@
     "amount": {
       "pot": "Unos {{amount}} cada vez, o hasta que <drainage>salga un poco por abajo</drainage>",
       "ground": "Unos {{depth}} de agua cada vez, como si lloviera eso",
-      "groundGuess": "Unos {{depth}} de agua cada vez si está en el suelo, como si lloviera eso. Si está en maceta, añade su tamaño para ver cuánta",
+      "groundGuess": "En el suelo, unos {{depth}} de agua cada vez, como si lloviera eso. En maceta, añade su tamaño para ver cuánta",
       "bed": "Unos {{depth}} de agua cada vez, como si lloviera eso: {{amount}} para todo el bancal",
       "noPotSize": "Añade el <potVolume>tamaño de la maceta</potVolume> para ver cuánta agua darle"
     },

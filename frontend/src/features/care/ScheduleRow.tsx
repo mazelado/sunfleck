@@ -14,6 +14,7 @@ import { CareEventDialog } from "./CareEventDialog";
 import { CareRing } from "./CareRing";
 import { CareSteps } from "./CareSteps";
 import { useCareSteps } from "./careSteps";
+import { CareIcon } from "./icons";
 import { IntervalChangeNote } from "./IntervalChangeNote";
 import { PutOffDialog } from "./PutOffDialog";
 import { ScheduleMenu } from "./ScheduleMenu";
@@ -156,7 +157,14 @@ export function ScheduleRow({
               radius="xl"
               variant={due !== null && due <= 0 ? "filled" : "light"}
               className="sunfleck-done"
-              leftSection={<IconCheck size={16} />}
+              // A tick on care that isn't due looks as if it's done.
+              leftSection={
+                due !== null && due <= 0 ? (
+                  <IconCheck size={16} />
+                ) : (
+                  <CareIcon icon={schedule.care_type.icon} size={16} />
+                )
+              }
               loading={quick.logging(schedule.care_type)}
               onClick={() => {
                 setJustLogged(true);

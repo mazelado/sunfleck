@@ -203,7 +203,11 @@ describe("logging care", () => {
     await user.click(await screen.findByRole("button", { name: "Add earlier care" }));
 
     const dialog = await screen.findByRole("dialog", { name: "Log care" });
-    expect(within(dialog).getByLabelText(/^When/)).toBeVisible();
+    const yesterday = new Date();
+    yesterday.setDate(yesterday.getDate() - 1);
+    expect(within(dialog).getByLabelText<HTMLInputElement>(/^When/).value.slice(0, 10)).toBe(
+      yesterday.toLocaleDateString("sv"),
+    );
   });
 
   it("logs care with details: soil feedback, skipped, and notes", async () => {
@@ -559,6 +563,17 @@ describe("history", () => {
         skipped: false,
       });
     });
+  });
+
+  it("doesn't ask about the soil from days ago, which nobody remembers", async () => {
+    signInAs(gardener);
+    withPlant([
+      careItem(careEvent({ performed_at: new Date(Date.now() - 5 * DAY).toISOString() })),
+    ]);
+    renderApp("/plants/7");
+
+    expect(await screen.findByText("5 days ago")).toBeVisible();
+    expect(screen.queryByText(/^How was the soil/)).not.toBeInTheDocument();
   });
 
   it("asks about the soil in the Water row, right after watering, and not in the history too", async () => {

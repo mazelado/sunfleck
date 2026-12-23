@@ -86,6 +86,7 @@ export function CareFooter({ plantId, plantName, scheduled, onAddSchedule }: Car
       {logging && (
         <CareEventDialog
           plantId={plantId}
+          earlier
           onClose={() => {
             setLogging(false);
           }}

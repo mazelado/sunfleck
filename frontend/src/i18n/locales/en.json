@@ -476,7 +476,7 @@
       "autumn": "autumn",
       "winter": "winter"
     },
-    "none": "No other spot suits it: the light everywhere else is too low for it.",
+    "none": "No other spot suits it: the light everywhere else is too low for it. A grow light could make one bright enough.",
     "noProfile": "It needs its species or a care profile to compare with.",
     "fewRooms_one": "Sunfleck knows {{count}} room with its light. Add the others where a plant could go, with their windows, to compare them all.",
     "fewRooms_other": "Sunfleck knows {{count}} rooms with their light. Add the others where a plant could go, with their windows, to compare them all.",
@@ -889,7 +889,8 @@
       "noSigns": "No signs, no need: some plants need a new pot every year, others not for many years. It's best done in spring, as the plant starts growing.",
       "biggerPot": "Choose a pot only a little bigger: about {{size}} wider.",
       "log": "Log a repot"
-    }
+    },
+    "notShown": "This plant can't be shown"
   },
   "report": {
     "title": "Looking back",
@@ -1580,7 +1581,7 @@
     "amount": {
       "pot": "About {{amount}} each time, or until a little <drainage>drains from the bottom</drainage>",
       "ground": "About {{depth}} of water each time, as if that much rain fell",
-      "groundGuess": "About {{depth}} of water each time if it's in the ground, as if that much rain fell. In a pot, add the pot's size to see how much",
+      "groundGuess": "In the ground, about {{depth}} of water each time, like that much rain. In a pot, add its size to see how much",
       "bed": "About {{depth}} of water each time, as if that much rain fell: {{amount}} for the whole bed",
       "noPotSize": "Add the <potVolume>pot's size</potVolume> to see how much water to give"
     },
