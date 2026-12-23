@@ -10,6 +10,7 @@ import { CareFooter } from "./CareFooter";
 import { RoutineSuggestions } from "./RoutineSuggestions";
 import { ScheduleDialog } from "./ScheduleDialog";
 import { ScheduleRow } from "./ScheduleRow";
+import { useSoilToAsk } from "./useSoilToAsk";
 
 /**
  * A plant's care in one card: each schedule with when it's due and a button to do it, or the
@@ -19,6 +20,7 @@ export function CareCard({ plant }: { plant: Plant }) {
   const { t } = useTranslation();
   const canEdit = useCanEdit();
   const schedules = useSchedules(plant.id);
+  const soil = useSoilToAsk(plant.id);
   const [dialog, setDialog] = useState<Schedule | "new" | null>(null);
   const items = schedules.data ?? [];
   const levels: Record<string, Plant["glance"]["water"]> = {
@@ -43,6 +45,9 @@ export function CareCard({ plant }: { plant: Plant }) {
             plantName={plant.nickname}
             level={schedule.care_type.key ? levels[schedule.care_type.key] : null}
             canEdit={canEdit}
+            askSoil={
+              soil?.inRow && soil.event.care_type.id === schedule.care_type.id ? soil.event : null
+            }
             onEdit={() => {
               setDialog(schedule);
             }}
