@@ -522,8 +522,9 @@ lists the latest harvests. Exports include them.
   (three times in a row), its page offers to match the schedule to how you water, on
   [What its data shows](#what-its-data-shows). It only changes if you accept, and you can go
   back to Sunfleck's own estimate at any time, under the schedule.
-- **Snooze or skip**: on Today, the ⋯ menu skips a task this time, or snoozes it for a day,
-  three days or a week.
+- **Snooze or skip**: on Today and on a plant's page, **Later** (or ⋯) skips care this time, or
+  snoozes it for a day, three days, a week, or until a day you choose. **Undo** takes it back,
+  and **Don't snooze** ends a snooze later.
 
 ### What its data shows
 

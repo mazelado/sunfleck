@@ -1,5 +1,4 @@
 import { Menu } from "@mantine/core";
-import { notifications } from "@mantine/notifications";
 import {
   IconAlarmSnooze,
   IconCalendarEvent,
@@ -9,10 +8,9 @@ import {
 import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 
-import { type Task, useSnooze } from "../../api/today";
-import { useErrorMessage } from "../../api/useErrorMessage";
+import type { Task } from "../../api/today";
 import { useCareTypeName } from "../care/useCareTypeName";
-import { formatDate } from "../plants/dates";
+import { useSnoozeCare } from "../care/useSnoozeCare";
 import { addDays } from "./grouping";
 import { LaterButton } from "./LaterButton";
 
@@ -29,10 +27,9 @@ export interface LaterMenuProps {
  * with details. It opens as soon as it's shown: `LaterMenu` shows it on the first tap.
  */
 export function LaterOptions({ task, onSkip, onPutOff, onDetails }: LaterMenuProps) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { name } = useCareTypeName();
-  const errorMessage = useErrorMessage();
-  const snooze = useSnooze();
+  const { trySnooze } = useSnoozeCare(task.plant.nickname);
   const target = useRef<HTMLButtonElement>(null);
   const labels = { care: name(task.care_type), plant: task.plant.nickname };
   // The plant's own today (it may be in another time zone).
@@ -48,18 +45,9 @@ export function LaterOptions({ task, onSkip, onPutOff, onDetails }: LaterMenuPro
     .map(([days, label]) => [addDays(plantToday, days), label] as const)
     .filter(([until]) => until > task.due_on);
 
-  async function snoozeUntil(until: string | null) {
-    try {
-      await snooze.mutateAsync({ scheduleId: task.schedule_id, until });
-      notifications.show({
-        message: until
-          ? t("today.snoozedUntil", { ...labels, date: formatDate(until, i18n.language) })
-          : t("today.unsnoozed"),
-      });
-    } catch (error) {
-      notifications.show({ color: "red", message: errorMessage(error) });
-    }
-  }
+  const snoozeUntil = (until: string | null) => {
+    trySnooze({ ...task, id: task.schedule_id }, until);
+  };
 
   return (
     <Menu
@@ -83,7 +71,9 @@ export function LaterOptions({ task, onSkip, onPutOff, onDetails }: LaterMenuPro
           <Menu.Item
             key={until}
             leftSection={<IconAlarmSnooze size={16} />}
-            onClick={() => void snoozeUntil(until)}
+            onClick={() => {
+              snoozeUntil(until);
+            }}
           >
             {label}
           </Menu.Item>
@@ -92,7 +82,13 @@ export function LaterOptions({ task, onSkip, onPutOff, onDetails }: LaterMenuPro
           {t("today.snoozeUntilDay")}
         </Menu.Item>
         {task.snoozed_until && (
-          <Menu.Item onClick={() => void snoozeUntil(null)}>{t("today.unsnooze")}</Menu.Item>
+          <Menu.Item
+            onClick={() => {
+              snoozeUntil(null);
+            }}
+          >
+            {t("today.unsnooze")}
+          </Menu.Item>
         )}
         <Menu.Divider />
         <Menu.Item leftSection={<IconListDetails size={16} />} onClick={onDetails}>

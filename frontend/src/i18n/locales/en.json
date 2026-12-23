@@ -1210,7 +1210,10 @@
       "relearnFailed": "The repot is logged, but the soil sensor couldn't start learning again. Try again from the sensor's menu."
     },
     "kept": "Kept on this phone: it's sent when Sunfleck can be reached.",
-    "waitingToSend": "Waiting to send"
+    "waitingToSend": "Waiting to send",
+    "snoozeUndone": "Snooze undone.",
+    "deleteEventTitle": "Delete “{{action}}”?",
+    "deleteEventHelp": "It was logged for {{when}}. Deleting it can't be undone, and may change when the care is next due."
   },
   "crop": {
     "title": "Growing from seed",
@@ -1453,7 +1456,7 @@
     "saved": "Schedule saved",
     "menu": "Options for {{name}}",
     "putOffButton": "Later",
-    "putOffMenu": "Later: put off or change {{name}}",
+    "putOffMenu": "Later: skip, snooze or change {{name}}",
     "why": "Why?",
     "whyTitle": "Why {{name}} is due then",
     "history": "History",
@@ -2098,7 +2101,7 @@
     }
   },
   "putOff": {
-    "title": "Put off care for {{plant}}",
+    "title": "Snooze care for {{plant}}",
     "which": "Which care",
     "careDue": "{{care}} (due {{date}})",
     "until": "Until",
@@ -2106,10 +2109,9 @@
     "tomorrow": "Tomorrow",
     "inDays": "In {{count}} days",
     "week": "In a week",
-    "save": "Put off",
-    "done": "{{care}} for {{plant}} put off until {{date}}.",
-    "nothing": "Nothing is due for this plant yet, so there's nothing to put off.",
-    "label": "Put off until",
+    "save": "Snooze",
+    "nothing": "Nothing is due for this plant yet, so there's nothing to snooze.",
+    "label": "Snooze until",
     "anotherDay": "Another day…",
     "later_one": "{{count}} day later",
     "later_other": "{{count}} days later",

@@ -634,6 +634,10 @@ describe("history", () => {
 
     await user.click(await screen.findByRole("button", { name: "Options for Watered" }));
     await user.click(await screen.findByRole("menuitem", { name: "Delete" }));
+    // Asks first: it can't be undone.
+    const dialog = await screen.findByRole("dialog", { name: "Delete “Watered”?" });
+    expect(deleted).toBe(false);
+    await user.click(within(dialog).getByRole("button", { name: "Delete" }));
 
     expect(await screen.findByText("Deleted.")).toBeVisible();
     expect(deleted).toBe(true);

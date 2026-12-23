@@ -1,42 +1,42 @@
 import { todayIso } from "../../lib/dates";
 import { ActionIcon, Button, Menu } from "@mantine/core";
-import { notifications } from "@mantine/notifications";
 import {
   IconAlarmSnooze,
   IconCalendarEvent,
   IconDots,
   IconListDetails,
   IconPencil,
+  IconPlayerSkipForward,
 } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 
 import type { Schedule } from "../../api/schedules";
-import { useSnooze } from "../../api/today";
-import { useErrorMessage } from "../../api/useErrorMessage";
-import { formatDate } from "../plants/dates";
 import { addDays } from "../today/grouping";
 import { useCareTypeName } from "./useCareTypeName";
+import { useSnoozeCare } from "./useSnoozeCare";
 
 interface ScheduleMenuProps {
   schedule: Schedule;
   plantName: string;
+  onSkip: () => void;
   onPutOff: () => void;
   onChange: () => void;
   onLogWithDetails: () => void;
 }
 
-/** A schedule's rarer actions: put it off (in one tap, or to a day), change it, log details. */
+/** A schedule's rarer actions: skip it this time, snooze it (in one tap, or to a day), change
+ * it, log details. */
 export function ScheduleMenu({
   schedule,
   plantName,
+  onSkip,
   onPutOff,
   onChange,
   onLogWithDetails,
 }: ScheduleMenuProps) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { name } = useCareTypeName();
-  const snooze = useSnooze();
-  const errorMessage = useErrorMessage();
+  const { trySnooze } = useSnoozeCare(plantName);
   const care = name(schedule.care_type);
   const today = todayIso();
   const canPutOff = schedule.enabled && schedule.due_on !== null;
@@ -51,21 +51,6 @@ export function ScheduleMenu({
     ],
     [addDays(base, 7), notYetDue ? t("putOff.weekLater") : t("putOff.week")],
   ] as const;
-
-  async function putOff(until: string) {
-    try {
-      await snooze.mutateAsync({ scheduleId: schedule.id, until });
-      notifications.show({
-        message: t("putOff.done", {
-          care,
-          plant: plantName,
-          date: formatDate(until, i18n.language),
-        }),
-      });
-    } catch (error) {
-      notifications.show({ color: "red", message: errorMessage(error) });
-    }
-  }
 
   return (
     <Menu position="bottom-end" width={230}>
@@ -96,12 +81,17 @@ export function ScheduleMenu({
       <Menu.Dropdown>
         {canPutOff && (
           <>
+            <Menu.Item leftSection={<IconPlayerSkipForward size={16} />} onClick={onSkip}>
+              {t("today.skip")}
+            </Menu.Item>
             <Menu.Label>{t("putOff.label")}</Menu.Label>
             {quick.map(([until, label]) => (
               <Menu.Item
                 key={until}
                 leftSection={<IconAlarmSnooze size={16} />}
-                onClick={() => void putOff(until)}
+                onClick={() => {
+                  trySnooze(schedule, until);
+                }}
               >
                 {label}
               </Menu.Item>
@@ -109,6 +99,15 @@ export function ScheduleMenu({
             <Menu.Item leftSection={<IconCalendarEvent size={16} />} onClick={onPutOff}>
               {t("putOff.anotherDay")}
             </Menu.Item>
+            {schedule.snoozed_until === schedule.due_on && (
+              <Menu.Item
+                onClick={() => {
+                  trySnooze(schedule, null);
+                }}
+              >
+                {t("today.unsnooze")}
+              </Menu.Item>
+            )}
             <Menu.Divider />
           </>
         )}

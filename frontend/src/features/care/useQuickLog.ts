@@ -10,16 +10,18 @@ import { useUndoable } from "./useUndoable";
 /** Log care for a plant in one tap, with an undo, and a way to add details or another day. */
 export function useQuickLog(plantId: number, plantName: string) {
   const { t } = useTranslation();
-  const { done } = useCareTypeName();
+  const { name, done } = useCareTypeName();
   const errorMessage = useErrorMessage();
   const logCare = useLogCare(plantId, plantName);
   const undoable = useUndoable();
 
-  async function log(type: CareType) {
+  async function log(type: CareType, skipped = false) {
     try {
-      const event = await logCare.log({ care_type_id: type.id, notes: "", skipped: false });
+      const event = await logCare.log({ care_type_id: type.id, notes: "", skipped });
       undoable(
-        t("care.logged", { action: done(type), plant: plantName }),
+        skipped
+          ? t("today.skipped", { care: name(type), plant: plantName })
+          : t("care.logged", { action: done(type), plant: plantName }),
         event && [event],
         plantId,
       );
@@ -30,6 +32,8 @@ export function useQuickLog(plantId: number, plantName: string) {
 
   return {
     log: (type: CareType) => void log(type),
+    /** Skip it this time: checked, but not needed. */
+    skip: (type: CareType) => void log(type, true),
     /** Whether that care is being logged now. */
     logging: (type: CareType) =>
       logCare.isPending &&

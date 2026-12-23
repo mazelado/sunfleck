@@ -166,6 +166,9 @@ export function ScheduleRow({
             <ScheduleMenu
               schedule={schedule}
               plantName={plantName}
+              onSkip={() => {
+                quick.skip(schedule.care_type);
+              }}
               onPutOff={() => {
                 setDialog("putOff");
               }}

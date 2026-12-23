@@ -93,7 +93,7 @@ test("put a plant's care off from its page", async () => {
     await effort.tap(page.getByRole("link", { name: /^Dragon tree/ }));
     await effort.tap(page.getByRole("button", { name: "Options for Water", exact: true }));
     await effort.tap(page.getByRole("menuitem", { name: "3 days later" }));
-    await expect(page.getByText(/^Water for Dragon tree put off until/)).toBeVisible();
+    await expect(page.getByText(/^Water Dragon tree: snoozed until/)).toBeVisible();
   });
 });
 
