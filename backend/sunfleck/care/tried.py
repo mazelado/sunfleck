@@ -150,6 +150,13 @@ def respond(plant: Plant, code: str, kind: str, note: str = "") -> FindingRespon
     )
 
 
+def bring_back(plant: Plant, code: str) -> None:
+    """Undo putting a finding aside: what was done about it before counts again."""
+    latest = _latest(Q(plant=plant, code=code)).first()
+    if latest is not None and latest.kind == FindingResponseKind.PUT_ASIDE:
+        latest.delete()
+
+
 def _latest(plants: Q) -> QuerySet[FindingResponse]:
     """The latest response for each of these plants' findings, by plant and code: only those
     rows, found with the index on (plant, code, -on), however many were made over the years."""

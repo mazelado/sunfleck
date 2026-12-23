@@ -53,6 +53,7 @@ from sunfleck.care.schemas import (
     FertilizerOut,
     FertilizerPage,
     FertilizerUseOut,
+    FindingBringBackIn,
     FindingOut,
     FindingResponseIn,
     FindingsOut,
@@ -790,6 +791,17 @@ def respond_to_finding(request: HttpRequest, plant_id: int, data: FindingRespons
     plant = get_plant(household, plant_id)
     limits.per_member(request, "finding_response", limits.FINDING_RESPONSES_PER_MINUTE)
     tried.respond(plant, data.code, data.kind, data.note)
+    return _findings_out(plant)
+
+
+@router.post("/plants/{plant_id}/findings/bring-back", response=FindingsOut)
+def bring_finding_back(
+    request: HttpRequest, plant_id: int, data: FindingBringBackIn
+) -> FindingsOut:
+    """Undo putting a finding aside. Answers the plant's findings, updated."""
+    household = require_role(request, Role.GARDENER).household
+    plant = get_plant(household, plant_id)
+    tried.bring_back(plant, data.code)
     return _findings_out(plant)
 
 

@@ -1041,7 +1041,8 @@
       "answers_one": "{{count}} answer to “How was the soil?” so far: {{justRight}} just right, {{tooDry}} too dry, {{stillWet}} still wet. Each answer moves {{name}}'s next watering a little.",
       "answers_other": "{{count}} answers to “How was the soil?” so far: {{justRight}} just right, {{tooDry}} too dry, {{stillWet}} still wet. Each answer moves {{name}}'s next watering a little.",
       "none": "No answers to “How was the soil?” yet. They're how Sunfleck learns {{name}}'s watering."
-    }
+    },
+    "closed": "The tips for {{name}} are closed."
   },
   "milestones": {
     "title": "Milestones",
@@ -2586,7 +2587,8 @@
       "tooDry_other": "{{count}} too dry",
       "stillWet_one": "{{count}} still wet",
       "stillWet_other": "{{count}} still wet",
-      "noLonger": "No longer showing: {{finding}}"
+      "noLonger": "No longer showing: {{finding}}",
+      "putAsideDone": "“{{finding}}” is put aside for 30 days. It comes back after that if it's still true."
     },
     "at_limit": {
       "title": "Timing can't fix this",

@@ -279,6 +279,34 @@ def test_putting_aside_answers_without_it(client_as: ClientAs, monty: Plant) -> 
     assert response.json()["findings"] == []
 
 
+def test_bringing_back_what_was_put_aside(client_as: ClientAs, monty: Plant) -> None:
+    kept(monty, "water", 7)
+    watered(monty, 14, 7, 2, feedback=Feedback.TOO_DRY)
+    respond(monty, "drying_out", FindingResponseKind.TRIED, 3, note="Bigger saucer")
+    respond(monty, "drying_out", FindingResponseKind.PUT_ASIDE, 0)
+    back = f"/api/v1/plants/{monty.pk}/findings/bring-back"
+    gardener = client_as(Role.GARDENER)
+
+    # The second time there's nothing to undo: what was tried before stays.
+    for _ in range(2):
+        response = gardener.post(back, {"code": "drying_out"}, content_type="application/json")
+        found = {item["code"]: item for item in response.json()["findings"]}
+        assert found["drying_out"]["tried"]["note"] == "Bigger saucer"
+
+
+def test_viewers_cant_bring_back(client_as: ClientAs, monty: Plant) -> None:
+    respond(monty, "drying_out", FindingResponseKind.PUT_ASIDE, 0)
+
+    response = client_as(Role.VIEWER).post(
+        f"/api/v1/plants/{monty.pk}/findings/bring-back",
+        {"code": "drying_out"},
+        content_type="application/json",
+    )
+
+    assert response.status_code == 403
+    assert FindingResponse.objects.count() == 1
+
+
 def test_only_findings_that_can_be_tried(client_as: ClientAs, monty: Plant) -> None:
     response = client_as(Role.GARDENER).post(
         url(monty), {"code": "routine", "kind": "tried"}, content_type="application/json"

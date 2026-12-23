@@ -271,6 +271,13 @@ def close_first_weeks(plant: Plant) -> Plant:
     return plant
 
 
+def reopen_first_weeks(plant: Plant) -> Plant:
+    """Undo closing the first-weeks tips, for a plant that still gets them."""
+    plant.first_weeks_tips = _first_weeks(plant)
+    plant.save(update_fields=["first_weeks_tips", "updated_at"])
+    return plant
+
+
 # How many plants one propagation can add at once (a tray of cuttings, not a nursery).
 MAX_PROPAGATED = 50
 

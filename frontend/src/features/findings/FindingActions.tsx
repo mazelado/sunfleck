@@ -1,9 +1,16 @@
 import { Button, Group, Stack, Textarea } from "@mantine/core";
+import { notifications } from "@mantine/notifications";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { type FindingResponseInput, useRespondToFinding } from "../../api/findings";
+import {
+  type FindingResponseInput,
+  useBringFindingBack,
+  useRespondToFinding,
+} from "../../api/findings";
+import { useErrorMessage } from "../../api/useErrorMessage";
 import { ErrorAlert } from "../../components/ErrorAlert";
+import { showUndo } from "../../components/showUndo";
 
 /** "I tried this" (with a note, if you like) or "Put aside" for a finding. */
 export function FindingActions({
@@ -17,18 +24,28 @@ export function FindingActions({
 }) {
   const { t } = useTranslation();
   const respond = useRespondToFinding(plantId);
+  const bringBack = useBringFindingBack(plantId);
+  const errorMessage = useErrorMessage();
+  const undo = () => {
+    bringBack.mutateAsync(code).catch((error: unknown) => {
+      notifications.show({ color: "red", message: errorMessage(error) });
+    });
+  };
   const [noting, setNoting] = useState(false);
   const [note, setNote] = useState("");
-  const send = (kind: FindingResponseInput["kind"]) => {
-    respond.mutate(
-      { code, kind, note: kind === "tried" ? note.trim() : "" },
-      {
-        onSuccess: () => {
-          setNoting(false);
-          setNote("");
-        },
-      },
-    );
+  // Awaited, not `mutate`'s own callbacks: putting a finding aside takes this off the page.
+  const send = async (kind: FindingResponseInput["kind"]) => {
+    try {
+      await respond.mutateAsync({ code, kind, note: kind === "tried" ? note.trim() : "" });
+    } catch {
+      return; // shown by the ErrorAlert below
+    }
+    if (kind === "put_aside") {
+      showUndo(t("findings.tried.putAsideDone", { finding: title }), t("care.undo"), undo);
+    } else {
+      setNoting(false);
+      setNote("");
+    }
   };
 
   return (
@@ -51,7 +68,7 @@ export function FindingActions({
               size="xs"
               loading={respond.isPending}
               onClick={() => {
-                send("tried");
+                void send("tried");
               }}
             >
               {t("findings.tried.save")}
@@ -85,7 +102,7 @@ export function FindingActions({
             loading={respond.isPending}
             aria-label={t("findings.tried.putAsideFor", { finding: title })}
             onClick={() => {
-              send("put_aside");
+              void send("put_aside");
             }}
           >
             {t("findings.tried.putAside")}

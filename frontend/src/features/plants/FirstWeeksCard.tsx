@@ -1,8 +1,11 @@
 import { Button, Group, Paper, Stack, Text, Title } from "@mantine/core";
+import { notifications } from "@mantine/notifications";
 import { useTranslation } from "react-i18next";
 
-import { type Plant, useCloseFirstWeeks } from "../../api/plants";
+import { type Plant, useCloseFirstWeeks, useReopenFirstWeeks } from "../../api/plants";
+import { useErrorMessage } from "../../api/useErrorMessage";
 import { ErrorAlert } from "../../components/ErrorAlert";
+import { showUndo } from "../../components/showUndo";
 import { FirstWeeksTip } from "./FirstWeeksTip";
 
 // One tip a week, for four weeks.
@@ -15,6 +18,14 @@ const WEEKS = 4;
 export function FirstWeeksCard({ plant, canEdit }: { plant: Plant; canEdit: boolean }) {
   const { t } = useTranslation();
   const close = useCloseFirstWeeks(plant.id);
+  const reopen = useReopenFirstWeeks(plant.id);
+  const errorMessage = useErrorMessage();
+  // The card is gone by the time Undo is used, so its error is shown as a message too.
+  const undo = () => {
+    reopen.mutateAsync().catch((error: unknown) => {
+      notifications.show({ color: "red", message: errorMessage(error) });
+    });
+  };
   const day = plant.first_weeks_day;
   if (day === null || day === undefined) return null;
   const week = Math.min(Math.floor(day / 7) + 1, WEEKS);
@@ -38,7 +49,11 @@ export function FirstWeeksCard({ plant, canEdit }: { plant: Plant; canEdit: bool
             color="gray"
             loading={close.isPending}
             onClick={() => {
-              close.mutate();
+              close.mutate(undefined, {
+                onSuccess: () => {
+                  showUndo(t("firstWeeks.closed", { name: plant.nickname }), t("care.undo"), undo);
+                },
+              });
             }}
             aria-label={t("firstWeeks.closeLabel", { name: plant.nickname })}
             style={{ alignSelf: "flex-start" }}

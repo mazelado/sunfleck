@@ -1139,7 +1139,8 @@
       "answers_one": "{{count}} respuesta a «¿Cómo estaba la tierra?» hasta ahora: {{justRight}} perfecta, {{tooDry}} demasiado seca, {{stillWet}} aún húmeda. Cada respuesta ajusta un poco el próximo riego de {{name}}.",
       "answers_other": "{{count}} respuestas a «¿Cómo estaba la tierra?» hasta ahora: {{justRight}} perfecta, {{tooDry}} demasiado seca, {{stillWet}} aún húmeda. Cada respuesta ajusta un poco el próximo riego de {{name}}.",
       "none": "Aún no hay respuestas a «¿Cómo estaba la tierra?». Son cómo Sunfleck aprende a regar {{name}}."
-    }
+    },
+    "closed": "Se han cerrado los consejos de {{name}}."
   },
   "milestones": {
     "title": "Hitos",
