@@ -20,7 +20,7 @@ from sunfleck.care.tests.factories import CareEventFactory, builtin
 from sunfleck.places.models import Location
 from sunfleck.places.tests.factories import LocationFactory, WindowFactory
 from sunfleck.places.time import site_today
-from sunfleck.plants import services
+from sunfleck.plants import selectors, services
 from sunfleck.plants.models import Photo, Plant, PlantLight, Wish
 from sunfleck.plants.tests.factories import PlantFactory, image_bytes
 from sunfleck.taxonomy.models import CareArchetype, Taxon
@@ -778,3 +778,36 @@ def test_a_plant_from_the_wishlist_comes_off_it(client_as: ClientAs, household: 
         {"nickname": "X", "from_wish_id": theirs.pk},
     )
     assert Wish.objects.filter(pk=theirs.pk).exists()
+
+
+# --- Light lookups ----------------------------------------------------------------------------
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("action", ["list", "upload"])
+def test_photos_dont_load_what_the_plants_page_shows(
+    client_as: ClientAs, plant: Plant, action: str
+) -> None:
+    gardener = client_as(Role.GARDENER)
+    _photo(plant)
+
+    with CaptureQueriesContext(connection) as queries:
+        if action == "list":
+            response = gardener.get(f"/api/v1/plants/{plant.pk}/photos")
+        else:
+            response = upload(gardener, plant.pk)
+
+    assert response.status_code == (200 if action == "list" else 201)
+    # Its care log and schedules, which only its page needs.
+    sql = " ".join(query["sql"] for query in queries)
+    assert "care_careevent" not in sql
+    assert "care_careschedule" not in sql
+
+
+@pytest.mark.django_db
+def test_a_plant_is_found_with_its_household(
+    household: Household, plant: Plant, django_assert_num_queries: Any
+) -> None:
+    with django_assert_num_queries(1):
+        found = selectors.get_plant(household, plant.pk)
+        assert found.household == household
