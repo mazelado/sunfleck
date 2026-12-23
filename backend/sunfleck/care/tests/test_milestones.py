@@ -106,6 +106,19 @@ def test_a_year_counts_from_the_day_it_was_added_without_an_arrival_day(
     assert _milestones(client_as, fern) == []  # a year tomorrow
 
 
+@pytest.mark.parametrize("arrives", [date(2026, 12, 5), date(9999, 5, 1)])
+def test_a_plant_that_hasnt_arrived_yet_has_no_years(
+    client_as: ClientAs, fern: Plant, arrives: date
+) -> None:
+    fern.acquired_on = arrives
+    fern.save()
+
+    answer = client_as(Role.VIEWER).get("/api/v1/milestones")
+
+    assert answer.status_code == 200
+    assert answer.json()["items"] == []
+
+
 def test_29_february_is_remembered_on_28_february(client_as: ClientAs, fern: Plant) -> None:
     Plant.objects.filter(pk=fern.pk).update(acquired_on=date(2024, 2, 29))
 

@@ -74,6 +74,9 @@ def _anniversary(arrived: date, years: int) -> date:
 
 def _years(plant: Plant, today: date) -> list[Milestone]:
     arrived = arrived_on(plant)
+    if arrived > today:
+        # Also keeps a mistyped year (e.g. 9999) from counting past the last date there is.
+        return []
     added = _added_on(plant)
     found = []
     years = 1
