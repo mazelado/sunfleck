@@ -1,4 +1,5 @@
 import { Button, Checkbox, Group, Modal, Select, Stack, Textarea, TextInput } from "@mantine/core";
+import { isNotEmpty } from "@mantine/form";
 import { notifications } from "@mantine/notifications";
 import { IconPlus } from "@tabler/icons-react";
 import { useEffect, useRef, useState } from "react";
@@ -73,6 +74,7 @@ export function CareEventDialog({ plantId, event, careTypeId, onClose }: CareEve
       skipped: event?.skipped ?? false,
       notes: event?.notes ?? "",
     },
+    validate: { when: isNotEmpty(t("validation.required")) },
   });
   const values = form.getValues();
   const selectedType = careTypes.find((type) => String(type.id) === values.careTypeId);
@@ -181,6 +183,8 @@ export function CareEventDialog({ plantId, event, careTypeId, onClose }: CareEve
           <TextInput
             type="datetime-local"
             label={t("care.when")}
+            withAsterisk
+            aria-required
             max={toLocalInput(new Date())}
             {...form.getInputProps("when")}
           />
