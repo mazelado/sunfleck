@@ -76,6 +76,12 @@ test("log a watering from Today", async () => {
     await effort.tap(page.getByRole("button", { name: "Done: Water Avocado seedling" }));
     await expect(page.getByRole("button", { name: "Done: Water Avocado seedling" })).toBeHidden();
   });
+  // One more tap says how the soil was.
+  await page
+    .getByRole("group", { name: "How was the soil when you watered today?" })
+    .getByText("Just right")
+    .click();
+  await expect(page.getByText(/^Noted: your answers help/)).toBeVisible();
 });
 
 test("snooze care from Today", async () => {

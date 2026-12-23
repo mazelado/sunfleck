@@ -48,7 +48,7 @@ export function TaskRow({ task, canEdit, queued }: TaskRowProps) {
           ? t("today.skipped", labels)
           : t("care.logged", { action: done(task.care_type), plant: task.plant.nickname }),
         event && [event],
-        task.plant.id,
+        { plantId: task.plant.id, askSoil: new Map([[task.plant.id, task.plant.nickname]]) },
       );
     } catch (error) {
       setLeaving(false);

@@ -9,7 +9,15 @@ import { wateredWhen } from "./wateredWhen";
 
 /** "How was the soil when you watered today?", for a watering already logged: one tap answers.
  * With `reveal` (it was just logged), it moves clear of the message that says so. */
-export function AskSoil({ event, reveal = false }: { event: CareEvent; reveal?: boolean }) {
+export function AskSoil({
+  event,
+  reveal = false,
+  onAnswered,
+}: {
+  event: CareEvent;
+  reveal?: boolean;
+  onAnswered?: () => void;
+}) {
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (reveal) root.current?.scrollIntoView({ block: "nearest" });
@@ -32,7 +40,12 @@ export function AskSoil({ event, reveal = false }: { event: CareEvent; reveal?: 
             onChange={() => {
               updateEvent.mutate(
                 { id: event.id, body: { ...eventInput(event), feedback } },
-                { onSuccess: () => notifications.show({ message: t("care.soilNoted") }) },
+                {
+                  onSuccess: () => {
+                    onAnswered?.();
+                    notifications.show({ message: t("care.soilNoted") });
+                  },
+                },
               );
             }}
           >
