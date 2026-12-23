@@ -73,6 +73,7 @@ export function PlantAbout({ plant, canEdit }: { plant: Plant; canEdit: boolean 
                           component={Link}
                           to={`/plants/${String(plant.id)}/edit#pot`}
                           size="sm"
+                          td="underline"
                           aria-label={t(
                             pot.length > 0 ? "plants.changePotLabel" : "plants.addPotLabel",
                           )}

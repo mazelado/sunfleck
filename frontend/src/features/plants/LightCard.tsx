@@ -70,6 +70,7 @@ export function LightCard({ plant }: { plant: Plant }) {
           <Text size="sm" c="dimmed">
             {why && (
               <WhyToggle
+                about={t("light.title")}
                 shown={steps.isOpen(2)}
                 onToggle={() => {
                   steps.toggle(2);

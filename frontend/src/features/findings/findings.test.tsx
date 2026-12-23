@@ -283,6 +283,11 @@ describe("what its data shows", () => {
 
     const here = within(await card());
     await user.click(here.getByRole("button", { name: "I tried this: Keeps drying out" }));
+    expect(here.getByRole("textbox")).toHaveFocus();
+    await user.click(here.getByRole("button", { name: "Cancel" }));
+    const tried = here.getByRole("button", { name: /^I tried this/ });
+    expect(tried).toHaveFocus();
+    await user.click(tried);
     await user.type(
       here.getByLabelText("What did you try for “Keeps drying out”? (optional)"),
       "Bigger saucer",

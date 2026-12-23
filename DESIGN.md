@@ -213,8 +213,7 @@ playful, and clear at small sizes.
   plugin's, keeps a heading's own look.
 
 Descriptions under a field and tab labels are 12px, the smallest text for reading. Badges and the
-words in Today's count are 11px, in heavier weights; small badges and the labels on a chart's axes
-are 10px.
+words in Today's count are 11px, in heavier weights; the labels on a chart's axes are 10px.
 
 ### Named Rules
 

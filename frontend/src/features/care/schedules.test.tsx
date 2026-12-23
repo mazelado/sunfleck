@@ -329,7 +329,7 @@ describe("the suggested routine", () => {
     expect(waterChoice).toBeChecked();
     expect(rotateChoice).not.toBeChecked();
     expect(screen.getByText(/About every 7 days · Next: Apr 22, 2026/)).toBeVisible();
-    await user.click(within(careCard()).getByRole("button", { name: "Why?" }));
+    await user.click(within(careCard()).getByRole("button", { name: "Why? Water" }));
     expect(
       screen.getByText(listItem(/^Spring: about every 7 days for its care profile$/)),
     ).toBeVisible();
@@ -463,7 +463,7 @@ describe("the care schedule", () => {
     expect(
       await screen.findByText(/^Matched to how often you water, since Apr 15, 2026\./),
     ).toBeVisible();
-    await user.click(within(careCard()).getByRole("button", { name: "Why?" }));
+    await user.click(within(careCard()).getByRole("button", { name: "Why? Water" }));
     expect(screen.getByText(/Matched to how often you water \(since Apr 15, 2026\)/)).toBeVisible();
 
     await user.click(screen.getByRole("button", { name: "Use Sunfleck's own estimate again" }));
@@ -719,7 +719,7 @@ describe("the care schedule", () => {
     expect(screen.getByText(/^About 450 ml each time/)).toBeVisible();
     expect(screen.queryByRole("button", { name: "Edit" })).not.toBeInTheDocument();
 
-    await user.click(within(careCard()).getByRole("button", { name: "Why?" }));
+    await user.click(within(careCard()).getByRole("button", { name: "Why? Water" }));
 
     const why = screen.getByRole("list", { name: "Why Water is due then" });
     expect(within(why).getByText(listItem(/^Spring: about every 7 days/))).toBeVisible();
@@ -920,7 +920,7 @@ describe("a schedule's history", () => {
     );
     const { user } = renderApp("/plants/7");
 
-    await user.click(await screen.findByRole("button", { name: "History" }));
+    await user.click(await screen.findByRole("button", { name: "History Water" }));
 
     const history = await screen.findByRole("list", {
       name: "Water: each time, next to when it was due",
@@ -943,7 +943,7 @@ describe("a schedule's history", () => {
     withYear(lastTwelveMonths());
     const { user } = renderApp("/plants/7");
 
-    await user.click(await screen.findByRole("button", { name: "History" }));
+    await user.click(await screen.findByRole("button", { name: "History Water" }));
 
     expect(await screen.findByRole("heading", { name: "The last 12 months" })).toBeVisible();
     expect(
@@ -975,7 +975,7 @@ describe("a schedule's history", () => {
     withYear(months);
     const { user } = renderApp("/plants/7");
 
-    await user.click(await screen.findByRole("button", { name: "History" }));
+    await user.click(await screen.findByRole("button", { name: "History Water" }));
 
     expect(
       await screen.findByText(
@@ -1025,7 +1025,7 @@ describe("a schedule's history", () => {
     );
     const { user } = renderApp("/plants/7");
 
-    await user.click(await screen.findByRole("button", { name: "History" }));
+    await user.click(await screen.findByRole("button", { name: "History Water" }));
     const show = await screen.findByRole("button", { name: "Show how Sunfleck learns" });
     expect(asked).toBe(false);
     await user.click(show);
@@ -1050,7 +1050,7 @@ describe("a schedule's history", () => {
     withYear(lastTwelveMonths());
     const { user } = renderApp("/plants/7");
 
-    await user.click(await screen.findByRole("button", { name: "History" }));
+    await user.click(await screen.findByRole("button", { name: "History Water" }));
 
     await screen.findByRole("heading", { name: "The last 12 months" });
     expect(screen.queryByTestId("chart-strip")).not.toBeInTheDocument();
@@ -1068,8 +1068,8 @@ describe("a schedule's history", () => {
     renderApp("/plants/7");
 
     await screen.findByRole("heading", { name: "Care" });
-    expect(await within(careCard()).findByRole("button", { name: "Why?" })).toBeVisible();
-    expect(screen.queryByRole("button", { name: "History" })).not.toBeInTheDocument();
+    expect(await within(careCard()).findByRole("button", { name: "Why? Water" })).toBeVisible();
+    expect(screen.queryByRole("button", { name: "History Water" })).not.toBeInTheDocument();
   });
 });
 

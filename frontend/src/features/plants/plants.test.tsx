@@ -1221,10 +1221,10 @@ describe("plant page", () => {
     renderApp("/plants/7");
 
     const alert = (await screen.findByText("Known to be toxic to cats and dogs")).closest(
-      "[role=alert]",
+      "[role=note]",
     );
     expect(alert).toHaveTextContent("Harmful to people if eaten");
-    expect(screen.getAllByRole("alert")).toHaveLength(1);
+    expect(screen.getAllByRole("note")).toHaveLength(1);
   });
 
   it("leaves out propagating and labels when the household has Collection off", async () => {
@@ -1437,7 +1437,7 @@ describe("plant page", () => {
     // The answer for now comes first, in words.
     expect(await screen.findByText("Enough light here for Monty now.")).toBeVisible();
     // Why? says which windows and lights reach it; the numbers, the seasons, come after that.
-    await user.click(within(lightCard()).getByRole("button", { name: "Why?" }));
+    await user.click(within(lightCard()).getByRole("button", { name: "Why? Light" }));
     expect(screen.getByText("Medium here now (about 8 mol/m²/day)")).toBeVisible();
     await user.click(
       screen.getByRole("button", { name: "The numbers: how much light, in mol/m²/day" }),
@@ -1453,7 +1453,7 @@ describe("plant page", () => {
       ),
     ).toBeVisible();
     // Closing Why? closes the numbers too.
-    await user.click(within(lightCard()).getByRole("button", { name: "Why?" }));
+    await user.click(within(lightCard()).getByRole("button", { name: "Why? Light" }));
     expect(screen.queryByRole("row", { name: /Spring \(now\)/ })).not.toBeInTheDocument();
   });
 
@@ -1495,7 +1495,7 @@ describe("plant page", () => {
     const { user } = renderApp("/plants/7");
     await screen.findByText("Enough light here for Monty now.");
 
-    await user.click(within(lightCard()).getByRole("button", { name: "Why?" }));
+    await user.click(within(lightCard()).getByRole("button", { name: "Why? Light" }));
     await user.click(screen.getByRole("button", { name: /^The numbers: how much light/ }));
 
     expect(await within(lightCard()).findByText(/^Tropical aroid likes/)).toHaveTextContent(
@@ -1594,7 +1594,7 @@ describe("plant page", () => {
     const { user } = renderApp("/plants/7");
 
     expect(await screen.findByRole("heading", { name: "Monty" })).toBeVisible();
-    await user.click(within(lightCard()).getByRole("button", { name: "Why?" }));
+    await user.click(within(lightCard()).getByRole("button", { name: "Why? Light" }));
     expect(screen.getByRole("link", { name: "Home · Living room" })).toHaveAttribute(
       "href",
       "/places/1/locations/10",

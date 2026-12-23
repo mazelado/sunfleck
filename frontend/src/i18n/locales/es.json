@@ -300,7 +300,7 @@
     "photo": "Foto",
     "editEvent": "Editar",
     "deleteEvent": "Eliminar",
-    "eventMenu": "Opciones de {{action}}",
+    "eventMenu": "Opciones de {{action}}, {{when}}",
     "eventDeleted": "Eliminado.",
     "lastWatered": "Último riego: {{when}}",
     "neverWatered": "Aún sin regar",

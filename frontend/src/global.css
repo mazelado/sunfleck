@@ -53,17 +53,30 @@
     overflow: visible;
   }
 
+  /* A button that reads as text ("Why?"). */
+  .sunfleck-text-button {
+    position: relative;
+  }
+
   /* A number field's tiny up and down arrows: on a touch screen the number is typed. */
   .mantine-NumberInput-controls {
     display: none;
   }
 
   .mantine-ActionIcon-root::after,
-  .mantine-CloseButton-root::after {
+  .mantine-CloseButton-root::after,
+  .sunfleck-text-button::after {
     content: "";
     position: absolute;
     inset: min(0px, calc((100% - 44px) / 2));
   }
+}
+
+/* Messages ("Watered: Monty", with Undo) stay above the tab bar, so both can be used. */
+.mantine-Notifications-root[data-position="bottom-center"] {
+  bottom: calc(
+    var(--app-shell-footer-offset, 0rem) + var(--mantine-spacing-md) + env(safe-area-inset-bottom)
+  );
 }
 
 /*
@@ -219,6 +232,13 @@ body,
 .sunfleck-sticky {
   position: sticky;
   top: calc(60px + var(--mantine-spacing-md));
+}
+
+/* Scrolled to from code, it stops above a message with two buttons, over the tab bar. */
+.sunfleck-above-message {
+  scroll-margin-bottom: calc(
+    var(--app-shell-footer-offset, 0rem) + 120px + env(safe-area-inset-bottom)
+  );
 }
 
 /* Scrolled to from code, it stops below the header rather than under it. */

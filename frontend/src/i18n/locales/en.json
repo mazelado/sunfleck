@@ -1153,7 +1153,7 @@
     "photo": "Photo",
     "editEvent": "Edit",
     "deleteEvent": "Delete",
-    "eventMenu": "Options for {{action}}",
+    "eventMenu": "Options for {{action}}, {{when}}",
     "eventDeleted": "Deleted.",
     "lastWatered": "Watered {{when}}",
     "neverWatered": "Not watered yet",
