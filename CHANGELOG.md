@@ -54,6 +54,12 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   and **Options** says what it's for, **I tried this** keeps the focus, small links are easier to
   tap, and red menu items and "Change" beside the pot are easier to see (#490).
 - **Messages such as "Watered: Monty" no longer cover the tab bar** on a phone (#490).
+- **A plant's page is shorter:** the toxicity notice keeps what matters most, with the rest under
+  **Details and sources**; the history starts with the latest 5; a plant without a photo has only a
+  small band; and its only photo isn't shown again below. **What's wrong?** moved into the Care
+  card, and "What its data shows" is now **What Sunfleck noticed** (#491).
+- **On a computer, a plant's About stays in reach** however long the rest of its page is (#491).
+- **Headings inside cards are the same size everywhere** (#491).
 
 ## [2.10.0] - 2026-12-23
 

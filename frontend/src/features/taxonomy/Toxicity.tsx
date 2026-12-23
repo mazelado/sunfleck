@@ -6,8 +6,8 @@ import { ToxicitySources } from "./ToxicitySources";
 
 export type Toxicity = components["schemas"]["ToxicityOut"];
 
-/** Known toxicity to pets, with its sources: a section of `SafetyNotice`. */
-export function ToxicityDetails({ toxicity }: { toxicity: Toxicity }) {
+/** Known toxicity to pets, with its sources unless `brief`: a section of `SafetyNotice`. */
+export function ToxicityDetails({ toxicity, brief }: { toxicity: Toxicity; brief: boolean }) {
   const { t } = useTranslation();
   const animals =
     toxicity.cats && toxicity.dogs
@@ -20,8 +20,8 @@ export function ToxicityDetails({ toxicity }: { toxicity: Toxicity }) {
       <Text size="sm" fw={700} c="var(--alert-color)">
         {t("toxicity.title", { animals })}
       </Text>
-      {toxicity.note && <Text size="sm">{toxicity.note}</Text>}
-      <ToxicitySources sources={toxicity.sources} />
+      {!brief && toxicity.note && <Text size="sm">{toxicity.note}</Text>}
+      {!brief && <ToxicitySources sources={toxicity.sources} />}
     </Stack>
   );
 }

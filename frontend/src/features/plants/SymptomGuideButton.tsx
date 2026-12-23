@@ -16,7 +16,6 @@ export function SymptomGuideButton({ plant }: { plant: Plant }) {
         component={Link}
         to={`/plants/${String(plant.id)}/symptoms`}
         variant="light"
-        color="grape"
         size="xs"
         leftSection={<IconStethoscope size={14} />}
       >

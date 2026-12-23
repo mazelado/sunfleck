@@ -1402,7 +1402,8 @@
       "skin": "Su savia puede irritar la piel o causar alergia: usa guantes para manipularla.",
       "skinOnly": "Tocarla puede irritar la piel o causar alergia",
       "unknown": "Toxicidad para las personas: no se conoce. Eso no significa que sea segura: si alguien la ha comido, llama a un centro de toxicología."
-    }
+    },
+    "details": "Detalles y fuentes"
   },
   "calendar": {
     "title": "Calendario de siembra",

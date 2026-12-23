@@ -6,7 +6,7 @@ import { ErrorAlert } from "../../components/ErrorAlert";
 import { formatDate } from "../plants/dates";
 
 /** Once watering is matched to the person's routine, offer to go back to Sunfleck's own
- * prediction. (The offer to match it is on the plant's "What its data shows" card.) */
+ * prediction. (The offer to match it is on the plant's "What Sunfleck noticed" card.) */
 export function YourRoutine({ schedule }: { schedule: Schedule }) {
   const { t, i18n } = useTranslation();
   const routine = useRoutine(schedule.plant_id);

@@ -150,7 +150,8 @@ body,
 
 /* `:is` gives the plain class the weight of the longer selector, so it wins over a Title's. */
 :is(.sunfleck-card .sunfleck-title[data-order="2"]:not([data-name]), .sunfleck-card-label) {
-  font-size: var(--mantine-font-size-sm);
+  /* Over a Title's own `fz`, meant for headings between cards but often set on these too. */
+  font-size: var(--mantine-font-size-sm) !important;
   line-height: 1.4;
   font-weight: 700;
   color: var(--mantine-color-dimmed);
@@ -227,11 +228,15 @@ body,
 
 /*
  * A column that stays in view while the one beside it scrolls (a plant's photo and About, on
- * wide screens), below the header. Taller than the screen, it scrolls with the page instead.
+ * wide screens), below the header. Taller than the screen, it scrolls until its end is in view,
+ * then stays there, so what's at its end isn't out of reach until the end of the page.
  */
 .sunfleck-sticky {
   position: sticky;
-  top: calc(60px + var(--mantine-spacing-md));
+  top: min(
+    calc(60px + var(--mantine-spacing-md)),
+    calc(100vh - var(--sunfleck-sticky-height, 0px) - var(--mantine-spacing-md))
+  );
 }
 
 /* Scrolled to from code, it stops above a message with two buttons, over the tab bar. */
