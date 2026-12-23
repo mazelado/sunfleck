@@ -98,6 +98,20 @@ def test_seeds_sown_a_few_days_ago_and_said_where(client_as: ClientAs, site: Sit
     )
 
 
+def test_today_is_the_day_where_the_seeds_are_sown(client_as: ClientAs, site: Site) -> None:
+    # 01:00 on the 21st in Auckland, while it's still the 20th at the first place.
+    auckland = SiteFactory.create(household=site.household, timezone="Pacific/Auckland")
+    greenhouse = LocationFactory.create(site=auckland)
+    packet = _packet(site.household)
+
+    sown = _sown(client_as, packet, {"location_id": greenhouse.pk})
+    chosen = _sown(client_as, packet, {"location_id": greenhouse.pk, "sown_on": "2027-02-21"})
+
+    assert (sown.status_code, chosen.status_code) == (201, 201)
+    days = Sowing.objects.values_list("sown_on", flat=True)
+    assert list(days) == [date(2027, 2, 21), date(2027, 2, 21)]
+
+
 @pytest.mark.parametrize(
     ("sown_on", "code"), [("2027-02-21", "sown_in_future"), ("2026-02-19", "sown_too_long_ago")]
 )
