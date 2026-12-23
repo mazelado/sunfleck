@@ -323,7 +323,7 @@ test("log care with no connection: kept, and sent once it's back, as done then",
   await phone.clock.fastForward(LATE_MS);
   await context.unroute("**/api/**", unreachable);
   await phone.clock.fastForward(60_000);
-  await expect(phone.getByText("Waiting to send", { exact: true })).toBeHidden();
+  await expect(phone.getByText("Waiting to send", { exact: true })).toHaveCount(0);
 
   // Logged once, at the time it was done, not when it was sent.
   const [id] = sent;

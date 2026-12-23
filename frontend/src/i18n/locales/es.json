@@ -771,7 +771,6 @@
     "save_other": "Añadir {{count}} habitaciones"
   },
   "spots": {
-    "title": "¿Estaría mejor en otro sitio?",
     "intro": "Compara la luz de tus habitaciones con la que le gusta, a lo largo del año.",
     "find": "Buscar el mejor sitio",
     "now_one": "Ahora, en {{location}}, la luz le va bien en {{count}} de {{seasons}} estaciones.",
@@ -1307,7 +1306,7 @@
       "measured": "Tus mediciones: lo que midió el sensor de luz"
     },
     "measuredLink": "Medida",
-    "profileRange": "A {{profile}} le gusta una <dli>DLI</dli> de {{min}}–{{max}}, idealmente {{ideal}} mol/m²/día."
+    "profileRange": "A {{profile}} le gusta una <dli>DLI</dli> de {{min}}–{{max}}, idealmente {{ideal}} mol/m²/día, en primavera y otoño. Sunfleck espera más en verano y menos en invierno, según cambia la luz del día."
   },
   "sensors": {
     "title": "Sensores",
@@ -1659,7 +1658,7 @@
       "someSun": "<lightLevels>Luz brillante con algo de sol directo</lightLevels>",
       "fullSun": "<lightLevels>Pleno sol</lightLevels>"
     },
-    "dli": "<dli>DLI</dli> {{min}}–{{max}}, idealmente {{ideal}} mol/m²/día",
+    "dli": "<dli>DLI</dli> {{min}}–{{max}}, idealmente {{ideal}} mol/m²/día en primavera y otoño",
     "humidityLevel": {
       "low": "Baja (le va bien el aire seco)",
       "medium": "Media",

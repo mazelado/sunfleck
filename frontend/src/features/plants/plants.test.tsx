@@ -1499,7 +1499,7 @@ describe("plant page", () => {
     await user.click(screen.getByRole("button", { name: /^The numbers: how much light/ }));
 
     expect(await within(lightCard()).findByText(/^Tropical aroid likes/)).toHaveTextContent(
-      "Tropical aroid likes DLI 6–20, ideally 10 mol/m²/day.",
+      "Tropical aroid likes DLI 6–20, ideally 10 mol/m²/day, in spring and autumn.",
     );
   });
 

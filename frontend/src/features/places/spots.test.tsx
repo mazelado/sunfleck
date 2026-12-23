@@ -70,10 +70,12 @@ describe("finding the best spot", () => {
     server.use(http.get("*/api/v1/plants/7/spots", () => HttpResponse.json(spots())));
     const { user } = renderApp("/plants/7");
 
-    expect(
-      await screen.findByRole("heading", { name: "Would it do better somewhere else?" }),
-    ).toBeVisible();
-    await user.click(screen.getByRole("button", { name: "Find the best spot" }));
+    // In the Light card, not in a card of its own.
+    const card = (await screen.findByRole("heading", { name: "Light" })).closest<HTMLElement>(
+      ".mantine-Paper-root",
+    );
+    if (!card) throw new Error("no card");
+    await user.click(within(card).getByRole("button", { name: "Find the best spot" }));
 
     expect(
       await screen.findByText("Now, in Hallway, the light suits it in 0 of 4 seasons."),

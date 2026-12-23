@@ -37,6 +37,9 @@ const CODES = new Set<string>([
   "watering_point",
 ]);
 
+/** The findings the Light card shows, next to the plant's light; the rest have a card of their own. */
+export const LIGHT_FINDINGS = new Set<string>(["low_light", "high_light"]);
+
 interface Context {
   t: TFunction;
   plantName: string;
@@ -55,8 +58,8 @@ export function findingWords(
   { t, plantName, units, locale }: Context,
 ): FindingWords | null {
   // A finding this version of the app doesn't know yet is left out.
-  if (!CODES.has(finding.code)) return null;
-  const code = finding.code as FindingCode;
+  if (!CODES.has(finding.code) || LIGHT_FINDINGS.has(finding.code)) return null;
+  const code = finding.code as Exclude<FindingCode, "low_light" | "high_light">;
   const d = finding.details;
   const number = (value: unknown) => formatNumber(Number(value), locale);
   const signal = (signalCode: string) =>
@@ -104,13 +107,6 @@ export function findingWords(
         t("findings.drying_out.rule"),
       );
     }
-    case "low_light":
-    case "high_light":
-      return words(
-        signal(code),
-        t(`findings.${code}.try`),
-        t(`findings.${code}.numbers`, { dli: number(d.dli), limit: number(d.limit) }),
-      );
     case "not_fed":
     case "fed_often":
       return words(signal(code), t(`findings.${code}.try`), t(`findings.${code}.rule`));

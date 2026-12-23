@@ -10,7 +10,7 @@ import { useUnits } from "../../lib/useUnits";
 import { WhyToggle } from "../care/WhyToggle";
 import { LOOKED_AFTER } from "../plants/lookedAfter";
 import { FindingItem } from "./FindingItem";
-import { findingWords } from "./findingText";
+import { findingWords, LIGHT_FINDINGS } from "./findingText";
 import { NoLongerItem } from "./NoLongerItem";
 
 // With fewer soil answers than this, "nothing to change" means "not enough answers yet".
@@ -30,7 +30,13 @@ export function FindingsCard({ plant }: { plant: Plant }) {
     return null;
   }
   const context = { t, plantName: plant.nickname, units, locale: i18n.language };
-  const all = findings.data?.findings ?? [];
+  const found = findings.data?.findings ?? [];
+  const all = found.filter((finding) => !LIGHT_FINDINGS.has(finding.code));
+  // Only its light has something to change: the Light card says so, and "nothing to change" here
+  // would say the opposite.
+  if (found.length > 0 && all.length === 0) {
+    return null;
+  }
   const noLonger = all.filter((finding) => !finding.still_true);
   const items = all.flatMap((finding) => {
     if (!finding.still_true) return [];
