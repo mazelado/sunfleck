@@ -134,7 +134,8 @@ def _plants(household: Household) -> QuerySet[Plant]:
 
 
 def _get_plant(household: Household, plant_id: int) -> Plant:
-    """The plant, with what its page shows."""
+    """The plant, with what its page shows: for answering with it. To only find or change it,
+    `selectors.get_plant` is much lighter."""
     # When it was last repotted: the built-in type only (a household's own types have no key).
     last_repotted_at = Max(
         "care_events__performed_at",
@@ -145,6 +146,12 @@ def _get_plant(household: Household, plant_id: int) -> Plant:
         .select_related("cover_photo", "parent")
         .annotate(last_repotted_at=last_repotted_at)
     )
+    return selectors.get_plant(household, plant_id, plants)
+
+
+def _get_plant_with_profile(household: Household, plant_id: int) -> Plant:
+    """The plant, with where it grows and its care profile."""
+    plants = household.plants.select_related("location__site", "taxon__archetype", "care_profile")
     return selectors.get_plant(household, plant_id, plants)
 
 
@@ -250,7 +257,7 @@ def plant_light(request: HttpRequest, plant_id: int) -> PlantLightReportOut | No
     and what each window or grow light gives. None if the plant has no location or care
     profile, or nothing is known about the light there."""
     household = require_role(request, Role.VIEWER).household
-    plant = _get_plant(household, plant_id)
+    plant = _get_plant_with_profile(household, plant_id)
     report = plant_light_report(plant, local_today(plant))
     if report is None:
         return None
@@ -272,7 +279,7 @@ def plant_light(request: HttpRequest, plant_id: int) -> PlantLightReportOut | No
 @router.put("/plants/{plant_id}", response=PlantOut)
 def update_plant(request: HttpRequest, plant_id: int, data: PlantIn) -> PlantOut:
     household = require_role(request, Role.GARDENER).household
-    plant = _get_plant(household, plant_id)
+    plant = selectors.get_plant(household, plant_id)
     services.update_plant(plant, plant_data(data))
     return plant_out(_get_plant(household, plant_id), language(request))
 
@@ -285,7 +292,7 @@ def propagate_plant(
     propagating. They get its species, care profile and, by default, its location and
     lights."""
     household = require_role(request, Role.GARDENER).household
-    parent = _get_plant(household, plant_id)
+    parent = _get_plant_with_profile(household, plant_id)
     added = services.propagate(parent, services.PropagationData(**data.model_dump()))
     plants = _plants(household).filter(pk__in=[plant.pk for plant in added]).order_by("id")
     lang = language(request)
@@ -296,7 +303,7 @@ def propagate_plant(
 def delete_plant(request: HttpRequest, plant_id: int) -> Status[None]:
     """Delete a plant and its photos."""
     household = require_role(request, Role.GARDENER).household
-    _get_plant(household, plant_id).delete()
+    selectors.get_plant(household, plant_id).delete()
     return Status(204, None)
 
 
@@ -304,7 +311,7 @@ def delete_plant(request: HttpRequest, plant_id: int) -> Status[None]:
 def set_cover_photo(request: HttpRequest, plant_id: int, data: CoverIn) -> PlantOut:
     """Choose which photo shows on the plant's card."""
     household = require_role(request, Role.GARDENER).household
-    plant = _get_plant(household, plant_id)
+    plant = selectors.get_plant(household, plant_id)
     services.set_cover_photo(plant, data.photo_id)
     return plant_out(_get_plant(household, plant_id), language(request))
 
@@ -316,7 +323,7 @@ def set_cover_photo(request: HttpRequest, plant_id: int, data: CoverIn) -> Plant
 def list_photos(request: HttpRequest, plant_id: int, page: Query[PageQuery]) -> PhotoPage:
     """The plant's photos, newest first."""
     household = require_role(request, Role.VIEWER).household
-    photos = _get_plant(household, plant_id).photos.all()
+    photos = selectors.get_plant(household, plant_id).photos.all()
     items = photos[page.offset : page.offset + page.limit]
     return PhotoPage(items=[photo_out(photo) for photo in items], count=photos.count())
 
@@ -335,7 +342,9 @@ def add_photo(
     `taken_at` is used only if the photo itself doesn't say when it was taken. Without a time
     zone, it's taken to be local time at the plant's site."""
     household = require_role(request, Role.GARDENER).household
-    plant = _get_plant(household, plant_id)
+    plant = selectors.get_plant(
+        household, plant_id, household.plants.select_related("location__site")
+    )
     photo = services.add_photo(plant, file, file.size or 0, caption, taken_at)
     return Status(201, photo_out(photo))
 
@@ -353,7 +362,7 @@ def diagnose_plant(
     words, and the plant's species, conditions, schedules and recent care; only when asked.
     The answer is suggestions. With `keep_photo`, the photo is added to the plant's photos."""
     household = require_role(request, Role.GARDENER).household
-    plant = _get_plant(household, plant_id)
+    plant = _get_plant_with_profile(household, plant_id)
     limits.per_member(request, "ai", limits.AI_PER_MINUTE)
     size = file.size or 0
     if size > images.MAX_UPLOAD_BYTES:

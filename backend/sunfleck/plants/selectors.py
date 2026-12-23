@@ -19,7 +19,8 @@ def get_plant(household: Household, plant_id: int, plants: QuerySet[Plant] | Non
         PlantNotFoundError: If the household has no such plant (the API answers 404, without
             saying whether it exists elsewhere).
     """
-    queryset = plants if plants is not None else Plant.objects.all()
+    # Through the household, so the plant has it loaded already.
+    queryset = plants if plants is not None else household.plants.all()
     plant = queryset.filter(pk=plant_id, household=household).first()
     if plant is None:
         raise PlantNotFoundError
