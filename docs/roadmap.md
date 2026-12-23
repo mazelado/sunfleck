@@ -25,7 +25,8 @@ promise: they change as we learn what matters most. Ideas and feedback are welco
   to the API and the plugin interface without breaking them.
 
 **Release names:** each minor version has a plant name, in alphabetical order, kept by its
-patch releases (0.2.0 and 0.2.1 are both Bougainvillea). The names after the next release are
+patch releases (0.2.0 and 0.2.1 are both Bougainvillea). After Zinnia (2.9), the alphabet starts
+again with a second plant for each letter, from Agave (2.10). The names after the next release are
 proposals until each release starts.
 
 | Version | Name |
@@ -56,6 +57,7 @@ proposals until each release starts.
 | 2.7 | Xerochrysum |
 | 2.8 | Yucca |
 | 2.9 | Zinnia |
+| 2.10 | Agave |
 
 **Phases** group the work by what it's for ("Smarter care"), not by a version number. A phase
 ships in one release or a few, and when plans change, only the release plan below changes.
@@ -90,6 +92,7 @@ ships in one release or a few, and when plans change, only the release plan belo
 | **2.7 Xerochrysum** | [Flowers and first fruits](#xerochrysum-flowers-and-first-fruits-released) | Released 2026-12-05 |
 | **2.8 Yucca** | [Care without a connection](#yucca-care-without-a-connection-released) | Released 2026-12-06 |
 | **2.9 Zinnia** | [Feedback you can act on](#zinnia-feedback-you-can-act-on-released) | Released 2026-12-14 |
+| **2.10 Agave** | [A calmer look](#agave-a-calmer-look-released) | Released 2026-12-23 |
 
 Not yet scheduled: [more integrations](#more-integrations), split from Fuchsia,
 [more gardening](#more-gardening), split from Gardenia, and
@@ -624,6 +627,20 @@ plants, never the people, and with the evidence one tap away.
 - **Alongside:** the fixes from [the review after 2.9](review-2.9.md) (#457 to #462).
 - **Not in Zinnia:** feedback about people, scores or grades, AI-written reports, reports by
   email or PDF, and changes to the prediction engine.
+
+### Agave: a calmer look (released)
+
+A smaller release, without a plan of its own: what a design review and a review of the whole
+code found.
+
+- **A calmer look, with a sunfleck** on Today, as [the design review](design-review-2026-12.md)
+  decided (#469). Not changed: the buttons on Today's rows, left for a usability round, and the
+  typeface.
+- **Faster care for outdoor plants:** a place's forecast is read once for all its plants, and
+  plugins can do the same with `remembered` (#477). A plant's page no longer slows down as its
+  care log grows (#478, #479).
+- **Fixes:** eleven bugs from the code review (#475), pages opened just before the app closes
+  (#470), and plants tapped right after a search (#474).
 
 ### More platform
 

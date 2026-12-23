@@ -9,6 +9,16 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 
 ## [Unreleased]
 
+## [2.10.0] - 2026-12-23
+
+**Agave.** A calmer look, and a more dependable Sunfleck. Today has a patch of warm sunlight in
+the logo's colours, names are written the way you typed them, and a plant's warnings share one
+alert. Care for outdoor plants is worked out faster. Diagnosis from a photo with Claude, frost
+dates, grow lights, first-time setup and notifications each have fixes, most of them found in a
+review of the whole code. After Zinnia, the release names start the alphabet again. Nothing
+breaks: the API, the export and the care dataset are unchanged, there are no database changes,
+and the plugin interface only gains `remembered`.
+
 ### Changed
 
 - **A calmer look, with a sunfleck.** Today's count of plants to care for is now a patch of
@@ -1550,7 +1560,8 @@ plants between locations, and finding plants without a care routine.
 - **Docker image** for `linux/amd64` and `linux/arm64`, with SQLite by default, PostgreSQL and
   Redis optional, and a background worker.
 
-[Unreleased]: https://github.com/mazelado/sunfleck/compare/v2.9.0...HEAD
+[Unreleased]: https://github.com/mazelado/sunfleck/compare/v2.10.0...HEAD
+[2.10.0]: https://github.com/mazelado/sunfleck/compare/v2.9.0...v2.10.0
 [2.9.0]: https://github.com/mazelado/sunfleck/compare/v2.8.1...v2.9.0
 [2.8.1]: https://github.com/mazelado/sunfleck/compare/v2.8.0...v2.8.1
 [2.8.0]: https://github.com/mazelado/sunfleck/compare/v2.7.0...v2.8.0

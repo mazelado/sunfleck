@@ -303,5 +303,5 @@ The name stays *Zinnia*. No new dependencies.
   (#460).
 - **The check with people who self-host** (in [the PRs](#the-prs)) wasn't part of these PRs; it
   can still be done with 2.9 as released.
-- **Names after Z** are still [an open question](#open-questions): the next minor version has no
-  name yet.
+- **Names after Z** were still [an open question](#open-questions) at the release. Decided on
+  2026-12-23: the alphabet starts again with a second plant for each letter, from 2.10 *Agave*.

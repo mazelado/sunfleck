@@ -77,6 +77,7 @@ RELEASE_NAMES = {
     "2.7": "Xerochrysum",
     "2.8": "Yucca",
     "2.9": "Zinnia",
+    "2.10": "Agave",
 }
 
 
