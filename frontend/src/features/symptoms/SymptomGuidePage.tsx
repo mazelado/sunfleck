@@ -1,5 +1,6 @@
 import { Chip, Container, Group, Stack, Text } from "@mantine/core";
-import { useId } from "react";
+import { useReducedMotion } from "@mantine/hooks";
+import { useEffect, useId, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useParams, useSearchParams } from "react-router";
 
@@ -27,6 +28,22 @@ export function SymptomGuidePage() {
   const guide = useSymptomGuide(plantId, symptom);
   const canEdit = useCanEdit();
   const labelId = useId();
+  const reducedMotion = useReducedMotion();
+  const result = useRef<HTMLDivElement>(null);
+  // A tap chose the symptom, rather than the arrow keys, which choose one at each step.
+  const tapped = useRef(false);
+  const ranked = guide.data?.ranking?.symptom;
+  // The result is below every symptom, off a phone's screen: bring it into view after a tap.
+  useEffect(() => {
+    if (!tapped.current || !result.current || ranked !== symptom) return;
+    tapped.current = false;
+    if (result.current.getBoundingClientRect().top > window.innerHeight / 2) {
+      result.current.scrollIntoView({
+        behavior: reducedMotion ? "auto" : "smooth",
+        block: "start",
+      });
+    }
+  }, [ranked, symptom, reducedMotion]);
 
   if (plant.isPending || guide.isPending) return <PlantSkeleton />;
   if (!plant.data || !guide.data) return <ErrorAlert error={plant.error ?? guide.error} />;
@@ -49,7 +66,17 @@ export function SymptomGuidePage() {
               setParams({ symptom: value }, { replace: true, preventScrollReset: true });
             }}
           >
-            <Group gap="xs" role="radiogroup" aria-labelledby={labelId}>
+            <Group
+              gap="xs"
+              role="radiogroup"
+              aria-labelledby={labelId}
+              onPointerDown={() => {
+                tapped.current = true;
+              }}
+              onKeyDown={() => {
+                tapped.current = false;
+              }}
+            >
               {guide.data.symptoms.map((key) => (
                 <Chip key={key} value={key} variant="outline">
                   {symptomName(key, t)}
@@ -59,7 +86,11 @@ export function SymptomGuidePage() {
           </Chip.Group>
         </Stack>
         {guide.error && <ErrorAlert error={guide.error} />}
-        {ranking && <SymptomResult ranking={ranking} plantName={name} />}
+        {ranking && (
+          <div ref={result} className="sunfleck-below-header">
+            <SymptomResult ranking={ranking} plantName={name} />
+          </div>
+        )}
         <Text size="xs" c="dimmed">
           {t("symptomGuide.sources")}
         </Text>

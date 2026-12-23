@@ -107,10 +107,11 @@ body,
   background-color: var(--sunfleck-page);
 }
 
+/* No -webkit- prefix here: the build adds it, and written after the standard property it makes
+   the build drop that one. */
 .sunfleck-bar {
   background-color: var(--sunfleck-bar);
   backdrop-filter: saturate(1.4) blur(10px);
-  -webkit-backdrop-filter: saturate(1.4) blur(10px);
 }
 
 .sunfleck-card {
@@ -218,6 +219,11 @@ body,
 .sunfleck-sticky {
   position: sticky;
   top: calc(60px + var(--mantine-spacing-md));
+}
+
+/* Scrolled to from code, it stops below the header rather than under it. */
+.sunfleck-below-header {
+  scroll-margin-top: calc(60px + var(--mantine-spacing-md));
 }
 
 /*

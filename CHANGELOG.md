@@ -9,6 +9,25 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 
 ## [Unreleased]
 
+### Fixed
+
+- **Care profiles fit a phone's screen:** a long web address among a profile's sources made most
+  of these pages slide sideways. Now it breaks onto the next line (#482).
+- **Text no longer shows through the header and tab bar:** they were meant to blur the page
+  scrolling under them, but the released app had lost the blur in Chrome and similar browsers (#482).
+- **Hints in empty fields are easier to read:** "optional" and examples such as "e.g. Monstera"
+  were very faint, in light and dark mode (#482).
+- **A new plant isn't asked about soil nobody saw:** after saying it was watered "about a week
+  ago", its page asked how the soil was that day, and Sunfleck learned from the answer. Now it
+  asks from the first watering you log (#482).
+- **A cold night no longer pushes care off Today:** a warning about many plants outside named each
+  on its own line, with **Needs care** more than a screen below. Now it names the first three, and
+  **Show all** opens the rest (#482).
+- **What's wrong? shows its answer:** on a phone, the likely causes appeared below the screen, so
+  tapping a symptom seemed to do nothing. Now the page moves to them (#482).
+- **Delete is no longer right under Save** while you edit a plant, place or room on a phone: it's
+  at the end of the form, which leaves more room for the form itself (#482).
+
 ## [2.10.0] - 2026-12-23
 
 **Agave.** A calmer look, and a more dependable Sunfleck. Today has a patch of warm sunlight in

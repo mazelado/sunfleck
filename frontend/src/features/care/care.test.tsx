@@ -477,6 +477,8 @@ describe("history", () => {
     renderApp("/plants/7");
 
     expect(await screen.findByText("Estimated when added")).toBeVisible();
+    // Nobody saw the soil on a day Sunfleck worked out.
+    expect(screen.queryByText(/How was the soil/)).not.toBeInTheDocument();
   });
 
   it("shows care and photos, and asks about the soil after the latest watering", async () => {

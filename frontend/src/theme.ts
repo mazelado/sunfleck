@@ -146,6 +146,8 @@ function lightVariantText(shades: MantineColorsTuple): string {
  * some of Mantine's defaults miss:
  * - dimmed text: Mantine's is 3.3:1 on white and 3.5:1 on dark cards; these are at least
  *   5.1:1 (light) and 4.7:1 (dark) on every background they're used on;
+ * - placeholders ("optional", "e.g. Monstera"): Mantine's are 2.1:1 on white and 3.8:1 on dark
+ *   fields; they take the dimmed text's colour;
  * - text in "light" badges and buttons (coloured text on a pale tint of it), e.g. green on
  *   pale green, 3.8:1, or orange on pale yellow, 2.4:1: darkened until it's at least 4.6:1.
  */
@@ -160,6 +162,7 @@ export const cssVariablesResolver: CSSVariablesResolver = (current) => ({
   },
   light: {
     "--mantine-color-dimmed": "#59655f",
+    "--mantine-color-placeholder": "var(--mantine-color-dimmed)",
     "--mantine-color-text": "#0f1a14",
     "--sunfleck-page": "#f2f4f3",
     "--sunfleck-bar": "rgba(242, 244, 243, 0.92)",
@@ -177,6 +180,7 @@ export const cssVariablesResolver: CSSVariablesResolver = (current) => ({
   },
   dark: {
     "--mantine-color-dimmed": "#97a39d",
+    "--mantine-color-placeholder": "var(--mantine-color-dimmed)",
     // The bright green of dark mode's filled buttons takes near-black text (8.8:1).
     "--mantine-primary-color-contrast": current.colors.dark[7],
     // Cards, dialogs and fields are a shade lighter than the page.

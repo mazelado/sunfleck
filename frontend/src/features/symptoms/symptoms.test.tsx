@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { SymptomGuide } from "../../api/symptoms";
 import { montyPlant, withPlant } from "../../test/plant";
@@ -57,6 +57,37 @@ function withGuide() {
 }
 
 describe("the symptom guide", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("brings the result into view after a tap, but not for the arrow keys", async () => {
+    signInAs(ada);
+    withPlant(montyPlant());
+    withGuide();
+    // Below the symptoms, off a phone's screen.
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue(
+      new DOMRect(0, window.innerHeight + 20, 300, 20),
+    );
+    const scrolledTo: Element[] = [];
+    vi.spyOn(Element.prototype, "scrollIntoView").mockImplementation(function (this: Element) {
+      scrolledTo.push(this);
+    });
+
+    const { user } = renderApp("/plants/7/symptoms");
+    await user.click(await screen.findByRole("radio", { name: "Yellow lower leaves" }));
+
+    const result = await screen.findByRole("heading", { name: "Most likely for Monty" });
+    await waitFor(() => {
+      expect(scrolledTo).toHaveLength(1);
+    });
+    expect(scrolledTo[0]).toContainElement(result);
+
+    await user.keyboard("{ArrowDown}");
+    expect(await screen.findByRole("heading", { name: /can't tell/ })).toBeVisible();
+    expect(scrolledTo).toHaveLength(1);
+  });
+
   it("is one tap away on a plant that's looked after", async () => {
     signInAs({ ...ada, role: "viewer" });
     withPlant(montyPlant());

@@ -271,8 +271,8 @@ Project conventions (on top of PEP 8):
 - Checking: `features/layout/accessibility.test.tsx` runs [axe](https://github.com/dequelabs/axe-core)
   on the main pages (add new pages to it). Colour contrast needs a real browser: check new
   colours with the axe DevTools extension or Lighthouse, in both themes. The theme
-  (`theme.ts`) already fixes Mantine's dimmed text, "light" badges and dark mode's buttons,
-  which are too faint.
+  (`theme.ts`) already fixes Mantine's dimmed text, placeholders, "light" badges and dark
+  mode's buttons, which are too faint.
 - **Look and feel** (since 1.0, "crisp modern"; set up in `theme.ts` and `global.css`):
   - Plus Jakarta Sans, bundled with the app (never loaded from a font service), with heavy
     page titles (`Title order={1}`).
@@ -297,8 +297,9 @@ Project conventions (on top of PEP 8):
     in its query or in React state, and they change without a fade.
   - Touch targets are 44×44px on touch screens, set once in `global.css`
     (`@media (pointer: coarse)`); don't resize buttons at call sites for it.
-  - A form in a card ends with `FormActions` (`components/FormActions.tsx`): Save, Cancel and
-    an optional Delete, kept in view at the bottom of the screen while the form is.
+  - A form in a card ends with `FormActions` (`components/FormActions.tsx`): Save and Cancel,
+    kept in view at the bottom of the screen while the form is. An optional Delete comes above
+    them, at the end of the form, and scrolls with it.
   - Forms use `useForm` from `lib/useForm.ts`, not Mantine's directly (ESLint enforces it),
     and `useApplyFieldErrors` for the server's field errors. Both move focus to the first
     field to fix, so a screen reader reads its error. Password fields are `PasswordField`.
