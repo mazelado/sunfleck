@@ -483,6 +483,22 @@ describe("plant list", () => {
     expect(screen.queryByRole("link", { name: /^Old fern/ })).not.toBeInTheDocument();
   });
 
+  it("opens a plant tapped right after typing, and Back returns to the search", async () => {
+    signInAs(viewer);
+    withSearchablePlants();
+    withPlant(plant());
+    const { user, router } = renderApp("/plants");
+    await screen.findByRole("link", { name: /^Monty/ });
+
+    await user.type(screen.getByRole("searchbox", { name: "Search plants" }), "mon");
+    expect(router.state.location.search).toBe(""); // typing hasn't paused long enough yet
+    await user.click(screen.getByRole("link", { name: /^Monty/ }));
+    expect(await screen.findByRole("heading", { name: "Monty", level: 1 })).toBeVisible();
+    await router.navigate(-1);
+
+    expect(await screen.findByRole("searchbox", { name: "Search plants" })).toHaveValue("mon");
+  });
+
   it("opens a list from its address, asking only for that list", async () => {
     signInAs(viewer);
     withSites([home]);
