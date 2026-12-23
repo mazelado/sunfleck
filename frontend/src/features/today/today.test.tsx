@@ -322,6 +322,30 @@ describe("today", () => {
     });
   });
 
+  it("says when Undo didn't work, and offers it again", async () => {
+    signInAs(gardener);
+    withToday();
+    let answers = 0;
+    server.use(
+      http.post("*/api/v1/plants/1/care-events", () =>
+        HttpResponse.json(event(99, 1), { status: 201 }),
+      ),
+      http.delete("*/api/v1/care-events/99", () => {
+        answers += 1;
+        return answers === 1 ? HttpResponse.error() : new HttpResponse(null, { status: 204 });
+      }),
+    );
+    const { user } = renderApp("/");
+
+    await user.click(await screen.findByRole("button", { name: "Done: Water Monty" }));
+    await user.click(await screen.findByRole("button", { name: "Undo" }));
+
+    expect(await screen.findByText(/can't be reached/)).toBeVisible();
+    await user.click(await screen.findByRole("button", { name: "Undo" }));
+    expect(await screen.findByText("Removed.")).toBeVisible();
+    expect(answers).toBe(2);
+  });
+
   it("records care tapped without a network when it was tapped, not when it's sent", async () => {
     signInAs(gardener);
     withToday();

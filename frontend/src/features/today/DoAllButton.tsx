@@ -6,6 +6,7 @@ import type { CareType } from "../../api/care";
 import { useLogCareForPlants } from "../../api/careQueue";
 import type { Task } from "../../api/today";
 import { useErrorMessage } from "../../api/useErrorMessage";
+import { isSecondTap } from "../../lib/isSecondTap";
 import { CareIcon } from "../care/icons";
 import { useCareTypeName } from "../care/useCareTypeName";
 import { useUndoable } from "../care/useUndoable";
@@ -42,7 +43,9 @@ export function DoAllButton({ tasks, place }: { tasks: Task[]; place?: string })
       variant="light"
       leftSection={<CareIcon icon={careType.icon} size={14} />}
       loading={logForPlants.isPending && !logForPlants.isPaused}
-      onClick={() => void doAll()}
+      onClick={(event) => {
+        if (!isSecondTap(event)) void doAll();
+      }}
     >
       {place
         ? t("today.allIn", { care: name(careType), count: tasks.length, location: place })
