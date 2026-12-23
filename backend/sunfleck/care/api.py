@@ -117,8 +117,8 @@ from sunfleck.core import limits
 from sunfleck.core.errors import ApiError
 from sunfleck.core.pagination import ListQuery, paginate
 from sunfleck.places.models import LocationKind, Site
-from sunfleck.plants.api import photo_out
 from sunfleck.plants.models import Plant, PlantStatus
+from sunfleck.plants.schemas import photo_out
 from sunfleck.plants.selectors import get_plant
 from sunfleck.plants.time import plant_today
 from sunfleck.plugins.registry import registry

@@ -46,8 +46,8 @@ from sunfleck.care.models import (
 from sunfleck.core.pagination import ListQuery
 from sunfleck.places.models import Site
 from sunfleck.places.time import site_today
-from sunfleck.plants.api import PhotoOut, PlantLocationOut, location_out, photo_out
 from sunfleck.plants.models import ContainerMaterial, Plant, PropagationMethod, SoilType
+from sunfleck.plants.schemas import PhotoOut, PlantLocationOut, location_out, photo_out
 from sunfleck.plugins.types import SiteConditions
 from sunfleck.prediction.engine import FEEDBACK_MEMORY
 
