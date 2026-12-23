@@ -829,12 +829,6 @@ class DiagnosisOut(Schema):
     photo: PhotoOut | None = Field(description="The photo, if it was kept on the plant.")
 
 
-DIAGNOSIS_ERROR_STATUS = {
-    "diagnosis_unavailable": 404,
-    "ai_quota_exceeded": 429,
-}
-
-
 @router.post("/plants/{plant_id}/diagnosis", response=DiagnosisOut)
 def diagnose_plant(
     request: HttpRequest,
@@ -857,11 +851,7 @@ def diagnose_plant(
             422, "photo_too_large", f"Photos can be up to {limit} MB.", {"field": "file"}
         )
     data = file.read()
-    try:
-        found = diagnosis.diagnose(plant, io.BytesIO(data), description, language(request))
-    except diagnosis.DiagnosisError as exc:
-        status = DIAGNOSIS_ERROR_STATUS.get(exc.code, 502 if exc.code.startswith("ai_") else 422)
-        raise ApiError(status, exc.code, str(exc)) from exc
+    found = diagnosis.diagnose(plant, io.BytesIO(data), description, language(request))
     photo = None
     if keep_photo:
         caption = description.strip()[: services.MAX_CAPTION_LENGTH]

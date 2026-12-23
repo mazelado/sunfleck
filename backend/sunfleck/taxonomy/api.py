@@ -377,17 +377,6 @@ def get_care_profile(request: HttpRequest, key: str) -> CareProfileOut:
     return _profile_out(archetype, language(request), genera)
 
 
-SUGGEST_ERROR_STATUS = {
-    "suggestion_unavailable": 404,
-    "ai_quota_exceeded": 429,
-    "ai_missing_settings": 502,
-    "ai_invalid_api_key": 502,
-    "ai_unavailable": 502,
-    "ai_invalid_answer": 502,
-    "ai_failed": 502,
-}
-
-
 @router.get("/care-profile-suggestions", response=CareProfileSuggestionAvailableOut)
 def suggest_available(request: HttpRequest) -> CareProfileSuggestionAvailableOut:
     """Whether care profiles can be suggested with AI (an AI plugin is on)."""
@@ -407,26 +396,13 @@ def suggest_care_profile(
     limits.per_member(request, "ai", limits.AI_PER_MINUTE)
     taxon = Taxon.objects.filter(pk=data.taxon_id).first() if data.taxon_id else None
     lang = language(request)
-    try:
-        found = suggestions.suggest(household, data.name, taxon, data.indoor, lang)
-    except suggestions.SuggestError as exc:
-        raise ApiError(SUGGEST_ERROR_STATUS.get(exc.code, 502), exc.code, str(exc)) from exc
+    found = suggestions.suggest(household, data.name, taxon, data.indoor, lang)
     return CareProfileSuggestionOut(
         profile=CareProfileRefOut(key=found.profile.key, name=translated(found.profile.name, lang)),
         confidence=found.confidence,
         reason=found.reason,
         attribution=found.attribution,
     )
-
-
-IDENTIFY_ERROR_STATUS = {
-    "identification_unavailable": 404,
-    "quota_exceeded": 429,
-    "missing_api_key": 502,
-    "invalid_api_key": 502,
-    "unavailable": 502,
-    "identification_failed": 502,
-}
 
 
 @router.get("/identify", response=IdentifyAvailableOut)
@@ -445,13 +421,9 @@ def identify(request: HttpRequest, photos: File[list[UploadedFile]]) -> Identifi
     household = require_role(request, Role.GARDENER).household
     limits.per_member(request, "identify", limits.IDENTIFY_PER_MINUTE)
     lang = language(request)
-    try:
-        result = identification.identify(
-            household, [(photo, photo.size or 0) for photo in photos], lang
-        )
-    except identification.IdentifyError as exc:
-        status = IDENTIFY_ERROR_STATUS.get(exc.code, 422)
-        raise ApiError(status, exc.code, str(exc)) from exc
+    result = identification.identify(
+        household, [(photo, photo.size or 0) for photo in photos], lang
+    )
     return IdentificationOut(
         attribution=result.attribution,
         candidates=[

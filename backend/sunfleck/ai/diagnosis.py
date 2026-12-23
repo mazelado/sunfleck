@@ -64,12 +64,6 @@ SCHEMA: dict[str, Any] = {
 }
 
 
-class DiagnosisError(Exception):
-    def __init__(self, code: str, message: str) -> None:
-        super().__init__(message)
-        self.code = code
-
-
 @dataclass(frozen=True)
 class Cause:
     cause: str
@@ -91,14 +85,14 @@ def diagnose(plant: Plant, photo: IO[bytes], description: str, language: str) ->
     """What an AI thinks is wrong with the plant in the photo, and what to do.
 
     Raises:
-        DiagnosisError: If no AI plugin is on (`diagnosis_unavailable`), the photo isn't
+        AiError: If no AI plugin is on (`diagnosis_unavailable`), the photo isn't
             usable (its image error code), or the AI reported a problem (`ai_` and its code,
             e.g. `ai_unsupported` for a model that can't see photos).
     """
     try:
         jpeg = images.jpeg_for_ai(photo)
     except images.ImageError as exc:
-        raise DiagnosisError(exc.code, str(exc)) from exc
+        raise ai.AiError(exc.code, str(exc)) from exc
     prompt = plant_context(plant)
     words = description.strip()[:MAX_DESCRIPTION]
     prompt += f"\n\nWhat they say: {words}" if words else "\n\nThey didn't describe it."
@@ -109,13 +103,12 @@ def diagnose(plant: Plant, photo: IO[bytes], description: str, language: str) ->
         schema=SCHEMA,
         images=(AiImage("image/jpeg", jpeg),),
     )
-    answer = ai.ask(plant.household, task)
-    if answer is None:
-        raise DiagnosisError("diagnosis_unavailable", "No AI plugin is turned on.")
-    if answer.problem or answer.data is None:
-        code = f"ai_{answer.problem or 'invalid_answer'}"
-        raise DiagnosisError(code, f"The AI couldn't diagnose the plant ({code}).")
-    data = answer.data
+    data, attribution = ai.answer_to(
+        plant.household,
+        task,
+        unavailable="diagnosis_unavailable",
+        failed="The AI couldn't diagnose the plant",
+    )
     return Diagnosis(
         summary=str(data["summary"]).strip(),
         causes=[
@@ -125,5 +118,5 @@ def diagnose(plant: Plant, photo: IO[bytes], description: str, language: str) ->
         next_steps=[str(step).strip() for step in data["next_steps"] if str(step).strip()],
         urgent=bool(data["urgent"]),
         photo_clear=bool(data["photo_clear"]),
-        attribution=answer.attribution,
+        attribution=attribution,
     )

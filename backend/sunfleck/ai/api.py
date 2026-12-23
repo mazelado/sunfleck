@@ -102,18 +102,6 @@ def _get_conversation(household: Household, conversation_id: int) -> Conversatio
     return conversation
 
 
-ERROR_STATUS = {
-    "chat_unavailable": 404,
-    "ai_quota_exceeded": 429,
-}
-
-
-def _chat_error(exc: chat.ChatError) -> ApiError:
-    status = ERROR_STATUS.get(exc.code, 502 if exc.code.startswith("ai_") else 422)
-    details = {"field": "question"} if exc.code == "question_empty" else None
-    return ApiError(status, exc.code, str(exc), details)
-
-
 class ConversationPage(Schema):
     items: list[ConversationSummaryOut]
     count: int = Field(description="How many conversations there are, across all pages.")
@@ -156,10 +144,7 @@ def start_conversation(
     membership = require_role(request, Role.GARDENER)
     plant = get_plant(membership.household, plant_id)
     limits.per_member(request, "ai", limits.AI_PER_MINUTE)
-    try:
-        conversation = chat.start(plant, data.question, membership.user, language(request))
-    except chat.ChatError as exc:
-        raise _chat_error(exc) from exc
+    conversation = chat.start(plant, data.question, membership.user, language(request))
     return Status(201, _conversation_out(conversation))
 
 
@@ -176,10 +161,7 @@ def ask_again(request: HttpRequest, conversation_id: int, data: QuestionIn) -> C
     membership = require_role(request, Role.GARDENER)
     conversation = _get_conversation(membership.household, conversation_id)
     limits.per_member(request, "ai", limits.AI_PER_MINUTE)
-    try:
-        chat.continue_(conversation, data.question, membership.user, language(request))
-    except chat.ChatError as exc:
-        raise _chat_error(exc) from exc
+    chat.continue_(conversation, data.question, membership.user, language(request))
     return _conversation_out(conversation)
 
 
