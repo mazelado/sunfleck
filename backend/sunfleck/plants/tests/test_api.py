@@ -811,3 +811,16 @@ def test_a_plant_is_found_with_its_household(
     with django_assert_num_queries(1):
         found = selectors.get_plant(household, plant.pk)
         assert found.household == household
+
+
+@pytest.mark.django_db
+def test_the_plants_page_doesnt_read_all_its_care(client_as: ClientAs, plant: Plant) -> None:
+    CareEventFactory.create(plant=plant, care_type=builtin("repot"))
+    viewer = client_as(Role.VIEWER)
+
+    with CaptureQueriesContext(connection) as queries:
+        response = viewer.get(f"/api/v1/plants/{plant.pk}")
+
+    assert response.json()["last_repotted_at"] is not None
+    # Joining the care log would read all of it, and get slower as it grows.
+    assert not [q["sql"] for q in queries if 'JOIN "care_careevent"' in q["sql"]]
