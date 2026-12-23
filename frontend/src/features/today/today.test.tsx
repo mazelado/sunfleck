@@ -668,9 +668,9 @@ describe("today", () => {
 
     await user.click(await screen.findByRole("button", { name: "Later: Water Monty" }));
     await user.click(await screen.findByRole("menuitem", { name: "Snooze until a day…" }));
-    const dialog = await screen.findByRole("dialog", { name: "Put off care for Monty" });
+    const dialog = await screen.findByRole("dialog", { name: "Snooze care for Monty" });
     await user.click(within(dialog).getByText("In 3 days"));
-    await user.click(within(dialog).getByRole("button", { name: "Put off" }));
+    await user.click(within(dialog).getByRole("button", { name: "Snooze" }));
 
     await waitFor(() => {
       expect(snoozed).toEqual({ until: inDaysFromNow(3) });

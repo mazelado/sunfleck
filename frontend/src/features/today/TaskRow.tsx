@@ -134,7 +134,7 @@ export function TaskRow({ task, canEdit, queued }: TaskRowProps) {
         {puttingOff && (
           <PutOffDialog
             plantName={task.plant.nickname}
-            care={[{ id: task.schedule_id, care_type: task.care_type, due_on: task.due_on }]}
+            care={[{ ...task, id: task.schedule_id }]}
             onClose={() => {
               setPuttingOff(false);
             }}

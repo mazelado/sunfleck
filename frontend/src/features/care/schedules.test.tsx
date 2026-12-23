@@ -502,7 +502,7 @@ describe("the care schedule", () => {
 
     // Due care says what its menu is for; care not due yet keeps "⋯".
     expect(await screen.findByRole("button", { name: "Options for Water" })).toBeVisible();
-    const later = screen.getByRole("button", { name: "Later: put off or change Fertilize" });
+    const later = screen.getByRole("button", { name: "Later: skip, snooze or change Fertilize" });
     expect(later).toHaveTextContent("Later");
     await user.click(later);
     await user.click(await screen.findByRole("menuitem", { name: "In a week" }));
@@ -510,7 +510,53 @@ describe("the care schedule", () => {
     await waitFor(() => {
       expect(snoozed).toEqual({ until: inDays(7) });
     });
-    expect(await screen.findByText(/^Fertilize for Monty put off until/)).toBeVisible();
+    expect(await screen.findByText(/^Fertilize Monty: snoozed until/)).toBeVisible();
+
+    // Undo puts back what was there before: here, nothing.
+    await user.click(screen.getByRole("button", { name: "Undo" }));
+    await waitFor(() => {
+      expect(snoozed).toEqual({ until: null });
+    });
+  });
+
+  it("stops a snooze, and Undo brings it back", async () => {
+    signInAs(gardener);
+    withPlant([{ ...waterSchedule, due_on: inDays(5), snoozed_until: inDays(5) }]);
+    const sent: unknown[] = [];
+    server.use(
+      http.put("*/api/v1/care-schedules/1/snooze", async ({ request }) => {
+        sent.push(await request.json());
+        return HttpResponse.json(waterSchedule);
+      }),
+    );
+    const { user } = renderApp("/plants/7");
+
+    await user.click(await screen.findByRole("button", { name: "Options for Water" }));
+    await user.click(await screen.findByRole("menuitem", { name: "Don't snooze" }));
+    await user.click(await screen.findByRole("button", { name: "Undo" }));
+
+    await waitFor(() => {
+      expect(sent).toEqual([{ until: null }, { until: inDays(5) }]);
+    });
+  });
+
+  it("skips care this time, as on Today", async () => {
+    signInAs(gardener);
+    withPlant([waterSchedule]);
+    let logged: unknown = null;
+    server.use(
+      http.post("*/api/v1/plants/7/care-events", async ({ request }) => {
+        logged = await request.json();
+        return HttpResponse.json({ id: 90, skipped: true }, { status: 201 });
+      }),
+    );
+    const { user } = renderApp("/plants/7");
+
+    await user.click(await screen.findByRole("button", { name: "Options for Water" }));
+    await user.click(await screen.findByRole("menuitem", { name: "Skip this time" }));
+
+    expect(await screen.findByText("Skipped: Water Monty")).toBeVisible();
+    expect(logged).toMatchObject({ care_type_id: waterSchedule.care_type.id, skipped: true });
   });
 
   it("puts care that isn't due yet off from when it's due", async () => {
@@ -589,12 +635,12 @@ describe("the care schedule", () => {
 
     await user.click(await screen.findByRole("button", { name: "Options for Water" }));
     await user.click(await screen.findByRole("menuitem", { name: "Another day…" }));
-    const dialog = await screen.findByRole("dialog", { name: "Put off care for Monty" });
+    const dialog = await screen.findByRole("dialog", { name: "Snooze care for Monty" });
     expect(within(dialog).queryByRole("radio")).not.toBeInTheDocument();
     const until = within(dialog).getByLabelText(/^Until/);
     await user.clear(until);
     await user.type(until, inDays(5));
-    await user.click(within(dialog).getByRole("button", { name: "Put off" }));
+    await user.click(within(dialog).getByRole("button", { name: "Snooze" }));
 
     await waitFor(() => {
       expect(snoozed).toEqual({ until: inDays(5) });

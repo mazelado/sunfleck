@@ -1,12 +1,14 @@
 import { ActionIcon, Badge, Group, Menu, Stack, Text, ThemeIcon } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { IconDots, IconPencil, IconTrash } from "@tabler/icons-react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { type CareEvent, useDeleteCareEvent } from "../../api/care";
-import { ErrorAlert } from "../../components/ErrorAlert";
+import { ConfirmDeleteDialog } from "../../components/ConfirmDeleteDialog";
 import { PersonAvatar } from "../../components/PersonAvatar";
 import { waterFromMl } from "../../lib/units";
+import { relativeDay } from "../../lib/relativeTime";
 import { useUnits } from "../../lib/useUnits";
 import { FertilizedBadge } from "../fertilizers/FertilizedBadge";
 import { AskSoil } from "./AskSoil";
@@ -26,6 +28,7 @@ export function TimelineCareEntry({ event, canEdit, askFeedback, onEdit }: Timel
   const { t, i18n } = useTranslation();
   const { done } = useCareTypeName();
   const deleteEvent = useDeleteCareEvent();
+  const [deleting, setDeleting] = useState(false);
   const units = useUnits();
   const action = done(event.care_type);
   const given = event.amount_ml ? waterFromMl(event.amount_ml, units) : null;
@@ -96,7 +99,6 @@ export function TimelineCareEntry({ event, canEdit, askFeedback, onEdit }: Timel
           </Text>
         )}
         {askFeedback && <AskSoil event={event} />}
-        <ErrorAlert error={deleteEvent.error} />
       </Stack>
       {canEdit && (
         <Menu position="bottom-end">
@@ -118,9 +120,7 @@ export function TimelineCareEntry({ event, canEdit, askFeedback, onEdit }: Timel
               color="red"
               leftSection={<IconTrash size={16} />}
               onClick={() => {
-                deleteEvent.mutate(event.id, {
-                  onSuccess: () => notifications.show({ message: t("care.eventDeleted") }),
-                });
+                setDeleting(true);
               }}
             >
               {t("care.deleteEvent")}
@@ -128,6 +128,21 @@ export function TimelineCareEntry({ event, canEdit, askFeedback, onEdit }: Timel
           </Menu.Dropdown>
         </Menu>
       )}
+      <ConfirmDeleteDialog
+        opened={deleting}
+        onClose={() => {
+          setDeleting(false);
+        }}
+        label={t("care.deleteEvent")}
+        title={t("care.deleteEventTitle", { action })}
+        message={t("care.deleteEventHelp", {
+          when: relativeDay(event.performed_at, i18n.language),
+        })}
+        onConfirm={async () => {
+          await deleteEvent.mutateAsync(event.id);
+          notifications.show({ message: t("care.eventDeleted") });
+        }}
+      />
     </Group>
   );
 }

@@ -1,9 +1,8 @@
-import { ActionIcon, Button, Group, Modal, Stack, Text } from "@mantine/core";
+import { ActionIcon, Button } from "@mantine/core";
 import { IconTrash } from "@tabler/icons-react";
 import { useState } from "react";
-import { useTranslation } from "react-i18next";
 
-import { ErrorAlert } from "./ErrorAlert";
+import { ConfirmDeleteDialog } from "./ConfirmDeleteDialog";
 
 interface ConfirmDeleteButtonProps {
   label: string;
@@ -22,23 +21,7 @@ export function ConfirmDeleteButton({
   onConfirm,
   iconLabel,
 }: ConfirmDeleteButtonProps) {
-  const { t } = useTranslation();
   const [opened, setOpened] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<unknown>(null);
-
-  async function confirm() {
-    setBusy(true);
-    setError(null);
-    try {
-      await onConfirm();
-      setOpened(false);
-    } catch (caught) {
-      setError(caught);
-    } finally {
-      setBusy(false);
-    }
-  }
 
   return (
     <>
@@ -65,31 +48,16 @@ export function ConfirmDeleteButton({
           {label}
         </Button>
       )}
-      <Modal
+      <ConfirmDeleteDialog
         opened={opened}
         onClose={() => {
           setOpened(false);
         }}
+        label={label}
         title={title}
-      >
-        <Stack gap="md">
-          <Text size="sm">{message}</Text>
-          <ErrorAlert error={error} />
-          <Group justify="flex-end">
-            <Button
-              variant="default"
-              onClick={() => {
-                setOpened(false);
-              }}
-            >
-              {t("common.cancel")}
-            </Button>
-            <Button color="red" loading={busy} onClick={() => void confirm()}>
-              {label}
-            </Button>
-          </Group>
-        </Stack>
-      </Modal>
+        message={message}
+        onConfirm={onConfirm}
+      />
     </>
   );
 }

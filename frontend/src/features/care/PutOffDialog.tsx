@@ -1,24 +1,13 @@
 import { todayIso } from "../../lib/dates";
 import { Button, Chip, Group, Modal, Radio, Stack, Text, TextInput } from "@mantine/core";
-import { notifications } from "@mantine/notifications";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import type { CareType } from "../../api/care";
-import { useSnooze } from "../../api/today";
 import { ErrorAlert } from "../../components/ErrorAlert";
 import { formatDate } from "../plants/dates";
 import { addDays } from "../today/grouping";
 import { useCareTypeName } from "./useCareTypeName";
-
-/** Care that can be put off: a schedule, from a plant's page or from Today. */
-interface PutOffCare {
-  /** The schedule's id. */
-  id: number;
-  care_type: CareType;
-  /** When it's due, after any snooze; none when it isn't due. */
-  due_on: string | null;
-}
+import { type SnoozableCare, useSnoozeCare } from "./useSnoozeCare";
 
 // The furthest a snooze may go, as the server allows.
 const MAX_DAYS = 60;
@@ -26,7 +15,7 @@ const MAX_DAYS = 60;
 interface PutOffDialogProps {
   plantName: string;
   /** The plant's care that's due, or will be. */
-  care: PutOffCare[];
+  care: SnoozableCare[];
   /** The care to start with; the first otherwise. */
   initialId?: number;
   onClose: () => void;
@@ -36,7 +25,7 @@ interface PutOffDialogProps {
 export function PutOffDialog({ plantName, care, initialId, onClose }: PutOffDialogProps) {
   const { t, i18n } = useTranslation();
   const { name } = useCareTypeName();
-  const snooze = useSnooze();
+  const snooze = useSnoozeCare(plantName);
   const [chosen, setChosen] = useState(String(initialId ?? care[0]?.id ?? ""));
   const today = todayIso();
   const [until, setUntil] = useState(addDays(today, 1));
@@ -50,17 +39,10 @@ export function PutOffDialog({ plantName, care, initialId, onClose }: PutOffDial
   async function handleSave() {
     if (!item) return;
     try {
-      await snooze.mutateAsync({ scheduleId: item.id, until });
+      await snooze.snooze(item, until);
     } catch {
       return; // shown by the ErrorAlert below
     }
-    notifications.show({
-      message: t("putOff.done", {
-        care: name(item.care_type),
-        plant: plantName,
-        date: formatDate(until, i18n.language),
-      }),
-    });
     onClose();
   }
 

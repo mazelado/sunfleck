@@ -45,6 +45,9 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 - **Less motion for people who ask for it:** with reduced motion turned on in your phone's or
   computer's settings, menus, dialogs, messages, folding sections and the care rings now change
   at once. Before, only pages and finished tasks did (#486).
+- **Snoozing and skipping work the same everywhere:** a plant's page now has **Skip this time** and
+  **Don't snooze**, says "Snooze" as Today does, and every snooze can be undone (#488).
+- **Deleting care from a plant's history asks first**, since it can't be undone (#488).
 
 ## [2.10.0] - 2026-12-23
 
