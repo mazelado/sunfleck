@@ -3,9 +3,7 @@
 API endpoints call these functions; they never change account data directly.
 """
 
-import hashlib
 import io
-import secrets
 import uuid
 from datetime import datetime, timedelta
 from typing import IO
@@ -30,6 +28,7 @@ from sunfleck.accounts.models import (
     normalize_email,
 )
 from sunfleck.core import images
+from sunfleck.core.tokens import hash_token, new_token
 
 INVITATION_LIFETIME = timedelta(days=7)
 
@@ -117,10 +116,6 @@ def complete_setup(*, email: str, password: str, display_name: str, household_na
     return user
 
 
-def _hash_token(raw_token: str) -> str:
-    return hashlib.sha256(raw_token.encode()).hexdigest()
-
-
 @transaction.atomic
 def create_invitation(
     *, household: Household, email: str, role: Role, invited_by: User
@@ -140,12 +135,12 @@ def create_invitation(
     household.invitations.filter(
         email=email, accepted_at__isnull=True, revoked_at__isnull=True
     ).update(revoked_at=now)
-    raw_token = secrets.token_urlsafe(32)
+    raw_token = new_token()
     invitation = Invitation.objects.create(
         household=household,
         email=email,
         role=role,
-        token_hash=_hash_token(raw_token),
+        token_hash=hash_token(raw_token),
         invited_by=invited_by,
         expires_at=now + INVITATION_LIFETIME,
     )
@@ -161,7 +156,7 @@ def get_pending_invitation(raw_token: str) -> Invitation:
     """
     invitation = (
         Invitation.objects.select_related("household", "invited_by")
-        .filter(token_hash=_hash_token(raw_token))
+        .filter(token_hash=hash_token(raw_token))
         .first()
     )
     if invitation is None or not invitation.is_pending(timezone.now()):

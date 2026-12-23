@@ -38,10 +38,7 @@ class AiError(ServiceError):
 
 def available(household: Household) -> bool:
     """Whether an AI plugin is on for the household."""
-    implementers = registry.implementers(HOOK)
-    if not implementers:
-        return False
-    return any(state.enabled for state in plugin_services.states(household, implementers).values())
+    return plugin_services.any_enabled(household, HOOK)
 
 
 def ask(household: Household, task: AiTask) -> AiAnswer | None:

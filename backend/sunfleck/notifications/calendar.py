@@ -5,8 +5,6 @@ stored. The feed lists the care due in the next couple of weeks, one all-day eve
 and kind of care, repeating at the predicted interval.
 """
 
-import hashlib
-import secrets
 from datetime import date, datetime, timedelta
 
 from django.conf import settings
@@ -17,6 +15,7 @@ from icalendar import Calendar, Event
 from sunfleck.accounts.models import User
 from sunfleck.accounts.permissions import get_membership
 from sunfleck.care.schedules import Task, due_tasks
+from sunfleck.core.tokens import hash_token, new_token
 from sunfleck.notifications.models import CalendarFeed
 
 # How far ahead the feed looks. Calendar apps refresh it every few hours to once a day.
@@ -25,15 +24,11 @@ DAYS_AHEAD = 14
 REFRESH = timedelta(hours=6)
 
 
-def _hash(token: str) -> str:
-    return hashlib.sha256(token.encode()).hexdigest()
-
-
 def create(user: User) -> str:
     """Give the person a new calendar address, replacing any old one. Returns its token,
     which can't be shown again."""
-    token = secrets.token_urlsafe(32)
-    CalendarFeed.objects.update_or_create(user=user, defaults={"token_hash": _hash(token)})
+    token = new_token()
+    CalendarFeed.objects.update_or_create(user=user, defaults={"token_hash": hash_token(token)})
     return token
 
 
@@ -43,7 +38,7 @@ def delete(user: User) -> None:
 
 def user_for(token: str) -> User | None:
     """The person whose calendar address this is, if any. Remembers when it was last read."""
-    feed = CalendarFeed.objects.select_related("user").filter(token_hash=_hash(token)).first()
+    feed = CalendarFeed.objects.select_related("user").filter(token_hash=hash_token(token)).first()
     if feed is None or not feed.user.is_active:
         return None
     CalendarFeed.objects.filter(pk=feed.pk).update(last_read_at=timezone.now())

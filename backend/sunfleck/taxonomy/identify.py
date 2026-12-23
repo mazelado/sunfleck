@@ -64,8 +64,7 @@ class Result:
 
 def available(household: Household) -> bool:
     """Whether a plugin that identifies plants is on for the household."""
-    implementers = registry.implementers(HOOK)
-    return any(state.enabled for state in plugin_services.states(household, implementers).values())
+    return plugin_services.any_enabled(household, HOOK)
 
 
 def identify(household: Household, files: list[tuple[IO[bytes], int]], language: str) -> Result:

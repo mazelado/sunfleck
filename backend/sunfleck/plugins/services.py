@@ -140,6 +140,14 @@ def is_enabled(household: Household, plugin_id: str) -> bool:
     return plugin_id in registry.plugins and states(household, [plugin_id])[plugin_id].enabled
 
 
+def any_enabled(household: Household, hook: str) -> bool:
+    """Whether a plugin that implements `hook` is on for the household."""
+    implementers = registry.implementers(hook)
+    if not implementers:
+        return False
+    return any(state.enabled for state in states(household, implementers).values())
+
+
 def households_with(hook: str) -> QuerySet[Household]:
     """The households with a plugin on that implements `hook`."""
     implementers = registry.implementers(hook)

@@ -11,9 +11,9 @@ from sunfleck.accounts.models import Household, Membership, Role
 from sunfleck.accounts.tests.factories import MembershipFactory
 from sunfleck.care.models import CareEvent
 from sunfleck.care.tests.factories import CareEventFactory
+from sunfleck.core.tokens import hash_token
 from sunfleck.places.models import Site
 from sunfleck.plants.tests.factories import PlantFactory
-from sunfleck.sitters import services
 from sunfleck.sitters.models import SitterLink
 
 pytestmark = pytest.mark.django_db
@@ -66,7 +66,7 @@ def test_an_admin_makes_a_link_whose_token_is_shown_once(
     assert len(token) >= 40
     link = SitterLink.objects.get(pk=body["id"])
     # Only the token's hash is kept; the days are the household's, the units the Admin's.
-    assert link.token_hash == services.hash_token(token)
+    assert link.token_hash == hash_token(token)
     assert token not in link.token_hash
     assert (link.sitter_name, link.timezone, link.unit_system) == (
         "Ana",
