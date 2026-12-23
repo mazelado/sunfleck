@@ -29,13 +29,13 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   at the end of the form, which leaves more room for the form itself (#482).
 - **A plant's care comes first on its page:** on a phone, a tall photo and the toxicity notice
   pushed the care that was due, and its button, below the screen. Now Care comes right after the
-  plant's name, under a shorter photo.
+  plant's name, under a shorter photo (#484).
 - **A plant's page says when its toxicity isn't known:** it said nothing, which could look like
-  "safe". For a plant without a species, it offers to choose one.
+  "safe". For a plant without a species, it offers to choose one (#484).
 - **Care done without a connection no longer shows as due on the plant's page:** its row says
-  **Waiting to send**, as on Today, so it isn't done twice.
+  **Waiting to send**, as on Today, so it isn't done twice (#484).
 - **"How was the soil?" is asked where you water:** right under **Water** after you log it, not
-  only far below in the history. Sunfleck learns when to water from the answers.
+  only far below in the history. Sunfleck learns when to water from the answers (#484).
 
 ## [2.10.0] - 2026-12-23
 
