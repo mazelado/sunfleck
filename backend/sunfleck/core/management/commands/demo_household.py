@@ -152,7 +152,7 @@ class Command(BaseCommand):
             days.append(
                 {
                     "date": day.isoformat(),
-                    "min_c": 7.0 if offset != 1 else 1.0,  # frost likely tomorrow night
+                    "min_c": 7.0 if offset != 2 else 1.0,  # tomorrow night, near freezing
                     "max_c": 16.0,
                     "precipitation_mm": 2.4 if offset == 0 else 0.0,
                     "weather_code": 61 if offset == 0 else 2,

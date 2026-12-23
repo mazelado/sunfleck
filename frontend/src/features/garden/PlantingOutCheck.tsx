@@ -8,6 +8,7 @@ import { formatTemperature } from "../../lib/units";
 import { useUnits } from "../../lib/useUnits";
 import { formatDate } from "../plants/dates";
 import { localDate } from "../../lib/dates";
+import { addDays } from "../today/grouping";
 import { PlantedOutDialog } from "./PlantedOutDialog";
 
 /** Whether to plant a seedling out now, from the forecast ("Wait: frost likely on Thursday
@@ -32,7 +33,8 @@ export function PlantingOutCheck({
   let line: string;
   if (check.verdict === "frost" && check.on) {
     line = t("plantingOut.frost", {
-      day: weekday(check.on),
+      // The low comes before that day's dawn: the night before.
+      day: weekday(addDays(check.on, -1)),
       low: temperature(check.min_c ?? 0),
     });
   } else if (check.verdict === "cold_nights" && check.on) {

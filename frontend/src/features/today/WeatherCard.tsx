@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import type { SiteConditions } from "../../api/today";
 import { formatPrecipitation, formatTemperature } from "../../lib/units";
 import { useUnits } from "../../lib/useUnits";
-import { addDays } from "./grouping";
+import { nightOfLow } from "./nightOfLow";
 import { WEATHER_ICONS, weatherKind } from "./weatherCodes";
 
 const SOURCES: Record<string, string> = {
@@ -32,15 +32,6 @@ export function WeatherCard({ conditions }: { conditions: SiteConditions }) {
         })
       : null,
   ].filter(Boolean);
-  const siteToday = conditions.today;
-  const night = (on: string) => {
-    if (on <= siteToday) return t("weather.tonight");
-    if (on === addDays(siteToday, 1)) return t("weather.tomorrowNight");
-    const weekday = new Intl.DateTimeFormat(i18n.language, { weekday: "long" }).format(
-      new Date(`${on}T12:00:00`),
-    );
-    return t("weather.nightOf", { day: weekday });
-  };
   const source = SOURCES[conditions.attribution];
 
   return (
@@ -79,7 +70,7 @@ export function WeatherCard({ conditions }: { conditions: SiteConditions }) {
             >
               <Text size="sm">
                 {t("weather.frost", {
-                  when: night(alert.on),
+                  when: nightOfLow(alert.on, conditions.today, t, i18n.language),
                   low: degrees(Number(alert.details.min_c)),
                 })}
               </Text>

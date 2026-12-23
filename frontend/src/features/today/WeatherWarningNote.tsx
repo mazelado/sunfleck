@@ -9,6 +9,7 @@ import { formatTemperature } from "../../lib/units";
 import { useUnits } from "../../lib/useUnits";
 import { WhyToggle } from "../care/WhyToggle";
 import { addDays } from "./grouping";
+import { nightOfLow } from "./nightOfLow";
 
 // More plants than this are folded away, so a long list doesn't push care off the screen.
 const NAMED = 3;
@@ -42,10 +43,10 @@ export function WeatherWarningNote({
   const temperatures = warnings.map((warning) => warning.temperature_c ?? 0);
   const count = warnings.length;
   let when: string;
-  if (on <= today) when = cold ? t("weather.tonight") : t("warnings.today");
-  else if (on === addDays(today, 1))
-    when = cold ? t("weather.tomorrowNight") : t("warnings.tomorrow");
-  else when = cold ? t("weather.nightOf", { day: weekday }) : t("warnings.onDay", { day: weekday });
+  if (cold) when = nightOfLow(on, today, t, i18n.language);
+  else if (on <= today) when = t("warnings.today");
+  else if (on === addDays(today, 1)) when = t("warnings.tomorrow");
+  else when = t("warnings.onDay", { day: weekday });
   return (
     <Alert
       variant="light"

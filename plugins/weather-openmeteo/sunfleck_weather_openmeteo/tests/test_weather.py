@@ -17,6 +17,7 @@ from sunfleck.places import services as places
 from sunfleck.places.forecast import forecast_days
 from sunfleck.places.models import Location, LocationKind, Site
 from sunfleck.places.tests.factories import LocationFactory, SiteFactory
+from sunfleck.plants.models import PlantStatus
 from sunfleck.plants.tests.factories import PlantFactory
 from sunfleck.plugins import DayForecast, SettingsCheck
 from sunfleck.plugins import services as plugin_services
@@ -260,7 +261,9 @@ def test_new_weather_has_the_sites_plants_recalculated(
 def test_the_today_page_shows_each_sites_weather(
     service: FakeOpenMeteo, client_as: ClientAs, household: Household, garden: Location
 ) -> None:
-    service.answer = open_meteo(lows=[6.0] * 4 + [8.0, 1.5, -2.0] + [6.0] * 3)
+    # Today's low has passed: it isn't tonight's.
+    service.answer = open_meteo(lows=[6.0] * 3 + [-3.0, 8.0, 1.5, -2.0] + [6.0] * 3)
+    PlantFactory.create(household=household, location=garden)
     turn_on(household)
 
     sites = client_as(Role.VIEWER).get("/api/v1/today").json()["sites"]
@@ -274,7 +277,7 @@ def test_the_today_page_shows_each_sites_weather(
             "attribution": "Weather data by Open-Meteo.com",
             "updated_at": "2026-04-15T10:00:00Z",
             "temperature_c": 13.4,
-            "today_min_c": 6.0,
+            "today_min_c": -3.0,
             "today_max_c": 15.0,
             "precipitation_mm": 0.0,
             "weather_code": 3,
@@ -292,11 +295,18 @@ def test_no_frost_warning_without_outdoor_plants_or_frost(
     viewer = client_as(Role.VIEWER)
 
     indoor_only = viewer.get("/api/v1/today").json()["sites"]
-    LocationFactory.create(site=site, kind=LocationKind.OUTDOOR)
+    balcony = LocationFactory.create(site=site, kind=LocationKind.OUTDOOR)
+    PlantFactory.create(household=household, location=balcony, status=PlantStatus.DECEASED)
+    nothing_outside = viewer.get("/api/v1/today").json()["sites"]
+    PlantFactory.create(household=household, location=balcony)
+    frost = viewer.get("/api/v1/today").json()["sites"]
     turn_on(household, frost_c=-6)
     colder_threshold = viewer.get("/api/v1/today").json()["sites"]
 
     assert indoor_only[0]["alerts"] == []
+    assert nothing_outside[0]["alerts"] == []
+    # Tonight: before dawn tomorrow.
+    assert [alert["on"] for alert in frost[0]["alerts"]] == ["2026-04-16"]
     assert colder_threshold[0]["alerts"] == []
 
 

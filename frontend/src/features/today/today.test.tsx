@@ -746,7 +746,7 @@ describe("today", () => {
               today_max_c: 15,
               precipitation_mm: 5.08,
               weather_code: 61,
-              alerts: [{ kind: "frost", on: "2026-04-16", details: { min_c: -1 } }],
+              alerts: [{ kind: "frost", on: "2026-04-17", details: { min_c: -1 } }],
             },
           ],
           tasks: [],

@@ -7,6 +7,7 @@ from zoneinfo import ZoneInfo
 
 from django.utils import timezone
 from sunfleck.places.models import LocationKind, Site
+from sunfleck.plants.models import CARED_FOR
 from sunfleck.plugins import (
     Adjustment,
     Alert,
@@ -62,7 +63,7 @@ def site_conditions(site: Site, settings: Settings) -> SiteConditions:
     today = site_today(site)
     day = forecast.day(today)
     alerts = []
-    if site.locations.filter(kind=LocationKind.OUTDOOR).exists():
+    if site.locations.filter(kind=LocationKind.OUTDOOR, plants__status__in=CARED_FOR).exists():
         frost = _first_frost(forecast, today, settings.frost_c)
         if frost:
             alerts.append(frost)
@@ -85,7 +86,8 @@ def site_conditions(site: Site, settings: Settings) -> SiteConditions:
 
 
 def _first_frost(forecast: Forecast, today: date, frost_c: float) -> Alert | None:
-    for day in forecast.between(today, today + timedelta(days=FROST_DAYS - 1)):
+    # A date's low usually comes before dawn: tonight's is tomorrow's, and today's has passed.
+    for day in forecast.between(today + timedelta(days=1), today + timedelta(days=FROST_DAYS)):
         if day.min_c is not None and day.min_c <= frost_c:
             return Alert("frost", day.date, {"min_c": day.min_c})
     return None
