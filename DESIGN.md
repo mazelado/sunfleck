@@ -173,8 +173,8 @@ A calm grey-green ground and one vivid green, with the logo's sun kept for a sin
 
 - **Overdue Red** (#a12222) and **Due Orange** (#ae3a0c): words about care that's late or due
   today, in light mode. Care due later uses the ordinary text colour. Rings are graphics, not text,
-  so they use the brighter red and orange, or the care's own colour when it's due later. One rule, in
-  `frontend/src/features/care/urgency.ts`.
+  so they use the brighter red and orange, or the care's own colour when it's due later. One rule,
+  in `frontend/src/features/care/urgency.ts`.
 
 ### Neutral
 
