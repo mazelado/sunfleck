@@ -118,8 +118,7 @@ any.
 
 ## Accessibility & Inclusion
 
-- **WCAG 2.2 AA**, in light and dark, with reduced motion respected (not yet in menus, dialogs and
-  folding sections).
+- **WCAG 2.2 AA**, in light and dark, with reduced motion respected.
 - **Phone first:** designed at 375px wide, with touch targets of at least 44×44px.
 - **For people who aren't comfortable with technology.** One usability test participant said: "It's
   technology, I'm never comfortable with technology."

@@ -444,6 +444,11 @@ h1[tabindex="-1"]:focus-visible {
   ::view-transition-new(*) {
     animation: none !important;
   }
+
+  /* Mantine sets this inline, and its respectReducedMotion (theme.ts) leaves rings out. */
+  .mantine-RingProgress-root {
+    --rp-transition-duration: 0ms !important;
+  }
 }
 @keyframes sunfleck-page-in {
   from {
