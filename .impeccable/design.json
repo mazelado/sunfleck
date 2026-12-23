@@ -1,0 +1,548 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-23T21:09:49Z",
+  "title": "Design System: Sunfleck",
+  "extensions": {
+    "colorMeta": {
+      "leaf-green": {
+        "role": "primary",
+        "displayName": "Leaf Green",
+        "canonical": "#0c8040",
+        "tonalRamp": [
+          "#07522a",
+          "#0a6b36",
+          "#0c8040",
+          "#12a150",
+          "#2fd277",
+          "#6dd49c",
+          "#ccefdb",
+          "#e6f8ee"
+        ]
+      },
+      "leaf-green-deep": {
+        "role": "primary",
+        "displayName": "Deep Leaf",
+        "canonical": "#0a6b36",
+        "tonalRamp": [
+          "#07522a",
+          "#0a6b36",
+          "#0c8040",
+          "#12a150",
+          "#2fd277",
+          "#6dd49c",
+          "#ccefdb",
+          "#e6f8ee"
+        ]
+      },
+      "leaf-green-bright": {
+        "role": "primary",
+        "displayName": "Bright Leaf",
+        "canonical": "#12a150",
+        "tonalRamp": [
+          "#07522a",
+          "#0a6b36",
+          "#0c8040",
+          "#12a150",
+          "#2fd277",
+          "#6dd49c",
+          "#ccefdb",
+          "#e6f8ee"
+        ]
+      },
+      "leaf-green-tint": {
+        "role": "primary",
+        "displayName": "Leaf Tint",
+        "canonical": "#ccefdb",
+        "tonalRamp": [
+          "#07522a",
+          "#0a6b36",
+          "#0c8040",
+          "#12a150",
+          "#2fd277",
+          "#6dd49c",
+          "#ccefdb",
+          "#e6f8ee"
+        ]
+      },
+      "leaf-green-ink": {
+        "role": "primary",
+        "displayName": "Leaf Ink",
+        "canonical": "#064222",
+        "tonalRamp": [
+          "#07522a",
+          "#0a6b36",
+          "#0c8040",
+          "#12a150",
+          "#2fd277",
+          "#6dd49c",
+          "#ccefdb",
+          "#e6f8ee"
+        ]
+      },
+      "leaf-green-dark-mode": {
+        "role": "primary",
+        "displayName": "Night Leaf",
+        "canonical": "#2fd277",
+        "tonalRamp": [
+          "#07522a",
+          "#0a6b36",
+          "#0c8040",
+          "#12a150",
+          "#2fd277",
+          "#6dd49c",
+          "#ccefdb",
+          "#e6f8ee"
+        ]
+      },
+      "sun-pale": {
+        "role": "secondary",
+        "displayName": "Pale Sun",
+        "canonical": "#ffd166",
+        "tonalRamp": [
+          "oklch(15.0% 0.067 86)",
+          "oklch(26.4% 0.101 86)",
+          "oklch(37.9% 0.135 86)",
+          "oklch(49.3% 0.135 86)",
+          "oklch(60.7% 0.135 86)",
+          "oklch(72.1% 0.108 86)",
+          "oklch(83.6% 0.067 86)",
+          "oklch(95.0% 0.034 86)"
+        ]
+      },
+      "sun-deep": {
+        "role": "secondary",
+        "displayName": "Deep Sun",
+        "canonical": "#ff8a4c",
+        "tonalRamp": [
+          "oklch(15.0% 0.081 47)",
+          "oklch(26.4% 0.121 47)",
+          "oklch(37.9% 0.161 47)",
+          "oklch(49.3% 0.161 47)",
+          "oklch(60.7% 0.161 47)",
+          "oklch(72.1% 0.129 47)",
+          "oklch(83.6% 0.081 47)",
+          "oklch(95.0% 0.040 47)"
+        ]
+      },
+      "forest-ink": {
+        "role": "neutral",
+        "displayName": "Forest Ink",
+        "canonical": "#0f1a14",
+        "tonalRamp": [
+          "oklch(15.0% 0.010 160)",
+          "oklch(26.4% 0.015 160)",
+          "oklch(37.9% 0.020 160)",
+          "oklch(49.3% 0.020 160)",
+          "oklch(60.7% 0.020 160)",
+          "oklch(72.1% 0.016 160)",
+          "oklch(83.6% 0.010 160)",
+          "oklch(95.0% 0.005 160)"
+        ]
+      },
+      "moss-grey": {
+        "role": "neutral",
+        "displayName": "Moss Grey",
+        "canonical": "#59655f",
+        "tonalRamp": [
+          "oklch(15.0% 0.009 164)",
+          "oklch(26.4% 0.013 164)",
+          "oklch(37.9% 0.018 164)",
+          "oklch(49.3% 0.018 164)",
+          "oklch(60.7% 0.018 164)",
+          "oklch(72.1% 0.014 164)",
+          "oklch(83.6% 0.009 164)",
+          "oklch(95.0% 0.004 164)"
+        ]
+      },
+      "morning-mist": {
+        "role": "neutral",
+        "displayName": "Morning Mist",
+        "canonical": "#f2f4f3",
+        "tonalRamp": [
+          "oklch(15.0% 0.001 165)",
+          "oklch(26.4% 0.002 165)",
+          "oklch(37.9% 0.002 165)",
+          "oklch(49.3% 0.002 165)",
+          "oklch(60.7% 0.002 165)",
+          "oklch(72.1% 0.002 165)",
+          "oklch(83.6% 0.001 165)",
+          "oklch(95.0% 0.001 165)"
+        ]
+      },
+      "track-grey": {
+        "role": "neutral",
+        "displayName": "Track Grey",
+        "canonical": "#e8ecea",
+        "tonalRamp": [
+          "oklch(15.0% 0.003 165)",
+          "oklch(26.4% 0.004 165)",
+          "oklch(37.9% 0.005 165)",
+          "oklch(49.3% 0.005 165)",
+          "oklch(60.7% 0.005 165)",
+          "oklch(72.1% 0.004 165)",
+          "oklch(83.6% 0.003 165)",
+          "oklch(95.0% 0.001 165)"
+        ]
+      },
+      "card-white": {
+        "role": "neutral",
+        "displayName": "Card White",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "oklch(15.0% 0.000 90)",
+          "oklch(26.4% 0.000 90)",
+          "oklch(37.9% 0.000 90)",
+          "oklch(49.3% 0.000 90)",
+          "oklch(60.7% 0.000 90)",
+          "oklch(72.1% 0.000 90)",
+          "oklch(83.6% 0.000 90)",
+          "oklch(95.0% 0.000 90)"
+        ]
+      },
+      "field-line": {
+        "role": "neutral",
+        "displayName": "Field Line",
+        "canonical": "#ced4da",
+        "tonalRamp": [
+          "oklch(15.0% 0.005 248)",
+          "oklch(26.4% 0.008 248)",
+          "oklch(37.9% 0.011 248)",
+          "oklch(49.3% 0.011 248)",
+          "oklch(60.7% 0.011 248)",
+          "oklch(72.1% 0.008 248)",
+          "oklch(83.6% 0.005 248)",
+          "oklch(95.0% 0.003 248)"
+        ]
+      },
+      "night-page": {
+        "role": "neutral",
+        "displayName": "Night Page",
+        "canonical": "#0b100d",
+        "tonalRamp": [
+          "oklch(15.0% 0.005 159)",
+          "oklch(26.4% 0.008 159)",
+          "oklch(37.9% 0.010 159)",
+          "oklch(49.3% 0.010 159)",
+          "oklch(60.7% 0.010 159)",
+          "oklch(72.1% 0.008 159)",
+          "oklch(83.6% 0.005 159)",
+          "oklch(95.0% 0.003 159)"
+        ]
+      },
+      "night-card": {
+        "role": "neutral",
+        "displayName": "Night Card",
+        "canonical": "#151c18",
+        "tonalRamp": [
+          "oklch(15.0% 0.006 160)",
+          "oklch(26.4% 0.010 160)",
+          "oklch(37.9% 0.013 160)",
+          "oklch(49.3% 0.013 160)",
+          "oklch(60.7% 0.013 160)",
+          "oklch(72.1% 0.010 160)",
+          "oklch(83.6% 0.006 160)",
+          "oklch(95.0% 0.003 160)"
+        ]
+      },
+      "night-track": {
+        "role": "neutral",
+        "displayName": "Night Track",
+        "canonical": "#232d27",
+        "tonalRamp": [
+          "oklch(15.0% 0.009 159)",
+          "oklch(26.4% 0.013 159)",
+          "oklch(37.9% 0.018 159)",
+          "oklch(49.3% 0.018 159)",
+          "oklch(60.7% 0.018 159)",
+          "oklch(72.1% 0.014 159)",
+          "oklch(83.6% 0.009 159)",
+          "oklch(95.0% 0.004 159)"
+        ]
+      },
+      "night-line": {
+        "role": "neutral",
+        "displayName": "Night Line",
+        "canonical": "#2c3730",
+        "tonalRamp": [
+          "oklch(15.0% 0.010 157)",
+          "oklch(26.4% 0.014 157)",
+          "oklch(37.9% 0.019 157)",
+          "oklch(49.3% 0.019 157)",
+          "oklch(60.7% 0.019 157)",
+          "oklch(72.1% 0.015 157)",
+          "oklch(83.6% 0.010 157)",
+          "oklch(95.0% 0.005 157)"
+        ]
+      },
+      "night-text": {
+        "role": "neutral",
+        "displayName": "Night Text",
+        "canonical": "#eef3f0",
+        "tonalRamp": [
+          "oklch(15.0% 0.003 160)",
+          "oklch(26.4% 0.005 160)",
+          "oklch(37.9% 0.007 160)",
+          "oklch(49.3% 0.007 160)",
+          "oklch(60.7% 0.007 160)",
+          "oklch(72.1% 0.005 160)",
+          "oklch(83.6% 0.003 160)",
+          "oklch(95.0% 0.002 160)"
+        ]
+      },
+      "night-grey": {
+        "role": "neutral",
+        "displayName": "Night Grey",
+        "canonical": "#97a39d",
+        "tonalRamp": [
+          "oklch(15.0% 0.008 165)",
+          "oklch(26.4% 0.012 165)",
+          "oklch(37.9% 0.016 165)",
+          "oklch(49.3% 0.016 165)",
+          "oklch(60.7% 0.016 165)",
+          "oklch(72.1% 0.013 165)",
+          "oklch(83.6% 0.008 165)",
+          "oklch(95.0% 0.004 165)"
+        ]
+      },
+      "overdue-red": {
+        "role": "tertiary",
+        "displayName": "Overdue Red",
+        "canonical": "#a12222",
+        "tonalRamp": [
+          "oklch(15.0% 0.082 26)",
+          "oklch(26.4% 0.122 26)",
+          "oklch(37.9% 0.163 26)",
+          "oklch(49.3% 0.163 26)",
+          "oklch(60.7% 0.163 26)",
+          "oklch(72.1% 0.131 26)",
+          "oklch(83.6% 0.082 26)",
+          "oklch(95.0% 0.041 26)"
+        ]
+      },
+      "due-orange": {
+        "role": "tertiary",
+        "displayName": "Due Orange",
+        "canonical": "#ae3a0c",
+        "tonalRamp": [
+          "oklch(15.0% 0.080 38)",
+          "oklch(26.4% 0.120 38)",
+          "oklch(37.9% 0.160 38)",
+          "oklch(49.3% 0.160 38)",
+          "oklch(60.7% 0.160 38)",
+          "oklch(72.1% 0.128 38)",
+          "oklch(83.6% 0.080 38)",
+          "oklch(95.0% 0.040 38)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "The page's one h1."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "A heading on the page itself, between cards."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "The main text of a card or page."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Headings inside a card, small and dimmed."
+      },
+      "body-small": {
+        "displayName": "Body Small",
+        "purpose": "Supporting lines."
+      }
+    },
+    "shadows": [
+      {
+        "name": "card",
+        "value": "0 1px 3px rgba(15, 26, 20, 0.06), 0 1px 2px rgba(15, 26, 20, 0.04)",
+        "purpose": "Cards, light mode only."
+      },
+      {
+        "name": "selected-view",
+        "value": "0 1px 2px rgba(15, 26, 20, 0.05)",
+        "purpose": "The current view on its track."
+      },
+      {
+        "name": "on-photo",
+        "value": "0 4px 14px rgba(15, 26, 20, 0.08)",
+        "purpose": "A button on a plant's photo."
+      },
+      {
+        "name": "sun-glow",
+        "value": "0 6px 18px rgba(255, 138, 76, 0.28)",
+        "purpose": "Today's count, light mode."
+      },
+      {
+        "name": "sun-glow-dark",
+        "value": "0 0 28px rgba(255, 170, 90, 0.22)",
+        "purpose": "Today's count, dark mode."
+      }
+    ],
+    "motion": [
+      {
+        "name": "page-in",
+        "value": "200ms ease-in-out",
+        "purpose": "A new page fades in."
+      },
+      {
+        "name": "press",
+        "value": "120ms ease",
+        "purpose": "The Done button gives when pressed."
+      },
+      {
+        "name": "row-leave",
+        "value": "240ms ease",
+        "purpose": "A done row folds away."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "48em"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The main action, such as Save.",
+      "html": "<button class=\"ds-btn-primary\">Save</button>",
+      "css": ".ds-btn-primary { font-family: \"Plus Jakarta Sans Variable\", system-ui, sans-serif; font-size: 14px; font-weight: 600; min-height: 44px; padding: 0 18px; border: 1px solid transparent; cursor: pointer; background: #0c8040; color: #fff; border-radius: 12px; } .ds-btn-primary:hover, .ds-btn-primary:active { background: #0a6b36; } .ds-btn-primary:focus-visible { outline: 2px solid #0c8040; outline-offset: 2px; }"
+    },
+    {
+      "name": "Light Button",
+      "kind": "button",
+      "refersTo": "button-light",
+      "description": "The usual button on a page or in a card.",
+      "html": "<button class=\"ds-btn-light\">Log care</button>",
+      "css": ".ds-btn-light { font-family: \"Plus Jakarta Sans Variable\", system-ui, sans-serif; font-size: 14px; font-weight: 600; min-height: 44px; padding: 0 18px; border: 1px solid transparent; cursor: pointer; background: #ccefdb; color: #064222; border-radius: 24px; } .ds-btn-light:hover, .ds-btn-light:active { background: #9fe2bd; } .ds-btn-light:focus-visible { outline: 2px solid #0c8040; outline-offset: 2px; }"
+    },
+    {
+      "name": "Default Button",
+      "kind": "button",
+      "refersTo": "button-default",
+      "description": "The quieter choice, such as Cancel.",
+      "html": "<button class=\"ds-btn-default\">Cancel</button>",
+      "css": ".ds-btn-default { font-family: \"Plus Jakarta Sans Variable\", system-ui, sans-serif; font-size: 14px; font-weight: 600; min-height: 44px; padding: 0 18px; border: 1px solid transparent; cursor: pointer; background: #fff; color: #000; border-color: #ced4da; border-radius: 12px; } .ds-btn-default:hover, .ds-btn-default:active { background: #f8f9fa; } .ds-btn-default:focus-visible { outline: 2px solid #0c8040; outline-offset: 2px; }"
+    },
+    {
+      "name": "Done Button",
+      "kind": "button",
+      "refersTo": "done-button",
+      "description": "Marks care done on Today; gives a little when pressed.",
+      "html": "<button class=\"ds-done\" aria-label=\"Done\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12l5 5l10 -10\"/></svg></button>",
+      "css": ".ds-done { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 24px; background: #0c8040; color: #fff; cursor: pointer; } .ds-done:hover { background: #0a6b36; } @media (prefers-reduced-motion: no-preference) { .ds-done { transition: transform 120ms ease, background-color 150ms ease; } .ds-done:active { transform: scale(0.88); } } .ds-done:focus-visible { outline: 2px solid #0c8040; outline-offset: 2px; }"
+    },
+    {
+      "name": "Today's Count",
+      "kind": "custom",
+      "refersTo": "sun-count",
+      "description": "The one sunfleck: how many plants need care. Only on Today.",
+      "html": "<div class=\"ds-count\"><strong>3</strong><span>to do</span></div>",
+      "css": ".ds-count { font-family: \"Plus Jakarta Sans Variable\", system-ui, sans-serif; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; box-sizing: border-box; min-width: 76px; min-height: 68px; padding: 10px 16px; border-radius: 46% 54% 52% 48% / 56% 46% 54% 44%; background: radial-gradient(120% 120% at 30% 25%, #ffd166 0%, #ff8a4c 100%); box-shadow: 0 6px 18px rgba(255, 138, 76, 0.28); color: #0f1a14; } .ds-count strong { font-size: 26px; font-weight: 800; line-height: 1; } .ds-count span { font-size: 11px; font-weight: 600; }"
+    },
+    {
+      "name": "Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "A group of content on the page, with a quiet label.",
+      "html": "<div class=\"ds-card\"><h2>Living room</h2><p>Golden pothos: water today</p></div>",
+      "css": ".ds-card { font-family: \"Plus Jakarta Sans Variable\", system-ui, sans-serif; background: #fff; color: #0f1a14; padding: 16px; border-radius: 18px; box-shadow: 0 1px 3px rgba(15, 26, 20, 0.06), 0 1px 2px rgba(15, 26, 20, 0.04); } .ds-card h2 { margin: 0 0 12px; font-size: 14px; font-weight: 700; line-height: 1.4; color: #59655f; } .ds-card p { margin: 0; font-size: 16px; line-height: 1.55; }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "A field with its label above.",
+      "html": "<label class=\"ds-field\">Name<input placeholder=\"e.g. Monty\"></label>",
+      "css": ".ds-field { font-family: \"Plus Jakarta Sans Variable\", system-ui, sans-serif; display: flex; flex-direction: column; font-size: 14px; font-weight: 600; line-height: 1.55; color: #0f1a14; } .ds-field input { font: 400 16px \"Plus Jakarta Sans Variable\", system-ui, sans-serif; height: 36px; box-sizing: border-box; padding: 0 12px; border: 1px solid #ced4da; border-radius: 12px; background: #fff; color: #0f1a14; } .ds-field input::placeholder { color: #59655f; opacity: 1; } .ds-field input:focus { outline: none; border-color: #0c8040; }"
+    },
+    {
+      "name": "Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Chooses one of several things, such as a symptom.",
+      "html": "<button class=\"ds-chip\">Brown tips</button>",
+      "css": ".ds-chip { font-family: \"Plus Jakarta Sans Variable\", system-ui, sans-serif; font-size: 14px; min-height: 44px; padding: 0 20px; border: 1px solid #dee2e6; border-radius: 999px; background: #fff; color: #0f1a14; cursor: pointer; } .ds-chip:hover, .ds-chip:active { background: #f8f9fa; } .ds-chip:focus-visible { outline: 2px solid #0c8040; outline-offset: 2px; }"
+    },
+    {
+      "name": "Tab",
+      "kind": "nav",
+      "description": "A main page in the phone tab bar, shown as the current one.",
+      "html": "<a class=\"ds-tab\" href=\"#\" aria-current=\"page\"><span><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 7l2 2l3 -3M4 16l2 2l3 -3M13 7h7M13 17h7\"/></svg></span>Today</a>",
+      "css": ".ds-tab { font-family: \"Plus Jakarta Sans Variable\", system-ui, sans-serif; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; height: 64px; min-width: 94px; font-size: 12px; font-weight: 700; color: #064222; text-decoration: none; } .ds-tab span { display: inline-flex; padding: 2px 16px; border-radius: 999px; background: #ccefdb; } .ds-tab:focus-visible { outline: 2px solid #0c8040; outline-offset: 2px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Light on the Forest Floor",
+    "overview": "A sunfleck is a brief patch of sunlight that reaches the forest floor. The interface works the same way: a quiet, shaded page of soft grey-green, with one bright patch that says where to look first. Everything around it stays calm, so the thing that needs doing today is easy to find.\n\nThe rest is plain and sturdy: white cards, one green, one typeface, controls big enough for a thumb. Plant photos bring the variety. Nothing moves, shines or asks for attention unless it helps someone look after a plant.\n\nSunfleck isn't game-like: no streaks, points, confetti or mascots. It isn't a glossy subscription app either: no decorative gradients, glass cards or promotional panels.",
+    "keyCharacteristics": [
+      "One bright element, on one page: Today's count.",
+      "One green for everything that can be pressed or is selected.",
+      "White cards on a grey-green page, nearly flat.",
+      "Heavy page titles, small quiet headings inside cards.",
+      "Light and dark modes that are equals, each with its own checked contrast."
+    ],
+    "rules": [
+      {
+        "name": "The One Sunfleck Rule",
+        "body": "The sun colours appear once in the app: Today's count. Never on another badge, count, button or banner. (Drawings, such as the sun in an empty state, use an ordinary yellow.)",
+        "section": "colors"
+      },
+      {
+        "name": "The Text Shade Rule",
+        "body": "Coloured text always uses the colour's text shade (`--mantine-color-<name>-light-color`), never a plain shade, which is too faint on white.",
+        "section": "colors"
+      },
+      {
+        "name": "The Not By Colour Alone Rule",
+        "body": "Colour supports a word, an icon or a weight. It never carries the meaning by itself.",
+        "section": "colors"
+      },
+      {
+        "name": "The Quiet Label Rule",
+        "body": "Headings inside a card step back from the content: small, bold, dimmed.",
+        "section": "typography"
+      },
+      {
+        "name": "The Sentence Case Rule",
+        "body": "No text in capitals, badges included. They're often names people typed, and capitals go wrong in some languages.",
+        "section": "typography"
+      },
+      {
+        "name": "The Nearly Flat Rule",
+        "body": "Colour separates the layers and shadow only softens the edge. If a shadow is the first thing you notice, it's too strong.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do keep the sun colours for Today's count.",
+      "Do use Leaf Green for what can be pressed or is selected, and grey for the rest.",
+      "Do check new colours in light and dark: 4.5:1 for text, 3:1 for graphics.",
+      "Do make touch targets at least 44×44px.",
+      "Do use theme tokens and the shared components (`PageHeader`, `FormActions`, `EmptyState`, `RowLink`).",
+      "Do let plant photos bring the colour and variety."
+    ],
+    "donts": [
+      "Don't make it game-like: no streaks, points, confetti or mascots.",
+      "Don't make it look like a glossy subscription app: no decorative gradients, glass cards or promotional panels.",
+      "Don't add stronger shadows, or shadows in dark mode, to make something stand out.",
+      "Don't put text in capitals.",
+      "Don't animate cards as they appear.",
+      "Don't hardcode a colour or a size in a component."
+    ]
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "a486413f7cced800201a61d6e9c3045069601318d9ec4cca5da369a82031928e"
+  }
+}
