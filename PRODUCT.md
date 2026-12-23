@@ -77,8 +77,8 @@ Being self-hosted and private supports that, but it doesn't come first.
 - **Light to run:** pages, images and background work must suit a Raspberry Pi.
 - **Everything is translatable.** English and Spanish today, so text must have room to grow.
 
-**Words to keep the same:** *home*, with its *rooms* and *spots* (all under *Places*),
-*care profile* (what a kind of plant needs), *schedule* and *routine*, *snooze*, *skip*, *plant sitter*,
+**Words to keep the same:** *home*, with its *rooms* and *spots* (all under *Places*), *care
+profile* (what a kind of plant needs), *schedule* and *routine*, *snooze*, *skip*, *plant sitter*,
 *household*. Terms such as DLI are explained in the app's glossary.
 
 ## Brand Commitments
