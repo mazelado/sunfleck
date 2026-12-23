@@ -150,7 +150,9 @@ def test_history_counts_any_watering_and_skips(monty: Plant, household: Househol
         performed_at=datetime(2026, 4, 14, 9, tzinfo=UTC),
     )
 
-    history = schedules.history_for(monty, builtin("water"), date(2026, 3, 1))
+    history = schedules.load_histories([monty.pk]).history(
+        monty, builtin("water"), date(2026, 3, 1)
+    )
 
     assert history.last_done == date(2026, 4, 13)
     assert history.feedback == ["too_dry", "still_wet"]
@@ -165,7 +167,7 @@ def test_history_remembers_the_last_ten_answers_oldest_first(monty: Plant) -> No
             feedback="too_dry" if day <= 6 else "still_wet",
         )
 
-    history = schedules.history_for(monty, builtin("water"), TODAY)
+    history = schedules.load_histories([monty.pk]).history(monty, builtin("water"), TODAY)
 
     assert history.feedback == ["too_dry"] * 4 + ["still_wet"] * 6
 
@@ -173,7 +175,7 @@ def test_history_remembers_the_last_ten_answers_oldest_first(monty: Plant) -> No
 def test_fertilizing_history_has_no_feedback(monty: Plant) -> None:
     CareEventFactory.create(plant=monty, feedback="too_dry")
 
-    history = schedules.history_for(monty, builtin("fertilize"), TODAY)
+    history = schedules.load_histories([monty.pk]).history(monty, builtin("fertilize"), TODAY)
 
     assert (history.last_done, history.feedback) == (None, [])
 

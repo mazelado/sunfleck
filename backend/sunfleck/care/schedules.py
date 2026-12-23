@@ -23,6 +23,7 @@ from django.utils import timezone
 
 from sunfleck.accounts.models import Household
 from sunfleck.care.models import (
+    FERTILIZING,
     CareEvent,
     CareSchedule,
     CareType,
@@ -66,7 +67,7 @@ SUGGESTED_FIXED = [("rotate", 14, True), ("pest_check", 30, False)]
 
 def can_predict(care_type: CareType) -> bool:
     """Whether the engine can predict this care: watering of any kind, and fertilizing."""
-    return care_type.counts_as_watering or care_type.key == "fertilize"
+    return care_type.counts_as_watering or care_type.is_fertilizing
 
 
 # Today where the plant grows, under the name predictions have long used.
@@ -130,46 +131,6 @@ def plant_lights(plant: Plant) -> tuple[tuple[Window, ...], tuple[GrowLight, ...
     return tuple(windows), tuple(grow_lights)
 
 
-def history_for(plant: Plant, care_type: CareType, started_on: date) -> History:
-    """When this care was last done, and (for watering) recent soil feedback.
-
-    Any kind of watering counts for a watering schedule. Skipped care counts too: checking and
-    deciding not to water starts the wait again.
-    """
-    events = CareEvent.objects.filter(plant=plant)
-    if care_type.counts_as_watering:
-        events = events.filter(care_type__counts_as_watering=True)
-    else:
-        events = events.filter(care_type=care_type)
-    latest = (
-        events.order_by("-performed_at", "-id")
-        .values_list("performed_at", "fertilizer__form", "fertilizer__lasts_weeks")
-        .first()
-    )
-    last = latest[0] if latest else None
-    slow_release = (
-        _slow_release_days(*latest[1:]) if latest and _is_fertilizing(care_type) else None
-    )
-    feedback: list[str] = []
-    if care_type.counts_as_watering:
-        recent = (
-            events.exclude(feedback="")
-            .order_by("-performed_at", "-id")
-            .values_list("feedback", flat=True)[:FEEDBACK_MEMORY]
-        )
-        feedback = list(reversed(recent))
-    return History(
-        last_done=last.astimezone(plant_zone(plant)).date() if last else None,
-        started_on=started_on,
-        feedback=feedback,
-        slow_release_days=slow_release,
-    )
-
-
-def _is_fertilizing(care_type: CareType) -> bool:
-    return care_type.is_builtin and care_type.key == "fertilize"
-
-
 def _slow_release_days(form: str | None, lasts_weeks: int | None) -> int | None:
     """How long the fertilizer given feeds for, if it's slow-release and that's known."""
     return lasts_weeks * 7 if form == FertilizerForm.SLOW_RELEASE and lasts_weeks else None
@@ -177,9 +138,8 @@ def _slow_release_days(form: str | None, lasts_weeks: int | None) -> int | None:
 
 @dataclass
 class Histories:
-    """The care history of many plants, read at once (see `load_histories`): what
-    `history_for` reads for one plant and care type, and their soil sensors, in a few queries
-    for all of them."""
+    """The care history of one or more plants, and their soil sensors, read in a few queries
+    for all of them (see `load_histories`)."""
 
     # The latest care of each type for each plant, and of any kind of watering.
     last: dict[tuple[int, int], datetime]
@@ -194,6 +154,11 @@ class Histories:
     calibrations: dict[int, Calibration] = field(default_factory=dict)
 
     def history(self, plant: Plant, care_type: CareType, started_on: date) -> History:
+        """When this care was last done, and (for watering) recent soil feedback.
+
+        Any kind of watering counts for a watering schedule. Skipped care counts too: checking
+        and deciding not to water starts the wait again.
+        """
         if care_type.counts_as_watering:
             last = self.last_watering.get(plant.pk)
             feedback = self.feedback.get(plant.pk, [])
@@ -204,31 +169,32 @@ class Histories:
             last_done=last.astimezone(plant_zone(plant)).date() if last else None,
             started_on=started_on,
             feedback=feedback,
-            slow_release_days=self.slow_release.get(plant.pk)
-            if _is_fertilizing(care_type)
-            else None,
+            slow_release_days=self.slow_release.get(plant.pk) if care_type.is_fertilizing else None,
         )
 
 
 def load_histories(plant_ids: Iterable[int]) -> Histories:
-    """The care history of these plants, for recalculating many schedules at once."""
+    """The care history of these plants, for predicting one or many of their schedules."""
     ids = set(plant_ids)
     last: dict[tuple[int, int], datetime] = {}
     last_watering: dict[int, datetime] = {}
     latest = (
         CareEvent.objects.filter(plant_id__in=ids)
-        .values_list("plant_id", "care_type_id", "care_type__counts_as_watering")
+        .values_list("plant_id", "care_type_id", "care_type__counts_as_watering", "care_type__key")
         .annotate(latest=Max("performed_at"))
         .order_by()
     )
-    for plant_id, care_type_id, counts_as_watering, performed_at in latest:
+    fed: set[int] = set()
+    for plant_id, care_type_id, counts_as_watering, key, performed_at in latest:
         last[plant_id, care_type_id] = performed_at
+        if key == "fertilize":  # only the built-in type has a key
+            fed.add(plant_id)
         if counts_as_watering and performed_at > last_watering.get(
             plant_id, datetime.min.replace(tzinfo=UTC)
         ):
             last_watering[plant_id] = performed_at
     recent = (
-        CareEvent.objects.filter(plant_id__in=ids, care_type__counts_as_watering=True)
+        CareEvent.objects.filter(plant_id__in=last_watering, care_type__counts_as_watering=True)
         .exclude(feedback="")
         .annotate(
             rank=OverWindow(
@@ -245,9 +211,7 @@ def load_histories(plant_ids: Iterable[int]) -> Histories:
     for plant_id, value in recent:
         feedback.setdefault(plant_id, []).append(value)
     fertilized = (
-        CareEvent.objects.filter(
-            plant_id__in=ids, care_type__household=None, care_type__key="fertilize"
-        )
+        CareEvent.objects.filter(FERTILIZING, plant_id__in=fed)
         .annotate(
             rank=OverWindow(
                 RowNumber(),
@@ -275,14 +239,13 @@ def load_histories(plant_ids: Iterable[int]) -> Histories:
 
 
 def predict(schedule: CareSchedule, today: date, histories: Histories | None = None) -> Prediction:
-    """The schedule's prediction for `today` (whether or not it's saved). With `histories`,
-    the care history is taken from there instead of read."""
+    """The schedule's prediction for `today` (whether or not it's saved). Pass
+    `histories` when predicting several, so the care history is read once."""
     if not schedule.enabled:
         return Prediction(None, None, (Factor("not_in_use"),))
-    if histories is not None:
-        history = histories.history(schedule.plant, schedule.care_type, schedule.started_on)
-    else:
-        history = history_for(schedule.plant, schedule.care_type, schedule.started_on)
+    if histories is None:
+        histories = load_histories([schedule.plant_id])
+    history = histories.history(schedule.plant, schedule.care_type, schedule.started_on)
     if schedule.mode == ScheduleMode.FIXED:
         return predict_fixed(schedule.fixed_interval_days or 1, history)
     archetype = schedule.plant.effective_care_profile
@@ -310,12 +273,8 @@ def predict(schedule: CareSchedule, today: date, histories: Histories | None = N
                 {"since": schedule.routine_set_on.isoformat() if schedule.routine_set_on else None},
             )
             extra.append(Adjustment(routine))
-        if histories is not None:
-            sensor = histories.soil_sensors.get(schedule.plant_id)
-            calibrated = histories.calibrations.get(sensor.pk) if sensor else None
-        else:
-            sensor = sensor_selectors.plant_sensor(schedule.plant, sensor_kinds.SOIL_MOISTURE)
-            calibrated = sensor_selectors.calibration(sensor) if sensor else None
+        sensor = histories.soil_sensors.get(schedule.plant_id)
+        calibrated = histories.calibrations.get(sensor.pk) if sensor else None
         soil, why_not = sensor_selectors.soil_reading(sensor, calibrated, timezone.now())
         if why_not is not None:
             extra.append(Adjustment(why_not))
@@ -601,12 +560,7 @@ def end_snoozes(event: CareEvent) -> None:
     """Care was logged: stop putting off the schedules it counts for. A snooze puts off one
     due date, not the next. Care logged for an earlier day than the latest already logged
     leaves the snooze alone."""
-    care_type = event.care_type
-    same_care = (
-        Q(care_type__counts_as_watering=True)
-        if care_type.counts_as_watering
-        else Q(care_type=care_type)
-    )
+    same_care = event.care_type.same_care()
     later = (
         CareEvent.objects.filter(same_care, plant_id=event.plant_id)
         .filter(performed_at__gt=event.performed_at)
@@ -677,6 +631,7 @@ def suggest_routine(plant: Plant) -> list[Suggestion]:
         if indoor or not indoor_only:
             candidates.append((builtins[key], ScheduleMode.FIXED, days, False))
 
+    histories = load_histories([plant.pk])
     suggestions = []
     for care_type, mode, interval, recommended in candidates:
         if care_type.pk in scheduled:
@@ -689,7 +644,7 @@ def suggest_routine(plant: Plant) -> list[Suggestion]:
             started_on=today,
         )
         suggestions.append(
-            Suggestion(care_type, mode, interval, recommended, predict(draft, today))
+            Suggestion(care_type, mode, interval, recommended, predict(draft, today, histories))
         )
     return suggestions
 

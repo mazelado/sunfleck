@@ -511,7 +511,8 @@ def test_care_history_read_for_many_plants_matches_one_at_a_time(
 
     for plant in (monty, fern, bare):
         for care_type in (builtin("water"), bottom_water, builtin("fertilize"), builtin("rotate")):
-            assert histories.history(plant, care_type, started_on) == schedules.history_for(
+            alone = schedules.load_histories([plant.pk])
+            assert histories.history(plant, care_type, started_on) == alone.history(
                 plant, care_type, started_on
             ), (plant.nickname, care_type.name)
 

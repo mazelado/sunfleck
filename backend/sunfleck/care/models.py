@@ -65,6 +65,22 @@ class CareType(models.Model):
     def is_builtin(self) -> bool:
         return self.household_id is None
 
+    @property
+    def is_fertilizing(self) -> bool:
+        """Whether this is the built-in "Fertilize" (see also `FERTILIZING`)."""
+        return self.is_builtin and self.key == "fertilize"
+
+    def same_care(self) -> Q:
+        """Finds the care events and schedules this care counts for: any kind of watering for
+        a watering, else only this type."""
+        if self.counts_as_watering:
+            return Q(care_type__counts_as_watering=True)
+        return Q(care_type=self)
+
+
+# Finds the care events and schedules of the built-in "Fertilize".
+FERTILIZING = Q(care_type__household=None, care_type__key="fertilize")
+
 
 class FertilizerForm(models.TextChoices):
     """How a fertilizer is given, which decides what's recorded about it."""

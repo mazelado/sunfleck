@@ -273,7 +273,7 @@ def worth_a_look(household: Household) -> list[PlantWorthALook]:
         plants.setdefault(schedule.plant_id, schedule.plant)
         if schedule.care_type.counts_as_watering:
             water.setdefault(schedule.plant_id, schedule)
-        elif schedule.care_type.key == "fertilize":
+        elif schedule.care_type.is_fertilizing:
             feed.setdefault(schedule.plant_id, schedule)
     limits = {
         plant_id: limit

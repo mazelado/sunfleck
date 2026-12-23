@@ -295,7 +295,7 @@ def _fertilizer_for(
     event: CareEvent, household: Household, care_type: CareType, data: CareEventData
 ) -> tuple[Fertilizer | None, str]:
     """The fertilizer and strength to record with the event."""
-    fertilizing = care_type.is_builtin and care_type.key == "fertilize" and not data.skipped
+    fertilizing = care_type.is_fertilizing and not data.skipped
     if data.fertilizer_not_given:
         if not fertilizing:
             return None, ""
@@ -336,8 +336,7 @@ def _check_amount(care_type: CareType, fertilizer: Fertilizer | None, data: Care
         raise CareError("amount_when_skipped", "Skipped care has no amount of water.", "amount_ml")
     if care_type.counts_as_watering:
         return
-    fertilizing = care_type.is_builtin and care_type.key == "fertilize"
-    if not fertilizing:
+    if not care_type.is_fertilizing:
         raise CareError(
             "amount_only_for_watering",
             "An amount of water is only for watering or fertilizing.",

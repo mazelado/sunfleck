@@ -155,6 +155,14 @@ def _get_schedule(household: Household, schedule_id: int) -> CareSchedule:
     return schedule
 
 
+def _get_watering_schedule(household: Household, schedule_id: int, why: str) -> CareSchedule:
+    """As `_get_schedule`, refusing (with `why`) a schedule that isn't for watering."""
+    schedule = _get_schedule(household, schedule_id)
+    if not schedule.care_type.counts_as_watering:
+        raise ApiError(422, "not_watering", why)
+    return schedule
+
+
 def _get_care_type(household: Household, care_type_id: int) -> CareType:
     care_type = services.care_types_for(household).filter(pk=care_type_id).first()
     if care_type is None:
@@ -385,9 +393,7 @@ def soil_summary(request: HttpRequest, schedule_id: int) -> SoilSummaryOut:
     """How often the soil was too dry, just right or still wet when watering, recently and
     before: how well the watering predictions fit the plant. Watering schedules only."""
     household = require_role(request, Role.VIEWER).household
-    schedule = _get_schedule(household, schedule_id)
-    if not schedule.care_type.counts_as_watering:
-        raise ApiError(422, "not_watering", "Only watering has soil feedback.")
+    schedule = _get_watering_schedule(household, schedule_id, "Only watering has soil feedback.")
     recent, earlier = selectors.soil_summary(schedule, plant_today(schedule.plant))
     return SoilSummaryOut(recent=_soil_period_out(recent), earlier=_soil_period_out(earlier))
 
@@ -398,9 +404,9 @@ def schedule_learning(request: HttpRequest, schedule_id: int) -> LearningOut:
     they move the interval now and can, and the last few changes of the interval, with why.
     Watering schedules only."""
     household = require_role(request, Role.VIEWER).household
-    schedule = _get_schedule(household, schedule_id)
-    if not schedule.care_type.counts_as_watering:
-        raise ApiError(422, "not_watering", "Only watering learns from the soil answers.")
+    schedule = _get_watering_schedule(
+        household, schedule_id, "Only watering learns from the soil answers."
+    )
     factor = findings.stored_feedback(schedule)
     lowest, highest = FEEDBACK_LIMITS
     return LearningOut(
@@ -422,9 +428,7 @@ def schedule_year(request: HttpRequest, schedule_id: int) -> ScheduleYearOut:
     predicted, with the soil answers, and the water and fertilizer it was given. Watering
     schedules only."""
     household = require_role(request, Role.VIEWER).household
-    schedule = _get_schedule(household, schedule_id)
-    if not schedule.care_type.counts_as_watering:
-        raise ApiError(422, "not_watering", "Only watering has a year to show.")
+    schedule = _get_watering_schedule(household, schedule_id, "Only watering has a year to show.")
     today = plant_today(schedule.plant)
     months = year.schedule_year(schedule, today)
     return ScheduleYearOut(
