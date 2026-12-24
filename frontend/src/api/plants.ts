@@ -130,6 +130,14 @@ export async function startPlants(queryClient: QueryClient, filters: PlantFilter
 }
 
 /** One plant; `null` loads nothing (for forms that add a new plant). */
+/** The care profiles of the plants the household looks after, with those plants' names. */
+export function usePlantsByProfile() {
+  return useQuery({
+    queryKey: [...PLANTS, "care-profiles"],
+    queryFn: async () => unwrap(await api.GET("/api/v1/plants/care-profiles")),
+  });
+}
+
 export function usePlant(plantId: number | null) {
   return useQuery({
     queryKey: [...PLANTS, plantId],

@@ -45,6 +45,7 @@ const summaries: CareProfileSummary[] = [
     description: "Climbing and clumping rainforest aroids.",
     setting: "indoor",
     genus_count: 12,
+    example_names: ["monstera", "pothos"],
   },
   {
     key: "spring_bulb",
@@ -52,6 +53,7 @@ const summaries: CareProfileSummary[] = [
     description: "Bulbs that flower in spring.",
     setting: "outdoor",
     genus_count: 6,
+    example_names: ["spring bulb"],
   },
 ];
 
@@ -110,6 +112,31 @@ describe("care guide", () => {
     await user.click(screen.getByRole("radio", { name: "Outdoor" }));
 
     expect(screen.queryByRole("link", { name: /^Tropical aroid/ })).not.toBeInTheDocument();
+  });
+
+  it("groups the care profiles, with your own plants first", async () => {
+    signInAs(gardener);
+    withReferenceData();
+    server.use(
+      http.get("*/api/v1/plants/care-profiles", () =>
+        HttpResponse.json([
+          { care_profile: "spring_bulb", nicknames: ["Tulips", "Tess"], cover_thumbnail_url: null },
+        ]),
+      ),
+    );
+    renderApp("/guide");
+
+    expect(await screen.findByRole("heading", { name: "Leafy houseplants" })).toBeVisible();
+    expect(screen.queryByRole("heading", { name: "Vegetables and herbs" })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Tropical aroid Monstera, pothos" })).toHaveAttribute(
+      "href",
+      "/guide/profiles/tropical_aroid",
+    );
+    expect(await screen.findByRole("heading", { name: "For your plants" })).toBeVisible();
+    // Yours first, then the same profile in its group, where a name isn't repeated as an example.
+    expect(
+      screen.getAllByRole("link", { name: /^Spring bulb/ }).map((link) => link.textContent),
+    ).toEqual(["Spring bulbTulips, Tess", "Spring bulb"]);
   });
 
   it("finds care profiles by name too, and says how many matches there are", async () => {

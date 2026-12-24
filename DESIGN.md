@@ -265,7 +265,11 @@ round Done button, and many page actions (24px corners).
 
 Today's count is the one uneven shape, like light through leaves
 (`46% 54% 52% 48% / 56% 46% 54% 44%`). Empty states have small drawings of a pot, leaves and a sun,
-in the theme's colours. Icons are Tabler's outlines.
+in the theme's colours. The Care guide has a drawing for each kind of plant
+(`frontend/src/features/taxonomy/drawings/`), in the same flat shapes: the leaf greens, clay pots,
+and red, pink, violet, orange or yellow for flowers and fruit only. These colours mean nothing
+there, and are for drawings alone. The household's own photos come before drawings. Icons are
+Tabler's outlines.
 
 ## Components
 

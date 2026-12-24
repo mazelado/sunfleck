@@ -1291,6 +1291,15 @@
             "title": "Description",
             "type": "string"
           },
+          "example_names": {
+            "default": [],
+            "description": "A few plants with this profile, by their most common names.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Example Names",
+            "type": "array"
+          },
           "genus_count": {
             "title": "Genus Count",
             "type": "integer"
@@ -7190,6 +7199,42 @@
           "message"
         ],
         "title": "ProblemOut",
+        "type": "object"
+      },
+      "ProfilePlantsOut": {
+        "description": "The plants a household looks after that share a care profile.",
+        "properties": {
+          "care_profile": {
+            "description": "The care profile's key.",
+            "title": "Care Profile",
+            "type": "string"
+          },
+          "cover_thumbnail_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The first of their cover photos.",
+            "title": "Cover Thumbnail Url"
+          },
+          "nicknames": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Nicknames",
+            "type": "array"
+          }
+        },
+        "required": [
+          "care_profile",
+          "nicknames",
+          "cover_thumbnail_url"
+        ],
+        "title": "ProfilePlantsOut",
         "type": "object"
       },
       "PropagateIn": {
@@ -14686,6 +14731,38 @@
           }
         ],
         "summary": "Create Plant",
+        "tags": [
+          "plants"
+        ]
+      }
+    },
+    "/api/v1/plants/care-profiles": {
+      "get": {
+        "description": "The care profiles used by the plants the household looks after, with those plants' names.\nAt most one item per care profile, so it isn't paginated.",
+        "operationId": "sunfleck_plants_api_list_plants_by_care_profile",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ProfilePlantsOut"
+                  },
+                  "title": "Response",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "List Plants By Care Profile",
         "tags": [
           "plants"
         ]

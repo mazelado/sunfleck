@@ -211,6 +211,9 @@ def test_list_and_read_care_profiles(client_as: ClientAs) -> None:
     names = [profile["name"] for profile in profiles]
     assert names == sorted(names, key=str.lower)
     assert next(p for p in profiles if p["key"] == "succulent")["genus_count"] >= 20
+    examples = {profile["key"]: profile["example_names"] for profile in profiles}
+    assert examples["tropical_aroid"] == ["monstera", "philodendron", "pothos"]
+    assert examples["sun_perennial"][:2] == ["coneflower", "catmint"]  # two genera are coneflowers
     assert aroid["watering"] == {
         "interval_days": {"spring": 7, "summer": 6, "autumn": 9, "winter": 12},
         "let_dry": "top_half",

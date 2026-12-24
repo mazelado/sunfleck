@@ -7,6 +7,7 @@ import { PageHeader } from "../../components/PageHeader";
 import { ErrorAlert } from "../../components/ErrorAlert";
 import { FullPageLoader } from "../../components/FullPageLoader";
 import { CareProfileFacts } from "./CareProfileFacts";
+import { ProfileDrawing } from "./ProfileDrawing";
 import { ProfilePlants } from "./ProfilePlants";
 import { useSouthern } from "./useSouthern";
 
@@ -30,6 +31,11 @@ export function CareProfilePage() {
       <PageHeader
         title={data.name}
         back={{ to: "/guide", label: t("guide.title") }}
+        media={
+          <Paper radius="lg" h={170} style={{ overflow: "hidden" }}>
+            <ProfileDrawing profile={data.key} />
+          </Paper>
+        }
         badge={
           <Badge variant="light" color="gray">
             {t(`guide.settings.${data.setting}`)}

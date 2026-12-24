@@ -1409,6 +1409,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/plants/care-profiles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Plants By Care Profile
+         * @description The care profiles used by the plants the household looks after, with those plants' names.
+         *     At most one item per care profile, so it isn't paginated.
+         */
+        get: operations["sunfleck_plants_api_list_plants_by_care_profile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/plants/move": {
         parameters: {
             query?: never;
@@ -3181,6 +3202,12 @@ export interface components {
         CareProfileSummaryOut: {
             /** Description */
             description: string;
+            /**
+             * Example Names
+             * @description A few plants with this profile, by their most common names.
+             * @default []
+             */
+            example_names: string[];
             /** Genus Count */
             genus_count: number;
             /** Key */
@@ -5474,6 +5501,24 @@ export interface components {
             message: string;
             /** Source */
             source: string;
+        };
+        /**
+         * ProfilePlantsOut
+         * @description The plants a household looks after that share a care profile.
+         */
+        ProfilePlantsOut: {
+            /**
+             * Care Profile
+             * @description The care profile's key.
+             */
+            care_profile: string;
+            /**
+             * Cover Thumbnail Url
+             * @description The first of their cover photos.
+             */
+            cover_thumbnail_url: string | null;
+            /** Nicknames */
+            nicknames: string[];
         };
         /** PropagateIn */
         PropagateIn: {
@@ -9314,6 +9359,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PlantOut"];
+                };
+            };
+        };
+    };
+    sunfleck_plants_api_list_plants_by_care_profile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfilePlantsOut"][];
                 };
             };
         };

@@ -67,6 +67,7 @@ from sunfleck.plants.schemas import (
     PlantOut,
     PlantPage,
     PlantSummaryOut,
+    ProfilePlantsOut,
     PropagateIn,
     WishIn,
     WishOut,
@@ -77,6 +78,7 @@ from sunfleck.plants.schemas import (
     plant_data,
     plant_out,
     summary_out,
+    thumbnail_url,
     wish_out,
 )
 from sunfleck.plants.time import plant_today
@@ -190,6 +192,31 @@ def list_plants(request: HttpRequest, filters: Query[PlantFilters]) -> PlantPage
     page = plants[filters.offset : filters.offset + filters.limit]
     lang = language(request)
     return PlantPage(items=[summary_out(plant, lang) for plant in page], count=plants.count())
+
+
+@router.get("/plants/care-profiles", response=list[ProfilePlantsOut])
+def list_plants_by_care_profile(request: HttpRequest) -> list[ProfilePlantsOut]:
+    """The care profiles used by the plants the household looks after, with those plants' names.
+    At most one item per care profile, so it isn't paginated."""
+    household = require_role(request, Role.VIEWER).household
+    plants = (
+        household.plants.filter(status__in=CARED_FOR)
+        .select_related("taxon__archetype", "care_profile", "cover_photo")
+        .order_by("nickname", "id")
+    )
+    found: dict[str, ProfilePlantsOut] = {}
+    for plant in plants:
+        profile = plant.effective_care_profile
+        if profile is None:
+            continue
+        group = found.setdefault(
+            profile.key,
+            ProfilePlantsOut(care_profile=profile.key, nicknames=[], cover_thumbnail_url=None),
+        )
+        group.nicknames.append(plant.nickname)
+        if group.cover_thumbnail_url is None and plant.cover_photo:
+            group.cover_thumbnail_url = thumbnail_url(plant.cover_photo)
+    return list(found.values())
 
 
 @router.post("/plants", response={201: PlantOut})
