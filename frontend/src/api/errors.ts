@@ -51,6 +51,13 @@ export function toApiError(status: number, body: unknown): ApiError {
     if (Array.isArray(details?.password)) {
       fieldErrors.password = details.password as string[];
     }
+    // A value that breaks a rule of the API: `loc` is ["body", "payload", "<field>", ...].
+    if (code === "validation_error" && Array.isArray(details?.fields)) {
+      for (const { loc } of details.fields as { loc?: unknown[] }[]) {
+        const field = loc?.[2];
+        if (typeof field === "string") fieldErrors[field] = [message];
+      }
+    }
     if (typeof details?.field === "string") {
       fieldErrors[details.field] = [message];
     }

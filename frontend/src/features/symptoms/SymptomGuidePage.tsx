@@ -7,6 +7,7 @@ import { useParams, useSearchParams } from "react-router";
 import { usePlant } from "../../api/plants";
 import { useSymptomGuide } from "../../api/symptoms";
 import { ErrorAlert } from "../../components/ErrorAlert";
+import { PageLoadError } from "../../components/PageLoadError";
 import { PageHeader } from "../../components/PageHeader";
 import { useCanEdit } from "../../lib/useCanEdit";
 import { DiagnosePlant } from "../plants/DiagnosePlant";
@@ -46,8 +47,25 @@ export function SymptomGuidePage() {
   }, [ranked, symptom, reducedMotion]);
 
   if (plant.isPending || guide.isPending) return <PlantSkeleton />;
-  if (!plant.data || !guide.data) return <ErrorAlert error={plant.error ?? guide.error} />;
+  if (!plant.data) {
+    return (
+      <PageLoadError
+        title={t("plants.notShown")}
+        back={{ to: "/plants", label: t("plants.title") }}
+        query={plant}
+      />
+    );
+  }
   const name = plant.data.nickname;
+  if (!guide.data) {
+    return (
+      <PageLoadError
+        title={t("symptomGuide.title", { plant: name })}
+        back={{ to: `/plants/${String(plantId)}`, label: name }}
+        query={guide}
+      />
+    );
+  }
   const { ranking } = guide.data;
 
   return (

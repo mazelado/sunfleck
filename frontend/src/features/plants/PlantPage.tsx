@@ -5,8 +5,7 @@ import { useTranslation } from "react-i18next";
 import { useParams } from "react-router";
 
 import { type Photo, usePlant } from "../../api/plants";
-import { ErrorAlert } from "../../components/ErrorAlert";
-import { PageHeader } from "../../components/PageHeader";
+import { PageLoadError } from "../../components/PageLoadError";
 import { useCanEdit } from "../../lib/useCanEdit";
 import { useAreas } from "../../lib/useAreas";
 import { CareCard } from "../care/CareCard";
@@ -58,13 +57,11 @@ export function PlantPage() {
   }
   if (!plant.data) {
     return (
-      <Stack gap="lg">
-        <PageHeader
-          title={t("plants.notShown")}
-          back={{ to: "/plants", label: t("plants.title") }}
-        />
-        <ErrorAlert error={plant.error} />
-      </Stack>
+      <PageLoadError
+        title={t("plants.notShown")}
+        back={{ to: "/plants", label: t("plants.title") }}
+        query={plant}
+      />
     );
   }
   const { data } = plant;

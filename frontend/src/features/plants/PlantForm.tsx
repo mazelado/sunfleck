@@ -15,7 +15,6 @@ import { FormActions } from "../../components/FormActions";
 import { PageHeader } from "../../components/PageHeader";
 import { ConfirmDeleteButton } from "../../components/ConfirmDeleteButton";
 import { LeaveDialog } from "../../components/LeaveDialog";
-import { ErrorAlert } from "../../components/ErrorAlert";
 import { preparePhoto } from "../../lib/photos";
 import { sentenceCase } from "../../lib/text";
 import { useLeaveGuard } from "../../lib/useLeaveGuard";
@@ -127,7 +126,6 @@ export function PlantForm({ sites, plant, wish }: { sites: Site[]; plant?: Plant
         <Paper withBorder radius="lg" p="lg">
           <form onSubmit={handleSubmit} noValidate>
             <Stack gap="md">
-              <ErrorAlert error={save.error} />
               {wish && (
                 <Alert variant="light" icon={<IconHeart />}>
                   {t("wishlist.fromWishlist", { name: wish.name })}
@@ -168,6 +166,7 @@ export function PlantForm({ sites, plant, wish }: { sites: Site[]; plant?: Plant
                 placeholder={t("plants.namePlaceholder")}
                 withAsterisk
                 aria-required
+                maxLength={100}
                 {...form.getInputProps("nickname")}
               />
               <PlantLocationField
@@ -203,6 +202,7 @@ export function PlantForm({ sites, plant, wish }: { sites: Site[]; plant?: Plant
               <PlantPotFields form={form} units={units} />
               <PlantMoreDetails form={form} editing={Boolean(plant)} />
               <FormActions
+                error={save.error}
                 saving={form.submitting || save.isPending}
                 cancelTo={backPath}
                 extra={

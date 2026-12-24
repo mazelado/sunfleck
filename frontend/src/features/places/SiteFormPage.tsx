@@ -11,7 +11,6 @@ import { PageHeader } from "../../components/PageHeader";
 import { useSiteHome } from "./useSiteHome";
 import { ConfirmDeleteButton } from "../../components/ConfirmDeleteButton";
 import { LeaveDialog } from "../../components/LeaveDialog";
-import { ErrorAlert } from "../../components/ErrorAlert";
 import { FullPageLoader } from "../../components/FullPageLoader";
 import { useCanEdit } from "../../lib/useCanEdit";
 import { useLeaveGuard } from "../../lib/useLeaveGuard";
@@ -102,12 +101,12 @@ function SiteForm({ site }: { site?: Site }) {
         <Paper withBorder radius="lg" p="lg">
           <form onSubmit={handleSubmit} noValidate>
             <Stack gap="md">
-              <ErrorAlert error={save.error} />
               <TextInput
                 label={t("places.siteName")}
                 placeholder={t("places.siteNamePlaceholder")}
                 withAsterisk
                 aria-required
+                maxLength={100}
                 {...form.getInputProps("name")}
               />
               <SitePositionFields
@@ -131,6 +130,7 @@ function SiteForm({ site }: { site?: Site }) {
                 {...form.getInputProps("timezone")}
               />
               <FormActions
+                error={save.error}
                 saving={save.isPending}
                 cancelTo={site ? siteHome : "/places"}
                 extra={

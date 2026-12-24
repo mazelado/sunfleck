@@ -4,7 +4,7 @@ import { Link, useParams } from "react-router";
 
 import { useLookBack } from "../../api/lookBack";
 import { usePlant } from "../../api/plants";
-import { ErrorAlert } from "../../components/ErrorAlert";
+import { PageLoadError } from "../../components/PageLoadError";
 import { PageHeader } from "../../components/PageHeader";
 import { useCanEdit } from "../../lib/useCanEdit";
 import { formatDate } from "./dates";
@@ -25,7 +25,24 @@ export function LookBackPage() {
   const canEdit = useCanEdit();
 
   if (plant.isPending || facts.isPending) return <PlantSkeleton />;
-  if (!plant.data || !facts.data) return <ErrorAlert error={plant.error ?? facts.error} />;
+  if (!plant.data) {
+    return (
+      <PageLoadError
+        title={t("plants.notShown")}
+        back={{ to: "/plants", label: t("plants.title") }}
+        query={plant}
+      />
+    );
+  }
+  if (!facts.data) {
+    return (
+      <PageLoadError
+        title={t("lookBack.title", { plant: plant.data.nickname })}
+        back={{ to: `/plants/${String(plantId)}`, label: plant.data.nickname }}
+        query={facts}
+      />
+    );
+  }
   const { data } = plant;
   const { arrived_on: arrived, died_on: died } = facts.data;
   const profile = data.care_profile;

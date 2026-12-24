@@ -44,6 +44,7 @@
     "backTo": "Volver a {{page}}"
   },
   "validation": {
+    "checkThis": "Es demasiado largo, demasiado grande o no es válido",
     "required": "Obligatorio",
     "email": "Escribe una dirección de correo válida",
     "passwordsDiffer": "Las contraseñas no coinciden"

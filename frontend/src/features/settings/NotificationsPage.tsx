@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 
 import { useNotifications } from "../../api/notifications";
 import { PageHeader } from "../../components/PageHeader";
-import { ErrorAlert } from "../../components/ErrorAlert";
+import { PageLoadError } from "../../components/PageLoadError";
 import { FullPageLoader } from "../../components/FullPageLoader";
 import { CalendarFeed } from "./CalendarFeed";
 import { ChannelRow } from "./ChannelRow";
@@ -21,7 +21,13 @@ export function NotificationsPage() {
     return <FullPageLoader />;
   }
   if (!data.data) {
-    return <ErrorAlert error={data.error} />;
+    return (
+      <PageLoadError
+        title={t("notifications.title")}
+        back={{ to: "/settings", label: t("settings.title") }}
+        query={data}
+      />
+    );
   }
   return (
     <Stack gap="md">

@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 
 import { useAbout } from "../../api/about";
 import { PageHeader } from "../../components/PageHeader";
-import { ErrorAlert } from "../../components/ErrorAlert";
+import { PageLoadError } from "../../components/PageLoadError";
 import { FullPageLoader } from "../../components/FullPageLoader";
 
 /** Which version is running, the licences, and credits. */
@@ -16,7 +16,7 @@ export function AboutPage() {
     return <FullPageLoader />;
   }
   if (about.isError) {
-    return <ErrorAlert error={about.error} />;
+    return <PageLoadError title={t("about.title")} query={about} />;
   }
   const { version, release_name, care_dataset, source_url, release_notes_url } = about.data;
 

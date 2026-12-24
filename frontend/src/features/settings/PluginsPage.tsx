@@ -3,7 +3,7 @@ import { IconAlertTriangle } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import { usePlugins } from "../../api/plugins";
 import { PageHeader } from "../../components/PageHeader";
-import { ErrorAlert } from "../../components/ErrorAlert";
+import { PageLoadError } from "../../components/PageLoadError";
 import { FullPageLoader } from "../../components/FullPageLoader";
 import { PluginCard } from "./PluginCard";
 
@@ -16,7 +16,13 @@ export function PluginsPage() {
     return <FullPageLoader />;
   }
   if (!plugins.data) {
-    return <ErrorAlert error={plugins.error} />;
+    return (
+      <PageLoadError
+        title={t("plugins.title")}
+        back={{ to: "/settings", label: t("settings.title") }}
+        query={plugins}
+      />
+    );
   }
   return (
     <Stack gap="md">

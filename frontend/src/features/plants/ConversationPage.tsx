@@ -13,7 +13,7 @@ import { usePlant } from "../../api/plants";
 import { useSuggestAvailable } from "../../api/taxonomy";
 import { ConfirmDeleteButton } from "../../components/ConfirmDeleteButton";
 import { PageHeader } from "../../components/PageHeader";
-import { ErrorAlert } from "../../components/ErrorAlert";
+import { PageLoadError } from "../../components/PageLoadError";
 import { FullPageLoader } from "../../components/FullPageLoader";
 import { useCanEdit } from "../../lib/useCanEdit";
 import { formatDateTime } from "./dates";
@@ -25,6 +25,7 @@ import { Composer } from "./Composer";
  * can read it, and Gardeners and Admins can ask further questions. `new` starts one.
  */
 export function ConversationPage() {
+  const { t } = useTranslation();
   const params = useParams();
   const plantId = Number(params.plantId);
   const conversationId = params.conversationId === "new" ? null : Number(params.conversationId);
@@ -35,12 +36,24 @@ export function ConversationPage() {
     return <FullPageLoader />;
   }
   if (!plant.data) {
-    return <ErrorAlert error={plant.error} />;
-  }
-  if (conversationId !== null && !conversation.data) {
-    return <ErrorAlert error={conversation.error} />;
+    return (
+      <PageLoadError
+        title={t("plants.notShown")}
+        back={{ to: "/plants", label: t("plants.title") }}
+        query={plant}
+      />
+    );
   }
   const name = plant.data.nickname;
+  if (conversationId !== null && !conversation.data) {
+    return (
+      <PageLoadError
+        title={t("conversations.ask", { name })}
+        back={{ to: `/plants/${String(plantId)}`, label: name }}
+        query={conversation}
+      />
+    );
+  }
   return (
     <Stack gap="lg">
       {conversation.data ? (
