@@ -31,7 +31,9 @@ export const builtinCareTypes: CareType[] = [
 
 /** A fake backend for tests. By default: setup is done, nobody is signed in, no places, plants, or care. */
 export const server = setupServer(
-  http.get("*/api/v1/setup", () => HttpResponse.json({ needs_setup: false })),
+  http.get("*/api/v1/setup", () =>
+    HttpResponse.json({ needs_setup: false, email_configured: true }),
+  ),
   http.get("*/api/v1/me", () => notSignedIn()),
   http.get("*/api/v1/sites", () => HttpResponse.json([])),
   http.get("*/api/v1/wishlist", () => HttpResponse.json(listOf([]))),

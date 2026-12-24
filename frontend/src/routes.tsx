@@ -243,11 +243,12 @@ export function createRoutes(queryClient: QueryClient): RouteObject[] {
                   path: "/settings/data",
                   ...page(() => import("./features/settings/DataPage"), "DataPage"),
                 },
+                // Inside the app, so the menu is still there.
+                { path: "*", element: <NotFoundPage /> },
               ],
             },
           ],
         },
-        { path: "*", element: <NotFoundPage /> },
       ],
     },
   ];

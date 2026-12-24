@@ -22,7 +22,8 @@
     "optional": "Optional",
     "moreActions": "More actions",
     "backTo": "Back to {{page}}",
-    "showAll": "Show all ({{count}})"
+    "showAll": "Show all ({{count}})",
+    "newPasswordHelp": "At least 8 characters. A few unusual words work well."
   },
   "roles": {
     "admin": "Admin",
@@ -85,21 +86,28 @@
     "title": "Forgot your password?",
     "intro": "Enter your email address and we'll send you a link to choose a new password.",
     "submit": "Send link",
-    "sent": "If an account exists for {{email}}, a link is on its way. No email arriving? Your household's Admin can create a reset link for you."
+    "sent": "If an account exists for {{email}}, a link is on its way. No email arriving? Your household's Admin can create a reset link for you.",
+    "noEmail": "This Sunfleck doesn't send email. Ask your household's Admin for a link to choose a new password: they can make one under Settings, Household.",
+    "firstAccount": "Is it the first account's password? Whoever runs the server can set a new one there, with:"
   },
   "resetPassword": {
     "title": "Choose a new password",
     "newPassword": "New password",
     "confirmPassword": "Repeat the new password",
     "submit": "Save password",
-    "done": "Your password has been changed."
+    "done": "Your password has been changed.",
+    "linkProblem": "This link doesn't work",
+    "newLink": "Get a new link"
   },
   "invite": {
     "title": "Join {{household}}",
-    "intro": "{{inviter}} invited you to Sunfleck as a {{role}}. Create your account to get started.",
-    "introNoInviter": "You've been invited to Sunfleck as a {{role}}. Create your account to get started.",
+    "intro": "{{inviter}} invited you to Sunfleck. Your role: {{role}}.",
+    "introNoInviter": "You've been invited to Sunfleck. Your role: {{role}}.",
     "submit": "Create account",
-    "invalid": "This invitation link is invalid, already used, or expired. Ask your household's Admin for a new one."
+    "invalid": "This invitation link is invalid, already used, or expired. Ask your household's Admin for a new one.",
+    "invalidTitle": "This invitation doesn't work",
+    "notLoaded": "The invitation couldn't be loaded",
+    "signedInAs": "You're signed in as {{name}}. Creating this account signs you out of that one."
   },
   "home": {
     "intro": "Three steps to your first care reminder.",
@@ -189,7 +197,8 @@
   },
   "notFound": {
     "title": "Page not found",
-    "home": "Go to the home page"
+    "home": "Go to Today",
+    "help": "The link may be old, or mistyped."
   },
   "validation": {
     "checkThis": "Too long, too large or not valid",

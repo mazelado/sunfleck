@@ -76,7 +76,13 @@ export function SignInPage() {
             aria-required
             {...form.getInputProps("password")}
           />
-          <Anchor component={Link} to="/forgot-password" size="sm">
+          <Anchor
+            component={Link}
+            to="/forgot-password"
+            // Already typed: not asked for again.
+            state={{ email: form.getValues().email }}
+            size="sm"
+          >
             {t("signIn.forgotPassword")}
           </Anchor>
           <Button type="submit" loading={signIn.isPending}>

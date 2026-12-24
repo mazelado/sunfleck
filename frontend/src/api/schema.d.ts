@@ -6082,6 +6082,11 @@ export interface components {
         };
         /** SetupStatusOut */
         SetupStatusOut: {
+            /**
+             * Email Configured
+             * @description Whether this server can send email, such as links to reset a password.
+             */
+            email_configured: boolean;
             /** Needs Setup */
             needs_setup: boolean;
         };

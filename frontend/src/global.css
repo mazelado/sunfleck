@@ -40,6 +40,13 @@
     display: inline-flex;
   }
 
+  /* The links under a sign-in form's button. */
+  .sunfleck-auth-card a.mantine-Anchor-root {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
   .leaflet-container.leaflet-touch .leaflet-bar a {
     width: 44px;
     height: 44px;

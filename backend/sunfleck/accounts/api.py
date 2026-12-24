@@ -118,6 +118,9 @@ class MeUpdate(Schema):
 
 class SetupStatusOut(Schema):
     needs_setup: bool
+    email_configured: bool = Field(
+        description="Whether this server can send email, such as links to reset a password."
+    )
 
 
 class SetupIn(EmailSchema):
@@ -313,7 +316,10 @@ def setup_status(request: HttpRequest) -> SetupStatusOut:
     serves it instead of Django.)
     """
     get_token(request)
-    return SetupStatusOut(needs_setup=services.needs_setup())
+    return SetupStatusOut(
+        needs_setup=services.needs_setup(),
+        email_configured=settings.SUNFLECK_EMAIL_CONFIGURED,
+    )
 
 
 @router.post("/setup", response={201: MeOut}, auth=None)

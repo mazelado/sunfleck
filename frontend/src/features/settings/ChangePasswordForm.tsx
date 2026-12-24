@@ -51,6 +51,7 @@ export function ChangePasswordForm() {
           />
           <PasswordField
             label={t("profile.newPassword")}
+            description={t("common.newPasswordHelp")}
             autoComplete="new-password"
             withAsterisk
             aria-required
