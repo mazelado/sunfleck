@@ -9,6 +9,15 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 
 ## [Unreleased]
 
+## [2.11.0] - 2026-12-24
+
+**Begonia.** Clearer pages, all through the app. The main pages were reviewed one by one, and much of
+what was found is better now. The Care guide has drawings and starts with your own plants, Places
+shows the plants in each room and finds a spot for one, and Today and a plant's page put care first. Two fixes to know about: saving a plant while its rooms couldn't be loaded took
+it out of its room, and frost warnings named the wrong night, a day too late. Nothing breaks: the API
+only gains fields and endpoints, the export and the plugin interface are unchanged, there are no
+database changes, and the care advice in the dataset is the same.
+
 ### Added
 
 - **Places shows the plants in each room:** their photos, how many there are, and how many need
@@ -47,11 +56,9 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   be planted out, and you can see all of a plant's harvests (#516).
 - **Plants that died or were given away come last** in the plant list, after the ones you look after
   (#517).
-
 - **A room says what's missing to know its light,** such as **No window or grow light added** or
   **Sun not set**, instead of "No light estimate". Windows are listed by the way they face,
   whatever they're called (#507).
-
 - **A room's page says what each plant there needs next,** and **Water the 2 due** waters only the
   plants that need it, beside **Water all** (#508).
 - **A window's light starts with now,** then the four seasons side by side. The numbers are under
@@ -1809,7 +1816,8 @@ plants between locations, and finding plants without a care routine.
 - **Docker image** for `linux/amd64` and `linux/arm64`, with SQLite by default, PostgreSQL and
   Redis optional, and a background worker.
 
-[Unreleased]: https://github.com/mazelado/sunfleck/compare/v2.10.0...HEAD
+[Unreleased]: https://github.com/mazelado/sunfleck/compare/v2.11.0...HEAD
+[2.11.0]: https://github.com/mazelado/sunfleck/compare/v2.10.0...v2.11.0
 [2.10.0]: https://github.com/mazelado/sunfleck/compare/v2.9.0...v2.10.0
 [2.9.0]: https://github.com/mazelado/sunfleck/compare/v2.8.1...v2.9.0
 [2.8.1]: https://github.com/mazelado/sunfleck/compare/v2.8.0...v2.8.1
