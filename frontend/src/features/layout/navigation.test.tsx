@@ -37,6 +37,19 @@ describe("navigation", () => {
     expect(nav.getByRole("link", { name: "Today" })).not.toHaveAttribute("aria-current");
   });
 
+  it("lets the keyboard skip the header, without changing the page's address", async () => {
+    signInAs(ada);
+    const { user, router } = renderApp("/plants");
+    await screen.findByRole("heading", { name: "Plants", level: 1 });
+
+    await user.tab();
+    expect(screen.getByRole("link", { name: "Skip to the content" })).toHaveFocus();
+    await user.keyboard("{Enter}");
+
+    expect(screen.getByRole("main")).toHaveFocus();
+    expect(router.state.location.hash).toBe("");
+  });
+
   it("takes focus to the new page's heading, so a screen reader says where it is", async () => {
     signInAs(ada);
     const { user } = renderApp("/");

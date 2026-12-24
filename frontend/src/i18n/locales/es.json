@@ -20,7 +20,8 @@
     "install": "Instalar la app",
     "about": "Acerca de Sunfleck",
     "settings": "Ajustes",
-    "fertilizers": "Abonos"
+    "fertilizers": "Abonos",
+    "skip": "Ir al contenido"
   },
   "common": {
     "loading": "Cargando…",
