@@ -1,4 +1,4 @@
-import { act, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { onlineManager } from "@tanstack/react-query";
 import { describe, expect, it, vi } from "vitest";
@@ -74,6 +74,7 @@ function task(
     due_on: addDays("2026-04-15", daysUntil),
     days_until: daysUntil,
     snoozed_until: null,
+    water_ml: null,
     ...extra,
   };
 }
@@ -423,7 +424,7 @@ describe("today", () => {
     const { user } = renderApp("/");
 
     await user.click(await screen.findByRole("button", { name: "Later: Water Monty" }));
-    await user.click(await screen.findByRole("menuitem", { name: "Skip this time" }));
+    await user.click(await screen.findByRole("menuitem", { name: /^Skip this time/ }));
 
     expect(await screen.findByRole("button", { name: "Undo" })).toBeVisible();
     expect(screen.queryByRole("button", { name: "Add details or another day…" })).toBeNull();
@@ -739,7 +740,7 @@ describe("today", () => {
     });
 
     await user.click(screen.getByRole("button", { name: "Later: Water Fern" }));
-    await user.click(await screen.findByRole("menuitem", { name: "Skip this time" }));
+    await user.click(await screen.findByRole("menuitem", { name: /^Skip this time/ }));
     await waitFor(() => {
       expect(skipped).toEqual({
         care_type_id: water.id,
@@ -765,11 +766,15 @@ describe("today", () => {
     await user.click(await screen.findByRole("button", { name: "Later: Water Monty" }));
     await user.click(await screen.findByRole("menuitem", { name: "Snooze until a day…" }));
     const dialog = await screen.findByRole("dialog", { name: "Snooze care for Monty" });
-    await user.click(within(dialog).getByText("In 3 days"));
+    // The menu just offered these.
+    expect(within(dialog).queryByText("In 3 days")).toBeNull();
+    // Tomorrow, where the plant is: not on this device's calendar.
+    expect(within(dialog).getByLabelText("Until")).toHaveValue("2026-04-16");
+    fireEvent.change(within(dialog).getByLabelText("Until"), { target: { value: "2026-04-20" } });
     await user.click(within(dialog).getByRole("button", { name: "Snooze" }));
 
     await waitFor(() => {
-      expect(snoozed).toEqual({ until: inDaysFromNow(3) });
+      expect(snoozed).toEqual({ until: "2026-04-20" });
     });
   });
 
@@ -794,14 +799,29 @@ describe("today", () => {
     expect(later).toHaveAttribute("aria-expanded", "false");
     later.focus();
     await user.keyboard("{Enter}");
-    expect(await screen.findByRole("menuitem", { name: "Skip this time" })).toBeInTheDocument();
+    expect(await screen.findByRole("menuitem", { name: /^Skip this time/ })).toBeInTheDocument();
     await user.keyboard("{Escape}");
     await waitFor(() => {
-      expect(screen.queryByRole("menuitem", { name: "Skip this time" })).toBeNull();
+      expect(screen.queryByRole("menuitem", { name: /^Skip this time/ })).toBeNull();
     });
     expect(screen.getByRole("button", { name: "Later: Water Monty" })).toHaveFocus();
     await user.keyboard("{Enter}");
-    expect(await screen.findByRole("menuitem", { name: "Skip this time" })).toBeInTheDocument();
+    expect(await screen.findByRole("menuitem", { name: /^Skip this time/ })).toBeInTheDocument();
+  });
+
+  it("says how much water, and when skipped care comes back", async () => {
+    signInAs(gardener);
+    withToday([task(11, monty, water, -2, { water_ml: 150, interval_days: 14 })]);
+    const { user } = renderApp("/");
+
+    expect(await screen.findByText("Water: about 150 ml")).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Later: Water Monty" }));
+    // Two weeks from the plant's today, April 15.
+    expect(await screen.findByRole("menuitem", { name: /^Skip this time/ })).toHaveTextContent(
+      "Next around Apr 29, 2026",
+    );
+    // Snoozing comes first: skipping puts care off for longest.
+    expect(screen.getAllByRole("menuitem")[0]).toHaveTextContent("Snooze until tomorrow");
   });
 
   it("shows snoozed care", async () => {
@@ -985,11 +1005,3 @@ describe("today", () => {
     expect(screen.queryByRole("region", { name: "Getting started" })).not.toBeInTheDocument();
   });
 });
-
-/** A date `days` from today on this device ("YYYY-MM-DD"). */
-function inDaysFromNow(days: number): string {
-  const date = new Date();
-  date.setDate(date.getDate() + days);
-  const pad = (value: number) => String(value).padStart(2, "0");
-  return `${String(date.getFullYear())}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
-}

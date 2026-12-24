@@ -10174,6 +10174,18 @@
               }
             ],
             "title": "Snoozed Until"
+          },
+          "water_ml": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Watering: about how much, if known.",
+            "title": "Water Ml"
           }
         },
         "required": [
@@ -10184,7 +10196,8 @@
           "interval_days",
           "due_on",
           "days_until",
-          "snoozed_until"
+          "snoozed_until",
+          "water_ml"
         ],
         "title": "TaskOut",
         "type": "object"

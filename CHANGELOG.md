@@ -86,6 +86,10 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   milestones and plants without a schedule are now below what's due, and several plants with the same
   warning share one note. With many of them, care started two screens down. Warnings about the
   weather stay at the top (#496).
+- **Today says how much water to give:** "Water: about 150 ml", as plant sitters already saw (#497).
+- **Later is clearer:** snoozing comes first, and **Skip this time** says when the care is next due.
+  "Snooze until a day…" counts from the plant's own day. "Add details or another day…" is in the
+  message after you mark care done, and on the plant's page (#497).
 
 ## [2.10.0] - 2026-12-23
 

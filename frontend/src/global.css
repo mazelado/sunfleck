@@ -284,11 +284,11 @@ body,
   grid-template-columns: minmax(0, 1fr);
 }
 
-/* A plant's photo, name and care. With too little room beside the buttons (a long word, a very
- * narrow screen, or large text), the buttons go below it. Only a word longer than the whole card
+/* A plant's photo, name and care, with room for "Water: about 150 ml". On a phone the buttons go
+ * below it, on every row, so they line up. Only a word longer than the whole card
  * is broken. */
 .sunfleck-task-plant {
-  flex: 1 1 8.5rem;
+  flex: 1 1 14rem;
   max-width: 100%;
   overflow-wrap: break-word;
 }

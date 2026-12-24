@@ -550,6 +550,7 @@ class TaskOut(Schema):
         description="Days until it's due, in the plant's time zone: 0 today, negative overdue."
     )
     snoozed_until: date | None
+    water_ml: int | None = Field(description="Watering: about how much, if known.")
 
 
 class AlertOut(Schema):
@@ -1027,6 +1028,7 @@ def task_plant_out(plant: Plant) -> TaskPlantOut:
 
 def task_out(task: schedules.Task) -> TaskOut:
     schedule = task.schedule
+    litres = usage.suggested_litres(schedule.factors)
     return TaskOut(
         schedule_id=schedule.pk,
         plant=task_plant_out(schedule.plant),
@@ -1036,6 +1038,7 @@ def task_out(task: schedules.Task) -> TaskOut:
         due_on=task.due_on,
         days_until=task.days_until,
         snoozed_until=schedule.snoozed_until,
+        water_ml=None if litres is None else round(litres * 1000),
     )
 
 

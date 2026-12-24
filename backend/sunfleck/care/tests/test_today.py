@@ -422,7 +422,21 @@ def test_the_today_list(client_as: ClientAs, household: Household, living_room: 
         "due_on": "2026-04-12",
         "days_until": -3,
         "snoozed_until": None,
+        "water_ml": None,
     }
+
+
+def test_the_today_list_says_how_much_water_to_give(
+    client_as: ClientAs, living_room: Location
+) -> None:
+    schedule = every(plant_in(living_room), "water", 7, last_done=date(2026, 4, 5))
+    assert is_current(schedule)
+    schedule.factors = [{"code": "water_amount", "multiplier": 1.0, "details": {"litres": 0.15}}]
+    schedule.save(update_fields=["factors"])
+
+    [task] = client_as(Role.VIEWER).get("/api/v1/today").json()["tasks"]
+
+    assert task["water_ml"] == 150
 
 
 def test_snoozing_through_the_api(client_as: ClientAs, living_room: Location) -> None:

@@ -86,6 +86,7 @@ describe("early warnings on Today", () => {
           mode: "fixed",
           interval_days: 7,
           snoozed_until: null,
+          water_ml: null,
         },
       ],
     );

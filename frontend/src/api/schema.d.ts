@@ -6781,6 +6781,11 @@ export interface components {
             schedule_id: number;
             /** Snoozed Until */
             snoozed_until: string | null;
+            /**
+             * Water Ml
+             * @description Watering: about how much, if known.
+             */
+            water_ml: number | null;
         };
         /** TaskPlantOut */
         TaskPlantOut: {
