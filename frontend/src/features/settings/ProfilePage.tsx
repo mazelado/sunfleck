@@ -1,19 +1,12 @@
-import {
-  Button,
-  Paper,
-  SegmentedControl,
-  Select,
-  Stack,
-  Switch,
-  Text,
-  TextInput,
-} from "@mantine/core";
+import { Paper, SegmentedControl, Select, Stack, Switch, Text, TextInput } from "@mantine/core";
+import { isNotEmpty } from "@mantine/form";
 import { notifications } from "@mantine/notifications";
 import { useTranslation } from "react-i18next";
 import { type Me, useMe, useUpdateMe } from "../../api/accounts";
 import { PageHeader } from "../../components/PageHeader";
-import { ErrorAlert } from "../../components/ErrorAlert";
+import { FormActions } from "../../components/FormActions";
 import { LANGUAGES, languageName } from "../../i18n";
+import { useApplyFieldErrors } from "../auth/serverErrors";
 import { ProfilePicture } from "./ProfilePicture";
 import { ChangePasswordForm } from "./ChangePasswordForm";
 import { useForm } from "../../lib/useForm";
@@ -50,26 +43,30 @@ function ProfileForm({ me }: { me: Me }) {
       unit_system: me.unit_system,
       milestones: me.milestones,
     },
+    validate: { display_name: isNotEmpty(t("validation.required")) },
   });
+  const applyFieldErrors = useApplyFieldErrors();
 
   const handleSubmit = form.onSubmit(async (values) => {
     try {
       await updateMe.mutateAsync(values);
       notifications.show({ color: "green", message: t("common.saved") });
-    } catch {
-      // The error is shown by ErrorAlert.
+    } catch (error) {
+      applyFieldErrors(form, error);
     }
   });
 
   return (
     <Paper withBorder radius="lg" p="lg">
-      <form onSubmit={handleSubmit}>
+      <form onSubmit={handleSubmit} noValidate>
         <Stack gap="sm">
-          <ErrorAlert error={updateMe.error} />
-          <TextInput label={t("common.email")} value={me.email} readOnly disabled />
+          <TextInput label={t("common.email")} value={me.email} readOnly />
           <TextInput
             label={t("common.displayName")}
             autoComplete="name"
+            withAsterisk
+            aria-required
+            maxLength={150}
             {...form.getInputProps("display_name")}
           />
           <Select
@@ -102,9 +99,7 @@ function ProfileForm({ me }: { me: Me }) {
             description={t("profile.milestonesHelp")}
             {...form.getInputProps("milestones", { type: "checkbox" })}
           />
-          <Button type="submit" loading={updateMe.isPending} style={{ alignSelf: "flex-start" }}>
-            {t("common.save")}
-          </Button>
+          <FormActions saving={updateMe.isPending} error={updateMe.error} />
         </Stack>
       </form>
     </Paper>

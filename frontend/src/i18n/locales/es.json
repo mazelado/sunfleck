@@ -546,7 +546,8 @@
     "profileAbout": "Tu nombre, tu foto, tu idioma y tus unidades.",
     "pluginsAbout": "Extras que un Admin puede activar: el tiempo, la identificación de plantas y la IA.",
     "dataAbout": "Descarga las plantas y el historial de tu hogar, o llévalos a otro Sunfleck.",
-    "fertilizersAbout": "Los abonos que usas: su N-P-K y cómo los diluyes."
+    "fertilizersAbout": "Los abonos que usas: su N-P-K y cómo los diluyes.",
+    "householdAboutMember": "Quién está en tu hogar y qué puede hacer cada persona."
   },
   "profile": {
     "title": "Perfil",
@@ -572,7 +573,9 @@
     "pictureFrame": "Encuadra tu foto",
     "pictureAdjust": "Ajustar",
     "pictureAdjustLabel": "Ajustar tu foto de perfil",
-    "pictureMiddle": "Usar el centro de la foto"
+    "pictureMiddle": "Usar el centro de la foto",
+    "pictureRemoveTitle": "¿Quitar tu foto?",
+    "pictureRemoveConfirm": "También se elimina la foto de la que se recortó."
   },
   "household": {
     "title": "Hogar",
@@ -599,7 +602,14 @@
     "invitationNotEmailed": "No hay un servidor de correo configurado, así que envía tú este enlace a {{email}}:",
     "invitationExpires": "Caduca el {{date}}",
     "noInvitations": "No hay invitaciones pendientes.",
-    "revoke": "Anular la invitación de {{email}}"
+    "revoke": "Anular la invitación de {{email}}",
+    "roleChanged": "El rol de {{name}} ahora es {{role}}.",
+    "removeSelfTitle": "¿Salir del hogar?",
+    "removeSelfConfirm": "Tu cuenta se eliminará y se cerrará tu sesión. Tus plantas y tu historial de cuidados se quedan en el hogar.",
+    "revokeButton": "Anular",
+    "revokeTitle": "¿Anular la invitación de {{email}}?",
+    "revokeConfirm": "Su enlace deja de funcionar. Puedes volver a invitarle más tarde.",
+    "revoked": "La invitación se ha anulado."
   },
   "areas": {
     "title": "Partes de la app",
@@ -2432,7 +2442,9 @@
     "remove": "Quitar",
     "removeFor": "Quitar el enlace de {{name}}",
     "removeTitle": "¿Quitar el enlace de {{name}}?",
-    "removeMessage": "Ya ha terminado. Los cuidados que anotó {{name}} se quedan en el historial de las plantas."
+    "removeMessage": "Ya ha terminado. Los cuidados que anotó {{name}} se quedan en el historial de las plantas.",
+    "linkEnded": "El enlace de {{name}} ya no funciona.",
+    "removed": "El enlace de {{name}} se ha quitado de la lista."
   },
   "warnings": {
     "dryingOut": {

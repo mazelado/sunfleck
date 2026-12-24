@@ -47,8 +47,10 @@ describe("profile", () => {
     );
     const { user } = renderApp("/settings/profile");
 
-    const name = await screen.findByLabelText("Your name");
+    const name = await screen.findByLabelText(/^Your name/);
     await user.clear(name);
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    expect(name).toHaveAccessibleDescription("Required");
     await user.type(name, "Ada L.");
     await user.click(screen.getByText("Imperial"));
     expect(await screen.findByText("Inches, °F, gallons")).toBeVisible();
@@ -83,6 +85,8 @@ describe("profile", () => {
     );
 
     await user.click(screen.getByRole("button", { name: "Remove" }));
+    const dialog = await screen.findByRole("dialog", { name: "Remove your picture?" });
+    await user.click(within(dialog).getByRole("button", { name: "Remove" }));
 
     expect(await screen.findByRole("button", { name: "Choose a picture" })).toBeVisible();
     expect(screen.queryByRole("img", { name: "Your profile picture" })).not.toBeInTheDocument();
@@ -254,24 +258,29 @@ describe("household", () => {
   it("lets an admin invite someone and shows the link to share", async () => {
     signInAs(ada);
     withMembers([adaMember]);
-    withInvitations();
+    const invitation = {
+      id: 7,
+      email: "new@example.com",
+      role: "gardener",
+      invited_by: "Ada",
+      created_at: "2026-10-27T00:00:00Z",
+      expires_at: "2026-11-03T00:00:00Z",
+    };
+    let invitations: (typeof invitation)[] = [];
     let sent: unknown;
     server.use(
+      http.get("*/api/v1/household/invitations", () => HttpResponse.json(invitations)),
       http.post("*/api/v1/household/invitations", async ({ request }) => {
         sent = await request.json();
+        invitations = [invitation];
         return HttpResponse.json(
-          {
-            id: 7,
-            email: "new@example.com",
-            role: "gardener",
-            invited_by: "Ada",
-            created_at: "2026-10-27T00:00:00Z",
-            expires_at: "2026-11-03T00:00:00Z",
-            url: "http://localhost/invite/secret",
-            email_sent: false,
-          },
+          { ...invitation, url: "http://localhost/invite/secret", email_sent: false },
           { status: 201 },
         );
+      }),
+      http.delete("*/api/v1/household/invitations/7", () => {
+        invitations = [];
+        return new HttpResponse(null, { status: 204 });
       }),
     );
     const { user } = renderApp("/settings/household");
@@ -289,6 +298,15 @@ describe("household", () => {
     expect(within(status).getByText(/No email server is set up/)).toBeVisible();
     expect(within(status).getByDisplayValue("http://localhost/invite/secret")).toBeVisible();
     expect(sent).toEqual({ email: "new@example.com", role: "gardener" });
+
+    // Revoked, its link is no longer offered.
+    await user.click(
+      await screen.findByRole("button", { name: "Revoke invitation for new@example.com" }),
+    );
+    await user.click(await screen.findByRole("button", { name: "Revoke" }));
+    await waitFor(() => {
+      expect(screen.queryByDisplayValue("http://localhost/invite/secret")).not.toBeInTheDocument();
+    });
   });
 
   it("asks before leaving with an email typed but nobody invited", async () => {
@@ -361,6 +379,7 @@ describe("household", () => {
     await user.click(
       await screen.findByRole("button", { name: "Revoke invitation for new@example.com" }),
     );
+    await user.click(await screen.findByRole("button", { name: "Revoke" }));
 
     expect(await screen.findByText("No pending invitations.")).toBeVisible();
   });
@@ -408,6 +427,30 @@ describe("household", () => {
       expect(screen.queryByText("basil@example.com")).not.toBeInTheDocument();
     });
     expect(await screen.findByText("Basil was removed.")).toBeVisible();
+  });
+
+  it("says a role was changed, with a way back", async () => {
+    signInAs(ada);
+    let role = "gardener";
+    withInvitations();
+    server.use(
+      http.get("*/api/v1/household/members", () =>
+        HttpResponse.json([adaMember, { ...basil, role }]),
+      ),
+      http.patch("*/api/v1/household/members/2", async ({ request }) => {
+        role = ((await request.json()) as { role: string }).role;
+        return HttpResponse.json({ ...basil, role });
+      }),
+    );
+    const { user } = renderApp("/settings/household");
+
+    await user.click(await screen.findByRole("combobox", { name: "Role: Basil" }));
+    await user.click(await screen.findByRole("option", { name: "Admin" }));
+    expect(await screen.findByText("Basil's role is now Admin.")).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Undo" }));
+
+    expect(await screen.findByText("Basil's role is now Gardener.")).toBeVisible();
+    expect(role).toBe("gardener");
   });
 
   it("explains when the last admin can't be demoted", async () => {

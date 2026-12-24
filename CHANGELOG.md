@@ -243,6 +243,10 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   promising a link that never comes. A used-up reset link is refused before you make up a new
   password; an invitation that couldn't be loaded can be tried again; new passwords come with a
   hint; and a wrong address keeps the menu (#521).
+- **Your household and profile**: on phones, members' names have room beside their role; changing a
+  role says so, with Undo; revoking an invitation and removing your picture ask first; a link that
+  no longer works disappears; a profile can't be saved without a name; and settings pages are no
+  wider than reads well (#522).
 
 ## [2.10.0] - 2026-12-23
 

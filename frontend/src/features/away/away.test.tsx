@@ -87,7 +87,9 @@ describe("going away", () => {
     signInAs(ada);
     const sent: unknown[] = [];
     server.use(
-      http.get("*/api/v1/household/sitter-links", () => HttpResponse.json(listOf([]))),
+      http.get("*/api/v1/household/sitter-links", () =>
+        HttpResponse.json(listOf(sent.map((body) => ({ id: 1, ...(body as object) })))),
+      ),
       http.post("*/api/v1/household/sitter-links", async ({ request }) => {
         const body = (await request.json()) as Record<string, string>;
         sent.push(body);

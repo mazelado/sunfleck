@@ -27,12 +27,15 @@ export function PhotoCropper({
   aspect,
   initial,
   onChange,
+  onBroken,
 }: {
   src: string;
   shape: "round" | "rect";
   aspect: number;
   initial?: CropArea | null;
   onChange: (area: CropArea) => void;
+  /** Called when the file turns out not to be a photo the browser can show. */
+  onBroken?: () => void;
 }) {
   const { t } = useTranslation();
   const [position, setPosition] = useState({ x: 0, y: 0 });
@@ -76,7 +79,7 @@ export function PhotoCropper({
               height: clamp(area.height / 100),
             });
           }}
-          mediaProps={{ alt: "" }}
+          mediaProps={{ alt: "", onError: onBroken }}
           cropperProps={{
             role: "group",
             "aria-label": t("photoCrop.area"),

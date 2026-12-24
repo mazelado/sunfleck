@@ -1,4 +1,5 @@
 import { Anchor, Badge, Group, Paper, Stack, Text, Title } from "@mantine/core";
+import { notifications } from "@mantine/notifications";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
@@ -25,7 +26,7 @@ export function PlantSitters() {
           {t("sitters.title")}
         </Title>
         <Text size="sm">{t("sitters.intro")}</Text>
-        <Anchor component={Link} to="/away" size="sm">
+        <Anchor component={Link} to="/away" size="sm" className="sunfleck-tall-link">
           {t("away.link")}
         </Anchor>
         <SitterLinkForm />
@@ -74,6 +75,9 @@ function LinkRow({ link }: { link: SitterLink }) {
         })}
         onConfirm={async () => {
           await end.mutateAsync(link.id);
+          notifications.show({
+            message: t(ended ? "sitters.removed" : "sitters.linkEnded", { name: link.sitter_name }),
+          });
         }}
       />
     </Group>
