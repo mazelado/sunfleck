@@ -4,10 +4,10 @@ import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router";
 
 import { useSite } from "../../api/places";
-import { ErrorAlert } from "../../components/ErrorAlert";
 import { FullPageLoader } from "../../components/FullPageLoader";
 import { PageHeader } from "../../components/PageHeader";
 import { useCanEdit } from "../../lib/useCanEdit";
+import { PlaceNotFound } from "./PlaceNotFound";
 import { SiteContent } from "./SiteContent";
 
 /** A place (a home, a garden): its rooms and spots, and its frost dates. */
@@ -21,7 +21,7 @@ export function SitePage() {
     return <FullPageLoader />;
   }
   if (!site.data) {
-    return <ErrorAlert error={site.error ?? new Error("not found")} />;
+    return <PlaceNotFound query={site} title={t("places.siteNotFound")} />;
   }
   const { data } = site;
 

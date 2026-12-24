@@ -1,31 +1,21 @@
-import { Badge, ThemeIcon } from "@mantine/core";
+import { Text, ThemeIcon } from "@mantine/core";
 import { IconHome, IconPlant } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 
 import type { Location } from "../../api/places";
 import { RowLink } from "../../components/RowLink";
 import { useUnits } from "../../lib/useUnits";
-import { describeConditions } from "./describe";
+import { describeSpot } from "./describe";
+import { missingForLight, roomLights } from "./roomLight";
 
-/** A room or spot in a list: indoor or outdoor, and the light it has, opening its page. */
+/** A room or spot in a list: the light it has, or what's missing to know it, opening its page. */
 export function LocationRow({ siteId, location }: { siteId: number; location: Location }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const units = useUnits();
   const indoor = location.kind === "indoor";
-  const lights = location.light_sources.map(
-    (light) =>
-      light.name ||
-      (light.kind === "window"
-        ? t("places.windowFacing", { direction: t(`directions.${light.direction ?? "N"}`) })
-        : t("places.growLight")),
-  );
-  // Indoors, the light it has; outdoors, its bed and sun.
-  const description = [
-    t(`places.${location.kind}`),
-    ...(indoor
-      ? [lights.length > 0 ? lights.join(", ") : t("places.noLightYet")]
-      : describeConditions(location, t, units, i18n.language)),
-  ].join(" · ");
+  const missing = missingForLight(location, t);
+  // Indoors, the light it has; outdoors, that it is, its bed and its sun.
+  const known = (indoor ? roomLights(location, t) : describeSpot(location, t, units)).join(" · ");
   return (
     <RowLink
       to={`/places/${String(siteId)}/locations/${String(location.id)}`}
@@ -35,13 +25,16 @@ export function LocationRow({ siteId, location }: { siteId: number; location: Lo
         </ThemeIcon>
       }
       title={location.name}
-      description={description}
-      badge={
-        !location.light_estimate && (
-          <Badge variant="light" color="yellow" style={{ flexShrink: 0 }}>
-            {t("places.noLightEstimate")}
-          </Badge>
-        )
+      description={
+        <>
+          {known}
+          {missing && (
+            <Text span inherit c="var(--mantine-color-text)">
+              {known && " · "}
+              {missing}
+            </Text>
+          )}
+        </>
       }
     />
   );

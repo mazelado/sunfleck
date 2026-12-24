@@ -80,7 +80,9 @@ describe("places list", () => {
       site({
         locations: [
           location({
-            light_sources: [{ id: 1, kind: "window", direction: "N" } as LightSource],
+            light_sources: [
+              { id: 1, kind: "window", direction: "N", enabled: true } as LightSource,
+            ],
             light_estimate: true,
           }),
           location({
@@ -99,24 +101,73 @@ describe("places list", () => {
     // The only place: the Places tab is its page, with its rooms one tap away.
     expect(await screen.findByRole("heading", { name: "Home", level: 1 })).toBeVisible();
     expect(screen.getByRole("link", { name: /^Living room/ })).toHaveTextContent(
-      "Living roomIndoor · Window facing north",
+      "Living roomNorth window",
     );
     expect(screen.getByRole("link", { name: /^Balcony/ })).toHaveTextContent(
-      "BalconyOutdoor · Part shade (3–6 hours)",
+      "BalconyOutdoor · Part shade",
     );
     expect(screen.queryByRole("link", { name: "Add a room or spot" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "More actions" })).not.toBeInTheDocument();
   });
 
-  it("marks rooms without a light estimate", async () => {
+  it("says what's missing to know a room's light", async () => {
     signInAs(viewer);
-    withSites([site({ locations: [location({ name: "Hallway" })] })]);
+    const window = { id: 1, kind: "window", name: "Bay window", direction: "S" } as LightSource;
+    withSites([
+      site({
+        locations: [
+          location({ name: "Hallway" }),
+          location({ id: 11, name: "Office", light_sources: [{ ...window, enabled: false }] }),
+          location({ id: 12, name: "Balcony", kind: "outdoor" }),
+        ],
+      }),
+    ]);
 
     renderApp("/places");
 
     expect(await screen.findByRole("link", { name: /^Hallway/ })).toHaveTextContent(
-      "No light estimate",
+      "HallwayNo window or grow light added",
     );
+    // A window that isn't used gives no light: it isn't named as if it did.
+    expect(screen.getByRole("link", { name: /^Office/ })).toHaveTextContent(
+      "OfficeWindow or light not in use",
+    );
+    expect(screen.getByRole("link", { name: /^Balcony/ })).toHaveTextContent(
+      "BalconyOutdoor · Sun not set",
+    );
+    expect(screen.getAllByRole("listitem").length).toBeGreaterThanOrEqual(3);
+  });
+
+  it("can try again when the places can't be loaded, without offering to add one", async () => {
+    signInAs(gardener);
+    let works = false;
+    server.use(
+      http.get("*/api/v1/sites", () =>
+        works ? HttpResponse.json([site()]) : apiError(403, "forbidden"),
+      ),
+    );
+    const { user } = renderApp("/places");
+
+    const again = await screen.findByRole("button", { name: "Try again" });
+    expect(screen.queryByRole("link", { name: "Add a home or garden" })).not.toBeInTheDocument();
+    works = true;
+    await user.click(again);
+
+    expect(await screen.findByRole("heading", { name: "Home", level: 1 })).toBeVisible();
+  });
+
+  it("gives a way back from a room or place that's gone", async () => {
+    signInAs(gardener);
+    withSites([site()]);
+    const { router } = renderApp("/places/1/locations/99");
+
+    expect(
+      await screen.findByRole("heading", { name: "This room or spot isn't here", level: 1 }),
+    ).toBeVisible();
+    expect(screen.getByRole("link", { name: "Back to Places" })).toHaveAttribute("href", "/places");
+
+    await router.navigate("/places/99");
+    expect(await screen.findByRole("heading", { name: "This place isn't here" })).toBeVisible();
   });
 
   it("adds several rooms at once, with their windows", async () => {
@@ -387,8 +438,14 @@ describe("garden beds", () => {
     renderApp("/places");
 
     expect(await screen.findByRole("heading", { name: "Places", level: 1 })).toBeVisible();
-    expect(screen.getByRole("link", { name: /^Allotment/ })).toHaveAttribute("href", "/places/2");
-    expect(screen.getByRole("link", { name: /^Home/ })).toHaveAttribute("href", "/places/1");
+    // Each is a heading, so a screen reader can jump between them.
+    const allotment = screen.getByRole("heading", { name: "Allotment", level: 2 });
+    expect(within(allotment).getByRole("link")).toHaveAttribute("href", "/places/2");
+    expect(screen.getByRole("link", { name: "Home" })).toHaveAttribute("href", "/places/1");
+    expect(screen.getByRole("link", { name: "Add a room or spot: Allotment" })).toHaveAttribute(
+      "href",
+      "/places/2/locations/new",
+    );
     expect(screen.getByRole("link", { name: "Add a home or garden" })).toBeVisible();
   });
 

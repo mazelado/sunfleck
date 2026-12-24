@@ -83,16 +83,17 @@ that's sorted out, or **Discard** it.
   coordinates instead.)
 - **The Places tab**: with one home, it is that home's page: its rooms and spots, **Add a room
   or spot**, and its frost dates. Rename it, or add another home or garden, from its **⋯**
-  menu. With several, the tab lists them, each with its rooms.
+  menu. With several, the tab lists them, each with its rooms and **Add a room
+  or spot**.
 - A **room or spot** is where plants live in a site: a room, a shelf, a bed or a balcony,
   **indoor** or **outdoor**. Indoors, give its
   temperature range and humidity if you know them; outdoors, how much sun it gets.
 - **Add several rooms** adds up to 12 rooms at once, each with which way its window faces
   (tap a common room, such as Kitchen, to fill in its name). That's all Sunfleck needs to
   estimate a room's light, so it's worth adding every room where a plant could go, not only
-  the ones with plants: it can then compare them. Rooms whose light can't be estimated (no
-  window with a direction, or grow light with its brightness and hours; outdoors, no sun
-  given) are marked **No light estimate**.
+  the ones with plants: it can then compare them. A room whose light can't be estimated says
+  what's missing: **No window or grow light added**, **Window or light not in use** or, outdoors,
+  **Sun not set**.
 - **Frost dates**: a site's typical last frost in spring and first in autumn, for sowing and
   planting out. With the weather plugin, Sunfleck estimates them from 20 years of past
   weather; or enter them on the site's page (only the day and month count).

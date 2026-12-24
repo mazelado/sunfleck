@@ -613,7 +613,7 @@
   "places": {
     "title": "Lugares",
     "intro": "Dónde viven tus plantas: tu casa, tu jardín o tu huerto, y sus habitaciones y espacios.",
-    "empty": "Aún no hay lugares. Añade tu casa para empezar.",
+    "empty": "Aún no hay lugares. Añade tu casa para que Sunfleck conozca su tiempo, sus heladas y la luz de cada habitación.",
     "addSite": "Añadir una casa o un jardín",
     "newSite": "Nueva casa o nuevo jardín",
     "editSite": "Editar el lugar",
@@ -636,7 +636,7 @@
     "siteDeleted": "{{name}} se ha eliminado.",
     "locations": "Habitaciones y espacios",
     "noLocations": "Aún no hay habitaciones ni espacios. Añade una habitación, una estantería, un bancal o un balcón.",
-    "addLocation": "Añadir una habitación o un espacio",
+    "addLocation": "Añadir habitación o espacio",
     "newSiteHelp": "Un lugar es tu casa, tu jardín o tu huerto. Dentro, añade las habitaciones y los espacios donde viven las plantas: un salón, una estantería, un bancal elevado, un balcón.",
     "firstLocation": "Su primera habitación o su primer espacio",
     "inSite": "Lugar",
@@ -671,12 +671,13 @@
       "estimated_one": "Estimadas a partir de {{count}} año de datos meteorológicos (Open-Meteo). Cámbialas si las conoces mejor.",
       "estimated_other": "Estimadas a partir de {{count}} años de datos meteorológicos (Open-Meteo). Cámbialas si las conoces mejor.",
       "entered": "Indicadas por tu hogar.",
-      "unknown": "Aún no se conocen. Con el complemento del tiempo activado, Sunfleck las estima a partir del tiempo pasado en menos de una hora; o indícalas tú.",
+      "unknown": "Aún no se conocen. Sunfleck las estima a partir del tiempo pasado cuando un complemento del tiempo está activado.",
       "enter": "Indicarlas",
       "useEstimate": "Usar la estimación",
       "help": "Las fechas habituales, para el calendario de siembra y plantación: solo cuentan el día y el mes. Deja las dos vacías para usar la estimación.",
       "lastHelp": "Después de esta, es poco probable que hiele hasta el otoño.",
-      "firstHelp": "La primera noche en la que suele helar."
+      "firstHelp": "La primera noche en la que suele helar.",
+      "orEnter": "También puedes indicarlas tú."
     },
     "bedType": "Bancal",
     "bedTypeHelp": "Si es un bancal: los bancales elevados se secan antes que el suelo.",
@@ -750,12 +751,21 @@
     "waterAllHere": "Regar las {{count}}",
     "wateredAllHere_one": "Regado: {{count}} planta de {{location}}",
     "wateredAllHere_other": "Regado: {{count}} plantas de {{location}}",
-    "windowFacing": "Ventana orientada al {{direction}}",
-    "noLightYet": "Aún sin fuente de luz",
     "addAnotherSite": "Añadir otra casa u otro jardín",
     "locationCount_one": "{{count}} habitación o espacio",
     "locationCount_other": "{{count}} habitaciones y espacios",
-    "noLightEstimate": "Sin estimación de luz"
+    "noLightEstimate": "Sin estimación de luz",
+    "noLightAdded": "Sin ventana ni lámpara añadida",
+    "lightNotInUse": "Ventana o lámpara sin usar",
+    "sunNotSet": "Sol sin indicar",
+    "sunShort": {
+      "full_sun": "Pleno sol",
+      "part_shade": "Semisombra",
+      "shade": "Sombra"
+    },
+    "gone": "Puede que se haya eliminado o que el enlace sea antiguo.",
+    "siteNotFound": "Este lugar no está aquí",
+    "locationNotFound": "Esta habitación o este espacio no está aquí"
   },
   "rooms": {
     "open": "Añadir varias habitaciones",
@@ -1678,7 +1688,10 @@
     "seasonResting": "En reposo",
     "seasonDrySpells": "Solo en sequía",
     "seasonBars": "Cuanto más alta la barra, más a menudo necesita agua.",
-    "lightScale": { "shade": "Sombra", "fullSun": "Pleno sol" },
+    "lightScale": {
+      "shade": "Sombra",
+      "fullSun": "Pleno sol"
+    },
     "exactFigures": "Cifras exactas",
     "waterOnlyDry": "Solo en épocas largas de sequía",
     "letDry": {

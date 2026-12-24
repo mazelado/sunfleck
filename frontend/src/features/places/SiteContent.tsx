@@ -7,7 +7,7 @@ import { Link } from "react-router";
 import type { Site } from "../../api/places";
 import { useCanEdit } from "../../lib/useCanEdit";
 import { FrostDates } from "./FrostDates";
-import { LocationRow } from "./LocationRow";
+import { RoomList } from "./RoomList";
 import { SeveralRoomsDialog } from "./SeveralRoomsDialog";
 
 /** What's in a place: its rooms and spots (with adding one), and its frost dates. */
@@ -19,33 +19,29 @@ export function SiteContent({ site }: { site: Site }) {
     <>
       <Paper withBorder radius="lg" p="lg">
         <Stack gap="sm">
-          <Group justify="space-between">
-            <Title order={2} fz="h4">
-              {t("places.locations")}
-            </Title>
-          </Group>
+          <Title order={2} fz="h4">
+            {t("places.locations")}
+          </Title>
           {site.locations.length === 0 && (
             <Text size="sm" c="dimmed">
               {t("places.noLocations")}
             </Text>
           )}
-          <Stack gap={0}>
-            {site.locations.map((location) => (
-              <LocationRow key={location.id} siteId={site.id} location={location} />
-            ))}
-          </Stack>
+          <RoomList site={site} />
           {canEdit && (
             <Group gap="xs">
               <Button
                 component={Link}
                 to={`/places/${String(site.id)}/locations/new`}
                 variant="light"
+                className="sunfleck-long-button"
                 leftSection={<IconPlus size={16} />}
               >
                 {t("places.addLocation")}
               </Button>
               <Button
                 variant="subtle"
+                className="sunfleck-long-button"
                 leftSection={<IconPlus size={16} />}
                 onClick={() => {
                   setAddingRooms(true);

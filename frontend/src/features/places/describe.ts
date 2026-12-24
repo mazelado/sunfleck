@@ -9,7 +9,7 @@ import {
   type UnitSystem,
 } from "../../lib/units";
 
-/** One-line descriptions of places data, shared by the list and detail pages. */
+/** What a room or spot is like, for its page. */
 export function describeConditions(
   location: Location,
   t: TFunction,
@@ -18,19 +18,7 @@ export function describeConditions(
 ): string[] {
   const parts: string[] = [];
   if (location.kind === "outdoor") {
-    if (location.bed_type) {
-      parts.push(t(`places.bed${pascal(location.bed_type)}` as "places.bedRaised"));
-    }
-    const { bed_width_cm: width, bed_length_cm: length } = location;
-    if (location.bed_type && width && length) {
-      parts.push(
-        t("places.bedSize", {
-          width: cmToDisplay(width, units),
-          length: cmToDisplay(length, units),
-          unit: lengthUnit(units),
-        }),
-      );
-    }
+    parts.push(...describeBed(location, t, units));
     if (location.exposure) {
       parts.push(t(`places.exposure${pascal(location.exposure)}` as "places.exposureShade"));
     }
@@ -49,6 +37,33 @@ export function describeConditions(
   }
   if (location.humidity) {
     parts.push(t(`places.humidity${pascal(location.humidity)}` as "places.humidityLow"));
+  }
+  return parts;
+}
+
+/** An outdoor spot in a list, in short: "Outdoor · Raised bed · 120 × 240 cm · Full sun". */
+export function describeSpot(location: Location, t: TFunction, units: UnitSystem): string[] {
+  return [
+    t("places.outdoor"),
+    ...describeBed(location, t, units),
+    ...(location.exposure ? [t(`places.sunShort.${location.exposure}`)] : []),
+  ];
+}
+
+function describeBed(location: Location, t: TFunction, units: UnitSystem): string[] {
+  if (!location.bed_type) {
+    return [];
+  }
+  const parts: string[] = [t(`places.bed${pascal(location.bed_type)}` as "places.bedRaised")];
+  const { bed_width_cm: width, bed_length_cm: length } = location;
+  if (width && length) {
+    parts.push(
+      t("places.bedSize", {
+        width: cmToDisplay(width, units),
+        length: cmToDisplay(length, units),
+        unit: lengthUnit(units),
+      }),
+    );
   }
   return parts;
 }

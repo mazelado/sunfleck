@@ -24,6 +24,7 @@ import { LocationPlants } from "../plants/LocationPlants";
 import { LocationKindBadge } from "./LocationKindBadge";
 import { describeConditions, describeLight, lightWord } from "./describe";
 import { LightSourceForm } from "./LightSourceForm";
+import { PlaceNotFound } from "./PlaceNotFound";
 import { useSiteHome } from "./useSiteHome";
 
 type Dialog = { kind: "window" | "grow_light"; light?: LightSource } | null;
@@ -48,7 +49,7 @@ export function LocationPage() {
     return <FullPageLoader />;
   }
   if (!found.site || !found.data) {
-    return <ErrorAlert error={found.error ?? new Error("not found")} />;
+    return <PlaceNotFound query={found} title={t("places.locationNotFound")} />;
   }
   const { site, data: location } = found;
   const path = `/places/${String(site.id)}/locations/${String(location.id)}`;

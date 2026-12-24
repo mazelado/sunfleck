@@ -25,11 +25,13 @@ import { useLeaveGuard } from "../../lib/useLeaveGuard";
 import { useUnits } from "../../lib/useUnits";
 import { useApplyFieldErrors } from "../auth/serverErrors";
 import { LocationConditionsFields } from "./LocationConditionsFields";
+import { PlaceNotFound } from "./PlaceNotFound";
 import type { LocationFormValues } from "./locationForm";
 import { useForm } from "../../lib/useForm";
 
 /** Create a location (`.../locations/new`) or edit one (`.../locations/:locationId/edit`). */
 export function LocationFormPage() {
+  const { t } = useTranslation();
   const params = useParams();
   const siteId = Number(params.siteId);
   const locationId = params.locationId ? Number(params.locationId) : null;
@@ -44,7 +46,7 @@ export function LocationFormPage() {
     return <FullPageLoader />;
   }
   if (!found.site || (locationId !== null && !found.data)) {
-    return <ErrorAlert error={found.error ?? new Error("not found")} />;
+    return <PlaceNotFound query={found} title={t("places.locationNotFound")} />;
   }
   return <LocationForm site={found.site} location={found.data} />;
 }
