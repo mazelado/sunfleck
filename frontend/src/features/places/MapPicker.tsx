@@ -23,7 +23,12 @@ export default function MapPicker({ latitude, longitude, onPick, label }: MapPic
     <MapContainer
       center={position ?? WORLD}
       zoom={position ? 14 : 2}
-      style={{ height: 260, borderRadius: "var(--mantine-radius-md)" }}
+      style={{
+        height: 260,
+        borderRadius: "var(--mantine-radius-md)",
+        // Leaflet's buttons and credits have a z-index of their own, over the form's Save bar.
+        isolation: "isolate",
+      }}
       aria-label={label}
     >
       <TileLayer

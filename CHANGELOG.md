@@ -235,6 +235,10 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   are asked once. A page that breaks now says so in plain words, with a way to reload it (#518).
 - **Care that wasn't sent** says when it was skipped rather than done, asks before discarding it,
   and explains itself in your language. **Undo** right after it was refused now works (#519).
+- **The first steps after setting up** no longer make a second place when you go back, keep the
+  room's window if you leave and come back, and let you go back to change the room. The map no
+  longer covers the buttons, and **Use my location** is offered only where browsers allow it (https)
+  (#520).
 
 ## [2.10.0] - 2026-12-23
 

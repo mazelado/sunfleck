@@ -34,8 +34,8 @@ export function PlaceStep({ site, step, of, onBack, onDone }: PlaceStepProps) {
     },
     validate: {
       name: isNotEmpty(t("validation.required")),
-      latitude: (value) => (value === "" ? t("welcome.whereNeeded") : null),
-      longitude: (value) => (value === "" ? t("welcome.whereNeeded") : null),
+      latitude: (value) => (value === "" ? t("validation.required") : null),
+      longitude: (value) => (value === "" ? t("validation.required") : null),
     },
   });
   const values = form.getValues();
@@ -80,6 +80,11 @@ export function PlaceStep({ site, step, of, onBack, onDone }: PlaceStepProps) {
         onPick={(latitude, longitude) => {
           form.setValues({ latitude, longitude });
         }}
+        problem={
+          form.errors.latitude && form.errors.longitude && values.latitude === ""
+            ? t("welcome.whereNeeded")
+            : undefined
+        }
         latitudeProps={form.getInputProps("latitude")}
         longitudeProps={form.getInputProps("longitude")}
       />

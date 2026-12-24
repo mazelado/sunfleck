@@ -17,6 +17,8 @@ interface SitePositionFieldsProps {
   longitude: number | "";
   /** Called with a position picked on the map or from the device, to six decimals. */
   onPick: (latitude: number, longitude: number) => void;
+  /** Why it can't be saved yet, said once rather than at both coordinates. */
+  problem?: string;
   latitudeProps: GetInputPropsReturnType;
   longitudeProps: GetInputPropsReturnType;
 }
@@ -26,6 +28,7 @@ export function SitePositionFields({
   latitude,
   longitude,
   onPick,
+  problem,
   latitudeProps,
   longitudeProps,
 }: SitePositionFieldsProps) {
@@ -75,7 +78,8 @@ export function SitePositionFields({
           label={t("places.mapLabel")}
         />
       </Suspense>
-      {"geolocation" in navigator && (
+      {/* Browsers tell only pages on https (or this computer) where they are. */}
+      {window.isSecureContext && "geolocation" in navigator && (
         <Button
           variant="light"
           leftSection={<IconCurrentLocation size={16} />}
@@ -87,8 +91,13 @@ export function SitePositionFields({
         </Button>
       )}
       {locateFailed && (
-        <Text size="sm" c="var(--mantine-color-orange-light-color)">
+        <Text size="sm" c="var(--mantine-color-orange-light-color)" role="alert">
           {t("places.locationUnavailable")}
+        </Text>
+      )}
+      {problem && (
+        <Text size="sm" c="var(--mantine-color-error)">
+          {problem}
         </Text>
       )}
       <Group

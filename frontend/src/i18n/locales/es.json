@@ -186,7 +186,7 @@
     },
     "place": {
       "question": "¿Dónde viven tus plantas?",
-      "why": "Su posición le da a Sunfleck las estaciones, las horas de luz y el tiempo que hace allí. No se comparte.",
+      "why": "Su posición le da a Sunfleck las estaciones y las horas de luz. Fuera de Sunfleck, solo la usan el mapa y, si un Admin lo activa, un complemento del tiempo.",
       "nameHelp": "Tu casa, un jardín o un huerto. Podrás añadir más después.",
       "next": "Siguiente: la habitación"
     },
@@ -206,9 +206,10 @@
       "next": "Siguiente: su último riego"
     },
     "water": {
-      "question": "¿Cuándo se regó {{name}} por última vez?",
+      "question": "¿Cuándo se cuidó {{name}} por última vez?",
       "next": "Terminar"
-    }
+    },
+    "finishedWithoutRoutine": "{{name}} se ha añadido."
   },
   "today": {
     "title": "Hoy",

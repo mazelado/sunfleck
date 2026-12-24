@@ -13,6 +13,7 @@ import type { Species } from "../../api/taxonomy";
 import { useErrorMessage } from "../../api/useErrorMessage";
 import { ErrorAlert } from "../../components/ErrorAlert";
 import { preparePhoto } from "../../lib/photos";
+import { focusHeading } from "../../lib/usePageHeadingFocus";
 import { sentenceCase } from "../../lib/text";
 import { useUnits } from "../../lib/useUnits";
 import { LastCareFields } from "../plants/LastCareFields";
@@ -71,13 +72,18 @@ export function PlantSteps({ location, light, step, of, onBack }: PlantStepsProp
         from_wish_id: null,
       });
       // The plant is saved either way: a photo or routine that fails can be added on its page.
+      let withRoutine = false;
       try {
         if (submitted.photo) await uploadPhoto(plant.id, await preparePhoto(submitted.photo));
-        await acceptSuggestedRoutine(plant.id);
+        withRoutine = await acceptSuggestedRoutine(plant.id);
       } catch (error) {
         notifications.show({ color: "red", message: errorMessage(error) });
       }
-      notifications.show({ message: t("welcome.finished", { name: plant.nickname }) });
+      notifications.show({
+        message: t(withRoutine ? "welcome.finished" : "welcome.finishedWithoutRoutine", {
+          name: plant.nickname,
+        }),
+      });
       await navigate(`/plants/${String(plant.id)}`);
     } catch {
       setFinishing(false); // shown by the ErrorAlert
@@ -95,6 +101,7 @@ export function PlantSteps({ location, light, step, of, onBack }: PlantStepsProp
         onSubmit={finish}
         onBack={() => {
           setWatering(false);
+          setTimeout(focusHeading);
         }}
       >
         <ErrorAlert error={createPlant.error} />
@@ -112,6 +119,7 @@ export function PlantSteps({ location, light, step, of, onBack }: PlantStepsProp
       saving={false}
       onSubmit={form.onSubmit(() => {
         setWatering(true);
+        setTimeout(focusHeading);
       })}
       onBack={onBack}
     >

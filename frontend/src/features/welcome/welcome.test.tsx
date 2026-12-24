@@ -212,7 +212,7 @@ describe("first-run flow", () => {
     server.use(http.get("*/api/v1/sites", () => HttpResponse.json([home])));
     renderApp("/welcome");
 
-    expect(await screen.findByText("Step 2 of 4")).toBeVisible();
+    expect(await screen.findByText("Step 3 of 5")).toBeVisible();
   });
 
   it("starts at the first step not done yet", async () => {
@@ -235,7 +235,93 @@ describe("first-run flow", () => {
 
     await user.click(await screen.findByRole("button", { name: "Next: the room" }));
 
-    expect((await screen.findAllByText(/Choose where it is/))[0]).toBeVisible();
+    // Once, not at both coordinates.
+    expect(await screen.findByText(/Choose where it is/)).toBeVisible();
+  });
+
+  it("changes what it made when going back, rather than making it twice", async () => {
+    signInAs(gardener);
+    const sent: string[] = [];
+    let places: Site[] = [];
+    const log = async (request: Request) => {
+      const body = request.method === "DELETE" ? "" : ` ${JSON.stringify(await request.json())}`;
+      sent.push(`${request.method} ${new URL(request.url).pathname.slice(7)}${body}`);
+    };
+    server.use(
+      http.get("*/api/v1/sites", () => HttpResponse.json(places)),
+      http.post("*/api/v1/sites", async ({ request }) => {
+        await log(request);
+        places = [home];
+        return HttpResponse.json(home, { status: 201 });
+      }),
+      http.put("*/api/v1/sites/5", async ({ request }) => {
+        await log(request);
+        return HttpResponse.json(home);
+      }),
+      http.post("*/api/v1/sites/5/locations/several", async ({ request }) => {
+        await log(request);
+        return HttpResponse.json([{ ...kitchen, light_sources: [southWindow] }], { status: 201 });
+      }),
+      http.put("*/api/v1/locations/50", async ({ request }) => {
+        await log(request);
+        return HttpResponse.json(kitchen);
+      }),
+      http.delete("*/api/v1/light-sources/60", async ({ request }) => {
+        await log(request);
+        return new HttpResponse(null, { status: 204 });
+      }),
+    );
+    const { user } = renderApp("/welcome");
+    const next = (name: string) => user.click(screen.getByRole("button", { name }));
+
+    await user.click(await screen.findByRole("button", { name: "Tap Amsterdam on the map" }));
+    await next("Next: the room");
+    await user.type(await screen.findByRole("textbox", { name: /^Name/ }), "Kitchen");
+    // The keyboard and screen readers are told of each new question.
+    await user.click(screen.getByRole("combobox", { name: /Direction it faces/ }));
+    await user.click(await screen.findByRole("option", { name: "south" }));
+    await next("Next: the plant");
+    const plant = await screen.findByRole("heading", { name: "Which plant is it?" });
+    await waitFor(() => {
+      expect(plant).toHaveFocus();
+    });
+    await next("Back");
+    expect(screen.getByRole("textbox", { name: /^Name/ })).toHaveValue("Kitchen");
+    await next("Back");
+    await next("Next: the room");
+    await user.click(await screen.findByRole("radio", { name: "No window" }));
+    await next("Next: the plant");
+    expect(await screen.findByRole("heading", { name: "Which plant is it?" })).toBeVisible();
+
+    expect(sent.map((line) => line.split(" ").slice(0, 2).join(" "))).toEqual([
+      "POST /sites",
+      "POST /sites/5/locations/several",
+      "PUT /sites/5",
+      "PUT /locations/50",
+      "DELETE /light-sources/60",
+    ]);
+  });
+
+  it("comes back to a room with its window", async () => {
+    signInAs(gardener);
+    let sent: unknown;
+    server.use(
+      http.get("*/api/v1/sites", () =>
+        HttpResponse.json([{ ...home, locations: [{ ...kitchen, light_sources: [southWindow] }] }]),
+      ),
+      http.post("*/api/v1/plants", async ({ request }) => {
+        sent = await request.json();
+        return apiError(500, "server_error");
+      }),
+    );
+    const { user } = renderApp("/welcome");
+
+    await user.type(await screen.findByRole("textbox", { name: /^Name/ }), "Monty");
+    await user.click(screen.getByRole("button", { name: "Next: its last watering" }));
+    await user.click(await screen.findByRole("button", { name: "Finish" }));
+
+    expect(await screen.findByRole("alert")).toBeVisible();
+    expect(sent).toMatchObject({ light_sources: [{ light_source_id: 60, distance_cm: null }] });
   });
 
   it("is only for people who can make changes", async () => {
