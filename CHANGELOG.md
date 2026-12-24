@@ -96,6 +96,12 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   folds away when its last care is done, instead of staying empty (#498).
 - **Fewer messages over the list:** at most two about care show at a time, and after **Undo**, the
   message says what was undone (#498).
+- **Today is easier with a keyboard or a screen reader:** after care is done or put off, focus moves to
+  the next plant, and rooms are read as lists. Every page now has its own name in the browser's
+  tab (#499).
+- **Easier to tap on a phone:** a plant's photo on Today opens the plant, the links in its notes and
+  the account button have bigger tap areas, and links inside sentences are underlined (#499).
+- **"Start" for hardening off shows its name** on a narrow phone, not only its icon (#499).
 
 ## [2.10.0] - 2026-12-23
 

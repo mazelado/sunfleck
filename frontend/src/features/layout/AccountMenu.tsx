@@ -47,7 +47,10 @@ export function AccountMenu() {
         <Menu.Target>
           {/* The name shown (on wider screens) is part of the button's name, as people
             using voice control say what they see. */}
-          <UnstyledButton aria-label={t("nav.accountMenu", { name })}>
+          <UnstyledButton
+            className="sunfleck-text-button"
+            aria-label={t("nav.accountMenu", { name })}
+          >
             <Group gap="xs">
               <PersonAvatar url={me?.avatar_url} />
               <Text size="sm" visibleFrom="xs">

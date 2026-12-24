@@ -81,7 +81,12 @@ export function WeatherWarningNote({
           <List size="sm" spacing={2}>
             {warnings.map((warning) => (
               <List.Item key={warning.plant.id}>
-                <Anchor component={Link} to={`/plants/${String(warning.plant.id)}`} inherit>
+                <Anchor
+                  component={Link}
+                  to={`/plants/${String(warning.plant.id)}`}
+                  inherit
+                  underline="always"
+                >
                   {warning.plant.nickname}
                 </Anchor>
                 {": "}

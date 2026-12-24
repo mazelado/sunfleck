@@ -29,6 +29,7 @@ export function PlantNotes({ today }: { today: Today }) {
             component={Link}
             to={plantId === null ? "/plants?needs_routine=true" : `/plants/${String(plantId)}`}
             inherit
+            underline="always"
           >
             {t("today.unscheduledAction", { count: unscheduled })}
           </Anchor>

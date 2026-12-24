@@ -293,6 +293,15 @@ body,
   overflow-wrap: break-word;
 }
 
+.sunfleck-task-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mantine-spacing-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
 .sunfleck-task > * {
   min-height: 0;
 }

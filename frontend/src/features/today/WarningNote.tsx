@@ -35,15 +35,25 @@ export function WarningNote({ warning }: { warning: EarlyWarning }) {
         </Text>
         <Group gap="md" mt={4}>
           {dryingOut ? (
-            <Anchor component={Link} to={`${page}#repotting`} size="sm">
+            <Anchor
+              component={Link}
+              to={`${page}#repotting`}
+              size="sm"
+              className="sunfleck-text-button"
+            >
               {t("warnings.dryingOut.whenToRepot")}
             </Anchor>
           ) : (
             <>
-              <Anchor component={Link} to={page} size="sm">
+              <Anchor component={Link} to={page} size="sm" className="sunfleck-text-button">
                 {t("warnings.stillHere.logCare")}
               </Anchor>
-              <Anchor component={Link} to={`${page}/edit`} size="sm">
+              <Anchor
+                component={Link}
+                to={`${page}/edit`}
+                size="sm"
+                className="sunfleck-text-button"
+              >
                 {t("warnings.stillHere.changeStatus")}
               </Anchor>
             </>

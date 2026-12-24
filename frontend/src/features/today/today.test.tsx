@@ -854,6 +854,41 @@ describe("today", () => {
     expect(screen.getAllByRole("menuitem")[0]).toHaveTextContent("Snooze until tomorrow");
   });
 
+  it("moves focus to the next row when a row's care is done from the keyboard", async () => {
+    signInAs(gardener);
+    withToday();
+    server.use(
+      http.post("*/api/v1/plants/1/care-events", () =>
+        HttpResponse.json(event(99, 1), { status: 201 }),
+      ),
+    );
+    const { user } = renderApp("/");
+    const done = await screen.findByRole("button", { name: "Done: Water Monty" });
+    expect(document.title).toBe("Today · Sunfleck");
+
+    done.focus();
+    await user.keyboard("{Enter}");
+
+    // The row, not its Done button: a second Enter doesn't water Fern.
+    await waitFor(() => {
+      expect(document.activeElement?.tagName).toBe("LI");
+    });
+    expect(within(document.activeElement as HTMLElement).getByText("Fern")).toBeVisible();
+  });
+
+  it("gives focus back to Later when the snooze dialog closes", async () => {
+    signInAs(gardener);
+    withToday();
+    const { user } = renderApp("/");
+
+    await user.click(await screen.findByRole("button", { name: "Later: Water Monty" }));
+    await user.click(await screen.findByRole("menuitem", { name: "Snooze until a day…" }));
+    const dialog = await screen.findByRole("dialog", { name: "Snooze care for Monty" });
+    await user.click(within(dialog).getByRole("button", { name: "Cancel" }));
+
+    expect(screen.getByRole("button", { name: "Later: Water Monty" })).toHaveFocus();
+  });
+
   it("shows snoozed care", async () => {
     signInAs(gardener);
     withToday([task(11, monty, water, 0, { snoozed_until: "2026-04-15" })]);

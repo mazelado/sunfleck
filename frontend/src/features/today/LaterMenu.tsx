@@ -14,9 +14,10 @@ export function LaterMenu(props: LaterMenuProps) {
   const { name } = useCareTypeName();
   const [built, setBuilt] = useState(false);
   if (built) return <LaterOptions {...props} />;
-  const { task } = props;
+  const { task, buttonRef } = props;
   return (
     <LaterButton
+      ref={buttonRef}
       label={t("today.more", { care: name(task.care_type), plant: task.plant.nickname })}
       aria-haspopup="menu"
       aria-expanded={false}

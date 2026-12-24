@@ -41,9 +41,12 @@ export function TaskGroup({ title, tasks, canEdit, bulk, place }: TaskGroupProps
               <DoAllButton key={group[0]?.care_type.id} tasks={group} place={place} />
             ))}
           </Group>
-          {tasks.map((task) => (
-            <TaskRow key={task.schedule_id} task={task} canEdit={canEdit} queued={queued(task)} />
-          ))}
+          {/* The role: Safari doesn't read a list without bullets as one. */}
+          <ul className="sunfleck-task-list" role="list">
+            {tasks.map((task) => (
+              <TaskRow key={task.schedule_id} task={task} canEdit={canEdit} queued={queued(task)} />
+            ))}
+          </ul>
         </Stack>
       </Paper>
     </div>
