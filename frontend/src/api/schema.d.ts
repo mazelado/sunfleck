@@ -5333,6 +5333,8 @@ export interface components {
              * @description The latest reading, in the kind's unit; none until it's first read, or while the sensor is unavailable.
              */
             value: number | null;
+            /** @description For temperature and humidity, indoors: the last week's average, used to predict watering. None for other kinds, and for plants that aren't indoors. */
+            weekly_air: components["schemas"]["WeeklyAirOut"] | null;
         };
         /** PlantSensorsOut */
         PlantSensorsOut: {
@@ -7173,6 +7175,24 @@ export interface components {
              * @enum {string}
              */
             let_dry: "keep_moist" | "top_quarter" | "top_third" | "top_half" | "mostly" | "completely";
+        };
+        /** WeeklyAirOut */
+        WeeklyAirOut: {
+            /**
+             * Days
+             * @description How many full days of the last week there are.
+             */
+            days: number;
+            /**
+             * Needed
+             * @description How many full days it needs.
+             */
+            needed: number;
+            /**
+             * Value
+             * @description The average that watering predictions use instead of the room's setting, in the kind's unit, rounded; none until there are enough full days.
+             */
+            value: number | null;
         };
         /** WishIn */
         WishIn: {

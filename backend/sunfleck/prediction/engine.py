@@ -158,6 +158,9 @@ class Conditions:
     # one, estimated from the weather (see prediction.humidity).
     humidity_percent: float | None = None
     humidity_estimated: bool = False
+    # The names of the sensors that measured the temperature and humidity, if they did.
+    temperature_sensor: str | None = None
+    humidity_sensor: str | None = None
     pot_diameter_cm: int | None = None
     pot_height_cm: int | None = None
     pot_material: str | None = None
@@ -264,6 +267,11 @@ def light_factor(profile: Profile, conditions: Conditions, season: Season) -> Fa
     return Factor("light", multiplier, {"dli": round(dli, 1), "expected": round(expected, 1)})
 
 
+def _measured_by(sensor: str | None) -> dict[str, str]:
+    """The sensor's name for a factor's details; nothing when it wasn't measured."""
+    return {"sensor": sensor} if sensor else {}
+
+
 def temperature_factor(profile: Profile, conditions: Conditions) -> Factor | None:
     """A room warmer than the profile's ideal dries the soil faster; a cooler one, slower.
 
@@ -286,6 +294,7 @@ def temperature_factor(profile: Profile, conditions: Conditions) -> Factor | Non
             "temperature_c": round(typical, 1),
             "ideal_min_c": profile.temperature_ideal_min,
             "ideal_max_c": profile.temperature_ideal_max,
+            **_measured_by(conditions.temperature_sensor),
         },
     )
 
@@ -307,6 +316,7 @@ def humidity_factor(profile: Profile, conditions: Conditions) -> Factor | None:
             "percent": round(percent),
             "estimated": conditions.humidity_estimated,
             "likes_humid": profile.humidity in LIKES_HUMID and percent < DRY_AIR,
+            **_measured_by(conditions.humidity_sensor),
         },
     )
 

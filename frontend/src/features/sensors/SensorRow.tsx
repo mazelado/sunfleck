@@ -51,6 +51,7 @@ export function SensorRow({
               })}
             </Text>
           )}
+          <WeeklyAir sensor={sensor} />
           <Text size="sm" c="dimmed">
             {sensor.name}
           </Text>
@@ -67,6 +68,26 @@ export function SensorRow({
       </Group>
       <SensorChart plantId={plantId} kind={sensor.kind} />
     </Stack>
+  );
+}
+
+/** Whether watering predictions use a temperature or humidity sensor's last week, indoors. */
+function WeeklyAir({ sensor }: { sensor: PlantSensor }) {
+  const { t, i18n } = useTranslation();
+  const units = useUnits();
+  if (!sensor.weekly_air) return null;
+  const { value, days, needed } = sensor.weekly_air;
+  return value === null ? (
+    <Text size="sm" c="dimmed">
+      {t("sensors.airNotYet", { count: days, needed })}
+    </Text>
+  ) : (
+    <Text size="sm">
+      {t("sensors.airUsed", {
+        value: formatReading(sensor.kind, value, units, i18n.language),
+        count: days,
+      })}
+    </Text>
   );
 }
 

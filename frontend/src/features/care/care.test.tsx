@@ -377,6 +377,7 @@ describe("the soil question", () => {
               measured_at: new Date().toISOString(),
               calibration,
               daily_light: null,
+              weekly_air: null,
             },
           ],
           count: 1,

@@ -26,6 +26,7 @@ function sensor(overrides: Partial<PlantSensor> = {}): PlantSensor {
     measured_at: minutesAgo(10),
     calibration: null,
     daily_light: null,
+    weekly_air: null,
     ...overrides,
   };
 }
@@ -137,6 +138,48 @@ describe("the Sensors card", () => {
       // A kind this app doesn't know: by its name, without a unit.
       "conductivity1.3 · 10 minutes agoMonstera EC",
     ]);
+  });
+
+  it("says whether watering uses the air a sensor measured", async () => {
+    signInAs({ ...viewer, unit_system: "imperial" });
+    withSensors([
+      sensor({ kind: "humidity", weekly_air: { value: null, days: 2, needed: 3 } }),
+      sensor({ kind: "temperature", weekly_air: { value: 24, days: 6, needed: 3 } }),
+    ]);
+
+    renderApp("/plants/7");
+
+    const card = await findCard();
+    expect(
+      within(card).getByText(
+        "Not used to predict watering yet: 2 of 3 full days of readings so far.",
+      ),
+    ).toBeVisible();
+    expect(
+      within(card).getByText(
+        "Used to predict watering: 75°F on average over the last 6 full days.",
+      ),
+    ).toBeVisible();
+  });
+
+  it("says which temperature to choose", async () => {
+    signInAs(gardener);
+    withSensors([]);
+    withChoices([
+      {
+        kind: "temperature",
+        plugin_id: "homeassistant",
+        sensor_id: "sensor.dew_point",
+        name: "Dew point",
+      },
+    ]);
+    const { user } = renderApp("/plants/7");
+
+    await user.click(await screen.findByRole("button", { name: "Add a sensor" }));
+    const dialog = await screen.findByRole("dialog", { name: "Add a sensor" });
+    await user.click(within(dialog).getByRole("radio", { name: "Temperature" }));
+
+    expect(await within(dialog).findByText(/not the soil's or the dew point/)).toBeVisible();
   });
 
   it("lets a Viewer see the readings, but not change the sensors", async () => {

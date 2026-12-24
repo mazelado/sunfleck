@@ -1632,6 +1632,8 @@
       "noLightOutdoor": "Light: not known yet. Set its spot's sun exposure to refine this",
       "noLocation": "No room or spot yet. Add one to take its light and temperature into account",
       "temperature": "The room is about {{temperature}}; its care profile likes {{min}}–{{max}}",
+      "temperatureMeasured": "The air is about {{temperature}}, measured by {{sensor}} over the last week; its care profile likes {{min}}–{{max}}",
+      "humidityMeasured": "The air is about {{percent}}% <humidity>humidity</humidity>, measured by {{sensor}} over the last week",
       "humidityEstimated": "The air indoors is about {{percent}}% <humidity>humidity</humidity> today (<estimated>estimated</estimated> from the weather)",
       "humiditySetting": "The air in this room is about {{percent}}% <humidity>humidity</humidity>",
       "likesHumid": "That's dry for this plant, which likes humid air: a tray of wet pebbles or grouping plants helps",
@@ -2114,7 +2116,13 @@
       "relearned": "{{plant}}'s soil sensor is learning when to water again."
     },
     "dailyLight_one": "Light: {{word}}, about {{dli}} mol/m²/day over the last full day.",
-    "dailyLight_other": "Light: {{word}}, about {{dli}} mol/m²/day on average over the last {{count}} full days."
+    "dailyLight_other": "Light: {{word}}, about {{dli}} mol/m²/day on average over the last {{count}} full days.",
+    "airUsed": "Used to predict watering: {{value}} on average over the last {{count}} full days.",
+    "airNotYet": "Not used to predict watering yet: {{count}} of {{needed}} full days of readings so far.",
+    "airHint": {
+      "temperature": "For an indoor plant, it's used to predict watering. Choose the air's temperature, not the soil's or the dew point.",
+      "humidity": "For an indoor plant, it's used to predict watering. Choose the air's humidity, not the soil's moisture."
+    }
   },
   "routine": {
     "suggest": "You've been watering about every {{yours}} days, but the schedule says every {{schedule}}. Match the schedule to your routine?",

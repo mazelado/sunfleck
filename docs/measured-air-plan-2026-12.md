@@ -1,11 +1,11 @@
 # Measured temperature and humidity in the predictions: a proposal
 
-This is a proposal for the maintainer to decide on before any code is written. It picks up
+This proposal was for the maintainer to decide on before any code was written. It picks up
 [decision 6 of the Peony plan](peony-plan-2026-11.md#6-temperature-and-humidity-sensors), which
 kept temperature and humidity sensors out of 1.6: they're shown on a plant's page, but change
 nothing. It also answers a related question: would
 [electrical conductivity (EC)](#electrical-conductivity-ec) be useful? It isn't in a release
-yet. The decisions are [at the end](#for-the-maintainer-to-decide).
+yet. The decisions are [at the end](#decided-2026-12-24).
 
 **In short:** for an indoor plant with an air temperature or humidity sensor, use its average
 over the last week instead of what was typed in for the room, and say so in **Why?**. It's a
@@ -128,8 +128,9 @@ Forgetting the old answers would lose more than it fixes, so the proposal leaves
 - **API:** additions only. The `temperature` and `humidity` factors get the sensor's name in
   their details, and a plant sensor gets an optional weekly average. This needs
   `make api-types` and `make stability-baseline`.
-- **Plugin interface:** the types don't change, but plugins that read `CareContext.conditions`
-  get the measured numbers there.
+- **Plugin interface:** `Conditions` gets two optional fields, `temperature_sensor` and
+  `humidity_sensor`, with the sensors' names. Plugins that read `CareContext.conditions` get the
+  measured numbers there.
 - **Tests:** the average (gaps, too few days, time zones, a quiet sensor), one query however
   many plants, rounding that keeps the history quiet, and an outdoor plant that doesn't change.
 - **Text:** English and Spanish, the user guide (which now says these sensors are "shown, not
@@ -195,3 +196,13 @@ papers themselves couldn't be opened. Read them before writing any of this in th
 4. Outdoors: **A** (shown, not used) or B?
 5. EC: A, **B** (show it, later), C or D?
 6. Is there a real air sensor to try this with before the release?
+
+### Decided (2026-12-24)
+
+1. **Decisions 1 to 4: as recommended** (option A each time). The last 7 full days, rounded to
+   1 °C and 5%; every chosen sensor is used, with the choice explained; the two factors stay as
+   they are; outdoors, sensors are shown, not used.
+2. **EC: as recommended (B), later:** shown only, once someone has a sensor to try it with. It
+   doesn't move fertilizing dates.
+3. **Still open:** whether 12 readings a day is right. The tests use made-up readings, so check
+   it with a real sensor.

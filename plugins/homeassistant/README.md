@@ -9,7 +9,8 @@ your dashboards and automations in Home Assistant.
   Home Assistant entities `sensor.…` with the device class `moisture`.
 - **Light** (`illuminance`, in lx), **temperature** (`temperature`, in °C; °F is converted)
   and **humidity** (`humidity`, in %): e.g. from a room's climate sensor, a weather station,
-  or your phone's companion app.
+  or your phone's companion app. For an indoor plant, temperature and humidity help predict
+  watering, so choose the air's, not the soil's temperature or the dew point.
 
 Other entities (lights, switches, `binary_sensor.…` leak sensors, batteries) aren't offered.
 

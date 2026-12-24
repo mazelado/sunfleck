@@ -221,6 +221,23 @@ describe("wording", () => {
     ).toBe("The air in this room is about 70% humidity");
     expect(
       explain({
+        code: "humidity",
+        multiplier: 0.84,
+        details: { percent: 30, estimated: false, likes_humid: false, sensor: "Shelf air" },
+      }).text,
+    ).toBe("The air is about 30% humidity, measured by Shelf air over the last week");
+    expect(
+      explain({
+        code: "temperature",
+        multiplier: 0.91,
+        details: { temperature_c: 26, ideal_min_c: 18, ideal_max_c: 27, sensor: "Shelf air" },
+      }).text,
+    ).toBe(
+      "The air is about 79°F, measured by Shelf air over the last week; its care profile likes " +
+        "64°F–81°F",
+    );
+    expect(
+      explain({
         code: "feedback",
         multiplier: 1.27,
         details: { too_dry: 0, just_right: 1, still_wet: 2 },

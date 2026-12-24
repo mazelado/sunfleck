@@ -222,6 +222,7 @@ describe("a care card's steps", () => {
           value: 40,
           measured_at: "2026-04-15T09:00:00Z",
           daily_light: null,
+          weekly_air: null,
           calibration: {
             watering_point: 28,
             answers: 5,

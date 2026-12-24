@@ -6708,6 +6708,17 @@
             ],
             "description": "The latest reading, in the kind's unit; none until it's first read, or while the sensor is unavailable.",
             "title": "Value"
+          },
+          "weekly_air": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WeeklyAirOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "For temperature and humidity, indoors: the last week's average, used to predict watering. None for other kinds, and for plants that aren't indoors."
           }
         },
         "required": [
@@ -6718,7 +6729,8 @@
           "value",
           "measured_at",
           "calibration",
-          "daily_light"
+          "daily_light",
+          "weekly_air"
         ],
         "title": "PlantSensorOut",
         "type": "object"
@@ -11042,6 +11054,39 @@
           "let_dry"
         ],
         "title": "WateringOut",
+        "type": "object"
+      },
+      "WeeklyAirOut": {
+        "properties": {
+          "days": {
+            "description": "How many full days of the last week there are.",
+            "title": "Days",
+            "type": "integer"
+          },
+          "needed": {
+            "description": "How many full days it needs.",
+            "title": "Needed",
+            "type": "integer"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The average that watering predictions use instead of the room's setting, in the kind's unit, rounded; none until there are enough full days.",
+            "title": "Value"
+          }
+        },
+        "required": [
+          "value",
+          "days",
+          "needed"
+        ],
+        "title": "WeeklyAirOut",
         "type": "object"
       },
       "WishIn": {

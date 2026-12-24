@@ -26,6 +26,7 @@ const soilSensor = {
     since: null,
   },
   daily_light: null,
+  weekly_air: null,
 };
 
 /** The fake server: Monty in a 12 cm plastic pot, with or without a soil sensor. */

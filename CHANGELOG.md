@@ -9,6 +9,14 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 
 ## [Unreleased]
 
+### Added
+
+- **Temperature and humidity sensors now help predict watering, indoors:** an indoor plant with an
+  air sensor uses its average over the last week, instead of the room's typical temperature and
+  humidity. **Why?** names the sensor, and the **Sensors** card says whether it's used. Watering
+  dates may move by a few days for plants that already have one. **Please check which sensor you
+  chose:** it should measure the air's temperature, not the soil's or the dew point.
+
 ## [2.11.0] - 2026-12-24
 
 **Begonia.** Clearer pages, all through the app. The main pages were reviewed one by one, and much of

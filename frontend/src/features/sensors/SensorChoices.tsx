@@ -50,7 +50,14 @@ export function SensorChoices({ kind, choices, value, keyOf, onChange }: SensorC
     );
   }
   return (
-    <Radio.Group label={t("sensors.whichSensor", { kind: name })} value={value} onChange={onChange}>
+    <Radio.Group
+      label={t("sensors.whichSensor", { kind: name })}
+      description={
+        kind === "temperature" || kind === "humidity" ? t(`sensors.airHint.${kind}`) : undefined
+      }
+      value={value}
+      onChange={onChange}
+    >
       <Stack gap="sm" mt="xs">
         {items.map((choice) => (
           <Radio

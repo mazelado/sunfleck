@@ -13,11 +13,13 @@ from pydantic import Field
 from sunfleck.accounts.models import Role
 from sunfleck.accounts.permissions import require_role
 from sunfleck.core.pagination import ListQuery, paginate
+from sunfleck.places.models import LocationKind
 from sunfleck.plants.models import Plant
 from sunfleck.plants.selectors import get_plant
 from sunfleck.plants.time import plant_today
 from sunfleck.prediction.calibration import MIN_ANSWERS, MIN_KINDS
 from sunfleck.sensors import choosing, selectors
+from sunfleck.sensors.kinds import AIR_KINDS
 from sunfleck.sensors.models import PlantSensor, SensorDay
 
 router = Router(tags=["sensors"], auth=django_auth)
@@ -56,6 +58,15 @@ class DailyLightOut(Schema):
     days: int = Field(description="How many full days of the last week it's the average of.")
 
 
+class WeeklyAirOut(Schema):
+    value: float | None = Field(
+        description="The average that watering predictions use instead of the room's setting, "
+        "in the kind's unit, rounded; none until there are enough full days."
+    )
+    days: int = Field(description="How many full days of the last week there are.")
+    needed: int = Field(description="How many full days it needs.")
+
+
 class PlantSensorOut(Schema):
     kind: str = Field(description=f"What it measures: {KIND}")
     plugin_id: str = Field(description="The plugin it's read through.")
@@ -73,6 +84,10 @@ class PlantSensorOut(Schema):
         description="For illuminance: the light it measured over the last week, from days "
         "it was read for at least 20 hours; none with fewer than 3 such days.",
     )
+    weekly_air: WeeklyAirOut | None = Field(
+        description="For temperature and humidity, indoors: the last week's average, used to "
+        "predict watering. None for other kinds, and for plants that aren't indoors.",
+    )
 
 
 def _calibration_out(sensor: PlantSensor) -> CalibrationOut | None:
@@ -89,6 +104,15 @@ def _calibration_out(sensor: PlantSensor) -> CalibrationOut | None:
     )
 
 
+def _weekly_air_out(sensor: PlantSensor, plant: Plant) -> WeeklyAirOut | None:
+    indoor = plant.location is not None and plant.location.kind == LocationKind.INDOOR
+    if not indoor or sensor.kind not in AIR_KINDS:
+        return None
+    days = selectors.air_days([sensor]).get(sensor.pk, {})
+    week = selectors.air_week(sensor.kind, days, plant_today(plant))
+    return WeeklyAirOut(value=week.value, days=week.days, needed=selectors.AIR_MIN_DAYS)
+
+
 def _sensor_out(sensor: PlantSensor, plant: Plant) -> PlantSensorOut:
     """The sensor, with what its readings say (`plant`: its plant, already loaded)."""
     light = selectors.daily_lights([sensor], plant_today(plant)).get(sensor.pk)
@@ -101,6 +125,7 @@ def _sensor_out(sensor: PlantSensor, plant: Plant) -> PlantSensorOut:
         measured_at=sensor.measured_at,
         calibration=_calibration_out(sensor),
         daily_light=DailyLightOut(dli=light.dli, days=light.days) if light else None,
+        weekly_air=_weekly_air_out(sensor, plant),
     )
 
 
