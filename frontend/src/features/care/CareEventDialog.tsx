@@ -152,7 +152,7 @@ export function CareEventDialog({
       if (event) {
         await updateEvent.mutateAsync({ id: event.id, body });
       } else {
-        if ((await logCare.log(body)) === null) {
+        if ("kept" in (await logCare.log(body))) {
           notifications.show({ message: t("care.kept") });
         } else if (newPot) {
           await repot.afterLogged();

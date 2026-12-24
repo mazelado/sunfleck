@@ -2,6 +2,7 @@ import { Anchor, Container, Stack, Text, Title } from "@mantine/core";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
+import { useCareInQueue } from "../../api/careQueue";
 import { useSites } from "../../api/places";
 import { usePlants } from "../../api/plants";
 import { useToday } from "../../api/today";
@@ -16,6 +17,7 @@ import { GettingStarted } from "../home/GettingStarted";
 import { DueCount } from "./DueCount";
 import { groupBy } from "./grouping";
 import { PlantNotes } from "./PlantNotes";
+import { queuedFor } from "./queuedFor";
 import { TaskGroup } from "./TaskGroup";
 import { TodaySkeleton } from "./TodaySkeleton";
 import { WeatherCard } from "./WeatherCard";
@@ -27,6 +29,7 @@ export function TodayPage() {
   const areas = useAreas();
   const today = useToday();
   const canEdit = useCanEdit();
+  const queue = useCareInQueue();
   const places = useSites().data;
   const plantCount = usePlants().data?.pages[0]?.count;
 
@@ -38,6 +41,8 @@ export function TodayPage() {
   }
   const { sites, tasks, warnings, unscheduled_plants: unscheduled } = today.data;
   const due = tasks.filter((task) => task.days_until <= 0);
+  // Without what was just done and isn't sent yet.
+  const toDo = due.filter((task) => !queuedFor(queue, task));
   const upcoming = tasks.filter((task) => task.days_until > 0);
   // The room alone when there's only one place to be in; else which place it's in too.
   const onePlace = (places?.length ?? 0) <= 1;
@@ -67,7 +72,7 @@ export function TodayPage() {
               }).format(new Date())}
             </Text>
           }
-          action={due.length > 0 && <DueCount count={due.length} />}
+          action={toDo.length > 0 && <DueCount count={toDo.length} />}
         />
 
         {isNew && <GettingStarted sites={places} canEdit={canEdit} />}

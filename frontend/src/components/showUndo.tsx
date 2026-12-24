@@ -6,9 +6,14 @@ export const WITH_UNDO_MS = 8000;
 
 /**
  * Say what was just done, with an Undo that `onUndo` carries out. With `replace`, a message
- * that's still showing becomes this one.
+ * that's still showing becomes this one. Returns the message's id.
  */
-export function showUndo(message: string, undo: string, onUndo: () => void, replace?: string) {
+export function showUndo(
+  message: string,
+  undo: string,
+  onUndo: () => void,
+  replace?: string,
+): string {
   let id = replace ?? "";
   const content = {
     autoClose: WITH_UNDO_MS,
@@ -31,4 +36,5 @@ export function showUndo(message: string, undo: string, onUndo: () => void, repl
   };
   if (replace) notifications.update({ id: replace, ...content });
   else id = notifications.show(content);
+  return id;
 }

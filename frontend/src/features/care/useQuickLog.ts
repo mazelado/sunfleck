@@ -17,12 +17,12 @@ export function useQuickLog(plantId: number, plantName: string) {
 
   async function log(type: CareType, skipped = false) {
     try {
-      const event = await logCare.log({ care_type_id: type.id, notes: "", skipped });
+      const logged = await logCare.log({ care_type_id: type.id, notes: "", skipped });
       undoable(
         skipped
           ? t("today.skipped", { care: name(type), plant: plantName })
           : t("care.logged", { action: done(type), plant: plantName }),
-        event && [event],
+        logged,
         { plantId },
       );
     } catch (error) {
