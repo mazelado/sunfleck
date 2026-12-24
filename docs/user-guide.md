@@ -139,7 +139,8 @@ that's sorted out, or **Discard** it.
 - A plant has a **name**, a **species** (search by common, scientific or older names) and a
   **care profile**, which comes with its species. Choose another care profile if it needs
   different care, or if you don't know the species. The **Care guide** describes each profile;
-  **Indoor** or **Outdoor** above the list shows only those. A profile's page lists **your
+  **Indoor** or **Outdoor** above the list shows only those, and the search finds plants and
+  profiles ("succulent"). Its months are for where your home is, north or south. A profile's page lists **your
   plants with this profile** (chosen for them, or from their species), and its words have
   their numbers and glossary terms: "Bright indirect light" with its DLI range, and "when the
   top third of the soil is dry" with how to check.
@@ -153,7 +154,8 @@ that's sorted out, or **Discard** it.
   dogs, or harmful to people: how serious it is if eaten (mildly, harmful, or seriously), and
   whether its sap irritates skin, with where that comes from. Both that
   page and the species' page in the Care guide also say when it isn't known, which never means
-  it's safe. For food crops, only a part
+  it's safe. If you only know the genus, such as Monstera, they name its kinds that are known to
+  be harmful. For food crops, only a part
   people might eat counts, such as a potato's green tubers; the note says which.
 - **No care profile for its species?** If an Admin turned on an AI plugin, **Suggest with AI**
   asks which of the built-in care profiles fits it best, and why. It only suggests: check the

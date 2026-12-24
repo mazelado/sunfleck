@@ -3100,6 +3100,31 @@
         "title": "HarmToPeopleOut",
         "type": "object"
       },
+      "HarmfulKindsOut": {
+        "description": "A genus's species known to be harmful, where nothing is known about the genus itself.",
+        "properties": {
+          "to_people": {
+            "items": {
+              "$ref": "#/components/schemas/KindOut"
+            },
+            "title": "To People",
+            "type": "array"
+          },
+          "to_pets": {
+            "items": {
+              "$ref": "#/components/schemas/KindOut"
+            },
+            "title": "To Pets",
+            "type": "array"
+          }
+        },
+        "required": [
+          "to_pets",
+          "to_people"
+        ],
+        "title": "HarmfulKindsOut",
+        "type": "object"
+      },
       "HarvestIn": {
         "properties": {
           "amount": {
@@ -3804,6 +3829,36 @@
           "invited_by"
         ],
         "title": "InvitationPreviewOut",
+        "type": "object"
+      },
+      "KindOut": {
+        "properties": {
+          "common_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Common Name"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "scientific_name": {
+            "title": "Scientific Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "scientific_name",
+          "common_name"
+        ],
+        "title": "KindOut",
         "type": "object"
       },
       "LastFertilizingOut": {
@@ -6596,6 +6651,17 @@
               }
             ],
             "title": "Common Name"
+          },
+          "harmful_kinds": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HarmfulKindsOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only when reading one plant, not in lists."
           },
           "harmful_to_people": {
             "anyOf": [
@@ -9413,6 +9479,17 @@
             "title": "Family",
             "type": "string"
           },
+          "harmful_kinds": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HarmfulKindsOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only when reading one genus, not in lists or searches."
+          },
           "harmful_to_people": {
             "anyOf": [
               {
@@ -9535,6 +9612,17 @@
           "family": {
             "title": "Family",
             "type": "string"
+          },
+          "harmful_kinds": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HarmfulKindsOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only when reading one genus, not in lists or searches."
           },
           "harmful_to_people": {
             "anyOf": [

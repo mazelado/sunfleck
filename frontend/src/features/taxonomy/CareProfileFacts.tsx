@@ -30,11 +30,11 @@ function lightLevel(idealDli: number): LightLevel {
 interface CareProfileFactsProps {
   profile: CareProfile;
   /** Whether the plant is in the southern hemisphere, which shifts the months. */
-  southern?: boolean;
+  southern: boolean;
 }
 
 /** The essentials of a care profile, in plain words: water, light, humidity, and so on. */
-export function CareProfileFacts({ profile, southern = false }: CareProfileFactsProps) {
+export function CareProfileFacts({ profile, southern }: CareProfileFactsProps) {
   const { t, i18n } = useTranslation();
   const units = useUnits();
   const months = (list: number[]) => formatMonths(forHemisphere(list, southern), i18n.language);

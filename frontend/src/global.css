@@ -132,6 +132,12 @@ body,
   box-shadow: var(--sunfleck-card-shadow);
 }
 
+/* A card that's a link shows where the keyboard is, as Mantine's own buttons and links do. */
+a.sunfleck-card:focus-visible {
+  outline: 2px solid var(--mantine-primary-color-filled);
+  outline-offset: 2px;
+}
+
 .sunfleck-title[data-order="1"] {
   letter-spacing: -0.02em;
 }

@@ -15,11 +15,13 @@ import { useAreas } from "../../lib/useAreas";
 import { CareProfileFacts } from "./CareProfileFacts";
 import { CropTiming } from "./CropTiming";
 import { SafetyNotice } from "./SafetyNotice";
+import { useSouthern } from "./useSouthern";
 
 /** A genus or species: its names, and the care its profile suggests. */
 export function SpeciesPage() {
   const { t } = useTranslation();
   const areas = useAreas();
+  const southern = useSouthern();
   const species = useSpecies(Number(useParams().taxonId));
   const profile = useCareProfile(species.data?.care_profile?.key ?? null);
   const canEdit = useCanEdit();
@@ -77,7 +79,12 @@ export function SpeciesPage() {
         </Button>
       )}
       <ErrorAlert error={saveWish.error} />
-      <SafetyNotice toxicity={data.toxicity} harm={data.harmful_to_people} showUnknown />
+      <SafetyNotice
+        toxicity={data.toxicity}
+        harm={data.harmful_to_people}
+        kinds={data.harmful_kinds}
+        showUnknown
+      />
       <Paper withBorder radius="lg" p="lg">
         <Stack gap="xs">
           {details.map(([label, value]) => (
@@ -114,7 +121,7 @@ export function SpeciesPage() {
               </Button>
             </Group>
             <ErrorAlert error={profile.error} />
-            {profile.data && <CareProfileFacts profile={profile.data} />}
+            {profile.data && <CareProfileFacts profile={profile.data} southern={southern} />}
           </Stack>
         </Paper>
       )}

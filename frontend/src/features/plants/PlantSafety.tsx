@@ -12,8 +12,8 @@ import { SafetyNotice } from "../taxonomy/SafetyNotice";
 export function PlantSafety({ plant, canEdit }: { plant: Plant; canEdit: boolean }) {
   const { t } = useTranslation();
   if (plant.species) {
-    const { toxicity, harmful_to_people: harm } = plant.species;
-    return <SafetyNotice toxicity={toxicity} harm={harm} showUnknown brief />;
+    const { toxicity, harmful_to_people: harm, harmful_kinds: kinds } = plant.species;
+    return <SafetyNotice toxicity={toxicity} harm={harm} kinds={kinds} showUnknown brief />;
   }
   return (
     <Text size="sm" c="dimmed">

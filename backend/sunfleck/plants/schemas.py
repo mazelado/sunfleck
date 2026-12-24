@@ -29,10 +29,12 @@ from sunfleck.plants.models import (
     Wish,
 )
 from sunfleck.taxonomy.api import (
+    HarmfulKindsOut,
     HarmToPeopleOut,
     ToxicityOut,
     care_profile_ref,
     harm_to_people_out,
+    harmful_kinds_out,
     toxicity_out,
 )
 from sunfleck.taxonomy.models import Taxon, translated_names
@@ -158,6 +160,9 @@ class PlantSpeciesOut(Schema):
     )
     harmful_to_people: HarmToPeopleOut | None = Field(
         default=None, description="Known harm to people; None means unknown, never safe."
+    )
+    harmful_kinds: HarmfulKindsOut | None = Field(
+        default=None, description="Only when reading one plant, not in lists."
     )
 
 
@@ -439,6 +444,9 @@ def _needs_routine(plant: Plant) -> bool:
 
 
 def plant_out(plant: Plant, lang: str) -> PlantOut:
+    species = _species_out(plant, lang)
+    if species and plant.taxon:
+        species.harmful_kinds = harmful_kinds_out(plant.taxon, lang)
     return PlantOut(
         id=plant.pk,
         nickname=plant.nickname,
@@ -465,7 +473,7 @@ def plant_out(plant: Plant, lang: str) -> PlantOut:
         last_watered_at=_last_watered_at(plant),
         last_repotted_at=_last_repotted_at(plant),
         first_weeks_day=services.first_weeks_day(plant),
-        species=_species_out(plant, lang),
+        species=species,
         care_profile=_care_profile_out(plant, lang),
         created_at=plant.created_at,
         glance=_glance_out(plant),
