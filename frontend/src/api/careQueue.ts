@@ -113,20 +113,25 @@ export function sendCare(queryClient: QueryClient, care: CareToSend) {
     .catch(() => undefined);
 }
 
+/** Care kept to send later: `kept` is its id, to take it back with (keptCare.ts). */
+export interface KeptForLater {
+  kept: string;
+}
+
 /**
- * Send the care, and resolve with what was logged once it's sent; or with null as soon as it's
+ * Send the care, and resolve with what was logged once it's sent; or with its id as soon as it's
  * kept to send later (Sunfleck can't be reached), rather than waiting for that.
  */
-function sentOrKept<Result, Variables>(
+function sentOrKept<Result, Variables extends CareToSend>(
   queryClient: QueryClient,
   send: (variables: Variables) => Promise<Result>,
   variables: Variables,
-): Promise<Result | null> {
+): Promise<Result | KeptForLater> {
   return new Promise((resolve, reject) => {
     const unsubscribe = queryClient.getMutationCache().subscribe(({ mutation }) => {
       if (mutation?.state.variables === variables && mutation.state.isPaused) {
         unsubscribe();
-        resolve(null);
+        resolve({ kept: variables.care.id });
       }
     });
     send(variables).then(
@@ -143,8 +148,8 @@ function sentOrKept<Result, Variables>(
 }
 
 /**
- * Log care for a plant (`plantName`: its name, shown if the care is never sent): `log(body)` resolves with the care logged, or null when it's kept to
- * send later.
+ * Log care for a plant (`plantName`: its name, shown if the care is never sent): `log(body)` resolves with the care logged, or its id
+ * when it's kept to send later.
  */
 export function useLogCare(plantId: number, plantName?: string) {
   const queryClient = useQueryClient();
@@ -167,7 +172,7 @@ export function useLogCare(plantId: number, plantName?: string) {
 
 /**
  * Log the same care for several plants at once, e.g. watering a whole room: `log(body)` resolves
- * with the care logged, or null when it's kept to send later.
+ * with the care logged, or its id when it's kept to send later.
  */
 export function useLogCareForPlants() {
   const queryClient = useQueryClient();

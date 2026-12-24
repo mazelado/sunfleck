@@ -81,6 +81,23 @@ export function forgetCare(userId: number, careId: string) {
   keep(userId, (list) => list.filter((kept) => idOf(kept) !== careId));
 }
 
+/**
+ * Take back care that's kept and not sent yet, so it never is. False when it's too late: it's
+ * being sent, or was. (Sunfleck may have logged it already if only its answer was lost; it's then
+ * in the plant's history.)
+ */
+export function takeBackCare(queryClient: QueryClient, careId: string): boolean {
+  const cache = queryClient.getMutationCache();
+  const mutation = cache
+    .findAll({ mutationKey: [CARE], status: "pending" })
+    .find((each) => (each.state.variables as CareToSend).care.id === careId);
+  if (!mutation?.state.isPaused) return false;
+  cache.remove(mutation);
+  const userId = signedIn(queryClient);
+  if (userId !== undefined) forgetCare(userId, careId);
+  return true;
+}
+
 /** Send care again that Sunfleck refused, e.g. once the reason is dealt with. */
 export function sendAgain(queryClient: QueryClient, userId: number, kept: KeptCare) {
   upsert(userId, kept.care);

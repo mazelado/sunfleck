@@ -344,7 +344,7 @@ describe("today", () => {
 
     expect(await screen.findByText(/can't be reached/)).toBeVisible();
     await user.click(await screen.findByRole("button", { name: "Undo" }));
-    expect(await screen.findByText("Removed.")).toBeVisible();
+    expect(await screen.findByText("Undone: “Watered: Monty”.")).toBeVisible();
     expect(answers).toBe(2);
   });
 
@@ -446,6 +446,9 @@ describe("today", () => {
     // Done, but not sent: no Done button to tap twice.
     expect(screen.getByText("Waiting to send")).toBeVisible();
     expect(screen.queryByRole("button", { name: "Done: Water Monty" })).toBeNull();
+    // It no longer counts as due: only Fern's water and Basil's mist do.
+    expect(screen.queryByText("2 days overdue")).toBeNull();
+    expect(screen.getByText("to do").previousSibling).toHaveTextContent("2");
 
     // Sunfleck can be reached again (the phone says its network is back).
     server.use(
@@ -463,6 +466,33 @@ describe("today", () => {
       expect.objectContaining({ care_type_id: water.id, client_id: anyCareId }),
     ]);
     expect(screen.queryByText(/waiting to send|Sending/)).toBeNull();
+  });
+
+  it("undoes care that's kept and not sent yet", async () => {
+    signInAs(gardener);
+    withToday();
+    let sent = 0;
+    server.use(http.post("*/api/v1/plants/1/care-events", () => HttpResponse.error()));
+    const { user } = renderApp("/");
+    await user.click(await screen.findByRole("button", { name: "Done: Water Monty" }));
+    expect(await screen.findByText("Waiting to send")).toBeVisible();
+
+    await user.click(screen.getByRole("button", { name: "Undo" }));
+
+    // Due again, and never sent.
+    expect(await screen.findByRole("button", { name: "Done: Water Monty" })).toBeVisible();
+    expect(screen.getByText("2 days overdue")).toBeVisible();
+    server.use(
+      http.post("*/api/v1/plants/1/care-events", () => {
+        sent += 1;
+        return HttpResponse.json(event(99, 1), { status: 201 });
+      }),
+    );
+    window.dispatchEvent(new Event("online"));
+    await waitFor(() => {
+      expect(screen.queryByText(/^Offline/)).toBeNull();
+    });
+    expect(sent).toBe(0);
   });
 
   it("keeps care done while a proxy answers for Sunfleck, as it restarts", async () => {

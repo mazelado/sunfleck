@@ -56,7 +56,8 @@ saved as you go and when you leave or close the app, kept in the browser for 7 d
 you're signed in, and deleted when you sign out.
 
 Care done without a connection is kept on that phone: tap **Done**, **Water all**, or log it
-from a plant's page as usual, and it says "Kept on this phone". On Today and on the plant's
+from a plant's page as usual, and it says "Kept on this phone", with
+**Undo** until it's sent. On Today and on the plant's
 page the care shows **Waiting to send** instead of its button, the plant's history lists it at
 the top, and the top of the page says how many cares are waiting. They're sent by themselves, in the order they were done and with
 the time they were done, as soon as Sunfleck can be reached again, also if the app was closed in

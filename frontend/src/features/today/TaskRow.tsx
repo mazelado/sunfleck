@@ -45,14 +45,16 @@ export function TaskRow({ task, canEdit, queued }: TaskRowProps) {
   async function log(skipped: boolean) {
     setLeaving(true);
     try {
-      const event = await logCare.log({ care_type_id: task.care_type.id, notes: "", skipped });
+      const logged = await logCare.log({ care_type_id: task.care_type.id, notes: "", skipped });
       undoable(
         skipped
           ? t("today.skipped", labels)
           : t("care.logged", { action: done(task.care_type), plant: task.plant.nickname }),
-        event && [event],
+        logged,
         { plantId: task.plant.id, askSoil: new Map([[task.plant.id, task.plant.nickname]]) },
       );
+      // Kept to send later, its row stays, and is as before if that's undone.
+      if ("kept" in logged) setLeaving(false);
     } catch (error) {
       setLeaving(false);
       notifications.show({ color: "red", message: errorMessage(error) });
@@ -60,7 +62,9 @@ export function TaskRow({ task, canEdit, queued }: TaskRowProps) {
   }
 
   let status: ReactNode = null;
-  if (task.snoozed_until && task.snoozed_until === task.due_on) {
+  if (queued) {
+    // Done: no longer due.
+  } else if (task.snoozed_until && task.snoozed_until === task.due_on) {
     status = (
       <Badge variant="light" color="gray" tt="none" size="sm">
         {t("today.snoozed")}
@@ -78,7 +82,10 @@ export function TaskRow({ task, canEdit, queued }: TaskRowProps) {
 
   return (
     // Kept to send later, it stays, marked: it's done, but Sunfleck doesn't know yet.
-    <div className="sunfleck-task" data-leaving={(leaving && !queued?.kept) || undefined}>
+    <div
+      className="sunfleck-task"
+      data-leaving={((leaving || queued) && !queued?.kept) || undefined}
+    >
       <Group gap="8px 12px">
         <Group gap="sm" wrap="nowrap" className="sunfleck-task-plant">
           <Box w={44} style={{ flexShrink: 0 }}>

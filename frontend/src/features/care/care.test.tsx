@@ -139,7 +139,7 @@ describe("logging care", () => {
       client_id: anyCareId,
     });
     await user.click(screen.getByRole("button", { name: "Undo" }));
-    expect(await screen.findByText("Removed.")).toBeVisible();
+    expect(await screen.findByText("Undone: “Watered: Monty”.")).toBeVisible();
     expect(deleted).toBe(true);
   });
 

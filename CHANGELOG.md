@@ -90,6 +90,12 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 - **Later is clearer:** snoozing comes first, and **Skip this time** says when the care is next due.
   "Snooze until a day…" counts from the plant's own day. "Add details or another day…" is in the
   message after you mark care done, and on the plant's page (#497).
+- **Care kept without a connection can be undone:** **Undo** takes it back before it's sent. On Today
+  it no longer says "Due today" or counts as still to do (#498).
+- **Today keeps up while care is being saved:** the number to do goes down at once, and a room's card
+  folds away when its last care is done, instead of staying empty (#498).
+- **Fewer messages over the list:** at most two about care show at a time, and after **Undo**, the
+  message says what was undone (#498).
 
 ## [2.10.0] - 2026-12-23
 
