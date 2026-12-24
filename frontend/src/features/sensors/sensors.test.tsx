@@ -53,7 +53,7 @@ function withSensors(initial: PlantSensor[], days: SensorDay[] = []) {
   withPlant(montyPlant());
   server.use(
     http.get("*/api/v1/plants/7/sensors", () =>
-      HttpResponse.json({ items, count: items.length, plugin_on: true }),
+      HttpResponse.json({ items, count: items.length, room: [], plugin_on: true }),
     ),
     http.get("*/api/v1/plants/7/sensors/:kind/days", () => HttpResponse.json(listOf(days))),
     http.put("*/api/v1/plants/7/sensors/:kind", async ({ request, params }) => {
@@ -98,7 +98,7 @@ describe("the Sensors card", () => {
     server.use(
       http.get("*/api/v1/plants/7/sensors", () => {
         asked = true;
-        return HttpResponse.json({ items: [], count: 0, plugin_on: false });
+        return HttpResponse.json({ items: [], count: 0, room: [], plugin_on: false });
       }),
     );
 

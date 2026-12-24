@@ -9,7 +9,9 @@ import { FullPageLoader } from "../../components/FullPageLoader";
 import { useCanEdit } from "../../lib/useCanEdit";
 import { useUnits } from "../../lib/useUnits";
 import { useAreas } from "../../lib/useAreas";
+import { useRoomSensors } from "../../api/sensors";
 import { LocationPlants } from "../plants/LocationPlants";
+import { RoomSensorsCard } from "../sensors/RoomSensorsCard";
 import { LocationKindBadge } from "./LocationKindBadge";
 import { describeConditions } from "./describe";
 import { LightCard } from "./LightCard";
@@ -25,6 +27,11 @@ export function LocationPage() {
   const units = useUnits();
   const siteHome = useSiteHome(Number(params.siteId));
   const estimate = useHumidityEstimate(found.data).data;
+
+  const sensors = useRoomSensors(Number(params.locationId), found.data?.kind === "indoor").data;
+  const humidityMeasured = sensors?.items.some(
+    (sensor) => sensor.kind === "humidity" && sensor.weekly_air.value !== null,
+  );
 
   if (found.isPending) {
     return <FullPageLoader />;
@@ -52,7 +59,9 @@ export function LocationPage() {
             {estimate != null && (
               <Text size="sm" c="dimmed">
                 {t("places.humidityEstimate", { percent: estimate })}
-                {location.humidity && ` ${t("places.humiditySettingWins")}`}
+                {humidityMeasured
+                  ? ` ${t("places.humiditySensorWins")}`
+                  : location.humidity && ` ${t("places.humiditySettingWins")}`}
               </Text>
             )}
           </>
@@ -83,6 +92,8 @@ export function LocationPage() {
       />
 
       <LightCard site={site} location={location} />
+
+      <RoomSensorsCard location={location} />
 
       <LocationPlants location={location} />
     </Stack>

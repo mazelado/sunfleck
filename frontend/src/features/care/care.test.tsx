@@ -381,6 +381,7 @@ describe("the soil question", () => {
             },
           ],
           count: 1,
+          room: [],
           plugin_on: true,
         }),
       ),

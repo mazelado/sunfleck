@@ -5,8 +5,9 @@ import { useTranslation } from "react-i18next";
 
 import { ApiError } from "../../api/errors";
 import {
-  type PlantSensor,
+  type Sensor,
   type SensorChoice,
+  type SensorOwner,
   useChooseSensor,
   useSensorChoices,
 } from "../../api/sensors";
@@ -16,10 +17,9 @@ import { SensorChoices } from "./SensorChoices";
 import { kindInSentence, kindName } from "./sensorKinds";
 
 interface SensorDialogProps {
-  plantId: number;
-  plantName: string;
+  owner: SensorOwner;
   /** The sensor to change; none to add one, of one of `freeKinds`. */
-  current?: PlantSensor;
+  current?: Sensor;
   freeKinds: string[];
   onClose: () => void;
 }
@@ -29,17 +29,11 @@ const keyOf = (sensor: Pick<SensorChoice, "plugin_id" | "sensor_id">) =>
   JSON.stringify([sensor.plugin_id, sensor.sensor_id]);
 
 /**
- * Choose a sensor for a plant: what it measures (when adding one), then which of the sensors
- * the plugins offer for that. Choosing another than the plant has is asked first, since the
+ * Choose a sensor for a plant or a room: what it measures (when adding one), then which of the sensors
+ * the plugins offer for that. Choosing another than it has is asked first, since the
  * readings kept so far are forgotten.
  */
-export function SensorDialog({
-  plantId,
-  plantName,
-  current,
-  freeKinds,
-  onClose,
-}: SensorDialogProps) {
+export function SensorDialog({ owner, current, freeKinds, onClose }: SensorDialogProps) {
   const { t } = useTranslation();
   const [kind, setKind] = useState<string | null>(
     current?.kind ?? (freeKinds.length === 1 ? (freeKinds[0] ?? null) : null),
@@ -48,7 +42,7 @@ export function SensorDialog({
   const [confirming, setConfirming] = useState(false);
   const [stale, setStale] = useState(false);
   const choices = useSensorChoices(kind);
-  const choose = useChooseSensor(plantId);
+  const choose = useChooseSensor(owner);
   const choice = choices.data?.find((each) => keyOf(each) === chosen);
 
   async function save() {
@@ -78,7 +72,7 @@ export function SensorDialog({
       return; // anything else is shown below
     }
     notifications.show({
-      message: t("sensors.chosen", { kind: kindInSentence(kind, t), plant: plantName }),
+      message: t("sensors.chosen", { kind: kindInSentence(kind, t), plant: owner.name }),
     });
     onClose();
   }

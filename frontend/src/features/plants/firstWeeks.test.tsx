@@ -37,7 +37,7 @@ const aroid: CareProfile = {
 function withNoSensors() {
   server.use(
     http.get("*/api/v1/plants/:plantId/sensors", () =>
-      HttpResponse.json({ items: [], count: 0, plugin_on: false }),
+      HttpResponse.json({ items: [], count: 0, room: [], plugin_on: false }),
     ),
   );
 }

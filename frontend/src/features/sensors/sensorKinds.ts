@@ -4,6 +4,8 @@ import { celsiusToDisplay, formatNumber, temperatureUnit, type UnitSystem } from
 
 /** The kinds of sensor Sunfleck knows, in the order they're offered. */
 export const KNOWN_KINDS = ["soil_moisture", "illuminance", "temperature", "humidity"] as const;
+/** The kinds a room can have, for every plant in it. */
+export const AIR_KINDS = ["temperature", "humidity"] as const;
 type KnownKind = (typeof KNOWN_KINDS)[number];
 
 function isKnown(kind: string): kind is KnownKind {

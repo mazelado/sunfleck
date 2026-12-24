@@ -29,7 +29,7 @@ function withFlowerings(initial: Flowering[]) {
   const sent: { method: string; url: string; body: unknown }[] = [];
   server.use(
     http.get("*/api/v1/plants/:plantId/sensors", () =>
-      HttpResponse.json({ items: [], count: 0, plugin_on: false }),
+      HttpResponse.json({ items: [], count: 0, room: [], plugin_on: false }),
     ),
     http.get("*/api/v1/plants/7/flowerings", () => HttpResponse.json(listOf(items))),
     http.post("*/api/v1/plants/7/flowerings", async ({ request }) => {

@@ -115,6 +115,7 @@ describe("accessibility", () => {
             },
           ],
           count: 1,
+          room: [],
           plugin_on: true,
         }),
       ),

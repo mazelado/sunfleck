@@ -1543,6 +1543,7 @@ describe("plant page", () => {
             },
           ],
           count: 1,
+          room: [],
           plugin_on: true,
         }),
       ),
