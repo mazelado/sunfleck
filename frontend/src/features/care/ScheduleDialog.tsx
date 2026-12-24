@@ -1,7 +1,6 @@
 import {
   Button,
   Group,
-  Modal,
   NumberInput,
   SegmentedControl,
   Select,
@@ -23,6 +22,7 @@ import {
   useDeleteSchedule,
   useUpdateSchedule,
 } from "../../api/schedules";
+import { Dialog } from "../../components/Dialog";
 import { ConfirmDeleteButton } from "../../components/ConfirmDeleteButton";
 import { ErrorAlert } from "../../components/ErrorAlert";
 import { useApplyFieldErrors } from "../auth/serverErrors";
@@ -109,8 +109,7 @@ export function ScheduleDialog({ plant, schedule, scheduled, onClose }: Schedule
   });
 
   return (
-    <Modal
-      opened
+    <Dialog
       onClose={onClose}
       title={schedule ? t("schedules.editTitle", { name: careName }) : t("schedules.addTitle")}
     >
@@ -222,6 +221,6 @@ export function ScheduleDialog({ plant, schedule, scheduled, onClose }: Schedule
           }}
         />
       )}
-    </Modal>
+    </Dialog>
   );
 }

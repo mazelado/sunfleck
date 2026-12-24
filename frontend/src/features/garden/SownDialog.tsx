@@ -1,10 +1,11 @@
-import { Button, Group, Modal, Select, Stack, Text, TextInput } from "@mantine/core";
+import { Button, Group, Select, Stack, Text, TextInput } from "@mantine/core";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 
 import { type CalendarEntry, useSown } from "../../api/garden";
 import { useSites } from "../../api/places";
+import { Dialog } from "../../components/Dialog";
 import { ErrorAlert } from "../../components/ErrorAlert";
 import { locationOptions } from "../plants/locationOptions";
 import { todayIso } from "../../lib/dates";
@@ -19,7 +20,7 @@ export function SownDialog({ entry, onClose }: { entry: CalendarEntry; onClose: 
   const [sownOn, setSownOn] = useState(todayIso());
 
   return (
-    <Modal opened onClose={onClose} title={t("calendar.sownTitle", { name: entry.name })}>
+    <Dialog onClose={onClose} title={t("calendar.sownTitle", { name: entry.name })}>
       <Stack gap="sm">
         <ErrorAlert error={sown.error} />
         <Text size="sm">{t("calendar.sownHelp")}</Text>
@@ -68,6 +69,6 @@ export function SownDialog({ entry, onClose }: { entry: CalendarEntry; onClose: 
           </Button>
         </Group>
       </Stack>
-    </Modal>
+    </Dialog>
   );
 }

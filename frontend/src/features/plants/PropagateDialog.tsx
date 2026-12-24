@@ -1,4 +1,4 @@
-import { Button, Group, Modal, NumberInput, Select, Stack, Text, TextInput } from "@mantine/core";
+import { Button, Group, NumberInput, Select, Stack, Text, TextInput } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { useTranslation } from "react-i18next";
 
@@ -9,6 +9,7 @@ import {
   type PropagationMethod,
   usePropagate,
 } from "../../api/plants";
+import { Dialog } from "../../components/Dialog";
 import { ErrorAlert } from "../../components/ErrorAlert";
 import { useApplyFieldErrors } from "../auth/serverErrors";
 import { locationOptions } from "./locationOptions";
@@ -65,11 +66,7 @@ export function PropagateDialog({ plant, onClose }: { plant: Plant; onClose: () 
   });
 
   return (
-    <Modal
-      opened
-      onClose={onClose}
-      title={t("plants.lineage.dialogTitle", { name: plant.nickname })}
-    >
+    <Dialog onClose={onClose} title={t("plants.lineage.dialogTitle", { name: plant.nickname })}>
       <form onSubmit={handleSubmit} noValidate>
         <Stack gap="sm">
           <ErrorAlert error={propagate.error} />
@@ -116,6 +113,6 @@ export function PropagateDialog({ plant, onClose }: { plant: Plant; onClose: () 
           </Group>
         </Stack>
       </form>
-    </Modal>
+    </Dialog>
   );
 }

@@ -1,8 +1,9 @@
 import { todayIso } from "../../lib/dates";
-import { Button, Chip, Group, Modal, Radio, Stack, Text, TextInput } from "@mantine/core";
+import { Button, Chip, Group, Radio, Stack, Text, TextInput } from "@mantine/core";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { Dialog } from "../../components/Dialog";
 import { ErrorAlert } from "../../components/ErrorAlert";
 import { formatDate } from "../plants/dates";
 import { addDays } from "../today/grouping";
@@ -57,7 +58,7 @@ export function PutOffDialog({
   }
 
   return (
-    <Modal opened onClose={onClose} title={t("putOff.title", { plant: plantName })}>
+    <Dialog onClose={onClose} title={t("putOff.title", { plant: plantName })}>
       <Stack gap="md">
         {care.length === 0 ? (
           <Text size="sm">{t("putOff.nothing")}</Text>
@@ -130,6 +131,6 @@ export function PutOffDialog({
           )}
         </Group>
       </Stack>
-    </Modal>
+    </Dialog>
   );
 }

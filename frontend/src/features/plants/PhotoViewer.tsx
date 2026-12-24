@@ -1,4 +1,4 @@
-import { Button, Group, Image, Modal, Stack, Text, TextInput } from "@mantine/core";
+import { Button, Group, Image, Stack, Text, TextInput } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { IconCrop, IconStar } from "@tabler/icons-react";
 import { useState } from "react";
@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 
 import { useCropPhoto, useDeletePhoto, useSetCoverPhoto, useUpdatePhoto } from "../../api/photos";
 import type { Photo } from "../../api/plants";
+import { Dialog } from "../../components/Dialog";
 import { ConfirmDeleteButton } from "../../components/ConfirmDeleteButton";
 import { ErrorAlert } from "../../components/ErrorAlert";
 import { type CropArea, PhotoCropper } from "../../components/PhotoCropper";
@@ -39,7 +40,12 @@ export function PhotoViewer({
   const taken = formatDateTime(photo.taken_at, i18n.language);
 
   return (
-    <Modal opened onClose={onClose} size="xl" title={t("plants.taken", { date: taken })}>
+    <Dialog
+      closeOnClickOutside={!cropping}
+      onClose={onClose}
+      size="xl"
+      title={t("plants.taken", { date: taken })}
+    >
       {cropping ? (
         <CropPhoto
           photo={photo}
@@ -126,7 +132,7 @@ export function PhotoViewer({
           )}
         </Stack>
       )}
-    </Modal>
+    </Dialog>
   );
 }
 

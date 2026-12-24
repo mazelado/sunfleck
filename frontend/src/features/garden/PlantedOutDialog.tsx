@@ -1,8 +1,9 @@
-import { Button, Group, Modal, Select, Stack, Text, TextInput } from "@mantine/core";
+import { Button, Group, Select, Stack, Text, TextInput } from "@mantine/core";
 import { useTranslation } from "react-i18next";
 
 import { usePlantedOut } from "../../api/garden";
 import { useSites } from "../../api/places";
+import { Dialog } from "../../components/Dialog";
 import { ErrorAlert } from "../../components/ErrorAlert";
 import { useApplyFieldErrors } from "../auth/serverErrors";
 import { locationOptions } from "../plants/locationOptions";
@@ -44,7 +45,7 @@ export function PlantedOutDialog({
   });
 
   return (
-    <Modal opened onClose={onClose} title={t("plantingOut.dialogTitle", { name: plantName })}>
+    <Dialog onClose={onClose} title={t("plantingOut.dialogTitle", { name: plantName })}>
       <form onSubmit={handleSubmit} noValidate>
         <Stack gap="sm">
           <ErrorAlert error={plantedOut.error} />
@@ -79,6 +80,6 @@ export function PlantedOutDialog({
           </Group>
         </Stack>
       </form>
-    </Modal>
+    </Dialog>
   );
 }

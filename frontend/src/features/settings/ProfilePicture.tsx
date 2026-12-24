@@ -3,7 +3,6 @@ import {
   Button,
   FileButton,
   Group,
-  Modal,
   Paper,
   Stack,
   Text,
@@ -15,6 +14,7 @@ import { IconCrop, IconPhoto } from "@tabler/icons-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { type Me, useCropAvatar, useRemoveAvatar, useSetAvatar } from "../../api/accounts";
+import { Dialog } from "../../components/Dialog";
 import { ErrorAlert } from "../../components/ErrorAlert";
 import { PersonAvatar } from "../../components/PersonAvatar";
 import { type CropArea, PhotoCropper } from "../../components/PhotoCropper";
@@ -179,7 +179,7 @@ function FrameDialog({
   const [crop, setCrop] = useState<CropArea | null>(initial);
 
   return (
-    <Modal opened onClose={onCancel} title={t("profile.pictureFrame")} size="lg">
+    <Dialog onClose={onCancel} title={t("profile.pictureFrame")} size="lg">
       <Stack>
         <PhotoCropper src={url} shape="round" aspect={1} initial={initial} onChange={setCrop} />
         <ErrorAlert error={error} />
@@ -212,6 +212,6 @@ function FrameDialog({
           </Group>
         </Group>
       </Stack>
-    </Modal>
+    </Dialog>
   );
 }

@@ -1,4 +1,4 @@
-import { Button, Checkbox, Group, Modal, Select, Stack, Textarea, TextInput } from "@mantine/core";
+import { Button, Checkbox, Group, Select, Stack, Textarea, TextInput } from "@mantine/core";
 import { isNotEmpty } from "@mantine/form";
 import { notifications } from "@mantine/notifications";
 import { IconPlus } from "@tabler/icons-react";
@@ -9,6 +9,7 @@ import { type CareEvent, type Feedback, useCareTypes, useUpdateCareEvent } from 
 import { useLogCare } from "../../api/careQueue";
 import { useFertilizers } from "../../api/fertilizers";
 import { useSchedules } from "../../api/schedules";
+import { Dialog } from "../../components/Dialog";
 import { ErrorAlert } from "../../components/ErrorAlert";
 import { toLocalInput } from "../../lib/relativeTime";
 import { useUnits } from "../../lib/useUnits";
@@ -171,7 +172,7 @@ export function CareEventDialog({
   });
 
   return (
-    <Modal opened onClose={onClose} title={event ? t("care.editCare") : t("care.logCare")}>
+    <Dialog onClose={onClose} title={event ? t("care.editCare") : t("care.logCare")}>
       <form onSubmit={handleSubmit} noValidate>
         <Stack gap="sm">
           <ErrorAlert error={save.error} />
@@ -276,6 +277,6 @@ export function CareEventDialog({
           }}
         />
       )}
-    </Modal>
+    </Dialog>
   );
 }

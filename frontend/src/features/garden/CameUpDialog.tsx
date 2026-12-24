@@ -1,7 +1,8 @@
-import { Button, Group, Modal, Stack, TextInput } from "@mantine/core";
+import { Button, Group, Stack, TextInput } from "@mantine/core";
 import { useTranslation } from "react-i18next";
 
 import { useCameUp } from "../../api/garden";
+import { Dialog } from "../../components/Dialog";
 import { ErrorAlert } from "../../components/ErrorAlert";
 import { useApplyFieldErrors } from "../auth/serverErrors";
 import { todayIso } from "../../lib/dates";
@@ -34,7 +35,7 @@ export function CameUpDialog({
   });
 
   return (
-    <Modal opened onClose={onClose} title={t("comingUp.dialogTitle", { name: plantName })}>
+    <Dialog onClose={onClose} title={t("comingUp.dialogTitle", { name: plantName })}>
       <form onSubmit={handleSubmit} noValidate>
         <Stack gap="sm">
           <ErrorAlert error={cameUp.error} />
@@ -57,6 +58,6 @@ export function CameUpDialog({
           </Group>
         </Stack>
       </form>
-    </Modal>
+    </Dialog>
   );
 }

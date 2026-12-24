@@ -30,7 +30,6 @@ export function PlantLocationField({ sites, inputProps, onAddLocation }: PlantLo
       <Button
         variant="subtle"
         size="compact-sm"
-        className="sunfleck-long-button"
         leftSection={<IconPlus size={14} />}
         onClick={onAddLocation}
         style={{ alignSelf: "flex-start" }}
@@ -43,12 +42,7 @@ export function PlantLocationField({ sites, inputProps, onAddLocation }: PlantLo
       <Text size="sm" c="dimmed">
         {t("plants.noLocationsYet")}
       </Text>
-      <Button
-        className="sunfleck-long-button"
-        variant="light"
-        leftSection={<IconPlus size={16} />}
-        onClick={onAddLocation}
-      >
+      <Button variant="light" leftSection={<IconPlus size={16} />} onClick={onAddLocation}>
         {t("plants.addPlaceAndLocation")}
       </Button>
     </Stack>

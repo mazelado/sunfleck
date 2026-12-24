@@ -1,7 +1,6 @@
 import {
   Button,
   Group,
-  Modal,
   NumberInput,
   SegmentedControl,
   Stack,
@@ -21,6 +20,7 @@ import {
   useDeleteFertilizer,
   useSaveFertilizer,
 } from "../../api/fertilizers";
+import { Dialog } from "../../components/Dialog";
 import { ConfirmDeleteButton } from "../../components/ConfirmDeleteButton";
 import { ErrorAlert } from "../../components/ErrorAlert";
 import { useUnits } from "../../lib/useUnits";
@@ -74,8 +74,7 @@ export function FertilizerDialog({ fertilizer, onClose }: FertilizerDialogProps)
   });
 
   return (
-    <Modal
-      opened
+    <Dialog
       onClose={onClose}
       title={fertilizer ? t("fertilizers.edit", { name: fertilizer.name }) : t("fertilizers.new")}
     >
@@ -184,6 +183,6 @@ export function FertilizerDialog({ fertilizer, onClose }: FertilizerDialogProps)
           </Group>
         </Stack>
       </form>
-    </Modal>
+    </Dialog>
   );
 }

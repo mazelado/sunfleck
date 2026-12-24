@@ -1,4 +1,4 @@
-import { Alert, Button, Group, Modal, Radio, Stack, Text } from "@mantine/core";
+import { Alert, Button, Group, Radio, Stack, Text } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -10,6 +10,7 @@ import {
   useChooseSensor,
   useSensorChoices,
 } from "../../api/sensors";
+import { Dialog } from "../../components/Dialog";
 import { ErrorAlert } from "../../components/ErrorAlert";
 import { SensorChoices } from "./SensorChoices";
 import { kindInSentence, kindName } from "./sensorKinds";
@@ -86,7 +87,7 @@ export function SensorDialog({
     ? t("sensors.changeTitle", { kind: kindInSentence(current.kind, t) })
     : t("sensors.add");
   return (
-    <Modal opened onClose={onClose} title={title}>
+    <Dialog onClose={onClose} title={title}>
       <Stack gap="md">
         {confirming && current && choice ? (
           <Text size="sm">
@@ -148,6 +149,6 @@ export function SensorDialog({
           </Button>
         </Group>
       </Stack>
-    </Modal>
+    </Dialog>
   );
 }

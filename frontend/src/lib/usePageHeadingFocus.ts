@@ -41,7 +41,7 @@ function focusHeadingWhenShown(): () => void {
 }
 
 /** Whether it's done: the heading was focused, or focus is somewhere it should stay. */
-function focusHeading(): boolean {
+export function focusHeading(): boolean {
   const active = document.activeElement;
   if (active?.closest("[role='dialog'], input, textarea, select, [contenteditable='true']")) {
     return true;

@@ -3,7 +3,6 @@ import {
   Button,
   Group,
   Loader,
-  Modal,
   NumberInput,
   Paper,
   Stack,
@@ -19,6 +18,7 @@ import { useTranslation } from "react-i18next";
 
 import { type Seed, useDeleteSeed, useSaveSeed, useSeeds } from "../../api/garden";
 import { PlantsViewsHeader } from "../plants/PlantsViewsHeader";
+import { Dialog } from "../../components/Dialog";
 import { ConfirmDeleteButton } from "../../components/ConfirmDeleteButton";
 import { ErrorAlert } from "../../components/ErrorAlert";
 import { sentenceCase } from "../../lib/text";
@@ -183,7 +183,7 @@ function SeedForm({ seed, onClose }: { seed?: Seed; onClose: () => void }) {
   });
 
   return (
-    <Modal opened onClose={onClose} title={seed ? t("seeds.editTitle") : t("seeds.add")}>
+    <Dialog onClose={onClose} title={seed ? t("seeds.editTitle") : t("seeds.add")}>
       <form onSubmit={handleSubmit} noValidate>
         <Stack gap="sm">
           <ErrorAlert error={save.error} />
@@ -260,6 +260,6 @@ function SeedForm({ seed, onClose }: { seed?: Seed; onClose: () => void }) {
           </Group>
         </Stack>
       </form>
-    </Modal>
+    </Dialog>
   );
 }

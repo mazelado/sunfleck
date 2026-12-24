@@ -1,8 +1,9 @@
-import { Anchor, Modal } from "@mantine/core";
+import { Anchor } from "@mantine/core";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useWishSpots } from "../../api/places";
+import { Dialog } from "../../components/Dialog";
 import { ErrorAlert } from "../../components/ErrorAlert";
 import { SpotList } from "./SpotList";
 
@@ -25,8 +26,8 @@ export function WishSpotsButton({ wishId, name }: { wishId: number; name: string
         {t("spots.wishLink")}
       </Anchor>
       {open && (
-        <Modal
-          opened
+        <Dialog
+          closeOnClickOutside
           onClose={() => {
             setOpen(false);
           }}
@@ -34,7 +35,7 @@ export function WishSpotsButton({ wishId, name }: { wishId: number; name: string
         >
           <ErrorAlert error={spots.error} />
           {spots.data && <SpotList data={spots.data} />}
-        </Modal>
+        </Dialog>
       )}
     </>
   );
