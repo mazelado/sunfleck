@@ -13,9 +13,9 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 
 - **The Care guide has pictures:** every care profile has a drawing of its kind of plant, and names
   plants you may know, such as "Tomato, pepper, cucumber", instead of "9 genera". The profiles are
-  in groups, such as **Succulents and cacti**, rather than one long list from A to Z.
+  in groups, such as **Succulents and cacti**, rather than one long list from A to Z (#502).
 - **The Care guide starts with your own plants:** the profiles they use come first, with your
-  photos.
+  photos (#502).
 
 ### Fixed
 
