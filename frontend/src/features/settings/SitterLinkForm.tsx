@@ -1,7 +1,7 @@
 import { todayIso } from "../../lib/dates";
 import { Button, Group, Paper, Stack, Text, TextInput } from "@mantine/core";
 import { isNotEmpty } from "@mantine/form";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { type SitterLink, useCreateSitterLink } from "../../api/sitters";
@@ -22,29 +22,39 @@ interface Values {
 }
 
 interface SitterLinkFormProps {
-  /** The days to start with; a week from today without them. */
-  startsOn?: string;
-  endsOn?: string;
+  /** The days, when the page has asked for them; otherwise the form does. */
+  days?: { from: string; to: string };
 }
 
 /**
  * Make a link for a plant sitter: their name and the days it works (a week from today to
  * start with). The new link is shown once, to copy or scan, since it can't be shown again.
  */
-export function SitterLinkForm({ startsOn, endsOn }: SitterLinkFormProps = {}) {
+export function SitterLinkForm({ days }: SitterLinkFormProps = {}) {
   const { t, i18n } = useTranslation();
   const create = useCreateSitterLink();
   const [made, setMade] = useState<(SitterLink & { url: string }) | null>(null);
+  // It's shown only this once: to it, wherever the page was.
+  const result = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (made) result.current?.focus();
+  }, [made]);
   const today = todayIso();
   const form = useForm<Values>({
     initialValues: {
       sitterName: "",
-      startsOn: startsOn ?? today,
-      endsOn: endsOn ?? addDays(startsOn ?? today, 6),
+      startsOn: today,
+      endsOn: addDays(today, 6),
     },
     validate: {
       sitterName: isNotEmpty(t("sitters.nameRequired")),
+      startsOn: (value) => {
+        if (!value) return t("validation.required");
+        return value < today ? t("away.startsInThePast") : null;
+      },
       endsOn: (value, values) => {
+        if (!value) return t("validation.required");
+        if (!values.startsOn) return null;
         if (value < values.startsOn) return t("sitters.endsBeforeStart");
         if (value > addDays(values.startsOn, MAX_DAYS - 1)) {
           return t("sitters.tooLong", { count: MAX_DAYS });
@@ -59,8 +69,8 @@ export function SitterLinkForm({ startsOn, endsOn }: SitterLinkFormProps = {}) {
       setMade(
         await create.mutateAsync({
           sitter_name: values.sitterName.trim(),
-          starts_on: values.startsOn,
-          ends_on: values.endsOn,
+          starts_on: days?.from ?? values.startsOn,
+          ends_on: days?.to ?? values.endsOn,
         }),
       );
       form.reset();
@@ -82,31 +92,44 @@ export function SitterLinkForm({ startsOn, endsOn }: SitterLinkFormProps = {}) {
             maxLength={100}
             {...form.getInputProps("sitterName")}
           />
-          <Group grow align="flex-start">
-            <TextInput
-              type="date"
-              label={t("sitters.startsOn")}
-              min={today}
-              withAsterisk
-              aria-required
-              {...form.getInputProps("startsOn")}
-            />
-            <TextInput
-              type="date"
-              label={t("sitters.endsOn")}
-              min={form.getValues().startsOn}
-              withAsterisk
-              aria-required
-              {...form.getInputProps("endsOn")}
-            />
-          </Group>
+          {!days && (
+            <Group align="flex-start">
+              <TextInput
+                type="date"
+                // Side by side only where the whole date fits.
+                style={{ flex: "1 1 8.5rem" }}
+                label={t("sitters.startsOn")}
+                min={today}
+                withAsterisk
+                aria-required
+                {...form.getInputProps("startsOn")}
+              />
+              <TextInput
+                type="date"
+                style={{ flex: "1 1 8.5rem" }}
+                label={t("sitters.endsOn")}
+                min={form.getValues().startsOn}
+                withAsterisk
+                aria-required
+                {...form.getInputProps("endsOn")}
+              />
+            </Group>
+          )}
           <Button type="submit" loading={create.isPending} style={{ alignSelf: "flex-start" }}>
             {t("sitters.make")}
           </Button>
         </Stack>
       </form>
       {made && (
-        <Paper withBorder radius="md" p="md" bg="var(--mantine-color-green-light)" role="status">
+        <Paper
+          ref={result}
+          tabIndex={-1}
+          withBorder
+          radius="md"
+          p="md"
+          bg="var(--mantine-color-leaf-light)"
+          role="status"
+        >
           <Stack gap="xs">
             <Text fw={500}>
               {t("sitters.made", {

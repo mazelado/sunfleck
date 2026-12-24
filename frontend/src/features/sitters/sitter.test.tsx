@@ -1,6 +1,6 @@
 import { screen, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 
 import type { SitterPage, SitterTask } from "../../api/sitters";
 import { accessibilityProblems } from "../../test/axe";
@@ -66,6 +66,10 @@ function card(name: string): HTMLElement {
   return screen.getByText(name).closest("div.mantine-Paper-root") as HTMLElement;
 }
 
+beforeEach(() => {
+  sessionStorage.clear();
+});
+
 describe("a plant sitter's page", () => {
   it("shows today's and tomorrow's care, with each plant's note, in the link's units", async () => {
     withLink();
@@ -90,26 +94,90 @@ describe("a plant sitter's page", () => {
     const { sent, undone } = withLink();
     const { user } = renderApp("/sit/abc");
 
-    await user.click(await within(await findCard("Monty")).findByRole("button", { name: "Water" }));
+    await user.click(
+      await within(await findCard("Monty")).findByRole("button", { name: "Watered: Monty" }),
+    );
     await user.click(within(card("Monty")).getByRole("button", { name: "A little damp" }));
 
     expect(await within(card("Monty")).findByText("Done")).toBeVisible();
     // Not still waiting: it's done.
-    expect(within(card("Monty")).getByRole("button", { name: "Undo" })).not.toHaveAttribute(
-      "data-loading",
-    );
+    expect(
+      within(card("Monty")).getByRole("button", { name: "Undo: Water Monty" }),
+    ).not.toHaveAttribute("data-loading");
     expect(sent).toEqual([{ schedule_id: 1, skipped: false, feedback: "just_right" }]);
-    await user.click(within(card("Monty")).getByRole("button", { name: "Undo" }));
-    expect(await within(card("Monty")).findByRole("button", { name: "Water" })).toBeVisible();
+    await user.click(within(card("Monty")).getByRole("button", { name: "Undo: Water Monty" }));
+    expect(
+      await within(card("Monty")).findByRole("button", { name: "Watered: Monty" }),
+    ).toBeVisible();
     expect(undone).toEqual(["41"]);
+  });
+
+  it("can close the question about the soil, and keeps the keyboard's place", async () => {
+    const { sent } = withLink();
+    const { user } = renderApp("/sit/abc");
+
+    await user.click(await screen.findByRole("button", { name: "Watered: Monty" }));
+    expect(screen.getByRole("group", { name: "How was the soil?" })).toHaveFocus();
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(screen.getByRole("button", { name: "Watered: Monty" })).toBeVisible();
+    expect(screen.getByRole("group", { name: "Water: Monty" })).toHaveFocus();
+    expect(sent).toEqual([]);
+  });
+
+  it("still shows what was done after a reload, once it's off the server's list", async () => {
+    let tasks = [rotate];
+    withLink();
+    server.use(http.get("*/api/v1/sit/abc", () => HttpResponse.json({ ...page, tasks })));
+    const first = renderApp("/sit/abc");
+    await first.user.click(await screen.findByRole("button", { name: "Rotated: Fern" }));
+    await screen.findByText("Done");
+    first.unmount();
+    tasks = [];
+
+    renderApp("/sit/abc");
+
+    expect(await screen.findByText("Done")).toBeVisible();
+    expect(screen.getByRole("button", { name: "Undo: Rotate Fern" })).toBeVisible();
+  });
+
+  it("says so when the link ends while the page is open", async () => {
+    withLink({ ...page, tasks: [rotate] });
+    const { user } = renderApp("/sit/abc");
+    const done = await screen.findByRole("button", { name: "Rotated: Fern" });
+    const ended = () =>
+      HttpResponse.json(
+        { error: { code: "sitter_link_ended", message: "", details: {} } },
+        { status: 410 },
+      );
+    server.use(http.get("*/api/v1/sit/abc", ended), http.post("*/api/v1/sit/abc/care", ended));
+
+    await user.click(done);
+
+    expect(await screen.findByRole("heading", { name: "This link has ended" })).toBeVisible();
+  });
+
+  it("doesn't blame the link when Sunfleck has a problem", async () => {
+    server.use(http.get("*/api/v1/sit/abc", () => new HttpResponse(null, { status: 502 })));
+    const { user } = renderApp("/sit/abc");
+
+    expect(
+      await screen.findByRole("heading", { name: "The plants couldn't be loaded" }),
+    ).toBeVisible();
+    withLink();
+    await user.click(screen.getByRole("button", { name: "Try again" }));
+    expect(await screen.findByRole("heading", { name: "Hi Ana!" })).toBeVisible();
   });
 
   it("skips watering when the soil is still wet", async () => {
     const { sent } = withLink();
     const { user } = renderApp("/sit/abc");
 
-    await user.click(await within(await findCard("Monty")).findByRole("button", { name: "Water" }));
-    await user.click(within(card("Monty")).getByRole("button", { name: "Still wet: don't water" }));
+    await user.click(
+      await within(await findCard("Monty")).findByRole("button", { name: "Watered: Monty" }),
+    );
+    await user.click(
+      within(card("Monty")).getByRole("button", { name: "Still wet: I didn't water" }),
+    );
 
     expect(await within(card("Monty")).findByText("Skipped")).toBeVisible();
     expect(sent).toEqual([{ schedule_id: 1, skipped: true, feedback: "still_wet" }]);
@@ -119,11 +187,11 @@ describe("a plant sitter's page", () => {
     const { sent } = withLink({ ...page, tasks: [rotate, { ...rotate, schedule_id: 3 }] });
     const { user } = renderApp("/sit/abc");
 
-    const [first] = await screen.findAllByRole("button", { name: "Rotate" });
+    const [first] = await screen.findAllByRole("button", { name: "Rotated: Fern" });
     await user.click(first as HTMLElement);
     await screen.findByText("Done");
     // Only the second plant's buttons are left.
-    await user.click(screen.getByRole("button", { name: "Skip" }));
+    await user.click(screen.getByRole("button", { name: "Skip: Rotate Fern" }));
 
     await screen.findByText("Skipped");
     expect(sent).toEqual([
@@ -136,7 +204,7 @@ describe("a plant sitter's page", () => {
     withLink({ ...page, tasks: [rotate, { ...rotate, schedule_id: 3 }] });
     const { user } = renderApp("/sit/abc");
 
-    const [first, second] = await screen.findAllByRole("button", { name: "Rotate" });
+    const [first, second] = await screen.findAllByRole("button", { name: "Rotated: Fern" });
     await Promise.all([user.click(first as HTMLElement), user.click(second as HTMLElement)]);
 
     expect(await screen.findAllByText("Done")).toHaveLength(2);

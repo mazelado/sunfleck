@@ -49,7 +49,9 @@ export function SitterTaskCard(props: SitterTaskCardProps) {
             <IconPlant2 size={24} />
           </Avatar>
           <Stack gap={2} miw={0}>
-            <Text fw={700}>{plant.nickname}</Text>
+            <Text fw={700} style={{ overflowWrap: "anywhere" }}>
+              {plant.nickname}
+            </Text>
             {plant.location && (
               <Text size="sm" c="dimmed">
                 {plant.location}
@@ -79,14 +81,16 @@ export function SitterTaskCard(props: SitterTaskCardProps) {
         {plant.sitter_note && (
           <Group gap={6} wrap="nowrap" align="flex-start">
             <IconNote size={16} aria-hidden style={{ flexShrink: 0 }} />
-            <Text size="sm" fs="italic">
+            <Text size="sm" fs="italic" miw={0} style={{ overflowWrap: "anywhere" }}>
               {plant.sitter_note}
             </Text>
           </Group>
         )}
         <SitterTaskActions
           watering={care.counts_as_watering}
+          plant={plant.nickname}
           careName={careName.name(care)}
+          careDone={careName.done(care)}
           logged={logged}
           canUndo={canUndo}
           busy={busy}

@@ -1,8 +1,8 @@
-import { Anchor, Paper, Stack, Text, Title } from "@mantine/core";
+import { Paper, Stack, Text, Title } from "@mantine/core";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router";
 
 import type { AwayGroupName, AwayPlant } from "../../api/away";
+import { RowLink } from "../../components/RowLink";
 import { useCareTypeName } from "../care/useCareTypeName";
 import { formatDate } from "../plants/dates";
 
@@ -31,7 +31,7 @@ export function AwayGroup({ group, plants, lastDayHome, backOn }: AwayGroupProps
             backOn: formatDate(backOn, i18n.language),
           })}
         </Text>
-        <Stack gap="xs" component="ul" style={{ listStyle: "none", padding: 0, margin: 0 }}>
+        <Stack gap={0} component="ul" style={{ listStyle: "none", padding: 0, margin: 0 }}>
           {plants.map((item) => (
             <AwayPlantRow key={item.plant.id} item={item} />
           ))}
@@ -46,34 +46,35 @@ function AwayPlantRow({ item }: { item: AwayPlant }) {
   const { name } = useCareTypeName();
   const { plant, watering, can_wait: canWait } = item;
   return (
-    <Stack gap={0} component="li">
-      <Anchor component={Link} to={`/plants/${String(plant.id)}`} fw={500}>
-        {plant.nickname}
-      </Anchor>
-      {plant.location && (
-        <Text size="sm" c="dimmed">
-          {plant.location.name}
-        </Text>
-      )}
-      {watering && item.group !== "fine" && (
-        <Text size="sm">
-          {item.interval_days
-            ? t("away.wateringDueEvery", {
-                date: formatDate(watering.due_on, i18n.language),
-                count: item.interval_days,
-              })
-            : t("away.wateringDue", { date: formatDate(watering.due_on, i18n.language) })}
-        </Text>
-      )}
-      {canWait.length > 0 && (
-        <Text size="sm" c="dimmed">
-          {t("away.canWait", {
-            care: new Intl.ListFormat(i18n.language).format(
-              canWait.map((care) => name(care.care_type)),
-            ),
-          })}
-        </Text>
-      )}
-    </Stack>
+    <li>
+      <RowLink
+        to={`/plants/${String(plant.id)}`}
+        title={plant.nickname}
+        description={
+          <>
+            {plant.location && <div>{plant.location.name}</div>}
+            {watering && item.group !== "fine" && (
+              <div>
+                {item.interval_days
+                  ? t("away.wateringDueEvery", {
+                      date: formatDate(watering.due_on, i18n.language),
+                      count: item.interval_days,
+                    })
+                  : t("away.wateringDue", { date: formatDate(watering.due_on, i18n.language) })}
+              </div>
+            )}
+            {canWait.length > 0 && (
+              <div>
+                {t("away.canWait", {
+                  care: new Intl.ListFormat(i18n.language).format(
+                    canWait.map((care) => name(care.care_type)),
+                  ),
+                })}
+              </div>
+            )}
+          </>
+        }
+      />
+    </li>
   );
 }

@@ -228,6 +228,11 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   are no longer cut short to make room for **Dormant** or **Given away** (#517).
 - **QR labels leave out plants that died or were given away**, and one label no longer prints a
   blank second page (#517).
+- **A plant sitter's page keeps up:** it shows the new day when it's opened again, keeps what's been
+  done after a reload, says when it's Sunfleck that can't be reached rather than the link, and its
+  button says **Watered** instead of **Water**, so it's clear it tells what was done (#518).
+- **Going away:** changing the days no longer throws away a sitter link you just made, and the days
+  are asked once. A page that breaks now says so in plain words, with a way to reload it (#518).
 
 ## [2.10.0] - 2026-12-23
 

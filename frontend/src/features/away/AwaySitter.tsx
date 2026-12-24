@@ -18,8 +18,7 @@ export function AwaySitter({ from, to }: AwaySitterProps) {
           {t("away.sitter.title")}
         </Title>
         <Text size="sm">{t("away.sitter.intro")}</Text>
-        {/* A new form when the days change, so it starts from them. */}
-        <SitterLinkForm key={`${from}/${to}`} startsOn={from} endsOn={to} />
+        <SitterLinkForm days={{ from, to }} />
       </Stack>
     </Paper>
   );

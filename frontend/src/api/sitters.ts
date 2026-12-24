@@ -14,14 +14,15 @@ export type SitterCare = components["schemas"]["SitterCareIn"];
 export type SitterLink = components["schemas"]["SitterLinkOut"];
 export type SitterLinkInput = components["schemas"]["SitterLinkIn"];
 
-/** What the sitter sees. It isn't refetched on its own: their taps change it, and they stay. */
+/** What the sitter sees. Asked for again when they come back to a tab left open, since it's
+ * about today; what they've done stays on the page (see features/sitters/logged.ts). */
 export function useSitterPage(token: string) {
   return useQuery({
     queryKey: ["sit", token],
     queryFn: async () =>
       unwrap(await api.GET("/api/v1/sit/{token}", { params: { path: { token } } })),
     retry: false,
-    refetchOnWindowFocus: false,
+    refetchOnWindowFocus: "always",
   });
 }
 

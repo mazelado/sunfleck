@@ -10,6 +10,7 @@ import { ResetPasswordPage } from "./features/auth/ResetPasswordPage";
 import { SetupPage } from "./features/auth/SetupPage";
 import { SignInPage } from "./features/auth/SignInPage";
 import { AppLayout } from "./features/layout/AppLayout";
+import { CrashPage } from "./features/layout/CrashPage";
 import { NotFoundPage } from "./features/layout/NotFoundPage";
 import { RequireArea } from "./features/layout/RequireArea";
 import { RequireAuth } from "./features/layout/RequireAuth";
@@ -48,6 +49,7 @@ export function createRoutes(queryClient: QueryClient): RouteObject[] {
   return [
     {
       element: <SetupGate />,
+      errorElement: <CrashPage />,
       children: [
         { path: "/setup", element: <SetupPage /> },
         { path: "/sign-in", element: <SignInPage /> },

@@ -1112,8 +1112,8 @@
     "daysRequired": "Escribe el primer y el último día.",
     "startsInThePast": "El primer día no puede ser en el pasado.",
     "endsBeforeStart": "El último día no puede ser antes del primero.",
-    "tooLong_one": "Sunfleck puede mirar hasta {{count}} día por delante.",
-    "tooLong_other": "Sunfleck puede mirar hasta {{count}} días por delante.",
+    "tooLong_one": "Un viaje puede durar hasta {{count}} día.",
+    "tooLong_other": "Un viaje puede durar hasta {{count}} días.",
     "estimated": "Es una estimación, según cuándo se prevé que cada planta necesite riego. El tiempo mientras estés fuera puede cambiarlo.",
     "noPlants": "Aún no hay plantas a tu cuidado.",
     "wateringDue": "Riego previsto el {{date}}",
@@ -1148,7 +1148,7 @@
     },
     "tips": {
       "title": "Antes de irte",
-      "waterWell": "Riégalas bien el día antes de irte, hasta que el agua salga por el fondo de la maceta.",
+      "waterWell": "Riega bien las que lo necesiten el día antes de irte, hasta que salga agua por debajo de la maceta.",
       "outOfSun": "Aparta las plantas del sol directo, para que se sequen más despacio.",
       "someone": "La mayoría de las plantas aguantan unos días solas. Si te vas más de una o dos semanas, pide a alguien que las riegue: un enlace para cuidadores le muestra qué toca."
     },
@@ -2370,17 +2370,22 @@
     "soil": {
       "too_dry": "Seca",
       "just_right": "Algo húmeda",
-      "still_wet": "Aún mojada: no regar"
+      "still_wet": "Aún mojada: no la he regado"
     },
     "footer": "Esta página funciona hasta el {{until}}. No compartas su dirección: cualquiera que la tenga puede anotar los cuidados de las plantas.",
     "problem": {
       "title": "Este enlace no funciona",
-      "help": "Pide uno nuevo a quien te lo envió.",
+      "help": "Puede que lo hayan terminado. Si aún lo necesitas, pide uno nuevo a quien te lo envió.",
       "notYet": "Este enlace se abre el {{date}}",
       "notYetHelp": "Vuelve entonces: aquí estarán los cuidados de las plantas.",
       "ended": "Este enlace ha terminado",
-      "endedHelp": "¡Gracias por cuidar las plantas!"
-    }
+      "endedHelp": "¡Gracias por cuidar las plantas!",
+      "notLoaded": "No se pudieron cargar las plantas"
+    },
+    "pageTitle": "Las plantas de {{household}}",
+    "doneFor": "{{care}}: {{plant}}",
+    "skipFor": "Omitir: {{care}} {{plant}}",
+    "undoFor": "Deshacer: {{care}} {{plant}}"
   },
   "sitters": {
     "title": "Cuidadores de plantas",
@@ -2647,5 +2652,10 @@
       }
     },
     "fitsSeveral": "Más de una causa encaja con los datos de {{plant}}"
+  },
+  "crash": {
+    "title": "Algo ha fallado en esta página",
+    "help": "Es un fallo de Sunfleck, no de lo que has hecho. No se pierde nada de lo guardado.",
+    "reload": "Recargar la página"
   }
 }

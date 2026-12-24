@@ -818,8 +818,8 @@ shown once: copy it and send it by message or email, or let them scan its QR cod
 below says which links are upcoming, open or ended; **End link** stops one at once, and
 **Remove** clears one that has ended. Several can be open at once, for two sitters. Opened on their phone, the link shows what to do today and tomorrow, plant by plant:
 its photo, name and room, the care, about how much water, when it was last done, and your
-**note for a plant sitter**. They tap the care's button when it's done, or **Skip**; for
-watering, they answer how the soil was first, and "Still wet: don't water" skips it. **Undo**
+**note for a plant sitter**. They tap the care's button (**Watered**) when it's done, or **Skip**; for
+watering, they answer how the soil was first, and "Still wet: I didn't water" skips it. **Undo**
 takes it back for 10 minutes. Their care shows in the plant's history with their name.
 
 Not sure you need one? [Going away](#going-away) shows which plants will be fine.

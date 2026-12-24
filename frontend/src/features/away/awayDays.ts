@@ -6,9 +6,17 @@ export const MAX_AWAY_DAYS = 60;
 
 /** The days in the page's address, or a week from tomorrow to start with. */
 export function awayDays(params: URLSearchParams, today = todayIso()) {
-  const from = params.get("from") ?? addDays(today, 1);
-  const to = params.get("to") ?? addDays(from, 6);
+  const from = day(params.get("from")) ?? addDays(today, 1);
+  const to = day(params.get("to")) ?? (from ? addDays(from, 6) : "");
   return { from, to };
+}
+
+/** A day from the address: empty while its field is, null when it's missing or not a date. */
+function day(value: string | null): string | null {
+  if (value === "") return "";
+  return value && /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value))
+    ? value
+    : null;
 }
 
 type AwayDaysProblem =
