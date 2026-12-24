@@ -45,7 +45,6 @@ export function PlantMoreDetails({ form, editing }: PlantMoreDetailsProps) {
       <Button
         variant="subtle"
         size="compact-sm"
-        className="sunfleck-long-button"
         rightSection={showDetails ? <IconChevronUp size={14} /> : <IconChevronDown size={14} />}
         aria-expanded={showDetails}
         aria-controls={detailsId}

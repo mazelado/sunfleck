@@ -1,8 +1,9 @@
-import { Button, Group, Modal, SegmentedControl, Stack, Text, TextInput } from "@mantine/core";
+import { Button, Group, SegmentedControl, Stack, Text, TextInput } from "@mantine/core";
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
 
 import { type Sowing, useSaveSowing } from "../../api/garden";
+import { Dialog } from "../../components/Dialog";
 import { ErrorAlert } from "../../components/ErrorAlert";
 import { useApplyFieldErrors } from "../auth/serverErrors";
 import { todayIso } from "../../lib/dates";
@@ -46,7 +47,7 @@ export function SowingDialog({
   });
 
   return (
-    <Modal opened onClose={onClose} title={t("sowing.dialogTitle", { name: plantName })}>
+    <Dialog onClose={onClose} title={t("sowing.dialogTitle", { name: plantName })}>
       <form onSubmit={handleSubmit} noValidate>
         <Stack gap="sm">
           <ErrorAlert error={save.error} />
@@ -82,6 +83,6 @@ export function SowingDialog({
           </Group>
         </Stack>
       </form>
-    </Modal>
+    </Dialog>
   );
 }

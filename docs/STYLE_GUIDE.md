@@ -300,6 +300,9 @@ Project conventions (on top of PEP 8):
   - A form in a card ends with `FormActions` (`components/FormActions.tsx`): Save and Cancel,
     kept in view at the bottom of the screen while the form is. An optional Delete comes above
     them, at the end of the form, and scrolls with it.
+  - A dialog that's only drawn while open is a `Dialog` (`components/Dialog.tsx`), not a `Modal`:
+    it gives the keyboard its place back when it closes. One that's always there takes a
+    `Modal` with `opened`.
   - Forms use `useForm` from `lib/useForm.ts`, not Mantine's directly (ESLint enforces it),
     and `useApplyFieldErrors` for the server's field errors. Both move focus to the first
     field to fix, so a screen reader reads its error. Password fields are `PasswordField`.

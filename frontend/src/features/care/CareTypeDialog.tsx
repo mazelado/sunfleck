@@ -1,7 +1,6 @@
 import {
   Button,
   Group,
-  Modal,
   SimpleGrid,
   Stack,
   Switch,
@@ -16,6 +15,7 @@ import { useId } from "react";
 import { useTranslation } from "react-i18next";
 
 import { type CareType, useDeleteCareType, useSaveCareType } from "../../api/care";
+import { Dialog } from "../../components/Dialog";
 import { ConfirmDeleteButton } from "../../components/ConfirmDeleteButton";
 import { ErrorAlert } from "../../components/ErrorAlert";
 import { useApplyFieldErrors } from "../auth/serverErrors";
@@ -61,8 +61,7 @@ export function CareTypeDialog({ careType, onClose, onSaved }: CareTypeDialogPro
   });
 
   return (
-    <Modal
-      opened
+    <Dialog
       onClose={onClose}
       title={careType ? t("care.settings.edit", { name: careType.name }) : t("care.settings.new")}
     >
@@ -137,6 +136,6 @@ export function CareTypeDialog({ careType, onClose, onSaved }: CareTypeDialogPro
           </Group>
         </Stack>
       </form>
-    </Modal>
+    </Dialog>
   );
 }

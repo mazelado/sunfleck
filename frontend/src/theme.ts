@@ -71,6 +71,15 @@ export const theme = createTheme({
   variantColorResolver: (input) => {
     const colors = defaultVariantColorsResolver(input);
     const primary = !input.color || input.color === input.theme.primaryColor;
+    // Mantine's red is too light for the white words on it: only 3.8:1, and 2.3:1 in dark mode.
+    if (input.variant === "filled" && input.color === "red") {
+      return {
+        ...colors,
+        background: "var(--mantine-color-red-9)",
+        hover: "var(--mantine-color-red-8)",
+        color: "var(--mantine-color-white)",
+      };
+    }
     return input.variant === "filled" && primary
       ? { ...colors, color: "var(--mantine-primary-color-contrast)" }
       : colors;

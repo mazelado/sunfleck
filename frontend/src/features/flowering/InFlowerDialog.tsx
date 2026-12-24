@@ -1,7 +1,8 @@
-import { Button, Checkbox, Group, Modal, Stack, Textarea, TextInput } from "@mantine/core";
+import { Button, Checkbox, Group, Stack, Textarea, TextInput } from "@mantine/core";
 import { useTranslation } from "react-i18next";
 
 import { useStartFlowering } from "../../api/flowering";
+import { Dialog } from "../../components/Dialog";
 import { ErrorAlert } from "../../components/ErrorAlert";
 import { useApplyFieldErrors } from "../auth/serverErrors";
 import { todayIso } from "../../lib/dates";
@@ -44,7 +45,7 @@ export function InFlowerDialog({ plantId, plantName, onClose }: InFlowerDialogPr
   });
 
   return (
-    <Modal opened onClose={onClose} title={t("flowering.startTitle", { name: plantName })}>
+    <Dialog onClose={onClose} title={t("flowering.startTitle", { name: plantName })}>
       <form onSubmit={handleSubmit} noValidate>
         <Stack gap="sm">
           <ErrorAlert error={start.error} />
@@ -88,6 +89,6 @@ export function InFlowerDialog({ plantId, plantName, onClose }: InFlowerDialogPr
           </Group>
         </Stack>
       </form>
-    </Modal>
+    </Dialog>
   );
 }

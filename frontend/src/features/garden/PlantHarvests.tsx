@@ -1,7 +1,6 @@
 import {
   Button,
   Group,
-  Modal,
   NumberInput,
   Paper,
   Select,
@@ -23,6 +22,7 @@ import {
   useLogHarvest,
 } from "../../api/garden";
 import type { Plant } from "../../api/plants";
+import { Dialog } from "../../components/Dialog";
 import { ConfirmDeleteButton } from "../../components/ConfirmDeleteButton";
 import { ErrorAlert } from "../../components/ErrorAlert";
 import { formatWeight } from "../../lib/units";
@@ -182,7 +182,7 @@ function LogHarvestDialog({ plant, onClose }: { plant: Plant; onClose: () => voi
   });
 
   return (
-    <Modal opened onClose={onClose} title={t("harvests.logTitle", { name: plant.nickname })}>
+    <Dialog onClose={onClose} title={t("harvests.logTitle", { name: plant.nickname })}>
       <form onSubmit={handleSubmit} noValidate>
         <Stack gap="sm">
           <ErrorAlert error={log.error} />
@@ -226,6 +226,6 @@ function LogHarvestDialog({ plant, onClose }: { plant: Plant; onClose: () => voi
           </Group>
         </Stack>
       </form>
-    </Modal>
+    </Dialog>
   );
 }

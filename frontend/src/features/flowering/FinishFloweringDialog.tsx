@@ -1,7 +1,8 @@
-import { Button, Group, Modal, Stack, TextInput } from "@mantine/core";
+import { Button, Group, Stack, TextInput } from "@mantine/core";
 import { useTranslation } from "react-i18next";
 
 import { type Flowering, useUpdateFlowering } from "../../api/flowering";
+import { Dialog } from "../../components/Dialog";
 import { ErrorAlert } from "../../components/ErrorAlert";
 import { useApplyFieldErrors } from "../auth/serverErrors";
 import { todayIso } from "../../lib/dates";
@@ -41,7 +42,7 @@ export function FinishFloweringDialog({
   });
 
   return (
-    <Modal opened onClose={onClose} title={t("flowering.finishTitle", { name: plantName })}>
+    <Dialog onClose={onClose} title={t("flowering.finishTitle", { name: plantName })}>
       <form onSubmit={handleSubmit} noValidate>
         <Stack gap="sm">
           <ErrorAlert error={update.error} />
@@ -64,6 +65,6 @@ export function FinishFloweringDialog({
           </Group>
         </Stack>
       </form>
-    </Modal>
+    </Dialog>
   );
 }

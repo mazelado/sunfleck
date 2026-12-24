@@ -112,7 +112,6 @@ export function PlacesPage() {
                 to={`/places/${String(site.id)}/locations/new`}
                 variant="light"
                 leftSection={<IconPlus size={16} />}
-                className="sunfleck-long-button"
                 style={{ alignSelf: "flex-start" }}
                 aria-label={`${t("places.addLocation")}: ${site.name}`}
               >

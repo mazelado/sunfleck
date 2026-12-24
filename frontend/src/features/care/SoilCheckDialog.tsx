@@ -1,7 +1,8 @@
-import { Modal, Stack, Text } from "@mantine/core";
+import { Stack, Text } from "@mantine/core";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { Dialog } from "../../components/Dialog";
 import type { CareEvent } from "../../api/care";
 import { AskSoil } from "./AskSoil";
 
@@ -18,7 +19,7 @@ export function SoilCheckDialog({
   const { t } = useTranslation();
   const [answered, setAnswered] = useState<number[]>([]);
   return (
-    <Modal opened onClose={onClose} title={t("care.howWasSoil")}>
+    <Dialog closeOnClickOutside onClose={onClose} title={t("care.howWasSoil")}>
       <Stack gap="md">
         <Text size="sm" c="dimmed">
           {t("care.soilCheckHelp")}
@@ -43,6 +44,6 @@ export function SoilCheckDialog({
           </div>
         ))}
       </Stack>
-    </Modal>
+    </Dialog>
   );
 }

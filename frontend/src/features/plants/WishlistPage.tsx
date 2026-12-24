@@ -3,7 +3,6 @@ import {
   Button,
   Group,
   Loader,
-  Modal,
   Paper,
   Stack,
   Text,
@@ -19,6 +18,7 @@ import { Link } from "react-router";
 
 import { useDeleteWish, useSaveWish, useWishlist, type Wish } from "../../api/wishlist";
 import { PlantsViewsHeader } from "./PlantsViewsHeader";
+import { Dialog } from "../../components/Dialog";
 import { ConfirmDeleteButton } from "../../components/ConfirmDeleteButton";
 import { ErrorAlert } from "../../components/ErrorAlert";
 import { sentenceCase } from "../../lib/text";
@@ -208,7 +208,7 @@ function WishForm({ wish, onClose }: { wish?: Wish; onClose: () => void }) {
   });
 
   return (
-    <Modal opened onClose={onClose} title={wish ? t("wishlist.editTitle") : t("wishlist.add")}>
+    <Dialog onClose={onClose} title={wish ? t("wishlist.editTitle") : t("wishlist.add")}>
       <form onSubmit={handleSubmit} noValidate>
         <Stack gap="sm">
           <ErrorAlert error={save.error} />
@@ -275,6 +275,6 @@ function WishForm({ wish, onClose }: { wish?: Wish; onClose: () => void }) {
           </Group>
         </Stack>
       </form>
-    </Modal>
+    </Dialog>
   );
 }

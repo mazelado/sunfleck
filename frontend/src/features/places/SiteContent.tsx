@@ -34,14 +34,12 @@ export function SiteContent({ site }: { site: Site }) {
                 component={Link}
                 to={`/places/${String(site.id)}/locations/new`}
                 variant="light"
-                className="sunfleck-long-button"
                 leftSection={<IconPlus size={16} />}
               >
                 {t("places.addLocation")}
               </Button>
               <Button
                 variant="subtle"
-                className="sunfleck-long-button"
                 leftSection={<IconPlus size={16} />}
                 onClick={() => {
                   setAddingRooms(true);

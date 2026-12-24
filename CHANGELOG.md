@@ -210,6 +210,10 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 - **Questions to the AI aren't lost:** leaving with one you haven't sent asks first, and a suggested
   question no longer replaces yours. A photo for a diagnosis can come from your phone's photos too,
   not only its camera (#514).
+- **Words on buttons are never cut off:** a long label takes a second line instead. **Delete** in a
+  dialog is a darker red, so its words are easy to read (#515).
+- **Dialogs give the keyboard its place back when they close,** and a tap beside a form no longer
+  loses what you typed (#515).
 
 ## [2.10.0] - 2026-12-23
 
