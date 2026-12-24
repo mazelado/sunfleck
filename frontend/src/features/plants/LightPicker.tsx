@@ -105,7 +105,7 @@ export function LightPicker({
         </Button>
       </Group>
       {error && (
-        <Text size="xs" c="red">
+        <Text size="xs" c="var(--mantine-color-error)">
           {error}
         </Text>
       )}

@@ -140,7 +140,7 @@ function LocationForm({ site, location }: { site: Site; location?: Location }) {
                   {...form.getInputProps("kind")}
                 />
                 {form.errors.kind && (
-                  <Text size="xs" c="red">
+                  <Text size="xs" c="var(--mantine-color-error)">
                     {form.errors.kind}
                   </Text>
                 )}

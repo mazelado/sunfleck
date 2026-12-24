@@ -163,7 +163,7 @@ export function ScheduleDialog({ plant, schedule, scheduled, onClose }: Schedule
                 {predictable ? t("schedules.predictedHelp") : t("schedules.cantPredict")}
               </Text>
               {form.errors.mode && (
-                <Text size="xs" c="red">
+                <Text size="xs" c="var(--mantine-color-error)">
                   {form.errors.mode}
                 </Text>
               )}

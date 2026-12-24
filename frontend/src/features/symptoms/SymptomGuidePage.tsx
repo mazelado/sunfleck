@@ -87,7 +87,7 @@ export function SymptomGuidePage() {
         </Stack>
         {guide.error && <ErrorAlert error={guide.error} />}
         {ranking && (
-          <div ref={result} className="sunfleck-below-header">
+          <div ref={result}>
             <SymptomResult ranking={ranking} plantName={name} />
           </div>
         )}

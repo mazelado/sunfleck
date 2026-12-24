@@ -44,14 +44,7 @@ export function GlossaryPage() {
           ))}
         </Group>
         {entries.map(({ term, name }) => (
-          <Paper
-            key={term}
-            id={term}
-            withBorder
-            radius="lg"
-            p="lg"
-            className="sunfleck-below-header"
-          >
+          <Paper key={term} id={term} withBorder radius="lg" p="lg">
             <Stack gap="xs" align="flex-start">
               <Title order={2} fz="h4" data-name>
                 {name}

@@ -22,7 +22,7 @@
   .mantine-Menu-item,
   .mantine-Chip-label,
   .mantine-SegmentedControl-label,
-  .mantine-Input-input[type="search"] {
+  .mantine-Input-input {
     min-height: 44px;
   }
 
@@ -248,14 +248,7 @@ a.sunfleck-card:focus-visible {
 
 /* Scrolled to from code, it stops above a message with two buttons, over the tab bar. */
 .sunfleck-above-message {
-  scroll-margin-bottom: calc(
-    var(--app-shell-footer-offset, 0rem) + 120px + env(safe-area-inset-bottom)
-  );
-}
-
-/* Scrolled to from code, it stops below the header rather than under it. */
-.sunfleck-below-header {
-  scroll-margin-top: calc(60px + var(--mantine-spacing-md));
+  scroll-margin-bottom: 120px;
 }
 
 /*
@@ -350,6 +343,41 @@ a.sunfleck-card:focus-visible {
    behind it: it stays at the end of the form then, and sticks again once the keyboard closes. */
 html[data-keyboard="open"] .sunfleck-form-actions {
   position: static;
+}
+
+/* A long label takes a second line rather than being cut, or pushing the page sideways. */
+.sunfleck-long-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: auto;
+  max-width: 100%;
+  padding-block: 4px;
+}
+
+/* (As `:where`, so the 44px of touch screens above still wins.) */
+:where(.sunfleck-long-button) {
+  min-height: var(--button-height);
+}
+
+.sunfleck-long-button .mantine-Button-inner,
+.sunfleck-long-button .mantine-Button-label {
+  height: auto;
+}
+
+.sunfleck-long-button .mantine-Button-label {
+  overflow: visible;
+  line-height: 1.3;
+  white-space: normal;
+  text-align: start;
+}
+
+/* What the keyboard focuses never scrolls to behind the top bar or the tab bar. */
+html {
+  scroll-padding-block: calc(var(--app-shell-header-offset, 0rem) + var(--mantine-spacing-md))
+    calc(
+      var(--app-shell-footer-offset, 0rem) + var(--mantine-spacing-md) + env(safe-area-inset-bottom)
+    );
 }
 
 html:has(.sunfleck-form-actions) {

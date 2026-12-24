@@ -23,7 +23,7 @@ export interface PageHeaderProps {
   eyebrow?: ReactNode;
   /** Beside the title, e.g. a status badge. */
   badge?: ReactNode;
-  /** The page's main action. On phones it stays on the title's row. */
+  /** The page's main action. On phones it stays on the title's row if it fits. */
   action?: ReactNode;
   /** Rarer actions, as `Menu.Item`s in a "⋯" menu beside the main action. */
   menu?: ReactNode;
@@ -83,11 +83,18 @@ export function PageHeader({
         </Anchor>
       )}
       {media}
-      <Group justify="space-between" align="flex-start" wrap="nowrap" gap="sm">
-        <Stack gap={4} miw={0}>
+      {/* On phones the action stays on the title's row while there's room for the title's longest
+          word; else it goes below, so a long label never breaks the title mid-word. */}
+      <Group justify="space-between" align="flex-start" gap="sm">
+        <Stack gap={4} maw="100%" style={{ flex: "1 1 8rem" }}>
           {eyebrow}
           <Group gap="xs" wrap="wrap">
-            <Title ref={setTitleElement} order={1} style={{ overflowWrap: "anywhere" }}>
+            <Title
+              ref={setTitleElement}
+              order={1}
+              maw="100%"
+              style={{ overflowWrap: "break-word" }}
+            >
               {title}
             </Title>
             {badge}
@@ -101,7 +108,7 @@ export function PageHeader({
           )}
         </Stack>
         {(action || (menu && !inBar)) && (
-          <Group gap="xs" wrap="nowrap" style={{ flexShrink: 0 }}>
+          <Group gap="xs" wrap="nowrap" maw="100%">
             {action}
             {menu && !inBar && (
               <Menu position="bottom-end" width={240}>

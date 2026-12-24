@@ -29,6 +29,14 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 
 ### Fixed
 
+- **Page titles no longer break in the middle of a word** on a phone: a button with a long label
+  goes below the title instead of squeezing it (#506).
+- **Adding a plant no longer slides sideways** on a phone: the long **More details** button takes a
+  second line (#506).
+- **What the keyboard focuses stays in view,** instead of hiding behind the top bar or the tab
+  bar (#506).
+- **Text fields and lists are easier to tap** on a touch screen, and what's wrong with a field is in
+  a red that's easier to read (#506).
 - **Back returns to your search in the Care guide:** it forgot what you searched for, and whether
   you chose Indoor or Outdoor (#504).
 - **Open the glossary shows the word you tapped:** its name was hidden under the top bar (#504).

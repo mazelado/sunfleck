@@ -287,7 +287,7 @@ Project conventions (on top of PEP 8):
     ordinary badges or counts.
   - Every page inside the app starts with `PageHeader` (`components/PageHeader.tsx`): a way
     back (`back`), the `h1`, one main `action`, and rarer actions as `Menu.Item`s in its "⋯"
-    `menu`. Don't build page headers by hand. A page has exactly one `h1`: when a page opens, focus
+    `menu`. An action too long for the title's row goes below it. Don't build page headers by hand. A page has exactly one `h1`: when a page opens, focus
     moves to it (`lib/usePageHeadingFocus.ts`), so a screen reader says which page it is. On phones, a page with `back` shows its back
     arrow, title and menu in the top bar instead (`components/pageBar.ts`): give every
     page inside another one a `back`, to the page it belongs to (not the browser's history).
