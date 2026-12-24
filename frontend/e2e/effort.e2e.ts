@@ -209,7 +209,7 @@ test("add a room, with a window", async () => {
     await effort.tap(page.getByRole("button", { name: "Add a window" }));
     await effort.choose(page.getByRole("combobox", { name: /Direction it faces/ }), "West");
     await effort.tap(page.getByRole("button", { name: "Save" }));
-    await expect(page.getByText("Window", { exact: true })).toBeVisible();
+    await expect(page.getByText("West window", { exact: true })).toBeVisible();
   });
 });
 

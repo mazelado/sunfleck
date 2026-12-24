@@ -33,13 +33,15 @@ export function SpotList({ data }: { data: Spots }) {
             key={`${String(spot.location_id)}-${String(spot.light_source_id)}`}
             to={`/places/${String(spot.site_id)}/locations/${String(spot.location_id)}`}
             title={spotName(spot, t)}
-            description={[
-              spot.compared_to_now !== null &&
-                comparedToNow(spot.compared_to_now, t, i18n.language),
-              fitText(spot, t, i18n.language),
-            ]
-              .filter(Boolean)
-              .join(" · ")}
+            description={
+              <>
+                <Text inherit c="var(--mantine-color-text)">
+                  {fitText(spot, t, i18n.language)}
+                </Text>
+                {spot.compared_to_now !== null &&
+                  comparedToNow(spot.compared_to_now, t, i18n.language)}
+              </>
+            }
           />
         ))}
       </Stack>

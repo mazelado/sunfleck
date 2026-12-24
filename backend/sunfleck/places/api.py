@@ -92,6 +92,12 @@ class LocationIn(Schema):
     bed_length_cm: int | None = Field(default=None, ge=1, le=10_000)
 
 
+class LocationCreateIn(LocationIn):
+    direction: Direction | None = Field(
+        default=None, description="Indoors: which way its window faces, to add it as well."
+    )
+
+
 class LocationOut(Schema):
     id: int
     site_id: int
@@ -369,10 +375,13 @@ def delete_site(request: HttpRequest, site_id: int) -> Status[None]:
 
 
 @router.post("/sites/{site_id}/locations", response={201: LocationOut})
-def create_location(request: HttpRequest, site_id: int, data: LocationIn) -> Status[LocationOut]:
+def create_location(
+    request: HttpRequest, site_id: int, data: LocationCreateIn
+) -> Status[LocationOut]:
     household = require_role(request, Role.GARDENER).household
     site = _get_site(household, site_id)
-    location = services.create_location(site, services.LocationData(**data.model_dump()))
+    fields = data.model_dump(exclude={"direction"})
+    location = services.create_location(site, services.LocationData(**fields), data.direction)
     return Status(201, _location_out(location))
 
 

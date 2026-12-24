@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { lengthUnit, temperatureUnit } from "../../lib/units";
 import { useAreas } from "../../lib/useAreas";
 import { useUnits } from "../../lib/useUnits";
+import { windowOptions } from "./directions";
 import type { LocationFormValues } from "./locationForm";
 
 /**
@@ -13,8 +14,11 @@ import type { LocationFormValues } from "./locationForm";
  */
 export function LocationConditionsFields({
   form,
+  isNew,
 }: {
   form: UseFormReturnType<LocationFormValues>;
+  /** Ask for its window too: once it's added, its page has them all. */
+  isNew: boolean;
 }) {
   const { t } = useTranslation();
   const areas = useAreas();
@@ -27,6 +31,16 @@ export function LocationConditionsFields({
     <>
       {indoor ? (
         <>
+          {isNew && (
+            <Select
+              label={t("places.whichWindow")}
+              description={t("places.whichWindowHelp")}
+              placeholder={t("common.optional")}
+              clearable
+              data={windowOptions(t)}
+              {...form.getInputProps("window")}
+            />
+          )}
           <Stack gap={4}>
             <Text size="sm" fw={500}>
               {t("places.temperature")} ({unit}){" "}

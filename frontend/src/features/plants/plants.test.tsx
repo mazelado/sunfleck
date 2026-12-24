@@ -1940,6 +1940,42 @@ describe("location page: watering", () => {
       expect(sent).toMatchObject({ plant_ids: [7, 8], notes: "", skipped: false });
     });
   });
+
+  it("offers to water only the plants that are due, and says what each needs", async () => {
+    signInAs(gardener);
+    withSites([home]);
+    const due = (days: number) => ({
+      water: { level: 0, due_in_days: days, resting_until: null },
+      fertilizer: null,
+      light: null,
+    });
+    let sent: unknown = null;
+    server.use(
+      http.get("*/api/v1/plants", () => {
+        const items = [
+          summary({ glance: due(-1) }),
+          summary({ id: 8, nickname: "Fern", glance: due(0) }),
+          summary({ id: 9, nickname: "Aloe", glance: due(12) }),
+        ];
+        return HttpResponse.json({ items, count: items.length });
+      }),
+      http.post("*/api/v1/care-events/bulk", async ({ request }) => {
+        sent = await request.json();
+        return HttpResponse.json([], { status: 201 });
+      }),
+    );
+    const { user } = renderApp("/places/1/locations/10");
+
+    expect(await screen.findByRole("link", { name: /^Aloe/ })).toHaveTextContent(
+      "AloeWater in 12 days",
+    );
+    expect(await screen.findByRole("button", { name: "Water all 3 in Living room" })).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Water the 2 due in Living room" }));
+
+    await waitFor(() => {
+      expect(sent).toMatchObject({ plant_ids: [7, 8] });
+    });
+  });
 });
 
 describe("harvests", () => {

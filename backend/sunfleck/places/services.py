@@ -115,10 +115,22 @@ def _apply_location(location: Location, data: LocationData) -> None:
     location.bed_length_cm = None if indoor else data.bed_length_cm
 
 
-def create_location(site: Site, data: LocationData) -> Location:
+@transaction.atomic
+def create_location(site: Site, data: LocationData, direction: Direction | None = None) -> Location:
+    """Add a room or spot, with the window that faces `direction` if there is one.
+
+    Raises:
+        PlacesError: If a spot outdoors has a window, or the temperatures are the wrong way round.
+    """
+    if direction and data.kind == LocationKind.OUTDOOR:
+        raise PlacesError("outdoor_window", "A place outdoors has no window.", "direction")
     location = Location(site=site)
     _apply_location(location, data)
     location.save()
+    if direction:
+        LightSource.objects.create(
+            location=location, kind=LightSourceKind.WINDOW, direction=direction
+        )
     return location
 
 
@@ -153,15 +165,8 @@ def create_locations(site: Site, rooms: list[RoomData]) -> list[Location]:
             raise PlacesError(
                 "outdoor_window", "A place outdoors has no window.", f"rooms.{index}.direction"
             )
-        location = create_location(
-            site,
-            LocationData(name=room.name, kind=room.kind, exposure=room.exposure),
-        )
-        if room.direction:
-            LightSource.objects.create(
-                location=location, kind=LightSourceKind.WINDOW, direction=room.direction
-            )
-        created.append(location)
+        data = LocationData(name=room.name, kind=room.kind, exposure=room.exposure)
+        created.append(create_location(site, data, room.direction))
     return created
 
 

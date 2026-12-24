@@ -1,23 +1,19 @@
-import { Avatar, Button, Group, Paper, Stack, Text, Title } from "@mantine/core";
-import { notifications } from "@mantine/notifications";
+import { Avatar, Box, Button, Group, Paper, Stack, Text, Title } from "@mantine/core";
 import { IconArrowsMove, IconPlant2, IconPlus } from "@tabler/icons-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
+
 import type { Location } from "../../api/places";
-import { useCareTypes } from "../../api/care";
-import { type PlantSummary, usePlants } from "../../api/plants";
-import { useLogCareForPlants } from "../../api/careQueue";
-import { useErrorMessage } from "../../api/useErrorMessage";
+import { usePlants } from "../../api/plants";
 import { ErrorAlert } from "../../components/ErrorAlert";
 import { RowLink } from "../../components/RowLink";
 import { useCanEdit } from "../../lib/useCanEdit";
-import { CareIcon } from "../care/icons";
-import { useCareTypeName } from "../care/useCareTypeName";
-import { useUndoable } from "../care/useUndoable";
 import { PlantStatusBadge } from "./PlantStatusBadge";
 import { LOOKED_AFTER } from "./lookedAfter";
 import { MovePlantsDialog } from "./MovePlantsDialog";
+import { PlantNeeds } from "./PlantNeeds";
+import { WaterHere } from "./WaterHere";
 
 /** The plants in a location, shown on the location's page. */
 export function LocationPlants({ location }: { location: Location }) {
@@ -35,27 +31,29 @@ export function LocationPlants({ location }: { location: Location }) {
           <Title order={2} fz="h4">
             {t("places.plantsHere")}
           </Title>
-          {canEdit && <WaterAllHere location={location} plants={items} />}
+          {canEdit && <WaterHere location={location} plants={items} />}
         </Group>
         <ErrorAlert error={plants.error} />
         {!plants.isPending && items.length === 0 && (
           <Text size="sm">{t("places.noPlantsHere")}</Text>
         )}
-        <Stack gap={0}>
+        <Box component="ul" role="list" m={0} p={0} style={{ listStyle: "none" }}>
           {items.map((plant) => (
-            <RowLink
-              key={plant.id}
-              to={`/plants/${String(plant.id)}`}
-              leading={
-                <Avatar src={plant.cover_thumbnail_url} radius="md" color="leaf" alt="">
-                  <IconPlant2 size={20} />
-                </Avatar>
-              }
-              title={plant.nickname}
-              badge={<PlantStatusBadge status={plant.status} />}
-            />
+            <li key={plant.id}>
+              <RowLink
+                to={`/plants/${String(plant.id)}`}
+                leading={
+                  <Avatar src={plant.cover_thumbnail_url} radius="md" color="leaf" alt="">
+                    <IconPlant2 size={20} />
+                  </Avatar>
+                }
+                title={plant.nickname}
+                badge={<PlantStatusBadge status={plant.status} />}
+                description={LOOKED_AFTER.has(plant.status) && <PlantNeeds plant={plant} />}
+              />
+            </li>
           ))}
-        </Stack>
+        </Box>
         {plants.hasNextPage && (
           <Button
             variant="subtle"
@@ -66,7 +64,8 @@ export function LocationPlants({ location }: { location: Location }) {
             {t("plants.showMore")}
           </Button>
         )}
-        {canEdit && (
+        {/* Once the plants are above them, so they don't move. */}
+        {canEdit && !plants.isPending && (
           <Group gap="xs">
             <Button
               component={Link}
@@ -90,66 +89,13 @@ export function LocationPlants({ location }: { location: Location }) {
           </Group>
         )}
       </Stack>
-      {moving && (
-        <MovePlantsDialog
-          location={location}
-          onClose={() => {
-            setMoving(false);
-          }}
-        />
-      )}
+      <MovePlantsDialog
+        location={location}
+        opened={moving}
+        onClose={() => {
+          setMoving(false);
+        }}
+      />
     </Paper>
-  );
-}
-
-/** Water every plant looked after here at once, e.g. after watering the whole room. */
-function WaterAllHere({ location, plants }: { location: Location; plants: PlantSummary[] }) {
-  const { t } = useTranslation();
-  const { name } = useCareTypeName();
-  const errorMessage = useErrorMessage();
-  const water = useCareTypes().data?.find((type) => type.key === "water");
-  const logForPlants = useLogCareForPlants();
-  const undoable = useUndoable();
-  const watered = plants.filter((plant) => LOOKED_AFTER.has(plant.status));
-  if (!water || watered.length < 2) {
-    return null;
-  }
-
-  async function waterAll() {
-    if (!water) return;
-    try {
-      const events = await logForPlants.log(
-        {
-          plant_ids: watered.map((plant) => plant.id),
-          care_type_id: water.id,
-          notes: "",
-          skipped: false,
-        },
-        watered.map((plant) => plant.nickname),
-      );
-      undoable(
-        t("places.wateredAllHere", { count: watered.length, location: location.name }),
-        events,
-      );
-    } catch (error) {
-      notifications.show({ color: "red", message: errorMessage(error) });
-    }
-  }
-
-  return (
-    <Button
-      size="xs"
-      variant="light"
-      leftSection={<CareIcon icon={water.icon} size={14} />}
-      loading={logForPlants.isPending && !logForPlants.isPaused}
-      aria-label={t("today.allIn", {
-        care: name(water),
-        count: watered.length,
-        location: location.name,
-      })}
-      onClick={() => void waterAll()}
-    >
-      {t("places.waterAllHere", { count: watered.length })}
-    </Button>
   );
 }

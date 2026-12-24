@@ -4294,6 +4294,119 @@
         "title": "ListQuery",
         "type": "object"
       },
+      "LocationCreateIn": {
+        "properties": {
+          "bed_length_cm": {
+            "anyOf": [
+              {
+                "maximum": 10000,
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bed Length Cm"
+          },
+          "bed_type": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BedType"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Outdoors: a garden bed's kind."
+          },
+          "bed_width_cm": {
+            "anyOf": [
+              {
+                "maximum": 10000,
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bed Width Cm"
+          },
+          "direction": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Direction"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Indoors: which way its window faces, to add it as well."
+          },
+          "exposure": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Exposure"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "humidity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Humidity"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "kind": {
+            "$ref": "#/components/schemas/LocationKind"
+          },
+          "name": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "temperature_max_c": {
+            "anyOf": [
+              {
+                "maximum": 60,
+                "minimum": -50,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Temperature Max C"
+          },
+          "temperature_min_c": {
+            "anyOf": [
+              {
+                "maximum": 60,
+                "minimum": -50,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Temperature Min C"
+          }
+        },
+        "required": [
+          "name",
+          "kind"
+        ],
+        "title": "LocationCreateIn",
+        "type": "object"
+      },
       "LocationIn": {
         "properties": {
           "bed_length_cm": {
@@ -17875,7 +17988,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/LocationIn"
+                "$ref": "#/components/schemas/LocationCreateIn"
               }
             }
           },

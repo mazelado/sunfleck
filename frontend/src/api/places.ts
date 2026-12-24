@@ -8,6 +8,7 @@ export type Site = components["schemas"]["SiteOut"];
 export type SiteInput = components["schemas"]["SiteIn"];
 export type Location = components["schemas"]["LocationOut"];
 export type LocationInput = components["schemas"]["LocationIn"];
+type NewLocation = components["schemas"]["LocationCreateIn"];
 export type LightSource = components["schemas"]["LightSourceOut"];
 export type LightSourceInput = components["schemas"]["LightSourceIn"];
 export type Direction = components["schemas"]["Direction"];
@@ -129,7 +130,7 @@ export function useDeleteSite() {
 export function useCreateLocation(siteId: number) {
   const invalidate = useInvalidateSites();
   return useMutation({
-    mutationFn: async (body: LocationInput) =>
+    mutationFn: async (body: NewLocation) =>
       unwrap(
         await api.POST("/api/v1/sites/{site_id}/locations", {
           params: { path: { site_id: siteId } },

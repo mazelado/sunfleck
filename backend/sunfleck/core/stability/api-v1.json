@@ -4196,6 +4196,7 @@
         "bed_length_cm": "integer|null",
         "bed_type": "null|string",
         "bed_width_cm": "integer|null",
+        "direction": "null|string",
         "exposure": "null|string",
         "humidity": "null|string",
         "kind": "string",

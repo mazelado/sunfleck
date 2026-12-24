@@ -442,7 +442,11 @@
     },
     "gone": "It may have been deleted, or the link is out of date.",
     "siteNotFound": "This place isn't here",
-    "locationNotFound": "This room or spot isn't here"
+    "locationNotFound": "This room or spot isn't here",
+    "waterDueHere": "Water the {{count}} due",
+    "waterDueIn": "Water the {{count}} due in {{location}}",
+    "whichWindow": "Which way does its window face?",
+    "whichWindowHelp": "Enough for Sunfleck to estimate its light. You can add more windows and grow lights on the room's page."
   },
   "rooms": {
     "open": "Add several rooms",
@@ -457,13 +461,15 @@
       "hallway": "Hallway"
     },
     "name": "Room {{number}}",
-    "window": "Room {{number}}: its window",
+    "window": "Window faces",
     "noWindow": "No window",
-    "facing": "Facing {{direction}}",
     "removeRow": "Remove room {{number}}",
     "addRow": "Another room",
     "save_one": "Add {{count}} room",
-    "save_other": "Add {{count}} rooms"
+    "save_other": "Add {{count}} rooms",
+    "choose": "Choose…",
+    "added_one": "Added {{count}} room.",
+    "added_other": "Added {{count}} rooms."
   },
   "spots": {
     "intro": "Compare the light in your rooms with what it likes, through the year.",
@@ -1965,7 +1971,7 @@
     "unit": "Light is the day's total, in mol/m²/day (the <dli>daily light integral, DLI</dli>): about 5 is dim, 10 medium, 20 bright and more very bright. These are estimates for a typical day.",
     "tipDim": "Too little light {{seasons}}: moving it closer to a window, or a grow light, would help.",
     "tipBright": "More light than it likes {{seasons}}: some shade from the strongest sun may help.",
-    "throughYear": "{{distance}} from the glass, through the year:",
+    "throughYear": "Through the year",
     "seasonValues": "Spring {{spring}} · Summer {{summer}} · Autumn {{autumn}} · Winter {{winter}} mol/m²/day",
     "givesNow": "{{light}} here now (about {{dli}} mol/m²/day)",
     "growLightAllYear": "{{light}} all year (about {{dli}} mol/m²/day)",
@@ -1987,7 +1993,6 @@
       "bright": "Bright",
       "veryBright": "Very bright"
     },
-    "seasonWords": "Spring: {{spring}} · Summer: {{summer}} · Autumn: {{autumn}} · Winter: {{winter}}",
     "measured_one": "Measured by {{sensor}}: {{word}}, about {{dli}} mol/m²/day, over the last full day.",
     "measured_other": "Measured by {{sensor}}: {{word}}, about {{dli}} mol/m²/day, on average over the last {{count}} full days.",
     "measuredEstimate": "Estimated from the windows and grow lights: {{word}}, about {{dli}}.",
@@ -1998,7 +2003,8 @@
       "measured": "Your measurements: what the light sensor measured"
     },
     "measuredLink": "Measured",
-    "profileRange": "{{profile}} likes <dli>DLI</dli> {{min}}–{{max}}, ideally {{ideal}} mol/m²/day, in spring and autumn. Sunfleck expects more in summer and less in winter, as the daylight changes."
+    "profileRange": "{{profile}} likes <dli>DLI</dli> {{min}}–{{max}}, ideally {{ideal}} mol/m²/day, in spring and autumn. Sunfleck expects more in summer and less in winter, as the daylight changes.",
+    "windowNow": "{{light}} light now, {{distance}} from the glass"
   },
   "sensors": {
     "title": "Sensors",

@@ -75,6 +75,7 @@ function LocationForm({ site, location }: { site: Site; location?: Location }) {
       humidity: location?.humidity ?? null,
       exposure: location?.exposure ?? null,
       bed_type: location?.bed_type ?? null,
+      window: null,
       bed_width: location?.bed_width_cm ? cmToDisplay(location.bed_width_cm, units) : "",
       bed_length: location?.bed_length_cm ? cmToDisplay(location.bed_length_cm, units) : "",
     },
@@ -86,7 +87,7 @@ function LocationForm({ site, location }: { site: Site; location?: Location }) {
 
   const handleSubmit = form.onSubmit(async (values) => {
     try {
-      const saved = await save.mutateAsync({
+      const body = {
         name: values.name,
         kind: values.kind,
         temperature_min_c: toCelsius(values.temperature_min),
@@ -96,7 +97,13 @@ function LocationForm({ site, location }: { site: Site; location?: Location }) {
         bed_type: values.bed_type,
         bed_width_cm: values.bed_type ? toCm(values.bed_width) : null,
         bed_length_cm: values.bed_type ? toCm(values.bed_length) : null,
-      });
+      };
+      const saved = location
+        ? await updateLocation.mutateAsync(body)
+        : await createLocation.mutateAsync({
+            ...body,
+            direction: values.kind === "indoor" ? values.window || null : null,
+          });
       leaveGuard.allowLeave();
       await navigate(`${sitePath}/locations/${String(saved.id)}`);
     } catch (error) {
@@ -147,7 +154,7 @@ function LocationForm({ site, location }: { site: Site; location?: Location }) {
                   </Text>
                 )}
               </Stack>
-              <LocationConditionsFields form={form} />
+              <LocationConditionsFields form={form} isNew={!location} />
               <FormActions
                 saving={save.isPending}
                 cancelTo={location ? `${sitePath}/locations/${String(location.id)}` : siteHome}

@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import type { Location } from "../../api/places";
 import { lengthUnit, type UnitSystem } from "../../lib/units";
 import { describeLight } from "../places/describe";
+import { lightName } from "../places/roomLight";
 import type { LightChoice } from "./plantForm";
 
 interface LightPickerProps {
@@ -49,8 +50,7 @@ export function LightPicker({
       </Stack>
       {location.light_sources.map((light) => {
         const choice = lights[String(light.id)] ?? { checked: false, distance: "" };
-        const name =
-          light.name || t(light.kind === "window" ? "places.window" : "places.growLight");
+        const name = lightName(light, t);
         return (
           <Stack key={light.id} gap={6}>
             <Checkbox

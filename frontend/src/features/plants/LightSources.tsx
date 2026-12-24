@@ -6,6 +6,7 @@ import type { Plant, PlantLightReport } from "../../api/plants";
 import { cmToDisplay, lengthUnit, formatNumber } from "../../lib/units";
 import { useUnits } from "../../lib/useUnits";
 import { describeLight, lightWord } from "../places/describe";
+import { lightName } from "../places/roomLight";
 
 /** The windows and grow lights that reach an indoor plant, how far it is from each, and how
  * much light each gives it now. */
@@ -59,7 +60,7 @@ export function LightSources({
             )}
             <Stack gap={0}>
               <Text fw={500}>
-                {light.name || t(light.kind === "window" ? "places.window" : "places.growLight")}
+                {lightName(light, t)}
                 {!light.enabled && (
                   <Text span size="xs" c="dimmed">
                     {" "}

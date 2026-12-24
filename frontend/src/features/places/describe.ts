@@ -19,9 +19,6 @@ export function describeConditions(
   const parts: string[] = [];
   if (location.kind === "outdoor") {
     parts.push(...describeBed(location, t, units));
-    if (location.exposure) {
-      parts.push(t(`places.exposure${pascal(location.exposure)}` as "places.exposureShade"));
-    }
     return parts;
   }
   const { temperature_min_c: low, temperature_max_c: high } = location;
@@ -68,8 +65,17 @@ function describeBed(location: Location, t: TFunction, units: UnitSystem): strin
   return parts;
 }
 
+/** How much sun an outdoor spot gets, with its hours; null while it isn't set. */
+export function describeSun(location: Location, t: TFunction): string | null {
+  return location.exposure
+    ? t(`places.exposure${pascal(location.exposure)}` as "places.exposureShade")
+    : null;
+}
+
 export function describeLight(light: LightSource, t: TFunction, locale: string): string[] {
   if (light.kind === "window") {
+    // Without a name, it's called by the way it faces already (lightName).
+    if (!light.name) return [];
     return [t("places.windowSummary", { direction: t(`directions.${light.direction ?? "N"}`) })];
   }
   const parts = [
