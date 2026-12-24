@@ -12,11 +12,14 @@ export function CalendarRow({
   item,
   today,
   soon,
+  expired,
   onSown,
 }: {
   item: CalendarItem;
   today: string;
   soon: boolean;
+  /** Whether the packet is past its sow-by year. */
+  expired: boolean;
   /** Offered for seeds, while it's time to sow them. */
   onSown?: () => void;
 }) {
@@ -31,6 +34,16 @@ export function CalendarRow({
           {range}
           {soon && ` · ${t("calendar.inDays", { count: daysBetween(today, item.starts_on) })}`}
         </Text>
+        {item.seed?.sown_on && (
+          <Text size="xs" c="var(--mantine-color-leaf-light-color)" fw={500}>
+            {t("calendar.sownOn", { date: format.format(localDate(item.seed.sown_on)) })}
+          </Text>
+        )}
+        {expired && onSown && (
+          <Text size="xs" c="var(--mantine-color-orange-light-color)">
+            {t("seeds.expired")}
+          </Text>
+        )}
       </Stack>
       {item.wish ? (
         <Badge variant="light" style={{ flexShrink: 0 }}>
@@ -44,6 +57,7 @@ export function CalendarRow({
             leftSection={<IconSeeding size={14} />}
             aria-label={t("calendar.sownLabel", { name: item.name })}
             onClick={onSown}
+            style={{ flexShrink: 0 }}
           >
             {t("calendar.sown")}
           </Button>

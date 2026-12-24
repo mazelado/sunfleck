@@ -41,6 +41,10 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 - **The plant form keeps up with you:** choosing another species changes the name it filled in, a
   photo you took away can be chosen again, and a pair of coordinates copied from a map fills in both
   fields (#514).
+- **Seeds:** **Sown** is on every packet, at any time of the year; the calendar folds what's months
+  away, so your packets are easier to reach; and both cards at the top follow the place you choose.
+  A step of hardening off started by mistake can be taken back, seedlings that are ready early can
+  be planted out, and you can see all of a plant's harvests (#516).
 
 - **A room says what's missing to know its light,** such as **No window or grow light added** or
   **Sun not set**, instead of "No light estimate". Windows are listed by the way they face,
@@ -214,6 +218,9 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   dialog is a darker red, so its words are easy to read (#515).
 - **Dialogs give the keyboard its place back when they close,** and a tap beside a form no longer
   loses what you typed (#515).
+- **Seeds you've sown aren't told to be sown again:** the sowing calendar shows when you sowed them,
+  and Today's note and the morning digest leave them out. Plants grown from a packet no longer say
+  that the plant they came from was deleted (#516).
 
 ## [2.10.0] - 2026-12-23
 

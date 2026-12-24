@@ -58,6 +58,9 @@ class SowingEntryOut(Schema):
     action: calendar.Action
     starts_on: date
     ends_on: date
+    sown_on: date | None = Field(
+        default=None, description="When these seeds were last sown for this step, if they were."
+    )
 
 
 class WishSowingEntryOut(Schema):

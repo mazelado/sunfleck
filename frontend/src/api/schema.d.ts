@@ -6533,6 +6533,11 @@ export interface components {
             /** Seed Id */
             seed_id: number;
             /**
+             * Sown On
+             * @description When these seeds were last sown for this step, if they were.
+             */
+            sown_on?: string | null;
+            /**
              * Starts On
              * Format: date
              */

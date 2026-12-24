@@ -1,18 +1,23 @@
-import { Anchor, Badge, Group, Paper, Stack, Text, Title } from "@mantine/core";
+import { Anchor, Badge, Button, Group, Loader, Paper, Stack, Text, Title } from "@mantine/core";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
 import { useStartNow } from "../../api/garden";
 import { useSites } from "../../api/places";
-import { ErrorAlert } from "../../components/ErrorAlert";
+import { LoadError } from "../../components/LoadError";
 import { localDate } from "../../lib/dates";
+
+/** How many crops to show at first: dozens can be sown in spring. */
+const FIRST = 4;
 
 /** "What can I start now?": the crops whose sowing window is open this month at the place,
  * whether or not the household has their seeds. */
-export function StartNowCard() {
+export function StartNowCard({ siteId }: { siteId: number | null }) {
   const { t, i18n } = useTranslation();
   const sites = useSites().data ?? [];
-  const startNow = useStartNow(sites.length > 0);
+  const startNow = useStartNow(siteId, sites.length > 0);
+  const [all, setAll] = useState(false);
   const data = startNow.data;
 
   if (sites.length === 0 || (data && data.frost !== "known")) {
@@ -30,7 +35,10 @@ export function StartNowCard() {
         <Title order={2} fz="h4">
           {t("startNow.title")}
         </Title>
-        <ErrorAlert error={startNow.error} />
+        <LoadError query={startNow} />
+        {startNow.isPending && (
+          <Loader role="status" aria-label={t("common.loading")} mx="auto" my="lg" />
+        )}
         {data && (
           <Text size="sm" c="dimmed">
             {data.items.length > 0
@@ -38,7 +46,7 @@ export function StartNowCard() {
               : t("startNow.none", { site: data.site_name })}
           </Text>
         )}
-        {data?.items.map((item) => (
+        {(all ? data?.items : data?.items.slice(0, FIRST))?.map((item) => (
           <Group
             key={`${String(item.taxon_id)}-${item.action}`}
             justify="space-between"
@@ -54,7 +62,7 @@ export function StartNowCard() {
               </Text>
             </Stack>
             {item.seeds > 0 ? (
-              <Badge variant="light" color="green" style={{ flexShrink: 0 }}>
+              <Badge variant="light" style={{ flexShrink: 0 }}>
                 {t("startNow.packets", { count: item.seeds })}
               </Badge>
             ) : (
@@ -66,6 +74,19 @@ export function StartNowCard() {
             )}
           </Group>
         ))}
+        {data && data.items.length > FIRST && !all && (
+          <Group>
+            <Button
+              size="xs"
+              variant="subtle"
+              onClick={() => {
+                setAll(true);
+              }}
+            >
+              {t("common.showAll", { count: data.items.length })}
+            </Button>
+          </Group>
+        )}
       </Stack>
     </Paper>
   );

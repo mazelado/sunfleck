@@ -66,6 +66,7 @@ export function SowingDialog({
             <SegmentedControl
               aria-labelledby={whereLabel}
               fullWidth
+              orientation="vertical"
               data={[
                 { value: "indoors", label: t("sowing.indoors") },
                 { value: "outdoors", label: t("sowing.outdoors") },

@@ -349,10 +349,12 @@ and the year to sow them by. Seeds past that year are marked, since they may not
 
 The **sowing calendar** on the same page turns them into dates: when to sow (indoors or
 outdoors), plant out and harvest each one, from the place's frost dates and the species'
-timing in the Care guide. It lists what to do now, in the next four weeks, and later; Today
-mentions what to sow or plant out now. When you've sown some, tap **Sown**: the seedlings are
+timing in the Care guide. It lists what to do now, in the next four weeks, and later (folded:
+tap **Show … later steps**); Today mentions what to sow or plant out now. When you've sown some, tap
+**Sown**, on the calendar or, at any time of the year, on the packet: the seedlings are
 added as a plant, of their species, so you can care for them and see when to plant them out.
-Change the day if you sowed them a few days before. The plant's page then says when and
+Change the day if you sowed them a few days before. The calendar then says when you sowed them,
+and Today stops mentioning it. The plant's page then says when and
 whether indoors or outdoors they were sown, under **Grown from seed**, and how long seeds like
 these usually take to come up ("Sprouts usually show in 7 to 14 days"). Tap **They're up**
 when they are. If it's been longer, it asks "Nothing yet?", says if the seeds were past their

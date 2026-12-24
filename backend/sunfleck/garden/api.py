@@ -141,6 +141,7 @@ def sowing_calendar(request: HttpRequest, site_id: int | None = None) -> SowingC
                 action=entry.action,
                 starts_on=entry.starts_on,
                 ends_on=entry.ends_on,
+                sown_on=entry.sown_on,
             )
             for entry in calendar.calendar(site, today)
         ],

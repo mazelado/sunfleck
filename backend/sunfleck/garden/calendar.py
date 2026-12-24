@@ -22,6 +22,8 @@ Sowing = Literal["sow_indoors", "sow_outdoors"]
 FrostState = Literal["known", "none", "unknown"]
 # How far ahead the calendar looks.
 AHEAD = timedelta(days=365)
+# Seeds sown this long before their window count as sown for it.
+EARLY = timedelta(weeks=4)
 
 
 @dataclass(frozen=True)
@@ -30,6 +32,8 @@ class Entry:
     action: Action
     starts_on: date
     ends_on: date
+    # When the packet was last sown for this step, if it was.
+    sown_on: date | None = None
 
 
 def default_site(household: Household) -> Site | None:
@@ -94,11 +98,28 @@ def ahead(crop: dict[str, Any], site: Site, today: date) -> list[tuple[Action, d
     return found
 
 
+def sown_for(seed: SeedPacket, action: Action, starts_on: date, ends_on: date) -> date | None:
+    """When the packet was last sown for a step: in its window, or up to four weeks early (from
+    when the app offers it). None for steps that aren't sowing. Reads the prefetched sowings."""
+    if action not in ("sow_indoors", "sow_outdoors"):
+        return None
+    days = [
+        sowing.sown_on
+        for sowing in seed.sowings.all()
+        if starts_on - EARLY <= sowing.sown_on <= ends_on
+    ]
+    return max(days, default=None)
+
+
 def calendar(site: Site, today: date) -> list[Entry]:
     """What to do with the household's seeds from today to a year ahead, soonest first."""
-    seeds = SeedPacket.objects.filter(household=site.household).select_related("taxon")
+    seeds = (
+        SeedPacket.objects.filter(household=site.household)
+        .select_related("taxon")
+        .prefetch_related("sowings")
+    )
     entries = [
-        Entry(seed, action, starts_on, ends_on)
+        Entry(seed, action, starts_on, ends_on, sown_for(seed, action, starts_on, ends_on))
         for seed in seeds
         if seed.taxon and seed.taxon.crop
         for action, starts_on, ends_on in ahead(seed.taxon.crop, site, today)

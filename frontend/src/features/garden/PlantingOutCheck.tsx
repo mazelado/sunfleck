@@ -1,6 +1,4 @@
-import { Button, Group, Stack, Text } from "@mantine/core";
-import { IconShovel } from "@tabler/icons-react";
-import { useState } from "react";
+import { Group, Stack, Text } from "@mantine/core";
 import { useTranslation } from "react-i18next";
 
 import type { HardeningOff, PlantingOut } from "../../api/garden";
@@ -9,7 +7,7 @@ import { useUnits } from "../../lib/useUnits";
 import { formatDate } from "../plants/dates";
 import { localDate } from "../../lib/dates";
 import { addDays } from "../today/grouping";
-import { PlantedOutDialog } from "./PlantedOutDialog";
+import { PlantedOutButton } from "./PlantedOutButton";
 
 /** Whether to plant a seedling out now, from the forecast ("Wait: frost likely on Thursday
  * night"), or the typical date without one; and **Planted out**. */
@@ -24,7 +22,6 @@ export function PlantingOutCheck({
 }) {
   const { t, i18n } = useTranslation();
   const units = useUnits();
-  const [open, setOpen] = useState(false);
   const temperature = (celsius: number) => formatTemperature(celsius, units, i18n.language);
   const weekday = (iso: string) =>
     new Intl.DateTimeFormat(i18n.language, { weekday: "long" }).format(localDate(iso));
@@ -56,30 +53,8 @@ export function PlantingOutCheck({
         <Text size="sm" fw={check.verdict === "good" ? 500 : undefined}>
           {line}
         </Text>
-        {canEdit && (
-          <Button
-            size="xs"
-            variant="light"
-            leftSection={<IconShovel size={14} />}
-            aria-label={t("plantingOut.plantedOutLabel", { name: item.nickname })}
-            onClick={() => {
-              setOpen(true);
-            }}
-            style={{ flexShrink: 0 }}
-          >
-            {t("plantingOut.plantedOut")}
-          </Button>
-        )}
+        {canEdit && <PlantedOutButton plantId={item.plant_id} name={item.nickname} />}
       </Group>
-      {open && (
-        <PlantedOutDialog
-          plantId={item.plant_id}
-          plantName={item.nickname}
-          onClose={() => {
-            setOpen(false);
-          }}
-        />
-      )}
     </Stack>
   );
 }

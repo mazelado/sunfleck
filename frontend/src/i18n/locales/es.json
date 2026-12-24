@@ -41,7 +41,8 @@
     "back": "Atrás",
     "optional": "Opcional",
     "moreActions": "Más acciones",
-    "backTo": "Volver a {{page}}"
+    "backTo": "Volver a {{page}}",
+    "showAll": "Mostrar todo ({{count}})"
   },
   "validation": {
     "checkThis": "Es demasiado largo, demasiado grande o no es válido",
@@ -911,7 +912,8 @@
         "seed": "Semilla",
         "layering": "Acodo",
         "other": "Otro"
-      }
+      },
+      "fromSeed": "Cultivada de semilla."
     },
     "pot": "Maceta",
     "changePot": "Cambiar",
@@ -1472,7 +1474,11 @@
     "addSeedlings": "Añadir las plántulas",
     "todayNote": "En el jardín, ahora: {{tasks, list}}.",
     "seeCalendar": "Ver el calendario de siembra",
-    "onWishlist": "En tu lista de deseos"
+    "onWishlist": "En tu lista de deseos",
+    "showLater_one": "Mostrar {{count}} paso posterior",
+    "showLater_other": "Mostrar {{count}} pasos posteriores",
+    "hideLater": "Ocultarlos",
+    "sownOn": "Sembrado el {{date}}"
   },
   "startNow": {
     "title": "¿Qué puedo empezar ahora?",
@@ -1504,7 +1510,10 @@
       "lb": "libras",
       "pieces": "piezas",
       "bunches": "manojos"
-    }
+    },
+    "aboveZero": "Más de 0, o déjalo vacío",
+    "unitHelp": "De la cantidad",
+    "saved": "Cosecha guardada"
   },
   "sowing": {
     "title": "Cultivada de semilla",
@@ -1548,7 +1557,8 @@
     "nextDays": "Día {{day}} de {{days}}: unas {{min}} a {{max}} horas fuera, con un poco más de sol directo que ayer.",
     "lastDay": "Día {{day}} de {{days}}: fuera todo el día y la noche, salvo que se prevean heladas.",
     "done": "Aclimatadas: listas para trasplantar al exterior, normalmente desde el {{date}}.",
-    "always": "Mételas por la noche hasta que las noches se mantengan a {{temperature}} o más. Riégalas algo menos a menudo, sin dejar que se mustien. Es normal que alguna hoja amarillee o se ponga marrón."
+    "always": "Mételas por la noche hasta que las noches se mantengan a {{temperature}} o más. Riégalas algo menos a menudo, sin dejar que se mustien. Es normal que alguna hoja amarillee o se ponga marrón.",
+    "notStarted": "Aún no ha empezado"
   },
   "plantingOut": {
     "frost": "Espera: probable helada la noche del {{day}} (mínima de {{low}}).",
@@ -1602,7 +1612,12 @@
     "delete": "Eliminar las semillas",
     "deleteTitle": "¿Eliminar {{name}}?",
     "deleteConfirm": "Solo se quitan de la lista. Las plantas que salieron de ellas se quedan.",
-    "deleted": "Se ha eliminado {{name}}"
+    "deleted": "Se ha eliminado {{name}}",
+    "yours": "Tus semillas",
+    "noSpecies": "Añade su especie para ver cuándo sembrarla.",
+    "speciesHelp": "Opcional. Dice cuándo sembrarlas y trasplantarlas.",
+    "speciesPlaceholder": "Busca por nombre, p. ej. Tomate",
+    "saved": "{{name}}: guardado"
   },
   "wishlist": {
     "onWishlist": "En tu lista de deseos",

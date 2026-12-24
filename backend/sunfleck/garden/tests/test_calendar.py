@@ -127,6 +127,7 @@ def test_the_calendar_api_gives_the_dates_at_the_site(client_as: ClientAs, site:
         "action": "sow_indoors",
         "starts_on": "2027-02-25",
         "ends_on": "2027-03-11",
+        "sown_on": None,
     }
 
 
@@ -306,3 +307,33 @@ def test_what_to_start_now_needs_a_place(client_as: ClientAs) -> None:
     answer = client_as(Role.VIEWER).get("/api/v1/calendar/start-now")
 
     assert answer.json()["error"]["code"] == "site_not_found"
+
+
+def test_the_calendar_says_when_seeds_were_sown_for_a_step(
+    client_as: ClientAs, site: Site, django_assert_max_num_queries: Any
+) -> None:
+    packets = [
+        SeedPacket.objects.create(household=site.household, taxon=_tomato(), name=name)
+        for name in ("Tomato", "Other tomato")
+    ]
+    with time_machine.travel(datetime(2027, 2, 20, 12, tzinfo=UTC), tick=False):
+        client = client_as(Role.GARDENER)
+        # Last year's sowing isn't this season's.
+        for sown_on in ("2026-02-25", "2027-02-10"):
+            sent = send(
+                client,
+                "POST",
+                f"/api/v1/seeds/{packets[0].pk}/sown",
+                {"sown_on": sown_on, "indoors": True},
+            )
+            assert sent.status_code == 201
+        with django_assert_max_num_queries(8):
+            entries = client.get("/api/v1/calendar").json()["entries"]
+
+    sowings = {
+        entry["name"]: entry["sown_on"]
+        for entry in entries
+        if entry["action"] == "sow_indoors" and entry["starts_on"].startswith("2027")
+    }
+    assert sowings == {"Tomato": "2027-02-10", "Other tomato": None}
+    assert all(entry["sown_on"] is None for entry in entries if entry["action"] == "plant_out")

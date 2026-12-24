@@ -54,7 +54,8 @@ export function useSown() {
       seedId: number;
       locationId: number | null;
       sownOn: string;
-      indoors: boolean;
+      /** Null: worked out from the room, or the crop. */
+      indoors: boolean | null;
     }) =>
       unwrap(
         await api.POST("/api/v1/seeds/{seed_id}/sown", {
@@ -62,7 +63,12 @@ export function useSown() {
           body: { location_id: locationId, sown_on: sownOn, indoors },
         }),
       ),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["plants"] }),
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["plants"] }),
+        // It says what's been sown.
+        queryClient.invalidateQueries({ queryKey: ["calendar"] }),
+      ]),
   });
 }
 
@@ -216,10 +222,15 @@ export function useSowingDates(taxonId: number) {
 }
 
 /** The crops that can be sown now at the calendar's place, with or without their seeds. */
-export function useStartNow(enabled = true) {
+export function useStartNow(siteId: number | null, enabled = true) {
   return useQuery({
-    queryKey: ["calendar", "start-now"],
-    queryFn: async () => unwrap(await api.GET("/api/v1/calendar/start-now")),
+    queryKey: ["calendar", "start-now", siteId],
+    queryFn: async () =>
+      unwrap(
+        await api.GET("/api/v1/calendar/start-now", {
+          params: { query: siteId === null ? {} : { site_id: siteId } },
+        }),
+      ),
     enabled,
   });
 }
