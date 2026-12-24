@@ -889,6 +889,43 @@ describe("today", () => {
     expect(screen.getByRole("button", { name: "Later: Water Monty" })).toHaveFocus();
   });
 
+  it("folds away most of a long week", async () => {
+    signInAs(gardener);
+    withToday(
+      Array.from({ length: 8 }, (_, index) =>
+        task(20 + index, [index + 1, `Plant ${String(index + 1)}`, "Kitchen"], water, index + 1),
+      ),
+    );
+    const { user } = renderApp("/");
+
+    expect(await screen.findByText("Plant 5")).toBeVisible();
+    expect(screen.queryByText("Plant 6")).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Show all 8" }));
+    expect(screen.getByText("Plant 8")).toBeVisible();
+  });
+
+  it("offers to try again when it can't be loaded", async () => {
+    signInAs(gardener);
+    server.use(http.get("*/api/v1/today", () => HttpResponse.json({}, { status: 500 })));
+    const { user } = renderApp("/");
+
+    const again = await screen.findByRole("button", { name: "Try again" });
+    withToday();
+    await user.click(again);
+
+    expect(await screen.findByText("Needs care")).toBeVisible();
+    expect(screen.getByRole("heading", { level: 1, name: "Today" })).toBeVisible();
+  });
+
+  it("tells a Viewer who marks care done", async () => {
+    signInAs(viewer);
+    withToday();
+    renderApp("/");
+
+    expect(await screen.findByText(/^Gardeners and Admins mark care done/)).toBeVisible();
+    expect(screen.queryByRole("button", { name: /^Done/ })).toBeNull();
+  });
+
   it("shows snoozed care", async () => {
     signInAs(gardener);
     withToday([task(11, monty, water, 0, { snoozed_until: "2026-04-15" })]);
@@ -912,6 +949,7 @@ describe("today", () => {
   it("shows each site's weather, with frost warnings", async () => {
     signInAs({ ...gardener, unit_system: "imperial" });
     server.use(
+      http.get("*/api/v1/plants", () => HttpResponse.json({ items: [], count: 3 })),
       http.get("*/api/v1/today", () =>
         HttpResponse.json({
           sites: [
@@ -940,17 +978,35 @@ describe("today", () => {
 
     renderApp("/");
 
-    expect(await screen.findByText("Rain, 56°F")).toBeVisible();
+    expect(await screen.findByText(/Rain, 56°F/)).toBeVisible();
     expect(screen.getByText("Today: 43°F to 59°F · 0.2 in rain")).toBeVisible();
     expect(
       screen.getByText(
         "Frost likely tomorrow night (low of 30°F). Bring tender plants in, or cover them.",
       ),
     ).toBeVisible();
+    // Nothing to water, but not "all caught up" with frost on the way.
+    expect(screen.getByText(/^No care is due today, but see the weather warning/)).toBeVisible();
     expect(screen.getByRole("link", { name: "Weather data by Open-Meteo.com" })).toHaveAttribute(
       "href",
       "https://open-meteo.com/",
     );
+  });
+
+  it("gives the date at home, not on this device", async () => {
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-05-01T23:30:00Z") });
+    try {
+      signInAs(gardener);
+      withToday();
+      server.use(
+        http.get("*/api/v1/sites", () => HttpResponse.json([{ ...home, timezone: "Asia/Tokyo" }])),
+      );
+      renderApp("/");
+
+      expect(await screen.findByText("Saturday, May 2")).toBeVisible();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("says what to sow or plant out in the garden now", async () => {

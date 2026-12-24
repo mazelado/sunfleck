@@ -105,6 +105,57 @@ describe("early warnings on Today", () => {
     expect(screen.getByRole("button", { name: "Not now, for Fern" })).toBeVisible();
   });
 
+  it("doesn't repeat frost for a night with a note naming the plants", async () => {
+    signInAs(ada);
+    const cold = {
+      ...warning("cold", 7, "Monty"),
+      plant: {
+        id: 7,
+        nickname: "Monty",
+        cover_thumbnail_url: null,
+        location: { id: 1, name: "Balcony", kind: "outdoor", site_id: 1, site_name: "Home" },
+      },
+      on: "2026-04-16",
+      temperature_c: -1,
+      limit_c: 5,
+    } satisfies EarlyWarning;
+    server.use(
+      http.get("*/api/v1/today", () =>
+        HttpResponse.json({
+          sites: [
+            {
+              site_id: 1,
+              site_name: "Home",
+              today: "2026-04-15",
+              plugin_id: "weather_openmeteo",
+              attribution: "Weather data by Open-Meteo.com",
+              updated_at: "2026-04-15T10:00:00Z",
+              temperature_c: 4,
+              today_min_c: 0,
+              today_max_c: 6,
+              precipitation_mm: 0,
+              weather_code: 0,
+              alerts: [
+                { kind: "frost", on: "2026-04-16", details: { min_c: -1 } },
+                { kind: "frost", on: "2026-04-17", details: { min_c: -2 } },
+              ],
+            },
+          ],
+          tasks: [],
+          warnings: [cold],
+          unscheduled_plants: 0,
+          unscheduled_plant_id: null,
+        }),
+      ),
+    );
+
+    renderApp("/");
+
+    expect(await screen.findByRole("link", { name: "Monty" })).toBeVisible();
+    expect(screen.getByText(/^Frost likely tomorrow night/)).toBeVisible();
+    expect(screen.queryByText(/^Frost likely tonight/)).toBeNull();
+  });
+
   it("puts a warning aside with Not now", async () => {
     signInAs(ada);
     let warnings = [warning("still_here", 8, "Fern", 45)];

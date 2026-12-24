@@ -1644,6 +1644,8 @@
     "tomorrow": "Tomorrow",
     "noLocation": "No room yet",
     "allCaughtUp": "All caught up. Nothing needs care today.",
+    "caughtUpWeather": "No care is due today, but see the weather warning above.",
+    "viewerHelp": "Gardeners and Admins mark care done. As a Viewer, you can see what needs it.",
     "nothingComingUp": "Nothing else is due this week.",
     "unscheduled_one": "{{count}} plant has no care schedule yet.",
     "unscheduled_other": "{{count}} plants have no care schedule yet.",

@@ -210,6 +210,8 @@
     "tomorrow": "Mañana",
     "noLocation": "Aún sin habitación",
     "allCaughtUp": "Todo al día. Hoy nada necesita cuidados.",
+    "caughtUpWeather": "Hoy no toca ningún cuidado, pero mira el aviso del tiempo de arriba.",
+    "viewerHelp": "Los Jardineros y Admins marcan los cuidados como hechos. Como Lector, puedes ver qué hace falta.",
     "nothingComingUp": "Esta semana no hay nada más pendiente.",
     "unscheduled_one": "{{count}} planta aún no tiene pauta de cuidados.",
     "unscheduled_other": "{{count}} plantas aún no tienen pauta de cuidados.",
