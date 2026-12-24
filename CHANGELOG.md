@@ -16,6 +16,9 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   humidity. **Why?** names the sensor, and the **Sensors** card says whether it's used. Watering
   dates may move by a few days for plants that already have one. **Please check which sensor you
   chose:** it should measure the air's temperature, not the soil's or the dew point.
+- **One air sensor for a whole room:** choose a temperature or humidity sensor on an indoor room's
+  page, and every plant there uses it, also plants you add or move there later. A plant's own
+  sensor still wins. Soil moisture and light stay with each plant.
 
 ## [2.11.0] - 2026-12-24
 

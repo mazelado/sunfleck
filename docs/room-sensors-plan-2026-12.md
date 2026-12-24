@@ -1,8 +1,8 @@
 # Air sensors for a whole room: a proposal
 
-This is a proposal for the maintainer to decide on before any code is written. It follows
-[measured temperature and humidity](measured-air-plan-2026-12.md), and needs that change first.
-The decisions are [at the end](#for-the-maintainer-to-decide).
+This proposal was for the maintainer to decide on before any code was written. It follows
+[measured temperature and humidity](measured-air-plan-2026-12.md), and builds on that change.
+The decisions are [at the end](#decided-2026-12-24).
 
 **In short:** choose an air temperature or humidity sensor once, on the room's page, and every
 plant in the room uses it. A plant's own sensor still wins. Soil moisture and light stay with
@@ -159,3 +159,9 @@ in the app.
 2. Which number wins: **A** (the plant's own, then the room's sensor, then the settings) or B?
 3. Plants that already have the same sensor: **A** (leave them), B (ask) or C?
 4. Where to choose it: **A** (the room's page) or B (also from a plant)?
+
+### Decided (2026-12-24)
+
+**Decisions 1 to 4: as recommended** (option A each time). A room has its own sensors, in their own
+tables; a plant's own sensor wins, then the room's, then the typed-in setting; plants that already
+have the same sensor keep it; and a room's sensor is chosen on the room's page.

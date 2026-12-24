@@ -724,9 +724,18 @@ point, and Sunfleck can't tell them apart. Some soil sensors report their moistu
 don't choose that as the air's humidity. Outdoors, these sensors are only shown: the weather
 plugin covers the air there.
 
+**One air sensor can serve a whole room.** On an indoor room's page (under **Places**), the
+**Sensors** card has **Add a sensor** for its temperature and its humidity. Every plant in the
+room then uses it, also plants added or moved there later. A plant's page shows it with a link,
+such as **From Living room**. If one plant's air is different, say in a cabinet, choose a sensor
+on that plant's page: its own wins once it has 3 full days of readings. Plants that already had
+the same sensor keep it until you remove it from them. Soil moisture and light are always
+chosen for each plant: every pot dries differently, and light changes within a step of the
+window. Before you make a room outdoor, remove its sensors.
+
 Viewers see the readings, but can't choose sensors. Without a sensor plugin turned on, plants
 have no **Sensors** card. Measured light is shown next to the estimate, but watering
-still uses the estimate. Exports include each plant's sensors, their daily
+still uses the estimate. Exports include each plant's and room's sensors, their daily
 summaries, and when each started learning.
 
 ## The Today page

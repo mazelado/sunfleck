@@ -34,7 +34,8 @@ Other entities (lights, switches, `binary_sensor.…` leak sensors, batteries) a
    and says how many sensors it found, or what went wrong (an address it can't reach, a
    refused token). Then save.
 
-Gardeners and Admins then choose a sensor of each kind for a plant on its page.
+Gardeners and Admins then choose a sensor of each kind for a plant on its page, or a
+temperature or humidity sensor for all the plants in a room, on the room's page.
 
 ## "Needs water" in Home Assistant
 
