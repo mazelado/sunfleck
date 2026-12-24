@@ -1,11 +1,10 @@
 import { todayIso } from "../../lib/dates";
 import type { EarlyWarning, SiteConditions } from "../../api/today";
 import { groupBy } from "./grouping";
-import { WarningNote } from "./WarningNote";
 import { WeatherWarningNote } from "./WeatherWarningNote";
 
-/** Today's early warnings: the weather's first, grouped by kind and day, then each plant's. */
-export function WarningNotes({
+/** Too cold or too hot for plants outside: one note for each kind and day. */
+export function WeatherWarningNotes({
   warnings,
   sites,
 }: {
@@ -33,11 +32,6 @@ export function WarningNotes({
           />
         );
       })}
-      {warnings
-        .filter((warning) => warning.kind === "drying_out" || warning.kind === "still_here")
-        .map((warning) => (
-          <WarningNote key={`${String(warning.plant.id)}-${warning.kind}`} warning={warning} />
-        ))}
     </>
   );
 }

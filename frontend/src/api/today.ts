@@ -3,6 +3,7 @@ import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/r
 import { api, EARLY_FRESHNESS_MS, unwrap } from "./client";
 import type { components } from "./schema";
 
+export type Today = components["schemas"]["TodayOut"];
 export type Task = components["schemas"]["TaskOut"];
 export type SiteConditions = components["schemas"]["SiteConditionsOut"];
 export type EarlyWarning = components["schemas"]["WarningOut"];

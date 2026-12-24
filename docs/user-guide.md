@@ -720,7 +720,9 @@ After a plant reaches a [milestone](#milestones), Today mentions it quietly for 
 ### Early warnings
 
 Gardeners and Admins also see a short note on Today when a pattern in a plant's care is worth a
-look:
+look. When care is due, these notes come after it, with milestones and plants without a schedule;
+weather warnings stay at the top. Several plants with the same kind share one note, and **Show all**
+opens each one's:
 
 - **Keeps drying out:** the last 3 "How was the soil?" answers were all "too dry", the latest in
   the last month. Sunfleck already waters it sooner, so the note asks whether it has outgrown its
