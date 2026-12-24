@@ -65,6 +65,25 @@
     align-items: center;
   }
 
+  /* The whole row ticks the box, not only its words. */
+  .mantine-Checkbox-body,
+  .mantine-Radio-body {
+    position: relative;
+  }
+
+  .mantine-Checkbox-label::after,
+  .mantine-Radio-label::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  /* The box itself stays on top of that. */
+  .mantine-Checkbox-inner,
+  .mantine-Radio-inner {
+    z-index: 1;
+  }
+
   .mantine-ActionIcon-root,
   .mantine-CloseButton-root {
     overflow: visible;
