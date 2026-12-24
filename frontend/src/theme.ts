@@ -179,6 +179,8 @@ export const cssVariablesResolver: CSSVariablesResolver = (current) => ({
     "--sunfleck-sun-glow": "0 6px 18px rgba(255, 138, 76, 0.28)",
     // Links a shade darker than buttons, so they read well on tinted alerts too (5.4:1).
     "--mantine-color-anchor": leaf[8],
+    // What's wrong with a field, and the "*" of one that's needed: Mantine's red is 3.3:1.
+    "--mantine-color-error": current.colors.red[9],
     ...Object.fromEntries(
       Object.entries(current.colors).map(([name, shades]) => [
         `--mantine-color-${name}-light-color`,
@@ -191,6 +193,7 @@ export const cssVariablesResolver: CSSVariablesResolver = (current) => ({
     "--mantine-color-placeholder": "var(--mantine-color-dimmed)",
     // The bright green of dark mode's filled buttons takes near-black text (8.8:1).
     "--mantine-primary-color-contrast": current.colors.dark[7],
+    "--mantine-color-error": current.colors.red[5],
     // Cards, dialogs and fields are a shade lighter than the page.
     "--mantine-color-body": current.colors.dark[6],
     "--sunfleck-page": current.colors.dark[7],
