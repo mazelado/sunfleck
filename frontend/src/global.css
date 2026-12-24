@@ -405,6 +405,25 @@ html:has(.sunfleck-form-actions) {
   scroll-padding-bottom: calc(var(--app-shell-footer-offset, 0rem) + 6rem);
 }
 
+/* The edges of what can be filled in or ticked are easy to see (theme.ts has the colour). One
+   with an error, in focus, ticked or turned off keeps Mantine's own. */
+.mantine-Input-wrapper[data-variant="default"]:not([data-error]) {
+  --input-bd: var(--sunfleck-field-border);
+}
+
+:is(
+  .mantine-Checkbox-input,
+  .mantine-CheckboxIndicator-indicator,
+  .mantine-Radio-radio,
+  .mantine-RadioIndicator-indicator
+):where(:not([data-error])) {
+  border-color: var(--sunfleck-field-border);
+}
+
+.mantine-Switch-input:not(:checked, :disabled) + .mantine-Switch-track {
+  --switch-bg: var(--sunfleck-field-border);
+}
+
 /* A photo field (PhotoField): a dashed tile to tap, with the photo once one is chosen. */
 .sunfleck-photo-tile {
   display: flex;
@@ -413,7 +432,7 @@ html:has(.sunfleck-form-actions) {
   gap: var(--mantine-spacing-xs);
   width: 100%;
   min-height: 7rem;
-  border: 2px dashed var(--mantine-color-default-border);
+  border: 2px dashed var(--sunfleck-field-border);
   border-radius: var(--mantine-radius-md);
   color: var(--mantine-color-dimmed);
 }

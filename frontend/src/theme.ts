@@ -155,7 +155,9 @@ function lightVariantText(shades: MantineColorsTuple): string {
  * - placeholders ("optional", "e.g. Monstera"): Mantine's are 2.1:1 on white and 3.8:1 on dark
  *   fields; they take the dimmed text's colour;
  * - text in "light" badges and buttons (coloured text on a pale tint of it), e.g. green on
- *   pale green, 3.8:1, or orange on pale yellow, 2.4:1: darkened until it's at least 4.6:1.
+ *   pale green, 3.8:1, or orange on pale yellow, 2.4:1: darkened until it's at least 4.6:1;
+ * - the edges of fields, tick boxes and switches (global.css), which need 3:1: Mantine's are 1.5:1 on
+ *   white and 1.4:1 on dark cards; these are at least 3.2:1 on cards and on the page.
  */
 export const cssVariablesResolver: CSSVariablesResolver = (current) => ({
   variables: {
@@ -174,6 +176,7 @@ export const cssVariablesResolver: CSSVariablesResolver = (current) => ({
     "--sunfleck-bar": "rgba(242, 244, 243, 0.92)",
     "--sunfleck-card-shadow": current.shadows.sm,
     "--sunfleck-track": "#e8ecea",
+    "--sunfleck-field-border": "#7f8a84",
     // Grey badges beside a page's title: Mantine's pale grey can't be told from the page.
     "--mantine-color-gray-light": "var(--sunfleck-track)",
     "--sunfleck-sun-glow": "0 6px 18px rgba(255, 138, 76, 0.28)",
@@ -200,6 +203,7 @@ export const cssVariablesResolver: CSSVariablesResolver = (current) => ({
     "--sunfleck-bar": "rgba(11, 16, 13, 0.92)",
     "--sunfleck-card-shadow": "none",
     "--sunfleck-track": current.colors.dark[5],
+    "--sunfleck-field-border": current.colors.dark[3],
     "--sunfleck-sun-glow": "0 0 28px rgba(255, 170, 90, 0.22)",
     // Mantine's "light" variants are opaque, deep shades in dark mode (a brick-red alert for
     // a toxic plant): here a translucent tint of the colour, with its pale shade as text.
