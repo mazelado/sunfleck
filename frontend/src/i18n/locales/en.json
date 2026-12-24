@@ -1902,8 +1902,8 @@
   },
   "notSent": {
     "title": "Not sent",
-    "notice_one": "{{count}} care wasn't sent",
-    "notice_other": "{{count}} cares weren't sent",
+    "notice_one": "Care not sent: {{count}}",
+    "notice_other": "Care not sent: {{count}}",
     "see": "See why",
     "intro": "Sunfleck refused this care when it was finally sent. Send it again once that's sorted out, or discard it.",
     "empty": "All care was sent.",
@@ -1913,7 +1913,12 @@
     "notAllowed": "Your role in the household doesn't allow logging care.",
     "refused": "Sunfleck couldn't add it: {{message}}",
     "sendAgain": "Send again",
-    "discard": "Discard"
+    "discard": "Discard",
+    "skipped": "Skipped: {{care}}",
+    "sendAgainFor": "Send again: {{care}}",
+    "sending": "Sending it again",
+    "discardTitle": "Discard this care?",
+    "discardMessage": "{{care}}: it won't be in the plant's history."
   },
   "signOutKept": {
     "title": "Sign out?",

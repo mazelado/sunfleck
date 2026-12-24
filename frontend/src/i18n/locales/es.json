@@ -66,8 +66,8 @@
   },
   "notSent": {
     "title": "No enviado",
-    "notice_one": "{{count}} cuidado no se envió",
-    "notice_other": "{{count}} cuidados no se enviaron",
+    "notice_one": "Cuidados sin enviar: {{count}}",
+    "notice_other": "Cuidados sin enviar: {{count}}",
     "see": "Ver por qué",
     "intro": "Sunfleck rechazó este cuidado cuando por fin se envió. Vuelve a enviarlo cuando esté resuelto, o descártalo.",
     "empty": "Se envió todo el cuidado.",
@@ -77,7 +77,12 @@
     "notAllowed": "Tu rol en el hogar no permite registrar cuidados.",
     "refused": "Sunfleck no pudo añadirlo: {{message}}",
     "sendAgain": "Volver a enviar",
-    "discard": "Descartar"
+    "discard": "Descartar",
+    "skipped": "Omitido: {{care}}",
+    "sendAgainFor": "Volver a enviar: {{care}}",
+    "sending": "Enviándolo de nuevo",
+    "discardTitle": "¿Descartar este cuidado?",
+    "discardMessage": "{{care}}: no aparecerá en el historial de la planta."
   },
   "signOutKept": {
     "title": "¿Cerrar sesión?",

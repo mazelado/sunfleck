@@ -71,7 +71,7 @@ signs in on that phone meanwhile.
 
 Sometimes Sunfleck refuses care when it's finally sent: the plant was deleted in the meantime,
 say, or your role in the household changed. That care isn't lost: the top of the page says
-"1 care wasn't sent · See why", and **Not sent** lists it with the reason. **Send again** once
+"Care not sent: 1 · See why", and **Not sent** lists it with the reason. **Send again** once
 that's sorted out, or **Discard** it.
 
 ## Places: homes, rooms and light

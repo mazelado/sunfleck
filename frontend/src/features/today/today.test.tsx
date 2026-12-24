@@ -583,15 +583,12 @@ describe("today", () => {
     await user.click(await screen.findByRole("button", { name: "Done: Water Monty" }));
     expect(await screen.findByText("Waiting to send")).toBeVisible();
 
-    // Monty was deleted meanwhile.
-    let deleted = true;
+    // Refused, for two reasons in turn, then accepted.
+    let refused: string | null = "permission_denied";
     server.use(
       http.post("*/api/v1/plants/1/care-events", () =>
-        deleted
-          ? HttpResponse.json(
-              { error: { code: "plant_not_found", message: "This plant doesn't exist." } },
-              { status: 404 },
-            )
+        refused
+          ? HttpResponse.json({ error: { code: refused, message: "No." } }, { status: 403 })
           : HttpResponse.json(event(99, 1), { status: 201 }),
       ),
     );
@@ -600,15 +597,43 @@ describe("today", () => {
     });
     await user.click(await screen.findByRole("link", { name: "See why" }));
     expect(await screen.findByRole("heading", { name: "Not sent" })).toBeVisible();
-    expect(screen.getByText("Monty was deleted, so this care couldn't be added.")).toBeVisible();
+    expect(
+      screen.getByText("Your role in the household doesn't allow logging care."),
+    ).toBeVisible();
 
-    // Sent again: refused again, it stays; then accepted, it's gone.
-    await user.click(screen.getByRole("button", { name: "Send again" }));
-    expect(await screen.findByText("Monty was deleted", { exact: false })).toBeVisible();
-    deleted = false;
-    await user.click(screen.getByRole("button", { name: "Send again" }));
+    // Sent again: accepted, it's gone, and the keyboard is back at the top.
+    refused = null;
+    await user.click(await screen.findByRole("button", { name: "Send again: Watered · Monty" }));
     expect(await screen.findByText("All care was sent.")).toBeVisible();
+    expect(screen.getByRole("heading", { name: "Not sent" })).toHaveFocus();
     stop();
+  });
+
+  it("doesn't offer to send care again for a plant that's gone, and says it was a skip", async () => {
+    localStorage.setItem(
+      `sunfleck-kept-care-${String(gardener.id)}`,
+      JSON.stringify([
+        {
+          care: {
+            plantId: 1,
+            plantNames: ["Monty"],
+            care: {
+              body: { care_type_id: water.id, notes: "", skipped: true },
+              at: Date.now(),
+              id: "6f1c2a52-8a39-4c39-9d43-0d4a8f1f0a11",
+            },
+          },
+          notSent: { code: "plant_not_found", message: "This plant doesn't exist." },
+        },
+      ]),
+    );
+    signInAs(gardener);
+    renderApp("/care/not-sent");
+
+    expect(await screen.findByText("Skipped: Water · Monty")).toBeVisible();
+    expect(screen.getByText("Monty was deleted, so this care couldn't be added.")).toBeVisible();
+    expect(screen.queryByRole("button", { name: /Send again/ })).not.toBeInTheDocument();
+    localStorage.clear();
   });
 
   it("discards care Sunfleck refused", async () => {
@@ -639,6 +664,8 @@ describe("today", () => {
     ).toBeVisible();
 
     await user.click(screen.getByRole("button", { name: "Discard" }));
+    const question = await screen.findByRole("dialog", { name: "Discard this care?" });
+    await user.click(within(question).getByRole("button", { name: "Discard" }));
 
     expect(await screen.findByText("All care was sent.")).toBeVisible();
     expect(localStorage.getItem(`sunfleck-kept-care-${String(gardener.id)}`)).toBeNull();

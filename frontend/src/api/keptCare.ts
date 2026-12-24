@@ -87,13 +87,21 @@ export function forgetCare(userId: number, careId: string) {
  * in the plant's history.)
  */
 export function takeBackCare(queryClient: QueryClient, careId: string): boolean {
+  const userId = signedIn(queryClient);
+  // Refused meanwhile: it isn't logged, and won't be.
+  if (
+    userId !== undefined &&
+    keptCare(userId).some((kept) => idOf(kept) === careId && kept.notSent)
+  ) {
+    forgetCare(userId, careId);
+    return true;
+  }
   const cache = queryClient.getMutationCache();
   const mutation = cache
     .findAll({ mutationKey: [CARE], status: "pending" })
     .find((each) => (each.state.variables as CareToSend).care.id === careId);
   if (!mutation?.state.isPaused) return false;
   cache.remove(mutation);
-  const userId = signedIn(queryClient);
   if (userId !== undefined) forgetCare(userId, careId);
   return true;
 }
