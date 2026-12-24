@@ -58,7 +58,7 @@ from sunfleck.prediction.engine import (
 from sunfleck.prediction.light import GrowLight, Window
 from sunfleck.sensors import kinds as sensor_kinds
 from sunfleck.sensors import selectors as sensor_selectors
-from sunfleck.sensors.models import PlantSensor
+from sunfleck.sensors.models import LocationSensor, LocationSensorDay, PlantSensor, Sensor
 
 # Care that isn't predicted, suggested for every plant, or only indoor ones:
 # (care type key, every so many days, indoor only).
@@ -115,10 +115,13 @@ def conditions_for(plant: Plant) -> Conditions:
 
 
 def with_measured_air(
-    conditions: Conditions, air: Iterable[tuple[PlantSensor, Mapping[date, float]]], today: date
+    conditions: Conditions, air: Iterable[tuple[Sensor, Mapping[date, float]]], today: date
 ) -> Conditions:
-    """The conditions with what the plant's air sensors measured over the last week, instead of
-    the room's settings. Indoors only: outdoors, the weather plugin covers the air."""
+    """The conditions with what these air sensors measured over the last week, instead of the
+    room's settings; of two of a kind, the later one with enough days wins.
+
+    Indoors only: outdoors, the weather plugin covers the air.
+    """
     if not conditions.indoor:
         return conditions
     for sensor, days in air:
@@ -181,7 +184,9 @@ class Histories:
     soil_sensors: dict[int, PlantSensor] = field(default_factory=dict)
     calibrations: dict[int, Calibration] = field(default_factory=dict)
     # Each plant's air temperature and humidity sensors, with their recent full days.
-    air: dict[int, list[tuple[PlantSensor, Mapping[date, float]]]] = field(default_factory=dict)
+    air: dict[int, list[tuple[Sensor, Mapping[date, float]]]] = field(default_factory=dict)
+    # The same for the sensors of the rooms they're in, by location id.
+    room_air: dict[int, list[tuple[Sensor, Mapping[date, float]]]] = field(default_factory=dict)
 
     def history(self, plant: Plant, care_type: CareType, started_on: date) -> History:
         """When this care was last done, and (for watering) recent soil feedback.
@@ -266,12 +271,20 @@ def load_histories(plant_ids: Iterable[int]) -> Histories:
         sensor.plant_id: sensor for sensor in sensors if sensor.kind == sensor_kinds.SOIL_MOISTURE
     }
     full_days = sensor_selectors.air_days(sensors)
-    air: dict[int, list[tuple[PlantSensor, Mapping[date, float]]]] = {}
+    air: dict[int, list[tuple[Sensor, Mapping[date, float]]]] = {}
     for sensor in sensors:
         if sensor.pk in full_days:
             air.setdefault(sensor.plant_id, []).append((sensor, full_days[sensor.pk]))
+    rooms = list(LocationSensor.objects.filter(location__plants__in=ids).distinct())
+    room_days = sensor_selectors.air_days(rooms, LocationSensorDay)
+    room_air: dict[int, list[tuple[Sensor, Mapping[date, float]]]] = {}
+    for room in rooms:
+        if room.pk in room_days:
+            room_air.setdefault(room.location_id, []).append((room, room_days[room.pk]))
     calibrations = sensor_selectors.calibrations(soil_sensors.values())
-    return Histories(last, last_watering, feedback, slow_release, soil_sensors, calibrations, air)
+    return Histories(
+        last, last_watering, feedback, slow_release, soil_sensors, calibrations, air, room_air
+    )
 
 
 # --- Predictions ------------------------------------------------------------------------------
@@ -291,9 +304,12 @@ def predict(schedule: CareSchedule, today: date, histories: Histories | None = N
     if archetype is None:
         return Prediction(None, None, (Factor("no_care_profile"),))
     profile = Profile.from_dataset(archetype.profile)
-    conditions = with_measured_air(
-        conditions_for(schedule.plant), histories.air.get(schedule.plant_id, ()), today
-    )
+    # The plant's own sensors last, so they win over the room's.
+    air = [
+        *histories.room_air.get(schedule.plant.location_id or 0, ()),
+        *histories.air.get(schedule.plant_id, ()),
+    ]
+    conditions = with_measured_air(conditions_for(schedule.plant), air, today)
     if schedule.care_type.counts_as_watering:
         context = CareContext(
             plant=schedule.plant,

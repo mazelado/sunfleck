@@ -77,6 +77,38 @@ class LightSource(Model):
     enabled: bool
 
 
+class SensorDay(Model):
+    """A summary of a sensor's readings on one day, in the plant's or room's time zone."""
+
+    date: date
+    low: float
+    high: float
+    mean: float
+    last: float
+    count: int
+
+
+class LocationSensor(Model):
+    """A sensor chosen for a room. `sensor_id` is the plugin's own id for it, so it keeps
+    working when imported into a Sunfleck whose plugin reads the same source."""
+
+    kind: str
+    plugin_id: str
+    sensor_id: str
+    name: str
+    value: float | None
+    measured_at: datetime | None
+    created_at: datetime
+    days: list[SensorDay] = Field(default_factory=list)
+
+
+class PlantSensor(LocationSensor):
+    """A sensor chosen for a plant."""
+
+    # Added in 1.6; older exports have none (calibrated since the sensor was chosen).
+    calibrated_since: datetime | None = None
+
+
 class Location(Model):
     ref: int
     name: str
@@ -90,6 +122,8 @@ class Location(Model):
     bed_width_cm: int | None = None
     bed_length_cm: int | None = None
     light_sources: list[LightSource] = Field(default_factory=list)
+    # Added in 2.12: the room's air sensors, with their daily summaries.
+    sensors: list[LocationSensor] = Field(default_factory=list)
 
 
 class Site(Model):
@@ -217,33 +251,6 @@ class Schedule(Model):
     # Added in 1.2: older exports have no past predictions, so their care history has
     # nothing to be compared with.
     predictions: list[Prediction] = Field(default_factory=list)
-
-
-class SensorDay(Model):
-    """A summary of a sensor's readings on one day, in the plant's time zone."""
-
-    date: date
-    low: float
-    high: float
-    mean: float
-    last: float
-    count: int
-
-
-class PlantSensor(Model):
-    """A sensor chosen for a plant. `sensor_id` is the plugin's own id for it, so it keeps
-    working when imported into a Sunfleck whose plugin reads the same source."""
-
-    kind: str
-    plugin_id: str
-    sensor_id: str
-    name: str
-    value: float | None
-    measured_at: datetime | None
-    created_at: datetime
-    # Added in 1.6; older exports have none (calibrated since the sensor was chosen).
-    calibrated_since: datetime | None = None
-    days: list[SensorDay] = Field(default_factory=list)
 
 
 class Sowing(Model):

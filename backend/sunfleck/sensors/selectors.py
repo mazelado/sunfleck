@@ -10,6 +10,7 @@ from django.db.models import QuerySet
 from django.utils import timezone
 
 from sunfleck.accounts.models import Household
+from sunfleck.places.models import Location
 from sunfleck.plants.models import Plant
 from sunfleck.plugins import SensorChoice
 from sunfleck.plugins import services as plugin_services
@@ -19,7 +20,14 @@ from sunfleck.prediction.engine import Factor, Soil
 from sunfleck.prediction.light import measured_dli
 from sunfleck.sensors import kinds
 from sunfleck.sensors.kinds import KINDS
-from sunfleck.sensors.models import CareReading, PlantSensor, SensorDay
+from sunfleck.sensors.models import (
+    CareReading,
+    LocationSensor,
+    LocationSensorDay,
+    PlantSensor,
+    Sensor,
+    SensorDay,
+)
 
 HOOK = "sensor_choices"
 
@@ -101,6 +109,16 @@ def plant_sensors(plant: Plant) -> QuerySet[PlantSensor]:
 def plant_sensor(plant: Plant, kind: str) -> PlantSensor | None:
     """The plant's sensor of this kind, if one is chosen."""
     return PlantSensor.objects.filter(plant=plant, kind=kind).first()
+
+
+def room_sensors(location: Location) -> QuerySet[LocationSensor]:
+    """The room's chosen sensors, by kind (at most one of each)."""
+    return LocationSensor.objects.filter(location=location).order_by("kind")
+
+
+def room_sensor_days(sensor: LocationSensor) -> QuerySet[LocationSensorDay]:
+    """The room sensor's daily summaries, the newest first."""
+    return LocationSensorDay.objects.filter(sensor=sensor).order_by("-date")
 
 
 def sensor_days(sensor: PlantSensor) -> QuerySet[SensorDay]:
@@ -213,16 +231,19 @@ class AirWeek:
     days: int
 
 
-def air_days(sensors: Iterable[PlantSensor]) -> dict[int, dict[date, float]]:
+def air_days(
+    sensors: Iterable[Sensor], model: type[SensorDay | LocationSensorDay] = SensorDay
+) -> dict[int, dict[date, float]]:
     """The recent full days of these sensors that measure air (others are left out): each
-    day's average, by sensor id, in one query. For `air_week`."""
+    day's average, by sensor id, in one query. For `air_week`. `model`: where their
+    days are, so plants' and rooms' sensors are asked for apart."""
     air = [sensor for sensor in sensors if sensor.kind in kinds.AIR_KINDS]
     if not air:
         return {}
     # A day more than needed: the plant's today can be the day before UTC's.
     since = timezone.now().date() - timedelta(days=AIR_DAYS + 1)
-    rows = SensorDay.objects.filter(
-        sensor__in=air, count__gte=AIR_MIN_READINGS, date__gte=since
+    rows = model._default_manager.filter(
+        sensor_id__in=[sensor.pk for sensor in air], count__gte=AIR_MIN_READINGS, date__gte=since
     ).values_list("sensor_id", "date", "mean")
     days: dict[int, dict[date, float]] = defaultdict(dict)
     for sensor_id, on, mean in rows:

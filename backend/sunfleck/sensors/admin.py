@@ -2,7 +2,13 @@
 
 from django.contrib import admin
 
-from sunfleck.sensors.models import CareReading, PlantSensor, SensorDay
+from sunfleck.sensors.models import (
+    CareReading,
+    LocationSensor,
+    LocationSensorDay,
+    PlantSensor,
+    SensorDay,
+)
 
 
 class SensorDayInline(admin.TabularInline[SensorDay, PlantSensor]):
@@ -19,6 +25,22 @@ class PlantSensorAdmin(admin.ModelAdmin[PlantSensor]):
     list_filter = ("kind", "plugin_id")
     raw_id_fields = ("plant",)
     inlines = [SensorDayInline]
+
+
+class LocationSensorDayInline(admin.TabularInline[LocationSensorDay, LocationSensor]):
+    model = LocationSensorDay
+    fields = ("date", "low", "high", "mean", "last", "count")
+    readonly_fields = fields
+    extra = 0
+    can_delete = False
+
+
+@admin.register(LocationSensor)
+class LocationSensorAdmin(admin.ModelAdmin[LocationSensor]):
+    list_display = ("name", "kind", "location", "plugin_id", "value", "measured_at")
+    list_filter = ("kind", "plugin_id")
+    raw_id_fields = ("location",)
+    inlines = [LocationSensorDayInline]
 
 
 @admin.register(CareReading)

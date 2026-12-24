@@ -106,7 +106,7 @@ def test_the_latest_reading_and_the_days_summary_are_kept(
         42.5,
         1,
     )
-    assert "Read 1 plant sensors, 1 daily summaries updated" in caplog.text
+    assert "Read 1 sensors, 1 daily summaries updated" in caplog.text
 
 
 def test_readings_are_added_to_the_days_summary(household: Household, gauge: Gauge) -> None:
@@ -260,10 +260,10 @@ def test_reading_takes_few_queries_however_many_plants(
         )
     gauge.readings[AIR] = reading(AIR, 21.0)
 
-    # The sensors, the soil sensors' answers, each household's plugin settings, then the
-    # summaries (read, changed, added) and the latest readings, in a transaction; then the
-    # schedules a quiet soil sensor decided.
-    with django_assert_num_queries(2 + households + 6 + 1):
+    # The plants' and the rooms' sensors, the soil sensors' answers, each household's plugin
+    # settings, then the summaries (read, changed, added) and the latest readings, in a
+    # transaction; then the schedules a quiet soil sensor decided.
+    with django_assert_num_queries(3 + households + 6 + 1):
         collected = collect_readings()
 
     assert collected == Collected(sensors=6 * households, days=6 * households)

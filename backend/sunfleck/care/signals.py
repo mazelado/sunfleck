@@ -13,7 +13,7 @@ from django.db.models.signals import post_delete, post_save, pre_delete
 from sunfleck.care.models import CareEvent, CareSchedule, Fertilizer
 from sunfleck.places.models import LightSource, Location, Site
 from sunfleck.plants.models import Plant, PlantLight
-from sunfleck.sensors.models import PlantSensor
+from sunfleck.sensors.models import LocationSensor, PlantSensor
 from sunfleck.taxonomy.models import CareArchetype, Taxon
 
 
@@ -49,7 +49,9 @@ def _location(sender: type[Model], instance: Location, **kwargs: Any) -> None:
     mark_out_of_date(location=instance.pk)
 
 
-def _light_source(sender: type[Model], instance: LightSource, **kwargs: Any) -> None:
+def _in_location(
+    sender: type[Model], instance: LightSource | LocationSensor, **kwargs: Any
+) -> None:
     mark_out_of_date(location=instance.location_id)
 
 
@@ -82,7 +84,8 @@ def connect() -> None:
     # Before deleting: afterwards, its plants no longer point at it.
     pre_delete.connect(_location, sender=Location, dispatch_uid="care_schedules_location_del")
     for signal in (post_save, post_delete):
-        signal.connect(_light_source, sender=LightSource, dispatch_uid="care_schedules_light")
+        signal.connect(_in_location, sender=LightSource, dispatch_uid="care_schedules_light")
+        signal.connect(_in_location, sender=LocationSensor, dispatch_uid="care_schedules_room")
     post_save.connect(_site, sender=Site, dispatch_uid="care_schedules_site")
     pre_delete.connect(_site, sender=Site, dispatch_uid="care_schedules_site_delete")
     post_save.connect(_care_profile, sender=CareArchetype, dispatch_uid="care_schedules_profile")

@@ -6,6 +6,7 @@ Account passwords and secrets (notification addresses, plugins' API keys) are le
 import shutil
 import zipfile
 from collections import defaultdict
+from collections.abc import Iterable
 from pathlib import PurePosixPath
 from typing import IO
 
@@ -29,7 +30,14 @@ from sunfleck.garden.models import Harvest, SeedPacket
 from sunfleck.places.models import Site
 from sunfleck.plants.models import Flowering, Photo, Plant, Wish
 from sunfleck.plugins import services as plugin_services
-from sunfleck.sensors.models import CareReading, PlantSensor, SensorDay
+from sunfleck.sensors.models import (
+    CareReading,
+    DaySummary,
+    LocationSensor,
+    LocationSensorDay,
+    PlantSensor,
+    SensorDay,
+)
 from sunfleck.taxonomy.models import CareDataset
 
 COPY_CHUNK_BYTES = 1024 * 1024
@@ -47,7 +55,15 @@ def _photo_name(photo: Photo, field: str) -> str:
 
 
 def _sites(household: Household) -> list[schema.Site]:
-    sites = Site.objects.filter(household=household).prefetch_related("locations__light_sources")
+    sites = Site.objects.filter(household=household).prefetch_related(
+        "locations__light_sources",
+        Prefetch(
+            "locations__sensors",
+            queryset=LocationSensor.objects.order_by("kind", "pk").prefetch_related(
+                Prefetch("days", queryset=LocationSensorDay.objects.order_by("date", "pk"))
+            ),
+        ),
+    )
     return [
         schema.Site(
             ref=site.pk,
@@ -85,11 +101,38 @@ def _sites(household: Household) -> list[schema.Site]:
                         )
                         for light in location.light_sources.all()
                     ],
+                    sensors=[
+                        schema.LocationSensor(
+                            kind=sensor.kind,
+                            plugin_id=sensor.plugin_id,
+                            sensor_id=sensor.sensor_id,
+                            name=sensor.name,
+                            value=sensor.value,
+                            measured_at=sensor.measured_at,
+                            created_at=sensor.created_at,
+                            days=_sensor_days(sensor.days.all()),
+                        )
+                        for sensor in location.sensors.all()
+                    ],
                 )
                 for location in site.locations.all()
             ],
         )
         for site in sites
+    ]
+
+
+def _sensor_days(days: Iterable[DaySummary]) -> list[schema.SensorDay]:
+    return [
+        schema.SensorDay(
+            date=day.date,
+            low=day.low,
+            high=day.high,
+            mean=day.mean,
+            last=day.last,
+            count=day.count,
+        )
+        for day in days
     ]
 
 
@@ -231,17 +274,7 @@ def _plant(plant: Plant, readings: dict[int, list[CareReading]]) -> schema.Plant
                 measured_at=sensor.measured_at,
                 created_at=sensor.created_at,
                 calibrated_since=sensor.calibrated_since,
-                days=[
-                    schema.SensorDay(
-                        date=day.date,
-                        low=day.low,
-                        high=day.high,
-                        mean=day.mean,
-                        last=day.last,
-                        count=day.count,
-                    )
-                    for day in sensor.days.all()
-                ],
+                days=_sensor_days(sensor.days.all()),
             )
             for sensor in plant.sensors.all()
         ],

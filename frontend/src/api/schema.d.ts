@@ -1001,6 +1001,72 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/locations/{location_id}/sensors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Location Sensors
+         * @description The room's air sensors, shared by the plants in it, with their latest readings.
+         */
+        get: operations["sunfleck_sensors_api_list_location_sensors"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/sensors/{kind}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Choose Location Sensor
+         * @description Choose an indoor room's temperature or humidity sensor, from the sensor choices, for all
+         *     the plants in it. A plant's own sensor still wins. Choosing another sensor than the room
+         *     has replaces it, and its daily summaries start afresh.
+         */
+        put: operations["sunfleck_sensors_api_choose_location_sensor"];
+        post?: never;
+        /**
+         * Remove Location Sensor
+         * @description Stop reading the room's sensor of this kind, and forget its daily summaries.
+         */
+        delete: operations["sunfleck_sensors_api_remove_location_sensor"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/{location_id}/sensors/{kind}/days": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Location Sensor Days
+         * @description A summary of the room sensor's readings for each day, the newest first.
+         */
+        get: operations["sunfleck_sensors_api_list_location_sensor_days"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me": {
         parameters: {
             query?: never;
@@ -4590,6 +4656,59 @@ export interface components {
             /** Location Id */
             location_id: number;
         };
+        /** LocationSensorOut */
+        LocationSensorOut: {
+            /**
+             * Kind
+             * @description What it measures: temperature (°C) or humidity (%).
+             */
+            kind: string;
+            /**
+             * Measured At
+             * @description When the sensor last reported.
+             */
+            measured_at: string | null;
+            /**
+             * Name
+             * @description As the plugin named it when it was chosen.
+             */
+            name: string;
+            /**
+             * Plugin Id
+             * @description The plugin it's read through.
+             */
+            plugin_id: string;
+            /**
+             * Sensor Id
+             * @description The plugin's own id for it.
+             */
+            sensor_id: string;
+            /**
+             * Value
+             * @description The latest reading, in the kind's unit; none until it's first read, or while the sensor is unavailable.
+             */
+            value: number | null;
+            /** @description The last week's average, used to predict watering for the room's plants that have none of their own. */
+            weekly_air: components["schemas"]["WeeklyAirOut"];
+        };
+        /** LocationSensorsOut */
+        LocationSensorsOut: {
+            /**
+             * Count
+             * @description How many sensors the room has, across all pages.
+             */
+            count: number;
+            /**
+             * Items
+             * @description By kind; at most one of each.
+             */
+            items: components["schemas"]["LocationSensorOut"][];
+            /**
+             * Plugin On
+             * @description Whether a plugin that offers sensors is on for the household.
+             */
+            plugin_on: boolean;
+        };
         /** LookBackCareOut */
         LookBackCareOut: {
             care_type: components["schemas"]["CareTypeOut"];
@@ -5353,6 +5472,11 @@ export interface components {
              * @description Whether a plugin that offers sensors is on for the household.
              */
             plugin_on: boolean;
+            /**
+             * Room
+             * @description The sensors of the room it's in, by kind. Used where the plant has none of its own of that kind with enough readings; they're changed on the room.
+             */
+            room: components["schemas"]["LocationSensorOut"][];
         };
         /** PlantSowingOut */
         PlantSowingOut: {
@@ -8853,6 +8977,109 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LightSourceOut"];
+                };
+            };
+        };
+    };
+    sunfleck_sensors_api_list_location_sensors: {
+        parameters: {
+            query?: {
+                /** @description How many to return; everything up to 500 by default. */
+                limit?: number;
+                /** @description How many to skip. */
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                location_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LocationSensorsOut"];
+                };
+            };
+        };
+    };
+    sunfleck_sensors_api_choose_location_sensor: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: number;
+                kind: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SensorIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LocationSensorOut"];
+                };
+            };
+        };
+    };
+    sunfleck_sensors_api_remove_location_sensor: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                location_id: number;
+                kind: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    sunfleck_sensors_api_list_location_sensor_days: {
+        parameters: {
+            query?: {
+                /** @description How many to return; everything up to 500 by default. */
+                limit?: number;
+                /** @description How many to skip. */
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                location_id: number;
+                kind: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SensorDaysOut"];
                 };
             };
         };

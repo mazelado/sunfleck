@@ -105,7 +105,7 @@ def test_plugin_on_says_whether_a_sensor_plugin_is_on(
     client = client_as(Role.VIEWER)
     url = f"/api/v1/plants/{plant.pk}/sensors"
 
-    assert client.get(url).json() == {"items": [], "count": 0, "plugin_on": False}
+    assert client.get(url).json() == {"items": [], "count": 0, "plugin_on": False, "room": []}
     registry.add(PluginInfo("gauge", "Gauge", "1", "1"), SensorHooks([SOIL]))
     try:
         assert client.get(url).json()["plugin_on"] is False  # installed, but off

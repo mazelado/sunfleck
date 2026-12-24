@@ -2,8 +2,8 @@
 
 Every 15 minutes the worker asks each plugin that's on for a household for the current
 readings of the sensors chosen from it (`read_sensors`), once per household and plugin
-however many plants share a sensor. Each plant's sensor keeps the latest reading, and its
-day's summary (in the plant's time zone) takes it in.
+however many plants and rooms share a sensor. Each plant's and each room's sensor keeps the
+latest reading, and its day's summary (in their time zone) takes it in.
 """
 
 import logging
@@ -11,6 +11,7 @@ import math
 from collections import defaultdict
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
+from itertools import chain
 
 from django.db import transaction
 from django.db.models import Q
@@ -18,12 +19,18 @@ from django.utils import timezone
 
 from sunfleck.accounts.models import Household
 from sunfleck.care.models import CareEvent, CareSchedule
-from sunfleck.plants.time import plant_zone
 from sunfleck.plugins.registry import registry
 from sunfleck.plugins.services import remembering
 from sunfleck.plugins.types import SensorReading
 from sunfleck.sensors import kinds, selectors
-from sunfleck.sensors.models import CareReading, PlantSensor, SensorDay
+from sunfleck.sensors.models import (
+    CareReading,
+    DaySummary,
+    LocationSensor,
+    LocationSensorDay,
+    PlantSensor,
+    SensorDay,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -35,11 +42,14 @@ SUMMARY_MAX_AGE = timedelta(hours=3)
 CARE_READING_MAX_AGE = timedelta(hours=1)
 
 
+type AnySensor = PlantSensor | LocationSensor
+
+
 @dataclass(frozen=True)
 class Collected:
     """What one round of reading sensors did."""
 
-    sensors: int  # plant sensors that got a new reading
+    sensors: int  # plants' and rooms' sensors that got a new reading
     days: int  # daily summaries that took one in
     # Plants whose soil crossed their watering point (either way), or whose soil reading
     # started or stopped counting, including by going quiet (`quiet_soil`): their watering is
@@ -72,52 +82,59 @@ def _read(household: Household, plugin_id: str, sensor_ids: list[str]) -> dict[s
     return readings
 
 
-def _sensors_by_household() -> dict[Household, dict[str, list[PlantSensor]]]:
+def _sensors_by_household() -> dict[Household, dict[str, list[AnySensor]]]:
     implementers = registry.implementers(READ_HOOK)
-    sensors = (
+    plants = (
         PlantSensor.objects.filter(plugin_id__in=implementers)
         .select_related("plant__household", "plant__location__site")
         .order_by("plant__household_id", "pk")
     )
-    grouped: dict[Household, dict[str, list[PlantSensor]]] = defaultdict(lambda: defaultdict(list))
-    for sensor in sensors:
-        grouped[sensor.plant.household][sensor.plugin_id].append(sensor)
+    rooms = (
+        LocationSensor.objects.filter(plugin_id__in=implementers)
+        .select_related("location__site__household")
+        .order_by("location__site__household_id", "pk")
+    )
+    grouped: dict[Household, dict[str, list[AnySensor]]] = defaultdict(lambda: defaultdict(list))
+    for sensor in chain[AnySensor](plants, rooms):
+        grouped[sensor.household][sensor.plugin_id].append(sensor)
     return grouped
 
 
-def _add_to_day(day: SensorDay, value: float) -> None:
+def _add_to_day(day: DaySummary, value: float) -> None:
     day.mean = (day.mean * day.count + value) / (day.count + 1)
     day.low, day.high = min(day.low, value), max(day.high, value)
     day.last = value
     day.count += 1
 
 
-def _summarize(readings: list[tuple[PlantSensor, date, float]]) -> int:
+def _summarize[D: (SensorDay, LocationSensorDay)](
+    model: type[D], readings: list[tuple[AnySensor, date, float]]
+) -> int:
     """Add each value to its sensor's summary of that day; how many summaries changed."""
     if not readings:
         return 0
     existing = {
         (day.sensor_id, day.date): day
-        for day in SensorDay.objects.filter(
+        for day in model._default_manager.filter(
             sensor__in=[sensor for sensor, _, _ in readings],
             date__in={day for _, day, _ in readings},
         )
     }
-    changed: dict[tuple[int, date], SensorDay] = {}
-    created: dict[tuple[int, date], SensorDay] = {}
+    changed: dict[tuple[int, date], D] = {}
+    created: dict[tuple[int, date], D] = {}
     for sensor, on, value in readings:
         key = (sensor.pk, on)
         day = existing.get(key) or created.get(key)
         if day is None:
-            created[key] = SensorDay(
-                sensor=sensor, date=on, low=value, high=value, mean=value, last=value, count=1
+            created[key] = model(
+                sensor_id=sensor.pk, date=on, low=value, high=value, mean=value, last=value, count=1
             )
         else:
             _add_to_day(day, value)
             if key in existing:
                 changed[key] = day
-    SensorDay.objects.bulk_update(changed.values(), ["low", "high", "mean", "last", "count"])
-    SensorDay.objects.bulk_create(created.values())
+    model._default_manager.bulk_update(changed.values(), ["low", "high", "mean", "last", "count"])
+    model._default_manager.bulk_create(created.values())
     return len(changed) + len(created)
 
 
@@ -131,6 +148,7 @@ def collect_readings() -> Collected:
     """
     now = timezone.now()
     updated: list[PlantSensor] = []
+    updated_rooms: list[LocationSensor] = []
     # Each soil sensor's watering point, and where its reading stood before this round.
     sides: dict[int, tuple[float | None, bool | None]] = {}
     by_household = _sensors_by_household()
@@ -139,8 +157,9 @@ def collect_readings() -> Collected:
         for by_plugin in by_household.values()
         for each in by_plugin.values()
         for sensor in each
+        if isinstance(sensor, PlantSensor)
     )
-    to_summarize: list[tuple[PlantSensor, date, float]] = []
+    to_summarize: list[tuple[AnySensor, date, float]] = []
     with remembering():
         for household, by_plugin in by_household.items():
             for plugin_id, sensors in by_plugin.items():
@@ -152,26 +171,38 @@ def collect_readings() -> Collected:
                         sensor.measured_at and reading.measured_at <= sensor.measured_at
                     ):
                         continue  # nothing new: a reading is counted once
-                    calibration = calibrated.get(sensor.pk)
-                    if calibration is not None:
-                        point = calibration.watering_point
-                        sides[sensor.pk] = (point, selectors.watering_side(sensor, point, now))
+                    if isinstance(sensor, LocationSensor):
+                        updated_rooms.append(sensor)
+                    else:
+                        updated.append(sensor)
+                        calibration = calibrated.get(sensor.pk)
+                        if calibration is not None:
+                            point = calibration.watering_point
+                            side = selectors.watering_side(sensor, point, now)
+                            sides[sensor.pk] = (point, side)
                     sensor.value = reading.value
                     sensor.measured_at = reading.measured_at
-                    updated.append(sensor)
                     if reading.value is not None and now - reading.measured_at <= SUMMARY_MAX_AGE:
-                        on = reading.measured_at.astimezone(plant_zone(sensor.plant)).date()
+                        on = reading.measured_at.astimezone(sensor.zone).date()
                         to_summarize.append((sensor, on, float(reading.value)))
     with transaction.atomic():
         PlantSensor.objects.bulk_update(updated, ["value", "measured_at"])
-        days = _summarize(to_summarize)
+        LocationSensor.objects.bulk_update(updated_rooms, ["value", "measured_at"])
+        days = _summarize(
+            SensorDay, [each for each in to_summarize if isinstance(each[0], PlantSensor)]
+        ) + _summarize(
+            LocationSensorDay,
+            [each for each in to_summarize if isinstance(each[0], LocationSensor)],
+        )
     crossed = frozenset(
         sensor.plant_id
         for sensor in updated
         if sensor.pk in sides
         and selectors.watering_side(sensor, sides[sensor.pk][0], now) != sides[sensor.pk][1]
     )
-    return Collected(sensors=len(updated), days=days, crossed=crossed | quiet_soil(now))
+    return Collected(
+        sensors=len(updated) + len(updated_rooms), days=days, crossed=crossed | quiet_soil(now)
+    )
 
 
 # The factors a soil reading leaves on a watering schedule when it moved the date.

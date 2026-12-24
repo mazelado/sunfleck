@@ -174,12 +174,19 @@ def update_location(location: Location, data: LocationData) -> Location:
     """Update a location.
 
     Raises:
-        PlacesError: If an indoor location with windows or grow lights would become outdoor.
+        PlacesError: If an indoor location with windows, grow lights or sensors would become
+            outdoor.
     """
     if data.kind == LocationKind.OUTDOOR and location.light_sources.exists():
         raise PlacesError(
             "location_has_light_sources",
             "Remove this location's windows and grow lights before making it outdoor.",
+            "kind",
+        )
+    if data.kind == LocationKind.OUTDOOR and location.sensors.exists():
+        raise PlacesError(
+            "location_has_sensors",
+            "Remove this location's sensors before making it outdoor.",
             "kind",
         )
     _apply_location(location, data)
