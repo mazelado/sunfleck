@@ -8,6 +8,7 @@ import { Link } from "react-router";
 import { type CareInQueue, useLogCare } from "../../api/careQueue";
 import { type Task } from "../../api/today";
 import { useErrorMessage } from "../../api/useErrorMessage";
+import { isSecondTap } from "../../lib/isSecondTap";
 import { CareEventDialog } from "../care/CareEventDialog";
 import { CareIcon } from "../care/icons";
 import { PutOffDialog } from "../care/PutOffDialog";
@@ -64,13 +65,7 @@ export function TaskRow({ task, canEdit, queued }: TaskRowProps) {
     );
   } else if (task.days_until <= 0) {
     status = (
-      <Text
-        span
-        size="sm"
-        fw={600}
-        c={URGENCY_TEXT[urgency(task.days_until)]}
-        style={{ whiteSpace: "nowrap" }}
-      >
+      <Text span size="sm" fw={600} c={URGENCY_TEXT[urgency(task.days_until)]}>
         {task.days_until < 0
           ? t("today.overdue", { count: -task.days_until })
           : t("today.dueToday")}
@@ -81,8 +76,8 @@ export function TaskRow({ task, canEdit, queued }: TaskRowProps) {
   return (
     // Kept to send later, it stays, marked: it's done, but Sunfleck doesn't know yet.
     <div className="sunfleck-task" data-leaving={(leaving && !queued?.kept) || undefined}>
-      <Group justify="space-between" wrap="nowrap" gap="sm">
-        <Group gap="sm" wrap="nowrap" style={{ minWidth: 0 }}>
+      <Group gap="8px 12px">
+        <Group gap="sm" wrap="nowrap" className="sunfleck-task-plant">
           <Box w={44} style={{ flexShrink: 0 }}>
             <PlantImage src={task.plant.cover_thumbnail_url} alt="" height={44} radius="md" />
           </Box>
@@ -100,12 +95,12 @@ export function TaskRow({ task, canEdit, queued }: TaskRowProps) {
           </Stack>
         </Group>
         {queued?.kept ? (
-          <Badge variant="light" color="gray" tt="none" style={{ flexShrink: 0 }}>
+          <Badge variant="light" color="gray" tt="none" ml="auto" style={{ flexShrink: 0 }}>
             {t("care.waitingToSend")}
           </Badge>
         ) : (
           canEdit && (
-            <Group gap={4} wrap="nowrap" style={{ flexShrink: 0 }}>
+            <Group gap={4} wrap="nowrap" ml="auto" style={{ flexShrink: 0 }}>
               <ActionIcon
                 size="xl"
                 radius="xl"
@@ -114,7 +109,9 @@ export function TaskRow({ task, canEdit, queued }: TaskRowProps) {
                 className="sunfleck-done"
                 aria-label={t("today.done", labels)}
                 loading={(logCare.isPending && !logCare.isPaused) || Boolean(queued)}
-                onClick={() => void log(false)}
+                onClick={(event) => {
+                  if (!isSecondTap(event)) void log(false);
+                }}
               >
                 <IconCheck size={22} />
               </ActionIcon>

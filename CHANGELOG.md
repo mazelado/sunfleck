@@ -72,6 +72,11 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   so a low forecast for Friday is Thursday night's. Sunfleck said Friday night, a day too late to
   bring plants in. It's right now on Today, in the morning digest and before planting out (#493).
 - **Frost warnings only show for places with plants outside,** not for every empty balcony (#493).
+- **A double tap on Today no longer marks the next plant too:** when a plant was done, the next
+  one's button moved under your thumb, so a quick second tap logged care for it as well (#494).
+- **Undo says when it didn't work,** and stays there to try again. The care was still logged, with
+  no message (#494).
+- **Long plant names fit on narrow phones:** on Today they pushed the buttons off the screen (#494).
 
 ## [2.10.0] - 2026-12-23
 

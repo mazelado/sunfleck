@@ -6,6 +6,7 @@ import { cleanup, configure } from "@testing-library/react";
 import { afterAll, afterEach, beforeAll } from "vitest";
 
 import { noteReachable } from "../api/reachable";
+import { forgetLastTap } from "../lib/isSecondTap";
 import { server } from "./server";
 
 // Most pages are loaded when first opened, which can take over the default second when all
@@ -39,6 +40,7 @@ afterEach(() => {
   // Whether Sunfleck answered, and whether the phone has a network, live in global stores too.
   noteReachable(true);
   onlineManager.setOnline(true);
+  forgetLastTap();
   document.cookie = "csrftoken=; expires=Thu, 01 Jan 1970 00:00:00 GMT";
 });
 

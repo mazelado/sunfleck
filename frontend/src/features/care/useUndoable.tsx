@@ -3,6 +3,7 @@ import { notifications } from "@mantine/notifications";
 import { useTranslation } from "react-i18next";
 
 import { type CareEvent, useDeleteCareEvent } from "../../api/care";
+import { useErrorMessage } from "../../api/useErrorMessage";
 import { showUndo, WITH_UNDO_MS } from "../../components/showUndo";
 import { openCareDetails } from "./careDetails";
 
@@ -15,7 +16,8 @@ import { openCareDetails } from "./careDetails";
 export function useUndoable() {
   const { t } = useTranslation();
   const deleteEvent = useDeleteCareEvent();
-  return (message: string, events: CareEvent[] | null, plantId?: number) => {
+  const errorMessage = useErrorMessage();
+  return function undoable(message: string, events: CareEvent[] | null, plantId?: number) {
     // Kept to send when Sunfleck can be reached: nothing to undo yet.
     if (events === null) {
       notifications.show({ message: `${message}. ${t("care.kept")}` });
@@ -24,13 +26,25 @@ export function useUndoable() {
     const id = `care-${events.map((event) => String(event.id)).join("-")}`;
     const [only] = events;
     const details = plantId !== undefined && events.length === 1 && only && !only.skipped;
-    const undo = () => {
-      void Promise.all(events.map((event) => deleteEvent.mutateAsync(event.id))).then(() =>
-        notifications.show({ message: t("care.undone") }),
+    const undo = async () => {
+      const results = await Promise.allSettled(
+        events.map((event) => deleteEvent.mutateAsync(event.id)),
       );
+      const failed = results.find((result) => result.status === "rejected");
+      if (!failed) {
+        notifications.show({ message: t("care.undone") });
+        return;
+      }
+      // Still logged: say why, and offer Undo again for what's left.
+      undoable(
+        message,
+        events.filter((_, index) => results[index]?.status === "rejected"),
+        plantId,
+      );
+      notifications.show({ color: "red", message: errorMessage(failed.reason) });
     };
     if (!details) {
-      showUndo(message, t("care.undo"), undo);
+      showUndo(message, t("care.undo"), () => void undo());
       return;
     }
     notifications.show({
@@ -55,7 +69,7 @@ export function useUndoable() {
               variant="subtle"
               onClick={() => {
                 notifications.hide(id);
-                undo();
+                void undo();
               }}
             >
               {t("care.undo")}
