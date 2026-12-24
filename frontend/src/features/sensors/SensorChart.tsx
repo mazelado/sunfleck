@@ -23,7 +23,7 @@ export function SensorChart({ plantId, kind }: SensorChartProps) {
   const { t, i18n } = useTranslation();
   const units = useUnits();
   const days = useSensorDays(plantId, kind);
-  if (days.isError) {
+  if (days.isError && !days.data) {
     return <ErrorAlert error={days.error} />;
   }
   const slots = chartSlots(days.data ?? [], todayIso());

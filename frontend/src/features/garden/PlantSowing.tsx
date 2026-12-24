@@ -26,7 +26,7 @@ export function PlantSowing({ plant }: { plant: Plant }) {
   const data = query.data;
 
   // Only for a plant known to be grown from seed: for any other, there'd be nothing to miss.
-  if (query.isError && plant.lineage.propagation_method === "seed") {
+  if (query.isError && !data && plant.lineage.propagation_method === "seed") {
     return <LoadError query={query} />;
   }
   if (!data || (!data.sowing && !(data.from_seed && canEdit))) {

@@ -29,7 +29,7 @@ export function ScheduleHistory({ schedule, label }: { schedule: Schedule; label
   if (history.isPending) {
     return <Loader size="sm" ml={34} />;
   }
-  if (history.isError) {
+  if (!history.data) {
     return <ErrorAlert error={history.error} />;
   }
   const entries = history.data;

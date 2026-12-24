@@ -60,6 +60,8 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 
 ### Fixed
 
+- **What's on the page stays when it can't be loaded again,** such as with no signal: a schedule's
+  history, a sensor's chart and the About page were replaced by an error (#531).
 - **A spot outdoors asks for its sun on its page:** the list of rooms said its light wasn't known,
   but its page didn't say how to set it (#508).
 - **Find the best spot shows its answer first,** such as "Good all year", which was cut off on a
