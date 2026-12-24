@@ -16,12 +16,14 @@ import { FullPageLoader } from "../../components/FullPageLoader";
 import { useCanEdit } from "../../lib/useCanEdit";
 import { useLeaveGuard } from "../../lib/useLeaveGuard";
 import { useApplyFieldErrors } from "../auth/serverErrors";
+import { PlaceNotFound } from "./PlaceNotFound";
 import { SitePositionFields } from "./SitePositionFields";
 import { browserTimezone, timezoneOptions } from "./timezones";
 import { useForm } from "../../lib/useForm";
 
 /** Create a site (`/places/new`) or edit one (`/places/:siteId/edit`). */
 export function SiteFormPage() {
+  const { t } = useTranslation();
   const { siteId } = useParams();
   const site = useSite(Number(siteId));
   const canEdit = useCanEdit();
@@ -32,7 +34,7 @@ export function SiteFormPage() {
     return <FullPageLoader />;
   }
   if (siteId && !site.data) {
-    return <ErrorAlert error={site.error ?? new Error("not found")} />;
+    return <PlaceNotFound query={site} title={t("places.siteNotFound")} />;
   }
   return <SiteForm site={site.data} />;
 }

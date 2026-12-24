@@ -54,7 +54,7 @@ export function FrostDates({ site, canEdit }: { site: Site; canEdit: boolean }) 
           </>
         ) : (
           <Text size="sm" c="dimmed">
-            {t("places.frost.unknown")}
+            {t("places.frost.unknown")} {canEdit && t("places.frost.orEnter")}
           </Text>
         )}
         {canEdit && site.frost_source === "entered" && (

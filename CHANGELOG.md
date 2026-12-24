@@ -27,8 +27,19 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   room than the care (#505).
 - **The glossary starts with all its words,** each a link to its entry (#504).
 
+- **A room says what's missing to know its light,** such as **No window or grow light added** or
+  **Sun not set**, instead of "No light estimate". Windows are listed by the way they face,
+  whatever they're called (#507).
+
 ### Fixed
 
+- **A window that isn't in use** no longer looks like it lights its room, in the list of
+  rooms (#507).
+- **Places can try again** after a loading error, and a link to a deleted room or place opens a page
+  with a title and a way back (#507).
+- **With several homes, a room can be added from the Places tab,** and screen readers can jump from
+  home to home (#507).
+- **Frost dates no longer blame a weather plugin that's on** while they're not known yet (#507).
 - **Page titles no longer break in the middle of a word** on a phone: a button with a long label
   goes below the title instead of squeezing it (#506).
 - **Adding a plant no longer slides sideways** on a phone: the long **More details** button takes a

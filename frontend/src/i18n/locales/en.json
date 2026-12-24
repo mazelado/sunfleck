@@ -290,7 +290,7 @@
   "places": {
     "title": "Places",
     "intro": "Where your plants live: your home, garden or allotment, and the rooms and spots in them.",
-    "empty": "No places yet. Add your home to get started.",
+    "empty": "No places yet. Add your home, so Sunfleck knows its weather, its frost and the light in each room.",
     "addSite": "Add a home or garden",
     "newSite": "New home or garden",
     "editSite": "Edit place",
@@ -348,12 +348,13 @@
       "estimated_one": "Estimated from {{count}} year of weather (Open-Meteo). Change them if you know better.",
       "estimated_other": "Estimated from {{count}} years of weather (Open-Meteo). Change them if you know better.",
       "entered": "Entered by your household.",
-      "unknown": "Not known yet. With the weather plugin on, Sunfleck estimates them from past weather within the hour; or enter them.",
+      "unknown": "Not known yet. Sunfleck estimates them from past weather when a weather plugin is on.",
       "enter": "Enter them",
       "useEstimate": "Use the estimate instead",
       "help": "The typical dates, for the sowing and planting calendar: only the day and month count. Leave both empty to use the estimate.",
       "lastHelp": "After this, frost is unlikely until autumn.",
-      "firstHelp": "The first night that usually freezes."
+      "firstHelp": "The first night that usually freezes.",
+      "orEnter": "You can also enter them yourself."
     },
     "bedType": "Garden bed",
     "bedTypeHelp": "If it's a bed: raised beds dry out sooner than the ground.",
@@ -427,12 +428,21 @@
     "waterAllHere": "Water all {{count}}",
     "wateredAllHere_one": "Watered: {{count}} plant in {{location}}",
     "wateredAllHere_other": "Watered: {{count}} plants in {{location}}",
-    "windowFacing": "Window facing {{direction}}",
-    "noLightYet": "No light source yet",
     "addAnotherSite": "Add another home or garden",
     "locationCount_one": "{{count}} room or spot",
     "locationCount_other": "{{count}} rooms and spots",
-    "noLightEstimate": "No light estimate"
+    "noLightEstimate": "No light estimate",
+    "noLightAdded": "No window or grow light added",
+    "lightNotInUse": "Window or light not in use",
+    "sunNotSet": "Sun not set",
+    "sunShort": {
+      "full_sun": "Full sun",
+      "part_shade": "Part shade",
+      "shade": "Shade"
+    },
+    "gone": "It may have been deleted, or the link is out of date.",
+    "siteNotFound": "This place isn't here",
+    "locationNotFound": "This room or spot isn't here"
   },
   "rooms": {
     "open": "Add several rooms",
@@ -1309,7 +1319,10 @@
     "seasonResting": "At rest",
     "seasonDrySpells": "Dry spells only",
     "seasonBars": "The taller the bar, the more often it needs water.",
-    "lightScale": { "shade": "Shade", "fullSun": "Full sun" },
+    "lightScale": {
+      "shade": "Shade",
+      "fullSun": "Full sun"
+    },
     "exactFigures": "Exact figures",
     "waterOnlyDry": "Only in long dry spells",
     "letDry": {

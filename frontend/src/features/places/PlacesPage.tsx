@@ -1,16 +1,15 @@
-import { Button, Menu, Paper, Stack } from "@mantine/core";
-import { IconMapPin, IconPencil, IconPlus } from "@tabler/icons-react";
+import { Anchor, Button, Menu, Paper, Skeleton, Stack, Text, Title } from "@mantine/core";
+import { IconPencil, IconPlus } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
 import { useSites } from "../../api/places";
 import { EmptyState } from "../../components/EmptyState";
-import { ErrorAlert } from "../../components/ErrorAlert";
-import { FullPageLoader } from "../../components/FullPageLoader";
+import { LoadError } from "../../components/LoadError";
 import { PageHeader } from "../../components/PageHeader";
-import { RowLink } from "../../components/RowLink";
+import { SkeletonPage } from "../../components/SkeletonPage";
 import { useCanEdit } from "../../lib/useCanEdit";
-import { LocationRow } from "./LocationRow";
+import { RoomList } from "./RoomList";
 import { SiteContent } from "./SiteContent";
 
 /**
@@ -28,7 +27,11 @@ export function PlacesPage() {
   );
 
   if (sites.isPending) {
-    return <FullPageLoader />;
+    return (
+      <SkeletonPage>
+        <Skeleton h={280} radius="lg" />
+      </SkeletonPage>
+    );
   }
   const only = sites.data?.length === 1 ? sites.data[0] : undefined;
   if (only) {
@@ -36,7 +39,7 @@ export function PlacesPage() {
       <Stack gap="lg">
         <PageHeader
           title={only.name}
-          subtitle={t("places.intro")}
+          subtitle={t("places.locationCount", { count: only.locations.length })}
           menu={
             canEdit && (
               <>
@@ -63,25 +66,43 @@ export function PlacesPage() {
     <Stack gap="lg">
       <PageHeader
         title={t("places.title")}
-        subtitle={t("places.intro")}
-        action={canEdit && addSite}
+        subtitle={sites.data?.length === 0 && t("places.intro")}
+        // While the list can't be loaded, there may be homes already.
+        action={canEdit && Boolean(sites.data?.length) && addSite}
       />
-      <ErrorAlert error={sites.error} />
+      <LoadError query={sites} />
       {sites.data?.length === 0 && (
-        <EmptyState illustration="place">{t("places.empty")}</EmptyState>
+        <EmptyState illustration="place" action={canEdit && addSite}>
+          {t("places.empty")}
+        </EmptyState>
       )}
       {sites.data?.map((site) => (
         <Paper key={site.id} withBorder radius="lg" p="lg">
-          <Stack gap={4}>
-            <RowLink
-              to={`/places/${String(site.id)}`}
-              leading={<IconMapPin size={20} aria-hidden />}
-              title={site.name}
-              description={t("places.locationCount", { count: site.locations.length })}
-            />
-            {site.locations.map((location) => (
-              <LocationRow key={location.id} siteId={site.id} location={location} />
-            ))}
+          <Stack gap="sm">
+            <div>
+              <Title order={2} fz="h3" style={{ overflowWrap: "break-word" }}>
+                <Anchor component={Link} to={`/places/${String(site.id)}`} inherit>
+                  {site.name}
+                </Anchor>
+              </Title>
+              <Text size="sm" c="dimmed">
+                {t("places.locationCount", { count: site.locations.length })}
+              </Text>
+            </div>
+            <RoomList site={site} />
+            {canEdit && (
+              <Button
+                component={Link}
+                to={`/places/${String(site.id)}/locations/new`}
+                variant="light"
+                leftSection={<IconPlus size={16} />}
+                className="sunfleck-long-button"
+                style={{ alignSelf: "flex-start" }}
+                aria-label={`${t("places.addLocation")}: ${site.name}`}
+              >
+                {t("places.addLocation")}
+              </Button>
+            )}
           </Stack>
         </Paper>
       ))}
