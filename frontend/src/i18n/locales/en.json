@@ -1201,6 +1201,8 @@
     "addEarlier": "Add earlier care",
     "howWasSoilWhen": "How was the soil when you watered {{when}}?",
     "soilNoted": "Noted: your answers help Sunfleck learn when to water.",
+    "soilCheckHelp": "Before watering. Answer for the plants you checked, and leave out the others.",
+    "soilAnswered": "Noted",
     "wateredToday": "today",
     "wateredYesterday": "yesterday",
     "wateredOn": "on {{date}}",

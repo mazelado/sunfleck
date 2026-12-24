@@ -347,6 +347,8 @@
     "addEarlier": "Añadir cuidados anteriores",
     "howWasSoilWhen": "¿Cómo estaba la tierra cuando regaste {{when}}?",
     "soilNoted": "Anotado: tus respuestas ayudan a Sunfleck a aprender cuándo regar.",
+    "soilCheckHelp": "Antes de regar. Responde por las plantas que hayas mirado y deja las demás.",
+    "soilAnswered": "Anotado",
     "wateredToday": "hoy",
     "wateredYesterday": "ayer",
     "wateredOn": "el {{date}}",

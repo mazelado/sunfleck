@@ -77,6 +77,11 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 - **Undo says when it didn't work,** and stays there to try again. The care was still logged, with
   no message (#494).
 - **Long plant names fit on narrow phones:** on Today they pushed the buttons off the screen (#494).
+- **"How was the soil?" is asked on Today too:** in the message after watering, with one tap to
+  answer. After watering a whole room, it opens a list of its plants. Sunfleck learns when to water
+  from the answers, and before, Today never asked (#495).
+- **Messages take less room on Today:** when you water one plant after another, the earlier message
+  shrinks to one line, still with **Undo** (#495).
 
 ## [2.10.0] - 2026-12-23
 

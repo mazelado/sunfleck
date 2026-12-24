@@ -14,6 +14,7 @@ import { anyCareId } from "../../test/careId";
 import { accessibilityProblems } from "../../test/axe";
 import { renderApp, testQueryClient } from "../../test/render";
 import { ada, builtinCareTypes, listOf, server, signInAs } from "../../test/server";
+import { forgetLastTap } from "../../lib/isSecondTap";
 import { addDays, groupBy } from "./grouping";
 
 const gardener: Me = { ...ada, role: "gardener" };
@@ -640,6 +641,77 @@ describe("today", () => {
     expect(await screen.findByText("Watered: 2 plants")).toBeVisible();
     // Its close button has a name for screen readers.
     expect(screen.getByRole("button", { name: "Close" })).toBeInTheDocument();
+  });
+
+  it("asks how the soil was, in the message after watering", async () => {
+    signInAs(gardener);
+    withToday();
+    const answers: unknown[] = [];
+    server.use(
+      http.post("*/api/v1/plants/:plantId/care-events", ({ params }) =>
+        HttpResponse.json(event(90 + Number(params.plantId), Number(params.plantId)), {
+          status: 201,
+        }),
+      ),
+      http.put("*/api/v1/care-events/:id", async ({ request, params }) => {
+        answers.push([params.id, ((await request.json()) as { feedback: string }).feedback]);
+        return HttpResponse.json(event(Number(params.id), 2));
+      }),
+    );
+    const { user } = renderApp("/");
+    const question = { name: /^How was the soil when you watered/ };
+
+    await user.click(await screen.findByRole("button", { name: "Done: Water Monty" }));
+    expect(await screen.findByRole("group", question)).toBeVisible();
+    forgetLastTap();
+    await user.click(screen.getByRole("button", { name: /^Done: Water (?!Monty)/ }));
+
+    // The earlier message is short now, and can still be undone.
+    await waitFor(() => {
+      expect(screen.getAllByRole("button", { name: "Undo" })).toHaveLength(2);
+    });
+    expect(screen.getByText("Watered: Monty")).toBeVisible();
+    const group = screen.getByRole("group", question);
+    await user.click(within(group).getByText("Still wet"));
+
+    expect(await screen.findByText(/^Noted: your answers help/)).toBeVisible();
+    expect(answers).toEqual([["92", "still_wet"]]);
+    await waitFor(() => {
+      expect(screen.queryByRole("group", question)).not.toBeInTheDocument();
+    });
+  });
+
+  it("asks about each plant's soil after watering a room", async () => {
+    signInAs(gardener);
+    withToday();
+    const answers: unknown[] = [];
+    server.use(
+      http.post("*/api/v1/care-events/bulk", () =>
+        HttpResponse.json([event(1, 1), event(2, 2)], { status: 201 }),
+      ),
+      http.put("*/api/v1/care-events/:id", async ({ request, params }) => {
+        answers.push([params.id, ((await request.json()) as { feedback: string }).feedback]);
+        return HttpResponse.json(event(Number(params.id), Number(params.id)));
+      }),
+    );
+    const { user } = renderApp("/");
+
+    await user.click(await screen.findByRole("button", { name: "Water all 2 in Living room" }));
+    await user.click(await screen.findByRole("button", { name: "How was the soil?" }));
+    const dialog = await screen.findByRole("dialog", { name: "How was the soil?" });
+    expect(within(dialog).getByText("Monty")).toBeVisible();
+
+    await user.click(within(dialog).getAllByText("Too dry")[0] as HTMLElement);
+    expect(await within(dialog).findByText("Noted")).toBeVisible();
+    await user.click(within(dialog).getByText("Just right"));
+
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
+    expect(answers).toEqual([
+      ["1", "too_dry"],
+      ["2", "just_right"],
+    ]);
   });
 
   it("snoozes and skips care", async () => {

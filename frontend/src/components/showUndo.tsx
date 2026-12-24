@@ -4,9 +4,13 @@ import { notifications } from "@mantine/notifications";
 /** Long enough to read the message and choose Undo, on a phone where hovering can't pause it. */
 export const WITH_UNDO_MS = 8000;
 
-/** Say what was just done, with an Undo that `onUndo` carries out. */
-export function showUndo(message: string, undo: string, onUndo: () => void) {
-  const id = notifications.show({
+/**
+ * Say what was just done, with an Undo that `onUndo` carries out. With `replace`, a message
+ * that's still showing becomes this one.
+ */
+export function showUndo(message: string, undo: string, onUndo: () => void, replace?: string) {
+  let id = replace ?? "";
+  const content = {
     autoClose: WITH_UNDO_MS,
     message: (
       <Group justify="space-between" wrap="nowrap">
@@ -14,6 +18,7 @@ export function showUndo(message: string, undo: string, onUndo: () => void) {
         <Button
           size="compact-sm"
           variant="subtle"
+          style={{ flexShrink: 0 }}
           onClick={() => {
             notifications.hide(id);
             onUndo();
@@ -23,5 +28,7 @@ export function showUndo(message: string, undo: string, onUndo: () => void) {
         </Button>
       </Group>
     ),
-  });
+  };
+  if (replace) notifications.update({ id: replace, ...content });
+  else id = notifications.show(content);
 }

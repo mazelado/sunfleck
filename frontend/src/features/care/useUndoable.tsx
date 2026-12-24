@@ -5,19 +5,40 @@ import { useTranslation } from "react-i18next";
 import { type CareEvent, useDeleteCareEvent } from "../../api/care";
 import { useErrorMessage } from "../../api/useErrorMessage";
 import { showUndo, WITH_UNDO_MS } from "../../components/showUndo";
-import { openCareDetails } from "./careDetails";
+import { AskSoil } from "./AskSoil";
+import { openCareDetails, openSoilCheck } from "./careDetails";
+
+/** Longer with a question in it: time to look at the soil. */
+const WITH_QUESTION_MS = 12_000;
+
+// The message that asks about the soil, made short (with its Undo) when the next one comes, so
+// they don't pile up over the care still to do.
+let shorten: (() => void) | null = null;
+
+interface UndoableOptions {
+  /** Care logged in one tap for one plant: also offer adding details or another day. In the
+   * usability test, people logged yesterday's watering as today, or left out how much. */
+  plantId?: number;
+  /** After watering, ask how the soil was: Sunfleck learns from it. Pass the plants' names by
+   * id. Not where the page itself asks. */
+  askSoil?: Map<number, string>;
+}
 
 /**
- * Undo for care just logged: deletes the events again. For care logged in one tap for one plant,
- * pass `plantId` to also offer adding details or another day: in the usability test, people
- * logged yesterday's watering as today, or left out how much they gave. For care kept to send
- * later (`events` null), says so instead.
+ * Undo for care just logged: deletes the events again. For care kept to send later (`events`
+ * null), says so instead.
  */
 export function useUndoable() {
   const { t } = useTranslation();
   const deleteEvent = useDeleteCareEvent();
   const errorMessage = useErrorMessage();
-  return function undoable(message: string, events: CareEvent[] | null, plantId?: number) {
+  return function undoable(
+    message: string,
+    events: CareEvent[] | null,
+    { plantId, askSoil }: UndoableOptions = {},
+  ) {
+    shorten?.();
+    shorten = null;
     // Kept to send when Sunfleck can be reached: nothing to undo yet.
     if (events === null) {
       notifications.show({ message: `${message}. ${t("care.kept")}` });
@@ -25,7 +46,6 @@ export function useUndoable() {
     }
     const id = `care-${events.map((event) => String(event.id)).join("-")}`;
     const [only] = events;
-    const details = plantId !== undefined && events.length === 1 && only && !only.skipped;
     const undo = async () => {
       const results = await Promise.allSettled(
         events.map((event) => deleteEvent.mutateAsync(event.id)),
@@ -39,36 +59,61 @@ export function useUndoable() {
       undoable(
         message,
         events.filter((_, index) => results[index]?.status === "rejected"),
-        plantId,
+        { plantId, askSoil },
       );
       notifications.show({ color: "red", message: errorMessage(failed.reason) });
     };
-    if (!details) {
+    const details = plantId !== undefined && events.length === 1 && only && !only.skipped;
+    const ask = askSoil && only?.care_type.counts_as_watering && !only.skipped;
+    if (!details && !ask) {
       showUndo(message, t("care.undo"), () => void undo());
       return;
     }
+    const close = () => {
+      notifications.hide(id);
+    };
+    if (ask) {
+      shorten = () => {
+        showUndo(message, t("care.undo"), () => void undo(), id);
+      };
+    }
     notifications.show({
       id,
-      autoClose: WITH_UNDO_MS,
+      autoClose: ask ? WITH_QUESTION_MS : WITH_UNDO_MS,
       message: (
         <Stack gap={4}>
           <Text size="sm">{message}</Text>
+          {ask && events.length === 1 && <AskSoil event={only} onAnswered={close} />}
           <Group gap="xs" wrap="wrap">
-            <Button
-              size="compact-sm"
-              variant="light"
-              onClick={() => {
-                notifications.hide(id);
-                openCareDetails(plantId, only);
-              }}
-            >
-              {t("care.logWithDetails")}
-            </Button>
+            {ask && events.length > 1 && (
+              <Button
+                size="compact-sm"
+                variant="light"
+                onClick={() => {
+                  close();
+                  openSoilCheck(events, askSoil);
+                }}
+              >
+                {t("care.howWasSoil")}
+              </Button>
+            )}
+            {details && (
+              <Button
+                size="compact-sm"
+                variant="light"
+                onClick={() => {
+                  close();
+                  openCareDetails(plantId, only);
+                }}
+              >
+                {t("care.logWithDetails")}
+              </Button>
+            )}
             <Button
               size="compact-sm"
               variant="subtle"
               onClick={() => {
-                notifications.hide(id);
+                close();
                 void undo();
               }}
             >

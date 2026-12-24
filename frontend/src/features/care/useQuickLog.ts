@@ -23,7 +23,7 @@ export function useQuickLog(plantId: number, plantName: string) {
           ? t("today.skipped", { care: name(type), plant: plantName })
           : t("care.logged", { action: done(type), plant: plantName }),
         event && [event],
-        plantId,
+        { plantId },
       );
     } catch (error) {
       notifications.show({ color: "red", message: errorMessage(error) });

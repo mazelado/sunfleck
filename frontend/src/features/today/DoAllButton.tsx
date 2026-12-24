@@ -31,7 +31,9 @@ export function DoAllButton({ tasks, place }: { tasks: Task[]; place?: string })
         },
         tasks.map((task) => task.plant.nickname),
       );
-      undoable(t("today.loggedMany", { action: done(careType), count: tasks.length }), events);
+      undoable(t("today.loggedMany", { action: done(careType), count: tasks.length }), events, {
+        askSoil: new Map(tasks.map((task) => [task.plant.id, task.plant.nickname])),
+      });
     } catch (error) {
       notifications.show({ color: "red", message: errorMessage(error) });
     }
