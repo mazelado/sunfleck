@@ -19,22 +19,24 @@ export function PlantCard({ plant }: { plant: PlantSummary }) {
         <PlantImage src={plant.cover_thumbnail_url} alt="" height="100%" />
       </AspectRatio>
       <Stack gap={2} p="sm">
-        <Group gap={6} wrap="nowrap" justify="space-between">
-          <Text fw={600} truncate>
-            {plant.nickname}
-          </Text>
-          <PlantStatusBadge status={plant.status} />
-        </Group>
+        <Text fw={600} truncate>
+          {plant.nickname}
+        </Text>
         <Text size="xs" c="dimmed" truncate>
           {plant.location ? plant.location.name : t("plants.noLocation")}
         </Text>
         <Stack gap={2} mt={4}>
           <PlantNeeds plant={plant} />
         </Stack>
-        {plant.needs_routine && (
-          <Badge variant="light" color="yellow" size="sm" tt="none" w="fit-content" mt={4}>
-            {t("plants.needsRoutine")}
-          </Badge>
+        {(plant.needs_routine || plant.status !== "active") && (
+          <Group gap={4} mt={4}>
+            <PlantStatusBadge status={plant.status} />
+            {plant.needs_routine && (
+              <Badge variant="light" color="yellow" size="sm" tt="none">
+                {t("plants.needsRoutine")}
+              </Badge>
+            )}
+          </Group>
         )}
       </Stack>
     </Card>

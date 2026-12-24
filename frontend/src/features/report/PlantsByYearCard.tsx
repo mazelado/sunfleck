@@ -14,7 +14,7 @@ export function PlantsByYearCard({ plants }: { plants: Report["plants"] }) {
         <Title order={2} fz="h4">
           {t("report.plants.title")}
         </Title>
-        <Table>
+        <Table horizontalSpacing={6}>
           <Table.Thead>
             <Table.Tr>
               <Table.Th>{t("report.plants.year")}</Table.Th>

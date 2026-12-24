@@ -229,7 +229,7 @@ that's sorted out, or **Discard** it.
 - **Labels**: each plant has a QR code; scanning it with a phone opens the plant's page
   (after signing in). **Print a label** in the **⋯** menu at the top of a plant's page, or **Print QR labels** in the Plants page's **⋯** menu (or
   on a room's page, for the plants there), prints a sheet of them in three sizes, with
-  or without the species. On Chrome for Android, **Write to an NFC tag** (in the same menu) puts the plant's
+  or without the species (not for plants that died or were given away). On Chrome for Android, **Write to an NFC tag** (in the same menu) puts the plant's
   address on a tag, so tapping it opens the page. Labels link to `SUNFLECK_PUBLIC_URL` if
   it's set, else to the address you're using: print them from an address your phone can
   reach. Labels are part of [Collection](#parts-of-the-app).

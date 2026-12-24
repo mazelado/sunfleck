@@ -97,4 +97,24 @@ describe("labels", () => {
 
     expect(await screen.findByRole("button", { name: "Print 60 labels" })).toBeEnabled();
   });
+
+  it("leaves out plants that are gone, and says when the list can't be loaded", async () => {
+    signInAs(viewer);
+    let broken = true;
+    server.use(
+      http.get("*/api/v1/plants", () =>
+        broken
+          ? HttpResponse.json({ code: "not_found", message: "It didn't work." }, { status: 404 })
+          : HttpResponse.json({ items: [monty, { ...aloe, status: "deceased" }], count: 2 }),
+      ),
+    );
+    const { user } = renderApp("/plants/labels");
+
+    expect(await screen.findByRole("alert")).toBeVisible();
+    expect(screen.queryByText(/No plants/)).not.toBeInTheDocument();
+    broken = false;
+    await user.click(screen.getByRole("button", { name: "Try again" }));
+    expect(await screen.findByRole("checkbox", { name: "Monty" })).toBeVisible();
+    expect(screen.queryByRole("checkbox", { name: "Aloe" })).not.toBeInTheDocument();
+  });
 });

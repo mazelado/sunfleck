@@ -68,7 +68,7 @@ export function LookBackPage() {
               })}{" "}
           {t("lookBack.intro")}
         </Text>
-        <Card withBorder>
+        <Card withBorder radius="lg" p="lg">
           <Stack gap="sm">
             <Title order={2} fz="h4">
               {t("lookBack.factsTitle")}

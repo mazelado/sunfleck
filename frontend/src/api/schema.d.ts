@@ -1393,7 +1393,8 @@ export interface paths {
         };
         /**
          * List Plants
-         * @description The household's plants, by name, a page at a time.
+         * @description The household's plants, by name, a page at a time: those it looks after first, then those
+         *     that were given away or died.
          */
         get: operations["sunfleck_plants_api_list_plants"];
         put?: never;

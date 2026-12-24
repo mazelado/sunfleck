@@ -935,7 +935,8 @@
       "log": "Log a repot"
     },
     "notShown": "This plant can't be shown",
-    "moreDetailsEditing": "More details: status, pot material, soil, notes"
+    "moreDetailsEditing": "More details: status, pot material, soil, notes",
+    "clearAll": "Clear search and filters"
   },
   "report": {
     "title": "Looking back",
@@ -2493,7 +2494,7 @@
     },
     "cause": {
       "label": "What do you think happened?",
-      "help": "Only for you, to remember.",
+      "help": "For your household, to remember.",
       "none": "Choose, if you'd like",
       "options": {
         "not_sure": "Not sure",
@@ -2505,7 +2506,8 @@
         "old_age": "Old age",
         "accident": "An accident",
         "other": "Other"
-      }
+      },
+      "saved": "Saved"
     },
     "closing": "Losing a plant happens to every gardener.",
     "profileLink": "If you'd like another, the {{profile}} profile is still here."

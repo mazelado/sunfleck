@@ -1032,7 +1032,8 @@
       "log": "Registrar un trasplante"
     },
     "notShown": "No se puede mostrar esta planta",
-    "moreDetailsEditing": "Más detalles: estado, material de la maceta, sustrato, notas"
+    "moreDetailsEditing": "Más detalles: estado, material de la maceta, sustrato, notas",
+    "clearAll": "Quitar búsqueda y filtros"
   },
   "report": {
     "title": "Mirando atrás",
@@ -2486,7 +2487,7 @@
     },
     "cause": {
       "label": "¿Qué crees que pasó?",
-      "help": "Solo para ti, para recordarlo.",
+      "help": "Para tu hogar, para recordarlo.",
       "none": "Elige, si quieres",
       "options": {
         "not_sure": "No estoy seguro",
@@ -2498,7 +2499,8 @@
         "old_age": "La edad",
         "accident": "Un accidente",
         "other": "Otra cosa"
-      }
+      },
+      "saved": "Guardado"
     },
     "closing": "Perder una planta le pasa a todo el que cultiva.",
     "profileLink": "Si quieres otra, el perfil {{profile}} sigue aquí."

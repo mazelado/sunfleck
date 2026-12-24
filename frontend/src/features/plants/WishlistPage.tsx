@@ -20,6 +20,7 @@ import { useDeleteWish, useSaveWish, useWishlist, type Wish } from "../../api/wi
 import { PlantsViewsHeader } from "./PlantsViewsHeader";
 import { Dialog } from "../../components/Dialog";
 import { ConfirmDeleteButton } from "../../components/ConfirmDeleteButton";
+import { LoadError } from "../../components/LoadError";
 import { ErrorAlert } from "../../components/ErrorAlert";
 import { sentenceCase } from "../../lib/text";
 import { useCanEdit } from "../../lib/useCanEdit";
@@ -57,7 +58,7 @@ export function WishlistPage() {
       <Text c="dimmed" size="sm">
         {t("wishlist.intro")}
       </Text>
-      <ErrorAlert error={wishlist.error} />
+      <LoadError query={wishlist} />
       {/* Below the header, so the views don't jump while loading. */}
       {wishlist.isPending && <Loader role="status" aria-label={t("common.loading")} mx="auto" />}
       {items.length === 0 && !wishlist.isPending && !wishlist.error && (
@@ -93,7 +94,9 @@ function WishCard({ wish, canEdit, onEdit }: { wish: Wish; canEdit: boolean; onE
       <Stack gap="xs">
         <Group justify="space-between" wrap="nowrap" align="flex-start">
           <Stack gap={2} style={{ minWidth: 0 }}>
-            <Text fw={500}>{wish.name}</Text>
+            <Text fw={500} style={{ overflowWrap: "anywhere" }}>
+              {wish.name}
+            </Text>
             {species && (
               <Anchor component={Link} to={`/guide/species/${String(species.id)}`} size="sm">
                 {species.common_name &&
@@ -107,7 +110,7 @@ function WishCard({ wish, canEdit, onEdit }: { wish: Wish; canEdit: boolean; onE
             )}
             {species && <WishSpotsButton wishId={wish.id} name={wish.name} />}
             {wish.notes && (
-              <Text size="sm" style={{ whiteSpace: "pre-wrap" }}>
+              <Text size="sm" style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
                 {wish.notes}
               </Text>
             )}

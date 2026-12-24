@@ -1,10 +1,12 @@
 import { Container, Loader, Stack } from "@mantine/core";
 import { useTranslation } from "react-i18next";
 
+import { useWorthALook } from "../../api/findings";
 import { useHouseholdReport } from "../../api/report";
 import { EmptyState } from "../../components/EmptyState";
-import { ErrorAlert } from "../../components/ErrorAlert";
+import { LoadError } from "../../components/LoadError";
 import { PageHeader } from "../../components/PageHeader";
+import { useCanEdit } from "../../lib/useCanEdit";
 import { CareLogCard } from "./CareLogCard";
 import { MilestonesCard } from "./MilestonesCard";
 import { OnTimeCard } from "./OnTimeCard";
@@ -20,6 +22,10 @@ import { WorthALookCard } from "./WorthALookCard";
 export function LookingBackPage() {
   const { t } = useTranslation();
   const report = useHouseholdReport();
+  // Waited for too: it comes first, and would push the rest down when it arrives.
+  const canEdit = useCanEdit();
+  const found = useWorthALook(canEdit);
+  const loading = report.isPending || (canEdit && found.isPending);
   return (
     <Container size="reading" px={0}>
       <Stack gap="lg">
@@ -28,14 +34,14 @@ export function LookingBackPage() {
           subtitle={t("report.intro")}
           back={{ to: "/plants", label: t("nav.plants") }}
         />
-        {report.isError && <ErrorAlert error={report.error} />}
-        {report.isPending && <Loader role="status" aria-label={t("common.loading")} mx="auto" />}
+        <LoadError query={report} />
+        {loading && <Loader role="status" aria-label={t("common.loading")} mx="auto" />}
         {/* First, so it's seen: what's worth a look now, before the year looking back. */}
-        {report.data && <WorthALookCard />}
-        {report.data && !report.data.ready && (
+        {!loading && report.data && <WorthALookCard />}
+        {!loading && report.data && !report.data.ready && (
           <EmptyState illustration="plant">{t("report.notYet")}</EmptyState>
         )}
-        {report.data?.ready && (
+        {!loading && report.data?.ready && (
           <>
             <OnTimeCard months={report.data.months} />
             <SoilAnswersCard report={report.data} />
@@ -43,8 +49,8 @@ export function LookingBackPage() {
             <PlantsByYearCard plants={report.data.plants} />
           </>
         )}
-        {report.data && <MilestonesCard />}
-        {report.data && <CareLogCard />}
+        {!loading && report.data && <MilestonesCard />}
+        {!loading && report.data && <CareLogCard />}
       </Stack>
     </Container>
   );

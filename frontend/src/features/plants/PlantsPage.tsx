@@ -1,17 +1,29 @@
-import { Button, Center, Group, Menu, SimpleGrid, Stack, Text, TextInput } from "@mantine/core";
+import {
+  Button,
+  Center,
+  Group,
+  Menu,
+  SimpleGrid,
+  Stack,
+  Text,
+  TextInput,
+  VisuallyHidden,
+} from "@mantine/core";
 import { IconChartLine, IconPlus, IconQrcode, IconSearch } from "@tabler/icons-react";
+import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
 import { useSites } from "../../api/places";
 import { usePlants } from "../../api/plants";
 import { EmptyState } from "../../components/EmptyState";
-import { ErrorAlert } from "../../components/ErrorAlert";
+import { LoadError } from "../../components/LoadError";
 import { useCanEdit } from "../../lib/useCanEdit";
 import { useAreas } from "../../lib/useAreas";
 import { ActiveFilters } from "./ActiveFilters";
 import { PlantCard } from "./PlantCard";
 import { PlantsSkeleton } from "./PlantsSkeleton";
+import { focusFilterButton } from "./filterButton";
 import { listFilters } from "./plantsList";
 import { PlantsViewsHeader } from "./PlantsViewsHeader";
 import { useListFilters } from "./useListFilters";
@@ -29,6 +41,14 @@ export function PlantsPage() {
   const items = plants.data?.pages.flatMap((page) => page.items) ?? [];
   const count = plants.data?.pages[0]?.count ?? 0;
   const filtered = Boolean(q || locationId || status || needsRoutine);
+  const grid = useRef<HTMLDivElement>(null);
+  // After "Show more" (disabled while it loads, so it loses focus): the first new card.
+  const focusFrom = useRef<number | null>(null);
+  useEffect(() => {
+    if (focusFrom.current === null || items.length <= focusFrom.current) return;
+    grid.current?.querySelectorAll("a")[focusFrom.current]?.focus({ preventScroll: true });
+    focusFrom.current = null;
+  }, [items.length]);
 
   return (
     <Stack gap="sm">
@@ -81,18 +101,34 @@ export function PlantsPage() {
         <ActiveFilters sites={sites} values={values} onChange={changeFilters} />
       </Stack>
 
-      <ErrorAlert error={plants.error} />
+      <LoadError query={plants} />
+      {/* Always there, so a screen reader hears what a search or a filter finds. */}
+      <VisuallyHidden role="status">
+        {plants.data && (count === 0 ? t("plants.noMatches") : t("plants.count", { count }))}
+      </VisuallyHidden>
       {plants.isPending ? (
         <PlantsSkeleton />
-      ) : items.length === 0 ? (
+      ) : !plants.data ? null : items.length === 0 ? (
         <EmptyState
           illustration={filtered ? "search" : "plant"}
           action={
-            canEdit &&
-            !filtered && (
-              <Button component={Link} to="/plants/new" variant="light">
-                {t("plants.addPlant")}
+            filtered ? (
+              <Button
+                variant="light"
+                onClick={() => {
+                  changeSearch("");
+                  changeFilters({ q: "", locationId: null, status: null, needsRoutine: false });
+                  focusFilterButton();
+                }}
+              >
+                {t("plants.clearAll")}
               </Button>
+            ) : (
+              canEdit && (
+                <Button component={Link} to="/plants/new" variant="light">
+                  {t("plants.addPlant")}
+                </Button>
+              )
             )
           }
         >
@@ -100,12 +136,12 @@ export function PlantsPage() {
         </EmptyState>
       ) : (
         <>
-          <SimpleGrid cols={{ base: 2, sm: 3, md: 4 }} spacing="sm">
+          <SimpleGrid ref={grid} cols={{ base: 2, sm: 3, md: 4 }} spacing="sm">
             {items.map((plant) => (
               <PlantCard key={plant.id} plant={plant} />
             ))}
           </SimpleGrid>
-          <Text size="sm" c="dimmed" ta="center">
+          <Text size="sm" c="dimmed" ta="center" aria-hidden>
             {t("plants.count", { count })}
           </Text>
           {plants.hasNextPage && (
@@ -113,7 +149,10 @@ export function PlantsPage() {
               <Button
                 variant="default"
                 loading={plants.isFetchingNextPage}
-                onClick={() => void plants.fetchNextPage()}
+                onClick={() => {
+                  focusFrom.current = items.length;
+                  void plants.fetchNextPage();
+                }}
               >
                 {t("plants.showMore")}
               </Button>

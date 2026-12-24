@@ -14763,7 +14763,7 @@
     },
     "/api/v1/plants": {
       "get": {
-        "description": "The household's plants, by name, a page at a time.",
+        "description": "The household's plants, by name, a page at a time: those it looks after first, then those\nthat were given away or died.",
         "operationId": "sunfleck_plants_api_list_plants",
         "parameters": [
           {

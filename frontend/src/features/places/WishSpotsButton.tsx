@@ -1,10 +1,10 @@
-import { Anchor } from "@mantine/core";
+import { Anchor, Loader } from "@mantine/core";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useWishSpots } from "../../api/places";
 import { Dialog } from "../../components/Dialog";
-import { ErrorAlert } from "../../components/ErrorAlert";
+import { LoadError } from "../../components/LoadError";
 import { SpotList } from "./SpotList";
 
 /** "Where it would do well", for a wish with a species: the spots that suit it, before buying
@@ -18,6 +18,7 @@ export function WishSpotsButton({ wishId, name }: { wishId: number; name: string
       <Anchor
         component="button"
         type="button"
+        ta="start"
         size="sm"
         onClick={() => {
           setOpen(true);
@@ -33,7 +34,8 @@ export function WishSpotsButton({ wishId, name }: { wishId: number; name: string
           }}
           title={t("spots.wishTitle", { name })}
         >
-          <ErrorAlert error={spots.error} />
+          <LoadError query={spots} />
+          {spots.isPending && <Loader role="status" aria-label={t("common.loading")} mx="auto" />}
           {spots.data && <SpotList data={spots.data} />}
         </Dialog>
       )}

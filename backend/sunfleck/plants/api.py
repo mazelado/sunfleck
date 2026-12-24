@@ -9,6 +9,7 @@ from datetime import datetime
 
 from django.db import transaction
 from django.db.models import (
+    Case,
     Count,
     IntegerField,
     OuterRef,
@@ -16,6 +17,7 @@ from django.db.models import (
     Q,
     QuerySet,
     Subquery,
+    When,
 )
 from django.db.models.functions import Coalesce
 from django.http import FileResponse, HttpRequest
@@ -168,7 +170,8 @@ def _get_photo(household: Household, photo_id: int) -> Photo:
 
 @router.get("/plants", response=PlantPage)
 def list_plants(request: HttpRequest, filters: Query[PlantFilters]) -> PlantPage:
-    """The household's plants, by name, a page at a time."""
+    """The household's plants, by name, a page at a time: those it looks after first, then those
+    that were given away or died."""
     household = require_role(request, Role.VIEWER).household
     plants = _plants(household)
     if filters.q.strip():
@@ -190,6 +193,7 @@ def list_plants(request: HttpRequest, filters: Query[PlantFilters]) -> PlantPage
     if filters.needs_routine is not None:
         needing = Q(status__in=CARED_FOR, schedule_count=0)
         plants = plants.filter(needing if filters.needs_routine else ~needing)
+    plants = plants.order_by(Case(When(status__in=CARED_FOR, then=0), default=1), "nickname", "id")
     page = plants[filters.offset : filters.offset + filters.limit]
     lang = language(request)
     return PlantPage(items=[summary_out(plant, lang) for plant in page], count=plants.count())

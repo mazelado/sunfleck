@@ -20,6 +20,8 @@
 @media (pointer: coarse) {
   .mantine-Button-root,
   .mantine-Menu-item,
+  .mantine-Combobox-option,
+  .mantine-Select-option,
   .mantine-Chip-label,
   .mantine-SegmentedControl-label,
   .mantine-Input-input {

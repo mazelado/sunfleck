@@ -4,6 +4,10 @@
     visibility: hidden;
   }
 
+  .label-controls {
+    display: none;
+  }
+
   .label-sheet,
   .label-sheet * {
     visibility: visible;

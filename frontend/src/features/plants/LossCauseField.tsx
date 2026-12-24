@@ -1,4 +1,5 @@
 import { Select, Stack, Text } from "@mantine/core";
+import { notifications } from "@mantine/notifications";
 import { useTranslation } from "react-i18next";
 
 import { type LossCause, useSetLossCause } from "../../api/lookBack";
@@ -37,12 +38,15 @@ export function LossCauseField({ plant, canEdit }: { plant: Plant; canEdit: bool
         description={t("lookBack.cause.help")}
         placeholder={t("lookBack.cause.none")}
         data={CAUSES.map((value) => ({ value, label: t(`lookBack.cause.options.${value}`) }))}
-        value={cause}
+        value={save.isPending ? save.variables : cause}
         clearable
         allowDeselect
-        disabled={save.isPending}
         onChange={(value) => {
-          save.mutate(value);
+          save.mutate(value, {
+            onSuccess: () => {
+              notifications.show({ message: t("lookBack.cause.saved") });
+            },
+          });
         }}
       />
       {save.error && <ErrorAlert error={save.error} />}

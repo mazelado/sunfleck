@@ -251,16 +251,20 @@ def test_list_is_paged_searchable_and_filterable(
     for name in ["Basil", "Calathea", "Monstera", "Mint"]:
         PlantFactory.create(household=household, nickname=name, location=location)
     PlantFactory.create(household=household, nickname="Old fern", status="deceased")
+    PlantFactory.create(household=household, nickname="Agave", status="gifted")
 
     first_page = client.get("/api/v1/plants?limit=2").json()
     second_page = client.get("/api/v1/plants?limit=2&offset=2").json()
+    last_page = client.get("/api/v1/plants?limit=2&offset=4").json()
     searched = client.get("/api/v1/plants?q=m").json()
     in_location = client.get(f"/api/v1/plants?location_id={location.pk}").json()
     deceased = client.get("/api/v1/plants?status=deceased").json()
 
     assert [p["nickname"] for p in first_page["items"]] == ["Basil", "Calathea"]
-    assert first_page["count"] == 5
+    assert first_page["count"] == 6
     assert [p["nickname"] for p in second_page["items"]] == ["Mint", "Monstera"]
+    # Those no longer looked after come last.
+    assert [p["nickname"] for p in last_page["items"]] == ["Agave", "Old fern"]
     assert [p["nickname"] for p in searched["items"]] == ["Mint", "Monstera"]
     assert in_location["count"] == 4
     assert [p["nickname"] for p in deceased["items"]] == ["Old fern"]
