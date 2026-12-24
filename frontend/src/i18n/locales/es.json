@@ -1665,6 +1665,20 @@
     "dormancy": "Reposo",
     "waterEvery": "Más o menos cada {{min}}–{{max}} días",
     "waterEveryOne": "Más o menos cada {{days}} días",
+    "waterThisSeason": {
+      "spring": "Riego esta primavera",
+      "summer": "Riego este verano",
+      "autumn": "Riego este otoño",
+      "winter": "Riego este invierno"
+    },
+    "waterResting": "Sin riego mientras reposa",
+    "letDryAirPlant": "sumergiéndola, cuando esté completamente seca",
+    "seasonNow": "(ahora)",
+    "seasonResting": "En reposo",
+    "seasonDrySpells": "Solo en sequía",
+    "seasonBars": "Cuanto más alta la barra, más a menudo necesita agua.",
+    "lightScale": { "shade": "Sombra", "fullSun": "Pleno sol" },
+    "exactFigures": "Cifras exactas",
     "waterOnlyDry": "Solo en épocas largas de sequía",
     "letDry": {
       "keep_moist": "<letDry>mantén la tierra ligeramente húmeda</letDry>",
@@ -1699,7 +1713,6 @@
       "autumn": "Otoño",
       "winter": "Invierno"
     },
-    "daysShort": "{{days}} d",
     "seasonalWatering": "Días entre riegos",
     "outdoorExposure": "En el exterior",
     "exposure": {

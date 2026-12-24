@@ -1,4 +1,4 @@
-import { Badge, Group, Paper, SimpleGrid, Stack, Text, Title } from "@mantine/core";
+import { Badge, Group, Paper, Stack, Text, Title } from "@mantine/core";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router";
 
@@ -9,9 +9,8 @@ import { FullPageLoader } from "../../components/FullPageLoader";
 import { CareProfileFacts } from "./CareProfileFacts";
 import { ProfileDrawing } from "./ProfileDrawing";
 import { ProfilePlants } from "./ProfilePlants";
+import { ProfileWatering } from "./ProfileWatering";
 import { useSouthern } from "./useSouthern";
-
-const SEASONS = ["spring", "summer", "autumn", "winter"] as const;
 
 export function CareProfilePage() {
   const { t } = useTranslation();
@@ -23,7 +22,15 @@ export function CareProfilePage() {
     return <FullPageLoader />;
   }
   if (!profile.data) {
-    return <ErrorAlert error={profile.error} />;
+    return (
+      <Stack gap="lg">
+        <PageHeader
+          title={t("guide.careProfile")}
+          back={{ to: "/guide", label: t("guide.title") }}
+        />
+        <ErrorAlert error={profile.error} />
+      </Stack>
+    );
   }
   const data = profile.data;
   return (
@@ -48,8 +55,9 @@ export function CareProfilePage() {
           </>
         }
       />
+      <ProfileWatering profile={data} southern={southern} />
       <Paper withBorder radius="lg" p="lg">
-        <CareProfileFacts profile={data} southern={southern} />
+        <CareProfileFacts profile={data} southern={southern} withoutWater />
       </Paper>
       <ProfilePlants profile={data.key} />
       <ProfileDetails profile={data} />
@@ -57,39 +65,11 @@ export function CareProfilePage() {
   );
 }
 
-/** The seasonal watering table, plants with the profile, and where the values come from. */
-export function ProfileDetails({ profile }: { profile: CareProfile }) {
+/** The kinds of plants with the profile, and where the values come from. */
+function ProfileDetails({ profile }: { profile: CareProfile }) {
   const { t } = useTranslation();
   return (
     <>
-      <Paper withBorder radius="lg" p="lg">
-        <Stack gap="sm">
-          <Title order={2} fz="h5">
-            {t("guide.seasonalWatering")}
-          </Title>
-          <SimpleGrid cols={4} spacing="xs">
-            {SEASONS.map((season) => {
-              const days = profile.watering.interval_days[season];
-              return (
-                <Stack key={season} gap={0} align="center">
-                  <Text size="xs" c="dimmed">
-                    {t(`guide.seasons.${season}`)}
-                  </Text>
-                  <Text fw={600}>{days === null ? "–" : t("guide.daysShort", { days })}</Text>
-                </Stack>
-              );
-            })}
-          </SimpleGrid>
-          {profile.light.outdoor_exposure.length > 0 && (
-            <Text size="sm">
-              {t("guide.outdoorExposure")}:{" "}
-              {profile.light.outdoor_exposure
-                .map((exposure) => t(`guide.exposure.${exposure}`))
-                .join(", ")}
-            </Text>
-          )}
-        </Stack>
-      </Paper>
       <Paper withBorder radius="lg" p="lg">
         <Stack gap="xs">
           <Title order={2} fz="h5">

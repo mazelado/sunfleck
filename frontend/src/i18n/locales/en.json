@@ -1296,6 +1296,20 @@
     "dormancy": "Rest",
     "waterEvery": "About every {{min}}–{{max}} days",
     "waterEveryOne": "About every {{days}} days",
+    "waterThisSeason": {
+      "spring": "Water this spring",
+      "summer": "Water this summer",
+      "autumn": "Water this autumn",
+      "winter": "Water this winter"
+    },
+    "waterResting": "No water while it rests",
+    "letDryAirPlant": "by soaking it, once it's completely dry",
+    "seasonNow": "(now)",
+    "seasonResting": "At rest",
+    "seasonDrySpells": "Dry spells only",
+    "seasonBars": "The taller the bar, the more often it needs water.",
+    "lightScale": { "shade": "Shade", "fullSun": "Full sun" },
+    "exactFigures": "Exact figures",
     "waterOnlyDry": "Only in long dry spells",
     "letDry": {
       "keep_moist": "<letDry>keep the soil lightly moist</letDry>",
@@ -1330,7 +1344,6 @@
       "autumn": "Autumn",
       "winter": "Winter"
     },
-    "daysShort": "{{days}} d",
     "seasonalWatering": "Days between waterings",
     "outdoorExposure": "Outdoors",
     "exposure": {
