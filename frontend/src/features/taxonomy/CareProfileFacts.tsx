@@ -99,9 +99,9 @@ export function CareProfileFacts({ profile, southern, withoutWater }: CareProfil
   }
 
   return (
-    <Stack gap="sm">
+    <Stack component="ul" role="list" gap="sm" m={0} p={0} style={{ listStyle: "none" }}>
       {facts.map(([FactIcon, label, value, detail]) => (
-        <Group key={label} gap="sm" wrap="nowrap" align="flex-start">
+        <Group key={label} component="li" gap="sm" wrap="nowrap" align="flex-start">
           <ThemeIcon variant="light" radius="xl" aria-hidden>
             <FactIcon size={16} />
           </ThemeIcon>

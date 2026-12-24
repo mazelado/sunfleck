@@ -55,6 +55,7 @@ def test_search_species(client_as: ClientAs) -> None:
         },
         "harmful_to_people": MONSTERA_HARM,
         "harmful_kinds": None,
+        "kinds": [],
         "crop": None,
         "matched_name": "Swiss cheese plant",
     }
@@ -73,9 +74,19 @@ def test_get_species_with_its_note(client_as: ClientAs) -> None:
     client = client_as(Role.VIEWER)
 
     sansevieria = client.get(f"/api/v1/species/{_taxon('Sansevieria').pk}").json()
+    monstera = client.get(f"/api/v1/species/{_taxon('Monstera').pk}").json()
+    deliciosa = client.get(f"/api/v1/species/{_taxon('Monstera deliciosa').pk}").json()
+    rosemary = client.get("/api/v1/care-profiles/rosemary").json()
     missing = client.get("/api/v1/species/999999")
 
     assert sansevieria["note"].startswith("Now included in Dracaena")
+    assert [kind["scientific_name"] for kind in monstera["kinds"]] == [
+        "Monstera adansonii",
+        "Monstera deliciosa",
+    ]
+    assert deliciosa["kinds"] == []
+    # Rosemary's genus, Salvia, has another profile.
+    assert [kind["scientific_name"] for kind in rosemary["kinds"]] == ["Salvia rosmarinus"]
     assert missing.status_code == 404
 
 
@@ -225,6 +236,13 @@ def test_list_and_read_care_profiles(client_as: ClientAs) -> None:
         "strength": None,
     }
     assert "Monstera" in aroid["genera"]
+    kinds = {kind["scientific_name"]: kind for kind in aroid["kinds"]}
+    assert kinds["Monstera"] == {
+        "id": _taxon("Monstera").pk,
+        "scientific_name": "Monstera",
+        "common_name": "monstera",
+    }
+    assert "Monstera deliciosa" not in kinds  # its genus says it already
     assert aroid["status"] == "reviewed"
     assert missing.status_code == 404
 

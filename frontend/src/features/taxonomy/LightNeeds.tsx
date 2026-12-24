@@ -57,6 +57,7 @@ export function LightNeeds({ light }: { light: CareProfile["light"] }) {
         component="button"
         type="button"
         size="sm"
+        className="sunfleck-text-button"
         aria-expanded={open}
         aria-controls={figuresId}
         onClick={() => {

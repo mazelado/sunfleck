@@ -145,7 +145,8 @@ that's sorted out, or **Discard** it.
   A profile's page starts with how often to water this season, beside the rest of the year, and
   shows its light on a scale from shade to full sun, with the DLI range under **Exact figures**.
   It lists **your plants with this profile** (chosen for them, or from their species), and
-  explains its words: tap "when the top third of the soil is dry" for how to check.
+  explains its words: tap "when the top third of the soil is dry" for how to check. Below are the
+  kinds of plants it's for, each a link to its page, and the sources it was checked against.
 - **The glossary,** linked above the profiles in the Care guide, explains the words Sunfleck uses for care:
   DLI and light levels, letting the soil dry, the resting season and dormancy, N-P-K, the
   watering point and the rest, each in a few sentences with where it was checked. Where
@@ -329,7 +330,7 @@ The wishlist is part of [Collection](#parts-of-the-app).
 
 - **Wishlist** (at the top of the Plants tab: Plants · Seeds · Wishlist) lists plants you'd like to have: a name, the species if
   you know it, where to get it (a link) and notes. On a species' page in the Care guide,
-  **Add to the wishlist** adds it in one tap.
+  **Add to the wishlist** adds it in one tap; once it's there, the page says **On your wishlist**.
 - **Got it** opens the new plant's form with its name and species filled in; when you save
   the plant, it comes off the wishlist. Exports include the wishlist.
 

@@ -21,6 +21,10 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   rest, or needs water only in dry spells (#503).
 - **Light is shown on a scale** from shade to full sun, also on species and plant pages. The numbers
   (DLI) are under **Exact figures** (#503).
+- **Plants in the Care guide link to each other:** a care profile lists its kinds by their common
+  names, each a link to its page, and a genus such as Hosta lists its species.
+- **A care profile's sources are links,** folded under **4 sources**, so they no longer take more
+  room than the care.
 - **The glossary starts with all its words,** each a link to its entry.
 
 ### Fixed
@@ -31,6 +35,8 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 - **The Care guide says when it's loading, and can try again:** it was blank while it loaded, and
   after an error the only way on was to reload the page.
 - **Two "Peace lily" results can be told apart:** the one for the whole genus says **All kinds**.
+- **A species already on your wishlist says so,** instead of being added a second time.
+- **Grey labels such as Indoor have a visible shape** in light mode.
 - **Search fields and words with a dotted underline are easier to tap** on a touch screen.
 - **Air plants no longer say "when the soil is dry":** they have no soil, so their care profile now
   says to soak them once they're completely dry (#503).

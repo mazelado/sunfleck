@@ -855,6 +855,7 @@ describe("plant form", () => {
       common_name: "Swiss cheese plant",
       common_names: ["Swiss cheese plant"],
       synonyms: [],
+      kinds: [],
       note: null,
       care_profile: { key: "tropical_aroid", name: "Tropical aroid" },
     };
@@ -1486,6 +1487,7 @@ describe("plant page", () => {
       status: "draft",
       sources: [],
       genera: ["Monstera"],
+      kinds: [],
     };
     server.use(
       http.get("*/api/v1/care-profiles/tropical_aroid", () => HttpResponse.json(aroid)),

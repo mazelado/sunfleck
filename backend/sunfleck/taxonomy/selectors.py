@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 
 from sunfleck.prediction.symptoms import Symptom, symptoms_from
-from sunfleck.taxonomy.models import CareDataset, Taxon, TaxonRank, fold
+from sunfleck.taxonomy.models import CareArchetype, CareDataset, Taxon, TaxonRank, fold
 
 MIN_QUERY_LENGTH = 2
 
@@ -52,13 +52,28 @@ def search_taxa(query: str, limit: int = 20) -> list[SearchHit]:
     ]
 
 
+def kinds_of(taxon: Taxon) -> list[Taxon]:
+    """A genus's species in the dataset; none for a species."""
+    if taxon.rank != TaxonRank.GENUS:
+        return []
+    return list(Taxon.objects.filter(genus=taxon.genus, rank=TaxonRank.SPECIES))
+
+
+def kinds_with_profile(archetype: CareArchetype) -> list[Taxon]:
+    """The genera with a care profile, and the species that have it though their genus doesn't
+    (rosemary, in Salvia): naming a genus's other species too would only repeat it."""
+    taxa = list(archetype.taxa.all())
+    genera = {taxon.genus for taxon in taxa if taxon.rank == TaxonRank.GENUS}
+    return [taxon for taxon in taxa if taxon.rank == TaxonRank.GENUS or taxon.genus not in genera]
+
+
 def kinds_known_harmful(taxon: Taxon) -> tuple[list[Taxon], list[Taxon]]:
     """For a genus the dataset doesn't call toxic itself: its species known to be toxic to pets,
     and those known to harm people. A source about one species says nothing about the others, so
     the genus isn't flagged, but "not known" alone would hide what is known."""
     if taxon.rank != TaxonRank.GENUS or (taxon.toxicity and taxon.harmful_to_people):
         return [], []
-    species = list(Taxon.objects.filter(genus=taxon.genus, rank=TaxonRank.SPECIES))
+    species = kinds_of(taxon)
     return (
         [] if taxon.toxicity else [each for each in species if each.toxicity],
         [] if taxon.harmful_to_people else [each for each in species if each.harmful_to_people],

@@ -174,6 +174,8 @@ export const cssVariablesResolver: CSSVariablesResolver = (current) => ({
     "--sunfleck-bar": "rgba(242, 244, 243, 0.92)",
     "--sunfleck-card-shadow": current.shadows.sm,
     "--sunfleck-track": "#e8ecea",
+    // Grey badges beside a page's title: Mantine's pale grey can't be told from the page.
+    "--mantine-color-gray-light": "var(--sunfleck-track)",
     "--sunfleck-sun-glow": "0 6px 18px rgba(255, 138, 76, 0.28)",
     // Links a shade darker than buttons, so they read well on tinted alerts too (5.4:1).
     "--mantine-color-anchor": leaf[8],

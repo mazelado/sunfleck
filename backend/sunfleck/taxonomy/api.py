@@ -4,6 +4,7 @@ Reference data from the care dataset (data/care), shared by all households. Anyo
 can read it; nobody changes it through the API.
 """
 
+from collections.abc import Iterable
 from typing import Any, Literal
 
 from django.db.models import Count, Q
@@ -26,7 +27,12 @@ from sunfleck.taxonomy.models import (
     translated,
     translated_names,
 )
-from sunfleck.taxonomy.selectors import kinds_known_harmful, search_taxa
+from sunfleck.taxonomy.selectors import (
+    kinds_known_harmful,
+    kinds_of,
+    kinds_with_profile,
+    search_taxa,
+)
 
 router = Router(tags=["taxonomy"], auth=django_auth)
 
@@ -93,6 +99,12 @@ class CareProfileSummaryOut(Schema):
     )
 
 
+class KindOut(Schema):
+    id: int
+    scientific_name: str
+    common_name: str | None
+
+
 class CareProfileOut(Schema):
     key: str
     name: str
@@ -109,6 +121,10 @@ class CareProfileOut(Schema):
     status: Literal["draft", "reviewed"]
     sources: list[str]
     genera: list[str] = Field(description="The genera with this care profile.")
+    kinds: list[KindOut] = Field(
+        default=[],
+        description="Those genera, and the species that have this profile unlike their genus.",
+    )
 
 
 class ToxicityOut(Schema):
@@ -129,12 +145,6 @@ class HarmToPeopleOut(Schema):
     skin: bool = Field(description="Touching it, or its sap, irritates skin or causes an allergy.")
     sources: list[str] = Field(description="The page of each source that says so.")
     note: str | None
-
-
-class KindOut(Schema):
-    id: int
-    scientific_name: str
-    common_name: str | None
 
 
 class HarmfulKindsOut(Schema):
@@ -185,6 +195,11 @@ class SpeciesOut(Schema):
     crop: CropOut | None = None
     harmful_kinds: HarmfulKindsOut | None = Field(
         default=None, description="Only when reading one genus, not in lists or searches."
+    )
+    kinds: list[KindOut] = Field(
+        default=[],
+        description="A genus's species in the guide. Only when reading one genus, not in lists "
+        "or searches.",
     )
 
 
@@ -305,19 +320,20 @@ def harm_to_people_out(taxon: Taxon, lang: str) -> HarmToPeopleOut | None:
     )
 
 
+def _kinds_out(taxa: Iterable[Taxon], lang: str) -> list[KindOut]:
+    return [
+        KindOut(
+            id=taxon.pk,
+            scientific_name=taxon.scientific_name,
+            common_name=next(iter(translated_names(taxon.common_names, lang)), None),
+        )
+        for taxon in taxa
+    ]
+
+
 def harmful_kinds_out(taxon: Taxon, lang: str) -> HarmfulKindsOut | None:
     """Makes a query for a genus, so it's not for lists. Also used by the plants API."""
-    to_pets, to_people = (
-        [
-            KindOut(
-                id=each.pk,
-                scientific_name=each.scientific_name,
-                common_name=next(iter(translated_names(each.common_names, lang)), None),
-            )
-            for each in kinds
-        ]
-        for kinds in kinds_known_harmful(taxon)
-    )
+    to_pets, to_people = (_kinds_out(kinds, lang) for kinds in kinds_known_harmful(taxon))
     if not to_pets and not to_people:
         return None
     return HarmfulKindsOut(to_pets=to_pets, to_people=to_people)
@@ -336,7 +352,7 @@ def toxicity_out(taxon: Taxon, lang: str) -> ToxicityOut | None:
     )
 
 
-def _profile_out(archetype: CareArchetype, lang: str, genera: list[str]) -> CareProfileOut:
+def _profile_out(archetype: CareArchetype, lang: str, kinds: list[Taxon]) -> CareProfileOut:
     profile: dict[str, Any] = archetype.profile
     return CareProfileOut(
         key=archetype.key,
@@ -353,7 +369,8 @@ def _profile_out(archetype: CareArchetype, lang: str, genera: list[str]) -> Care
         dormancy_months_north=profile.get("dormancy_months_north", []),
         status=profile["status"],
         sources=profile["sources"],
-        genera=genera,
+        genera=[kind.scientific_name for kind in kinds if kind.rank == TaxonRank.GENUS],
+        kinds=_kinds_out(kinds, lang),
     )
 
 
@@ -381,6 +398,7 @@ def get_species(request: HttpRequest, taxon_id: int) -> SpeciesOut:
     lang = language(request)
     species = species_out(taxon, lang)
     species.harmful_kinds = harmful_kinds_out(taxon, lang)
+    species.kinds = _kinds_out(kinds_of(taxon), lang)
     return species
 
 
@@ -423,10 +441,7 @@ def get_care_profile(request: HttpRequest, key: str) -> CareProfileOut:
     archetype = CareArchetype.objects.filter(key=key).first()
     if archetype is None:
         raise ApiError(404, "care_profile_not_found", "This care profile doesn't exist.")
-    genera = list(
-        archetype.taxa.filter(rank=TaxonRank.GENUS).values_list("scientific_name", flat=True)
-    )
-    return _profile_out(archetype, language(request), genera)
+    return _profile_out(archetype, language(request), kinds_with_profile(archetype))
 
 
 @router.get("/care-profile-suggestions", response=CareProfileSuggestionAvailableOut)

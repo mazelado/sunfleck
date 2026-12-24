@@ -1097,6 +1097,15 @@
             "title": "Key",
             "type": "string"
           },
+          "kinds": {
+            "default": [],
+            "description": "Those genera, and the species that have this profile unlike their genus.",
+            "items": {
+              "$ref": "#/components/schemas/KindOut"
+            },
+            "title": "Kinds",
+            "type": "array"
+          },
           "light": {
             "$ref": "#/components/schemas/LightOut"
           },
@@ -9549,6 +9558,15 @@
             "title": "Id",
             "type": "integer"
           },
+          "kinds": {
+            "default": [],
+            "description": "A genus's species in the guide. Only when reading one genus, not in lists or searches.",
+            "items": {
+              "$ref": "#/components/schemas/KindOut"
+            },
+            "title": "Kinds",
+            "type": "array"
+          },
           "matched_name": {
             "anyOf": [
               {
@@ -9682,6 +9700,15 @@
           "id": {
             "title": "Id",
             "type": "integer"
+          },
+          "kinds": {
+            "default": [],
+            "description": "A genus's species in the guide. Only when reading one genus, not in lists or searches.",
+            "items": {
+              "$ref": "#/components/schemas/KindOut"
+            },
+            "title": "Kinds",
+            "type": "array"
           },
           "note": {
             "anyOf": [
