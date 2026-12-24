@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { useDeleteSowing, usePlantSowing } from "../../api/garden";
 import type { Plant } from "../../api/plants";
 import { ConfirmDeleteButton } from "../../components/ConfirmDeleteButton";
+import { LoadError } from "../../components/LoadError";
 import { useCanEdit } from "../../lib/useCanEdit";
 import { formatDate } from "../plants/dates";
 import { ComingUp } from "./ComingUp";
@@ -24,6 +25,10 @@ export function PlantSowing({ plant }: { plant: Plant }) {
   const [editing, setEditing] = useState(false);
   const data = query.data;
 
+  // Only for a plant known to be grown from seed: for any other, there'd be nothing to miss.
+  if (query.isError && plant.lineage.propagation_method === "seed") {
+    return <LoadError query={query} />;
+  }
   if (!data || (!data.sowing && !(data.from_seed && canEdit))) {
     return null;
   }
@@ -54,7 +59,7 @@ export function PlantSowing({ plant }: { plant: Plant }) {
   if (!sowing) {
     return (
       <Paper withBorder radius="lg" p="lg">
-        <Group justify="space-between" wrap="nowrap">
+        <Group justify="space-between">
           <Text size="sm">{t("sowing.offer")}</Text>
           {edit(t("sowing.add"))}
         </Group>
@@ -95,16 +100,17 @@ export function PlantSowing({ plant }: { plant: Plant }) {
           comingUp={data.coming_up}
           canEdit={canEdit}
         />
+        {/* What to do today before how bright its spot is. */}
+        {data.hardening_off && <HardeningStep item={data.hardening_off} canEdit={canEdit} />}
+        {sowing.planted_out_on && (
+          <PlantedOutLine plantId={plant.id} on={sowing.planted_out_on} canEdit={canEdit} />
+        )}
         {data.seedling_light && (
           <SeedlingLight
             plantId={plant.id}
             siteId={plant.location?.site_id ?? null}
             light={data.seedling_light}
           />
-        )}
-        {data.hardening_off && <HardeningStep item={data.hardening_off} canEdit={canEdit} />}
-        {sowing.planted_out_on && (
-          <PlantedOutLine plantId={plant.id} on={sowing.planted_out_on} canEdit={canEdit} />
         )}
       </Stack>
       {dialog}

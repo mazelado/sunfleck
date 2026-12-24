@@ -247,3 +247,34 @@ describe("planting out with the forecast", () => {
     });
   });
 });
+
+describe("hardening off, on the plant's page", () => {
+  it("can be taken back, and a seedling ready early planted out", async () => {
+    signInAs(gardener);
+    withPlant(montyPlant());
+    let sent: unknown;
+    server.use(
+      http.get("*/api/v1/plants/7/sowing", () =>
+        HttpResponse.json({
+          from_seed: true,
+          sowing: { ...sowing, hardening_from: "2027-03-20" },
+          coming_up: null,
+          seedling_light: null,
+          hardening_off: item({ state: "hardening", day: 20 }),
+        }),
+      ),
+      http.put("*/api/v1/plants/7/sowing/hardening-off", async ({ request }) => {
+        sent = await request.json();
+        return HttpResponse.json(sowing);
+      }),
+    );
+    const { user } = renderApp("/plants/7");
+
+    expect(await screen.findByText("Hardening off")).toBeVisible();
+    expect(screen.getByRole("button", { name: "Planted out: Tomatoes" })).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Not started yet" }));
+    await waitFor(() => {
+      expect(sent).toEqual({ hardening_from: null });
+    });
+  });
+});

@@ -217,9 +217,17 @@ describe("sowing calendar", () => {
     expect(screen.getByText("In the next 4 weeks")).toBeVisible();
     expect(screen.getByText("Mar 18 – Jun 10 · in 26 days")).toBeVisible();
     expect(screen.getByText("Later")).toBeVisible();
+    // Months away: folded, so the seeds aren't far down.
+    expect(screen.queryByText("Plant out Tomato 'Gardener's Delight'")).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Show 1 later step" }));
     expect(screen.getByText("Plant out Tomato 'Gardener's Delight'")).toBeVisible();
 
-    await user.click(screen.getByRole("button", { name: "Sown: Tomato 'Gardener's Delight'" }));
+    // On its row of the calendar, and on the packet.
+    const [onCalendar] = screen.getAllByRole("button", {
+      name: "Sown: Tomato 'Gardener's Delight'",
+    });
+    if (!onCalendar) throw new Error("No Sown button");
+    await user.click(onCalendar);
     const dialog = await screen.findByRole("dialog", { name: /Sown Tomato/ });
     expect(await accessibilityProblems(dialog)).toEqual([]);
     const location = within(dialog).getByRole("combobox", { name: "Room or spot" });
@@ -237,6 +245,37 @@ describe("sowing calendar", () => {
     // Let the plant's page finish loading (here, to "not found"): a request still on its way
     // when the test ends would reach the next test, after these handlers are gone.
     expect(await screen.findByRole("alert")).toBeVisible();
+  });
+
+  it("doesn't ask to sow again what's been sown, and takes a sowing at any time", async () => {
+    signInAs(gardener);
+    let sent: unknown;
+    server.use(
+      http.get("*/api/v1/seeds", () => HttpResponse.json(listOf([seed()]))),
+      http.get("*/api/v1/sites", () => HttpResponse.json([home])),
+      http.get("*/api/v1/calendar", () =>
+        HttpResponse.json(
+          calendar({
+            entries: calendar()
+              .entries.slice(0, 1)
+              .map((entry) => ({ ...entry, sown_on: "2027-02-19" })),
+          }),
+        ),
+      ),
+      http.post("*/api/v1/seeds/1/sown", async ({ request }) => {
+        sent = await request.json();
+        return HttpResponse.json({ plant_id: 7 }, { status: 201 });
+      }),
+      http.get("*/api/v1/plants/7*", () => HttpResponse.json({}, { status: 404 })),
+    );
+    const { user } = renderApp("/plants/seeds");
+
+    expect(await screen.findByText("Sown on Feb 19")).toBeVisible();
+    // Only the packet's own: more can be sown.
+    await user.click(screen.getByRole("button", { name: "Sown: Tomato 'Gardener's Delight'" }));
+    await user.click(await screen.findByRole("button", { name: "Add the seedlings" }));
+    expect(await screen.findByRole("alert")).toBeVisible();
+    expect(sent).toEqual({ location_id: null, sown_on: todayIso(), indoors: null });
   });
 
   it("shows when to sow the crops on the wishlist, even without seeds", async () => {

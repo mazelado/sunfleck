@@ -42,10 +42,13 @@ def _opening_today(
 
 def _seed_reminders(household: Household, site: Site, today: date) -> list[Reminder]:
     found: dict[tuple[Kind, str], Reminder] = {}
-    for packet in SeedPacket.objects.filter(household=household).select_related("taxon"):
+    packets = SeedPacket.objects.filter(household=household).select_related("taxon")
+    for packet in packets.prefetch_related("sowings"):
         if not (packet.taxon and packet.taxon.crop):
             continue
-        for action, _, ends_on in _opening_today(packet.taxon.crop, site, today):
+        for action, starts_on, ends_on in _opening_today(packet.taxon.crop, site, today):
+            if calendar.sown_for(packet, action, starts_on, ends_on):
+                continue
             if action == "sow_indoors" or action == "sow_outdoors":
                 key = (action, packet.display_name)
                 same = found.get(key)

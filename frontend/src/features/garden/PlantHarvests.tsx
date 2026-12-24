@@ -10,6 +10,7 @@ import {
   TextInput,
   Title,
 } from "@mantine/core";
+import { notifications } from "@mantine/notifications";
 import { IconBasket } from "@tabler/icons-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -25,6 +26,7 @@ import type { Plant } from "../../api/plants";
 import { Dialog } from "../../components/Dialog";
 import { ConfirmDeleteButton } from "../../components/ConfirmDeleteButton";
 import { ErrorAlert } from "../../components/ErrorAlert";
+import { LoadError } from "../../components/LoadError";
 import { formatWeight } from "../../lib/units";
 import { useCanEdit } from "../../lib/useCanEdit";
 import { useUnits } from "../../lib/useUnits";
@@ -55,8 +57,10 @@ export function PlantHarvests({ plant }: { plant: Plant }) {
   const harvests = useHarvests(plant.id);
   const remove = useDeleteHarvest(plant.id);
   const [logging, setLogging] = useState(false);
+  const [all, setAll] = useState(false);
   const data = harvests.data;
 
+  if (harvests.isError && edible) return <LoadError query={harvests} />;
   if (!data || (!edible && data.items.length === 0)) {
     return null;
   }
@@ -98,9 +102,11 @@ export function PlantHarvests({ plant }: { plant: Plant }) {
           </Text>
         )}
         <ErrorAlert error={remove.error} />
-        {data.items.slice(0, SHOWN).map((harvest) => (
+        {(all ? data.items : data.items.slice(0, SHOWN)).map((harvest) => (
           <Group key={harvest.id} justify="space-between" wrap="nowrap" gap="xs">
-            <Text size="sm">{describe(harvest)}</Text>
+            <Text size="sm" style={{ overflowWrap: "anywhere" }}>
+              {describe(harvest)}
+            </Text>
             {canEdit && (
               <ConfirmDeleteButton
                 iconLabel={t("harvests.delete", {
@@ -116,6 +122,19 @@ export function PlantHarvests({ plant }: { plant: Plant }) {
             )}
           </Group>
         ))}
+        {data.items.length > SHOWN && !all && (
+          <Group>
+            <Button
+              size="xs"
+              variant="subtle"
+              onClick={() => {
+                setAll(true);
+              }}
+            >
+              {t("common.showAll", { count: data.items.length })}
+            </Button>
+          </Group>
+        )}
       </Stack>
       {logging && (
         <LogHarvestDialog
@@ -165,6 +184,7 @@ function LogHarvestDialog({ plant, onClose }: { plant: Plant; onClose: () => voi
       unit: units === "imperial" ? "oz" : "g",
       notes: "",
     },
+    validate: { amount: (value) => (value === 0 ? t("harvests.aboveZero") : null) },
   });
 
   const handleSubmit = form.onSubmit(async (values) => {
@@ -175,6 +195,7 @@ function LogHarvestDialog({ plant, onClose }: { plant: Plant; onClose: () => voi
         unit: values.amount === "" ? null : values.unit,
         notes: values.notes,
       });
+      notifications.show({ message: t("harvests.saved") });
       onClose();
     } catch (error) {
       applyFieldErrors(form, error);
@@ -204,6 +225,8 @@ function LogHarvestDialog({ plant, onClose }: { plant: Plant; onClose: () => voi
             />
             <Select
               label={t("harvests.unit")}
+              // A line below its label like the amount's, so the two boxes line up.
+              description={t("harvests.unitHelp")}
               allowDeselect={false}
               data={UNITS.map((unit) => ({ value: unit, label: t(`harvests.units.${unit}`) }))}
               {...form.getInputProps("unit")}

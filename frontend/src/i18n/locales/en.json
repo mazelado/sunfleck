@@ -21,7 +21,8 @@
     "back": "Back",
     "optional": "Optional",
     "moreActions": "More actions",
-    "backTo": "Back to {{page}}"
+    "backTo": "Back to {{page}}",
+    "showAll": "Show all ({{count}})"
   },
   "roles": {
     "admin": "Admin",
@@ -550,7 +551,11 @@
     "addSeedlings": "Add the seedlings",
     "todayNote": "In the garden now: {{tasks, list}}.",
     "seeCalendar": "See the sowing calendar",
-    "onWishlist": "On your wishlist"
+    "onWishlist": "On your wishlist",
+    "showLater_one": "Show {{count}} later step",
+    "showLater_other": "Show {{count}} later steps",
+    "hideLater": "Hide them",
+    "sownOn": "Sown on {{date}}"
   },
   "startNow": {
     "title": "What can I start now?",
@@ -582,7 +587,10 @@
       "lb": "pounds",
       "pieces": "pieces",
       "bunches": "bunches"
-    }
+    },
+    "aboveZero": "More than 0, or leave it empty",
+    "unitHelp": "Of the amount",
+    "saved": "Harvest saved"
   },
   "sowing": {
     "title": "Grown from seed",
@@ -626,7 +634,8 @@
     "nextDays": "Day {{day}} of {{days}}: about {{min}} to {{max}} hours outside, with a little more direct sun than yesterday.",
     "lastDay": "Day {{day}} of {{days}}: outside all day and night, unless frost is forecast.",
     "done": "Hardened off: ready to plant out, typically from {{date}}.",
-    "always": "Bring them in at night until nights stay at {{temperature}} or warmer. Water a little less often, but don't let them wilt. A few yellow or brown leaves are normal."
+    "always": "Bring them in at night until nights stay at {{temperature}} or warmer. Water a little less often, but don't let them wilt. A few yellow or brown leaves are normal.",
+    "notStarted": "Not started yet"
   },
   "plantingOut": {
     "frost": "Wait: frost likely on {{day}} night (low of {{low}}).",
@@ -680,7 +689,12 @@
     "delete": "Delete seeds",
     "deleteTitle": "Delete {{name}}?",
     "deleteConfirm": "This only removes them from the list. Plants grown from them stay.",
-    "deleted": "Deleted {{name}}"
+    "deleted": "Deleted {{name}}",
+    "yours": "Your seeds",
+    "noSpecies": "Add its species to see when to sow it.",
+    "speciesHelp": "Optional. Says when to sow them and plant them out.",
+    "speciesPlaceholder": "Search by name, e.g. Tomato",
+    "saved": "Saved {{name}}"
   },
   "wishlist": {
     "onWishlist": "On your wishlist",
@@ -801,7 +815,8 @@
         "seed": "Seed",
         "layering": "Layering",
         "other": "Other"
-      }
+      },
+      "fromSeed": "Grown from seed."
     },
     "pot": "Pot",
     "changePot": "Change",

@@ -24,10 +24,19 @@ interface SpeciesPickerProps {
   value: ChosenSpecies | null;
   onChange: (species: SpeciesHit | null) => void;
   error?: React.ReactNode;
+  /** What the species is for here, instead of a plant's care profile. */
+  description?: string;
+  placeholder?: string;
 }
 
 /** Search the care dataset's genera and species by any name, and pick one. */
-export function SpeciesPicker({ value, onChange, error }: SpeciesPickerProps) {
+export function SpeciesPicker({
+  value,
+  onChange,
+  error,
+  description,
+  placeholder,
+}: SpeciesPickerProps) {
   const { t } = useTranslation();
   const errorMessage = useErrorMessage();
   const [search, setSearch] = useState(value ? label(value) : "");
@@ -40,8 +49,8 @@ export function SpeciesPicker({ value, onChange, error }: SpeciesPickerProps) {
   return (
     <Select
       label={t("guide.species")}
-      description={t("guide.speciesHelp")}
-      placeholder={t("guide.speciesPlaceholder")}
+      description={description ?? t("guide.speciesHelp")}
+      placeholder={placeholder ?? t("guide.speciesPlaceholder")}
       searchable
       clearable
       nothingFoundMessage={

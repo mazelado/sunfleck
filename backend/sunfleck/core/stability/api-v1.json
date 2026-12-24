@@ -454,6 +454,7 @@
       "entries[].ends_on": "string",
       "entries[].name": "string",
       "entries[].seed_id": "integer",
+      "entries[].sown_on": "null|string",
       "entries[].starts_on": "string",
       "frost": "string",
       "site_id": "integer",

@@ -28,7 +28,10 @@ export function PlantLineage({ plant }: { plant: Plant }) {
       ) : (
         method && (
           <Text size="sm" c="dimmed">
-            {t("plants.lineage.grownBy", { method: methodName(method).toLowerCase() })}
+            {/* Seeds come from a packet, not from a plant that's gone. */}
+            {method === "seed"
+              ? t("plants.lineage.fromSeed")
+              : t("plants.lineage.grownBy", { method: methodName(method).toLowerCase() })}
           </Text>
         )
       )}

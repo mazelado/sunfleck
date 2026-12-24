@@ -16,7 +16,7 @@ export function GardenNote() {
     return null;
   }
   const now = groupEntries(data.entries, data.today).now.filter(
-    (entry) => entry.action !== "harvest",
+    (entry) => entry.action !== "harvest" && !entry.sown_on,
   );
   if (now.length === 0) {
     return null;

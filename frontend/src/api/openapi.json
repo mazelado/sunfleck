@@ -9478,6 +9478,19 @@
             "title": "Seed Id",
             "type": "integer"
           },
+          "sown_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When these seeds were last sown for this step, if they were.",
+            "title": "Sown On"
+          },
           "starts_on": {
             "format": "date",
             "title": "Starts On",

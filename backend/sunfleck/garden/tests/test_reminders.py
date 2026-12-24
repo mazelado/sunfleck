@@ -86,6 +86,16 @@ def test_seeds_and_wishes_on_the_day_their_time_starts(site: Site) -> None:
     assert tomorrow == []
 
 
+def test_no_reminder_for_seeds_already_sown(windowsill: Location) -> None:
+    packet = SeedPacket.objects.create(
+        household=windowsill.site.household, name="Tomato", taxon=_tomato()
+    )
+    _seedlings(windowsill, seed=packet, sown_on=date(2027, 2, 20))
+
+    with on(SOW):
+        assert reminders(windowsill.site.household) == []
+
+
 def test_seedlings_sown_indoors_are_hardened_off_then_planted_out(windowsill: Location) -> None:
     _seedlings(windowsill)
 

@@ -35,7 +35,7 @@ export function ComingUp({
     return (
       <Stack gap={4}>
         <ErrorAlert error={notYet.error} />
-        <Group justify="space-between" wrap="nowrap" gap="xs">
+        <Group justify="space-between" gap="xs">
           <Text size="sm">
             {t("comingUp.cameUp", {
               date: date(sowing.came_up_on),

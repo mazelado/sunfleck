@@ -20,7 +20,7 @@ export function PlantedOutLine({
   return (
     <Stack gap={4}>
       <ErrorAlert error={plantedOut.error} />
-      <Group justify="space-between" wrap="nowrap" gap="xs">
+      <Group justify="space-between" gap="xs">
         <Text size="sm">{t("plantingOut.done", { date: formatDate(on, i18n.language) })}</Text>
         {canEdit && (
           <Button
