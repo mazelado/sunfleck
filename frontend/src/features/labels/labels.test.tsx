@@ -1,12 +1,12 @@
 import { screen, waitFor, within } from "@testing-library/react";
-import { http, HttpResponse } from "msw";
+import { delay, http, HttpResponse } from "msw";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { Me } from "../../api/accounts";
 import type { PlantSummary } from "../../api/plants";
 import { accessibilityProblems } from "../../test/axe";
 import { renderApp } from "../../test/render";
-import { ada, server, signInAs } from "../../test/server";
+import { ada, apiError, server, signInAs } from "../../test/server";
 
 const viewer: Me = { ...ada, role: "viewer" };
 
@@ -32,6 +32,38 @@ afterEach(() => {
 });
 
 describe("labels", () => {
+  it("asks once for plants that can't be loaded, then only on Try again", async () => {
+    signInAs(viewer);
+    let failing = true;
+    let asked = 0;
+    server.use(
+      http.get("*/api/v1/plants", async ({ request }) => {
+        if (new URL(request.url).searchParams.get("offset") === "0") {
+          return HttpResponse.json({ items: [monty], count: 2 });
+        }
+        asked += 1;
+        // Long enough for the page to draw that it's loading.
+        await delay(20);
+        return failing
+          ? apiError(403, "forbidden")
+          : HttpResponse.json({ items: [aloe], count: 2 });
+      }),
+      http.get("*/api/v1/about", () =>
+        HttpResponse.json({ public_url: "https://plants.example.com" }),
+      ),
+    );
+    const { user } = renderApp("/plants/labels");
+
+    const again = await screen.findByRole("button", { name: "Try again" });
+    await delay(200);
+    expect(asked).toBe(1);
+
+    failing = false;
+    await user.click(again);
+    expect(await screen.findByRole("checkbox", { name: "Aloe" })).toBeVisible();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
   it("prints a QR label for each plant, from the public address", async () => {
     signInAs(viewer);
     let asked: URLSearchParams | undefined;
