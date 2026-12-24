@@ -1,4 +1,4 @@
-import { Anchor, Container, Stack, Text, Title } from "@mantine/core";
+import { Anchor, Button, Container, Group, Stack, Text, Title } from "@mantine/core";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
@@ -8,24 +8,24 @@ import { usePlants } from "../../api/plants";
 import { useToday } from "../../api/today";
 import { EmptyState } from "../../components/EmptyState";
 import { ErrorAlert } from "../../components/ErrorAlert";
-import { PageHeader } from "../../components/PageHeader";
 import { useCanEdit } from "../../lib/useCanEdit";
 import { useAreas } from "../../lib/useAreas";
 import { GardenNote } from "../garden/GardenNote";
 import { HardeningOffCard } from "../garden/HardeningOffCard";
 import { GettingStarted } from "../home/GettingStarted";
-import { DueCount } from "./DueCount";
+import { ComingUp } from "./ComingUp";
 import { groupBy } from "./grouping";
 import { PlantNotes } from "./PlantNotes";
 import { queuedFor } from "./queuedFor";
 import { TaskGroup } from "./TaskGroup";
+import { TodayHeader } from "./TodayHeader";
 import { TodaySkeleton } from "./TodaySkeleton";
 import { WeatherCard } from "./WeatherCard";
 import { WeatherWarningNotes } from "./WeatherWarningNotes";
 
 /** The household's care for today: what's overdue or due, by location, then what's coming up. */
 export function TodayPage() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const areas = useAreas();
   const today = useToday();
   const canEdit = useCanEdit();
@@ -37,7 +37,19 @@ export function TodayPage() {
     return <TodaySkeleton />;
   }
   if (!today.data) {
-    return <ErrorAlert error={today.error} />;
+    return (
+      <Container size="reading" px={0}>
+        <Stack gap="lg">
+          <TodayHeader />
+          <ErrorAlert error={today.error} />
+          <Group>
+            <Button loading={today.isFetching} onClick={() => void today.refetch()}>
+              {t("unreachable.retry")}
+            </Button>
+          </Group>
+        </Stack>
+      </Container>
+    );
   }
   const { sites, tasks, warnings, unscheduled_plants: unscheduled } = today.data;
   const due = tasks.filter((task) => task.days_until <= 0);
@@ -53,7 +65,9 @@ export function TodayPage() {
         : `${task.plant.location.site_name} · ${task.plant.location.name}`
       : t("today.noLocation"),
   );
-  const byDay = groupBy(upcoming, (task) => task.due_on);
+  const weatherWarning =
+    warnings.some((warning) => warning.kind === "cold" || warning.kind === "hot") ||
+    sites.some((site) => site.alerts.some((alert) => alert.kind === "frost"));
   // A new household, with no plants and so no care: the first steps instead of empty lists.
   const isNew = plantCount === 0 && places !== undefined && tasks.length === 0 && unscheduled === 0;
 
@@ -61,28 +75,11 @@ export function TodayPage() {
     // A reading width on wide screens, so each plant's name and its buttons sit together.
     <Container size="reading" px={0}>
       <Stack gap="lg">
-        <PageHeader
-          title={t("today.title")}
-          eyebrow={
-            <Text className="sunfleck-card-label" size="xs">
-              {new Intl.DateTimeFormat(i18n.language, {
-                weekday: "long",
-                month: "long",
-                day: "numeric",
-              }).format(new Date())}
-            </Text>
-          }
-          action={toDo.length > 0 && <DueCount count={toDo.length} />}
-        />
+        <TodayHeader toDo={toDo.length} />
 
         {isNew && <GettingStarted sites={places} canEdit={canEdit} />}
 
-        {sites.map((conditions) => (
-          <WeatherCard
-            key={`${String(conditions.site_id)}-${conditions.plugin_id}`}
-            conditions={conditions}
-          />
-        ))}
+        {sites.length > 0 && <WeatherCard sites={sites} warnings={warnings} />}
 
         <WeatherWarningNotes warnings={warnings} sites={sites} />
         {due.length === 0 && <PlantNotes today={today.data} />}
@@ -97,7 +94,14 @@ export function TodayPage() {
                 {t("today.needsCare")}
               </Title>
               {due.length === 0 && (
-                <EmptyState illustration="done">{t("today.allCaughtUp")}</EmptyState>
+                <EmptyState illustration="done">
+                  {weatherWarning ? t("today.caughtUpWeather") : t("today.allCaughtUp")}
+                </EmptyState>
+              )}
+              {!canEdit && due.length > 0 && (
+                <Text size="sm" c="dimmed">
+                  {t("today.viewerHelp")}
+                </Text>
               )}
               {[...byLocation].map(([location, group]) => (
                 <TaskGroup
@@ -106,7 +110,6 @@ export function TodayPage() {
                   place={group[0]?.plant.location?.name}
                   tasks={group}
                   canEdit={canEdit}
-                  bulk={canEdit}
                 />
               ))}
             </Stack>
@@ -114,29 +117,7 @@ export function TodayPage() {
             {/* Today's care comes first; these can wait. */}
             {due.length > 0 && <PlantNotes today={today.data} />}
 
-            <Stack gap="sm">
-              <Title order={2} fz="h4">
-                {t("today.comingUp")}
-              </Title>
-              {upcoming.length === 0 && <Text c="dimmed">{t("today.nothingComingUp")}</Text>}
-              {[...byDay].map(([day, group]) => (
-                <TaskGroup
-                  key={day}
-                  title={
-                    group[0]?.days_until === 1
-                      ? t("today.tomorrow")
-                      : new Intl.DateTimeFormat(i18n.language, {
-                          weekday: "long",
-                          month: "short",
-                          day: "numeric",
-                        }).format(new Date(`${day}T12:00:00`))
-                  }
-                  tasks={group}
-                  canEdit={canEdit}
-                  bulk={false}
-                />
-              ))}
-            </Stack>
+            <ComingUp tasks={upcoming} canEdit={canEdit} />
 
             <Anchor component={Link} to="/away" size="sm">
               {t("away.link")}

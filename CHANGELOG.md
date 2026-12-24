@@ -102,6 +102,12 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 - **Easier to tap on a phone:** a plant's photo on Today opens the plant, the links in its notes and
   the account button have bigger tap areas, and links inside sentences are underlined (#499).
 - **"Start" for hardening off shows its name** on a narrow phone, not only its icon (#499).
+- **Today is shorter:** the weather at all your homes is in one card, what's coming up is in another
+  with the first 5 shown, and frost isn't mentioned twice for a night when a note already names the
+  plants (#500).
+- **Today is clearer when something's different:** it has **Try again** when it can't be loaded, tells
+  Viewers who marks care done, doesn't say "All caught up" under a weather warning, and shows the
+  date at home when you're in another time zone (#500).
 
 ## [2.10.0] - 2026-12-23
 

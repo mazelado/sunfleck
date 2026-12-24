@@ -44,14 +44,16 @@ export function DoAllButton({ tasks, place }: { tasks: Task[]; place?: string })
       size="compact-sm"
       variant="light"
       leftSection={<CareIcon icon={careType.icon} size={14} />}
+      // The room is in the heading beside it.
+      aria-label={
+        place && t("today.allIn", { care: name(careType), count: tasks.length, location: place })
+      }
       loading={logForPlants.isPending && !logForPlants.isPaused}
       onClick={(event) => {
         if (!isSecondTap(event)) void doAll();
       }}
     >
-      {place
-        ? t("today.allIn", { care: name(careType), count: tasks.length, location: place })
-        : t("today.allOf", { care: name(careType), count: tasks.length })}
+      {t("today.allOf", { care: name(careType), count: tasks.length })}
     </Button>
   );
 }
