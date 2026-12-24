@@ -4472,6 +4472,26 @@ export interface components {
              */
             offset: number;
         };
+        /** LocationCreateIn */
+        LocationCreateIn: {
+            /** Bed Length Cm */
+            bed_length_cm?: number | null;
+            /** @description Outdoors: a garden bed's kind. */
+            bed_type?: components["schemas"]["BedType"] | null;
+            /** Bed Width Cm */
+            bed_width_cm?: number | null;
+            /** @description Indoors: which way its window faces, to add it as well. */
+            direction?: components["schemas"]["Direction"] | null;
+            exposure?: components["schemas"]["Exposure"] | null;
+            humidity?: components["schemas"]["Humidity"] | null;
+            kind: components["schemas"]["LocationKind"];
+            /** Name */
+            name: string;
+            /** Temperature Max C */
+            temperature_max_c?: number | null;
+            /** Temperature Min C */
+            temperature_min_c?: number | null;
+        };
         /** LocationIn */
         LocationIn: {
             /** Bed Length Cm */
@@ -11044,7 +11064,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["LocationIn"];
+                "application/json": components["schemas"]["LocationCreateIn"];
             };
         };
         responses: {

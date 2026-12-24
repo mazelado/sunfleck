@@ -86,8 +86,10 @@ that's sorted out, or **Discard** it.
   menu. With several, the tab lists them, each with its rooms and **Add a room
   or spot**.
 - A **room or spot** is where plants live in a site: a room, a shelf, a bed or a balcony,
-  **indoor** or **outdoor**. Indoors, give its
-  temperature range and humidity if you know them; outdoors, how much sun it gets.
+  **indoor** or **outdoor**. Indoors, say which way its window faces, and give its temperature
+  range and humidity if you know them; outdoors, how much sun it gets. Its page lists its plants
+  with what each needs next: **Water the 2 due** waters those that need it, and **Water all** every
+  plant there.
 - **Add several rooms** adds up to 12 rooms at once, each with which way its window faces
   (tap a common room, such as Kitchen, to fill in its name). That's all Sunfleck needs to
   estimate a room's light, so it's worth adding every room where a plant could go, not only

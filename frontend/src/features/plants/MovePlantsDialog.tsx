@@ -8,14 +8,31 @@ import { type PlantSummary, useMovePlants, usePlants } from "../../api/plants";
 import { ErrorAlert } from "../../components/ErrorAlert";
 import { LOOKED_AFTER } from "./lookedAfter";
 
-/** Choose plants from elsewhere (those without a location first) to move into `location`. */
+/** Choose plants from elsewhere (those without a location first) to move into `location`. Keep it
+ * on the page while it's closed, so the focus goes back to the button that opened it. */
 export function MovePlantsDialog({
   location,
+  opened,
   onClose,
 }: {
   location: Location;
+  opened: boolean;
   onClose: () => void;
 }) {
+  const { t } = useTranslation();
+  return (
+    <Modal
+      opened={opened}
+      onClose={onClose}
+      title={t("places.movePlantsTitle", { location: location.name })}
+    >
+      {/* Made afresh each time the dialog opens. */}
+      <Choice location={location} onClose={onClose} />
+    </Modal>
+  );
+}
+
+function Choice({ location, onClose }: { location: Location; onClose: () => void }) {
   const { t } = useTranslation();
   const move = useMovePlants();
   const plants = usePlants();
@@ -57,71 +74,65 @@ export function MovePlantsDialog({
   }
 
   return (
-    <Modal
-      opened
-      onClose={onClose}
-      title={t("places.movePlantsTitle", { location: location.name })}
-    >
-      <Stack gap="md">
-        {plants.isPending ? null : elsewhere.length === 0 ? (
-          <Text size="sm">{t("places.noPlantsToMove")}</Text>
-        ) : (
-          <Stack gap="xs">
-            {elsewhere.length > SEARCH_FROM && (
-              <TextInput
-                type="search"
-                aria-label={t("plants.search")}
-                placeholder={t("plants.searchPlaceholder")}
-                leftSection={<IconSearch size={16} />}
-                value={search}
-                onChange={(event) => {
-                  setSearch(event.currentTarget.value);
-                }}
-              />
-            )}
-            <Checkbox.Group
-              label={t("places.plantsToMove")}
-              description={t("places.plantsToMoveHelp")}
-              value={chosen}
-              onChange={setChosen}
-            >
-              <ScrollArea.Autosize mah="45vh" mt="xs" type="auto">
-                <Stack gap="sm">
-                  {groups.length === 0 && (
-                    <Text size="sm" c="dimmed">
-                      {t("plants.noMatches")}
-                    </Text>
-                  )}
-                  {groups.map(({ group, items }) => (
-                    <Stack key={group} gap={6}>
-                      <Text size="xs" fw={700} c="dimmed">
-                        {group}
-                      </Text>
-                      {items.map((item) => (
-                        <Checkbox key={item.value} value={item.value} label={item.label} />
-                      ))}
-                    </Stack>
-                  ))}
-                </Stack>
-              </ScrollArea.Autosize>
-            </Checkbox.Group>
-          </Stack>
-        )}
-        <ErrorAlert error={move.error} />
-        <Group justify="flex-end" gap="xs">
-          <Button variant="default" onClick={onClose}>
-            {t("common.cancel")}
-          </Button>
-          <Button
-            disabled={chosen.length === 0}
-            loading={move.isPending}
-            onClick={() => void handleMove()}
+    <Stack gap="md">
+      {plants.isPending ? null : elsewhere.length === 0 ? (
+        <Text size="sm">{t("places.noPlantsToMove")}</Text>
+      ) : (
+        <Stack gap="xs">
+          {elsewhere.length > SEARCH_FROM && (
+            <TextInput
+              type="search"
+              aria-label={t("plants.search")}
+              placeholder={t("plants.searchPlaceholder")}
+              leftSection={<IconSearch size={16} />}
+              value={search}
+              onChange={(event) => {
+                setSearch(event.currentTarget.value);
+              }}
+            />
+          )}
+          <Checkbox.Group
+            label={t("places.plantsToMove")}
+            description={t("places.plantsToMoveHelp")}
+            value={chosen}
+            onChange={setChosen}
           >
-            {t("places.moveHere")}
-          </Button>
-        </Group>
-      </Stack>
-    </Modal>
+            <ScrollArea.Autosize mah="45vh" mt="xs" type="auto">
+              <Stack gap="sm">
+                {groups.length === 0 && (
+                  <Text size="sm" c="dimmed">
+                    {t("plants.noMatches")}
+                  </Text>
+                )}
+                {groups.map(({ group, items }) => (
+                  <Stack key={group} gap={6}>
+                    <Text size="xs" fw={700} c="dimmed">
+                      {group}
+                    </Text>
+                    {items.map((item) => (
+                      <Checkbox key={item.value} value={item.value} label={item.label} />
+                    ))}
+                  </Stack>
+                ))}
+              </Stack>
+            </ScrollArea.Autosize>
+          </Checkbox.Group>
+        </Stack>
+      )}
+      <ErrorAlert error={move.error} />
+      <Group justify="flex-end" gap="xs">
+        <Button variant="default" onClick={onClose}>
+          {t("common.cancel")}
+        </Button>
+        <Button
+          disabled={chosen.length === 0}
+          loading={move.isPending}
+          onClick={() => void handleMove()}
+        >
+          {t("places.moveHere")}
+        </Button>
+      </Group>
+    </Stack>
   );
 }
 

@@ -14,7 +14,10 @@ function unnamed(light: Pick<LightSource, "kind" | "direction">, t: TFunction): 
 }
 
 /** A window or grow light by its name, or by what it is, so two windows can be told apart. */
-function lightName(light: Pick<LightSource, "kind" | "direction" | "name">, t: TFunction): string {
+export function lightName(
+  light: Pick<LightSource, "kind" | "direction" | "name">,
+  t: TFunction,
+): string {
   return light.name || unnamed(light, t);
 }
 

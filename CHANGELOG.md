@@ -31,8 +31,25 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   **Sun not set**, instead of "No light estimate". Windows are listed by the way they face,
   whatever they're called (#507).
 
+- **A room's page says what each plant there needs next,** and **Water the 2 due** waters only the
+  plants that need it, beside **Water all** (#508).
+- **A window's light starts with now,** then the four seasons side by side. The numbers are under
+  **Exact figures** (#508).
+- **A new room asks which way its window faces,** so its light is known from the start (#508).
+
 ### Fixed
 
+- **A spot outdoors asks for its sun on its page:** the list of rooms said its light wasn't known,
+  but its page didn't say how to set it (#508).
+- **Find the best spot shows its answer first,** such as "Good all year", which was cut off on a
+  phone (#508).
+- **Windows without a name can be told apart:** they're called "South window" and "East window",
+  not all "Window" (#508).
+- **Add several rooms** no longer loses what you typed when you press Escape, no longer offers rooms
+  you have, and says when they're added (#508).
+- **Edit and Delete beside a window are further apart,** so a tap on Edit can't open
+  Delete (#508).
+- **After closing a dialog on a room's page,** the keyboard goes back to where it was (#508).
 - **A window that isn't in use** no longer looks like it lights its room, in the list of
   rooms (#507).
 - **Places can try again** after a loading error, and a link to a deleted room or place opens a page

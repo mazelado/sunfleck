@@ -54,14 +54,13 @@ export function SiteContent({ site }: { site: Site }) {
         </Stack>
       </Paper>
       <FrostDates site={site} canEdit={canEdit} />
-      {addingRooms && (
-        <SeveralRoomsDialog
-          siteId={site.id}
-          onClose={() => {
-            setAddingRooms(false);
-          }}
-        />
-      )}
+      <SeveralRoomsDialog
+        opened={addingRooms}
+        siteId={site.id}
+        onClose={() => {
+          setAddingRooms(false);
+        }}
+      />
     </>
   );
 }

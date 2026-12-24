@@ -1,10 +1,11 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { Me } from "../../api/accounts";
-import type { LightSource, Location, Site } from "../../api/places";
+import type { LightSource, Site } from "../../api/places";
 import { accessibilityProblems } from "../../test/axe";
+import { location, site } from "../../test/place";
 import { renderApp } from "../../test/render";
 import { ada, apiError, server, signInAs } from "../../test/server";
 
@@ -22,43 +23,12 @@ vi.mock("./MapPicker", () => ({
   ),
 }));
 
+afterEach(() => {
+  vi.useRealTimers();
+});
+
 const gardener: Me = { ...ada, role: "gardener" };
 const viewer: Me = { ...ada, role: "viewer" };
-
-function location(overrides: Partial<Location> = {}): Location {
-  return {
-    id: 10,
-    site_id: 1,
-    name: "Living room",
-    kind: "indoor",
-    temperature_min_c: 18,
-    temperature_max_c: 24,
-    humidity: "medium",
-    exposure: null,
-    bed_type: null,
-    bed_width_cm: null,
-    bed_length_cm: null,
-    light_sources: [],
-    light_estimate: false,
-    ...overrides,
-  };
-}
-
-function site(overrides: Partial<Site> = {}): Site {
-  return {
-    id: 1,
-    name: "Home",
-    latitude: 52.37,
-    longitude: 4.89,
-    timezone: "Europe/Amsterdam",
-    last_frost: null,
-    first_frost: null,
-    frost_source: null,
-    frost_years: null,
-    locations: [location()],
-    ...overrides,
-  };
-}
 
 function withSites(sites: Site[]) {
   server.use(http.get("*/api/v1/sites", () => HttpResponse.json(sites)));
@@ -188,11 +158,11 @@ describe("places list", () => {
     // A common room, tapped: it fills the first empty row.
     await user.click(within(dialog).getByRole("checkbox", { name: "Kitchen" }));
     expect(within(dialog).getByLabelText("Room 1")).toHaveValue("Kitchen");
-    const window = within(dialog).getByRole("combobox", { name: "Room 1: its window" });
+    const window = within(dialog).getByRole("combobox", { name: "Room 1: Window faces" });
     await user.click(window);
     const listbox = document.getElementById(window.getAttribute("aria-controls") ?? "");
     if (!listbox) throw new Error("The window dropdown didn't open");
-    await user.click(within(listbox).getByRole("option", { name: "Facing east", hidden: true }));
+    await user.click(within(listbox).getByRole("option", { name: "East", hidden: true }));
     await user.type(within(dialog).getByLabelText("Room 2"), "Spare room");
     await user.click(within(dialog).getByRole("button", { name: "Add 2 rooms" }));
 
@@ -783,15 +753,23 @@ describe("light sources", () => {
       ),
     );
 
-    renderApp("/places/1/locations/10");
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-07-01T12:00:00Z") });
+    const { user } = renderApp("/places/1/locations/10");
 
-    expect(await screen.findByText("100 cm from the glass, through the year:")).toBeVisible();
-    // In words first, the numbers after.
+    // What it gives now, then the seasons in words; the numbers only when asked for.
+    expect(await screen.findByText("Medium light now, 100 cm from the glass")).toBeVisible();
+    const seasons = screen.getByRole("list", { name: "Through the year" });
     expect(
-      screen.getByText("Spring: Medium · Summer: Medium · Autumn: Medium · Winter: Dim"),
-    ).toBeVisible();
+      within(seasons)
+        .getAllByRole("listitem")
+        .map((item) => item.textContent),
+    ).toEqual(["SpringMedium", "Summer (now)Medium", "AutumnMedium", "WinterDim"]);
+    const figures = screen.getByRole("button", { name: "Exact figures" });
+    expect(figures).toHaveAttribute("aria-expanded", "false");
+    await user.click(figures);
+    expect(figures).toHaveAttribute("aria-expanded", "true");
     expect(
       screen.getByText("Spring 6.6 · Summer 9.4 · Autumn 6.6 · Winter 3.2 mol/m²/day"),
-    ).toBeVisible();
+    ).toBeInTheDocument();
   });
 });

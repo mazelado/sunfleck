@@ -765,7 +765,11 @@
     },
     "gone": "Puede que se haya eliminado o que el enlace sea antiguo.",
     "siteNotFound": "Este lugar no está aquí",
-    "locationNotFound": "Esta habitación o este espacio no está aquí"
+    "locationNotFound": "Esta habitación o este espacio no está aquí",
+    "waterDueHere": "Regar las {{count}} que lo necesitan",
+    "waterDueIn": "Regar las {{count}} que lo necesitan en {{location}}",
+    "whichWindow": "¿Hacia dónde da su ventana?",
+    "whichWindowHelp": "Con eso Sunfleck ya puede estimar su luz. Puedes añadir más ventanas y lámparas de cultivo en la página de la habitación."
   },
   "rooms": {
     "open": "Añadir varias habitaciones",
@@ -780,13 +784,15 @@
       "hallway": "Pasillo"
     },
     "name": "Habitación {{number}}",
-    "window": "Habitación {{number}}: su ventana",
+    "window": "La ventana da al",
     "noWindow": "Sin ventana",
-    "facing": "Orientada al {{direction}}",
     "removeRow": "Quitar la habitación {{number}}",
     "addRow": "Otra habitación",
     "save_one": "Añadir {{count}} habitación",
-    "save_other": "Añadir {{count}} habitaciones"
+    "save_other": "Añadir {{count}} habitaciones",
+    "choose": "Elegir…",
+    "added_one": "Se ha añadido {{count}} habitación.",
+    "added_other": "Se han añadido {{count}} habitaciones."
   },
   "spots": {
     "intro": "Compara la luz de tus habitaciones con la que le gusta, a lo largo del año.",
@@ -1293,7 +1299,7 @@
     "unit": "La luz es el total del día, en mol/m²/día (la <dli>integral de luz diaria, DLI</dli>): unos 5 es tenue, 10 media, 20 brillante y más, muy brillante. Son estimaciones para un día normal.",
     "tipDim": "Muy poca luz {{seasons}}: acercarla a una ventana, o una lámpara de cultivo, la ayudaría.",
     "tipBright": "Más luz de la que le gusta {{seasons}}: algo de sombra en las horas de sol más fuerte puede ayudar.",
-    "throughYear": "A {{distance}} del cristal, a lo largo del año:",
+    "throughYear": "A lo largo del año",
     "seasonValues": "Primavera {{spring}} · Verano {{summer}} · Otoño {{autumn}} · Invierno {{winter}} mol/m²/día",
     "givesNow": "Ahora aquí: {{light}} (unos {{dli}} mol/m²/día)",
     "growLightAllYear": "Todo el año: {{light}} (unos {{dli}} mol/m²/día)",
@@ -1315,7 +1321,6 @@
       "bright": "Brillante",
       "veryBright": "Muy brillante"
     },
-    "seasonWords": "Primavera: {{spring}} · Verano: {{summer}} · Otoño: {{autumn}} · Invierno: {{winter}}",
     "measured_one": "Medida por {{sensor}}: {{word}}, unos {{dli}} mol/m²/día, en el último día completo.",
     "measured_other": "Medida por {{sensor}}: {{word}}, unos {{dli}} mol/m²/día de media en los últimos {{count}} días completos.",
     "measuredEstimate": "Estimada a partir de las ventanas y lámparas de cultivo: {{word}}, unos {{dli}}.",
@@ -1326,7 +1331,8 @@
       "measured": "Tus mediciones: lo que midió el sensor de luz"
     },
     "measuredLink": "Medida",
-    "profileRange": "A {{profile}} le gusta una <dli>DLI</dli> de {{min}}–{{max}}, idealmente {{ideal}} mol/m²/día, en primavera y otoño. Sunfleck espera más en verano y menos en invierno, según cambia la luz del día."
+    "profileRange": "A {{profile}} le gusta una <dli>DLI</dli> de {{min}}–{{max}}, idealmente {{ideal}} mol/m²/día, en primavera y otoño. Sunfleck espera más en verano y menos en invierno, según cambia la luz del día.",
+    "windowNow": "Luz ahora: {{light}}, a {{distance}} del cristal"
   },
   "sensors": {
     "title": "Sensores",

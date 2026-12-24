@@ -73,15 +73,21 @@ export function FrostDates({ site, canEdit }: { site: Site; canEdit: boolean }) 
         )}
         <ErrorAlert error={editing ? null : setFrostDates.error} />
       </Stack>
-      {/* Made afresh each time it opens, so it always starts from the site's dates now. */}
-      {editing && (
+      <Modal
+        opened={editing}
+        onClose={() => {
+          setEditing(false);
+        }}
+        title={t("places.frost.title")}
+      >
+        {/* Made afresh each time it opens, so it always starts from the site's dates now. */}
         <FrostDatesForm
           site={site}
           onClose={() => {
             setEditing(false);
           }}
         />
-      )}
+      </Modal>
     </Paper>
   );
 }
@@ -117,35 +123,33 @@ function FrostDatesForm({ site, onClose }: { site: Site; onClose: () => void }) 
   });
 
   return (
-    <Modal opened onClose={onClose} title={t("places.frost.title")}>
-      <form onSubmit={handleSubmit} noValidate>
-        <Stack gap="sm">
-          <ErrorAlert error={save.error} />
-          <Text size="sm" c="dimmed">
-            {t("places.frost.help")}
-          </Text>
-          <TextInput
-            type="date"
-            label={t("places.frost.last")}
-            description={t("places.frost.lastHelp")}
-            {...form.getInputProps("last_frost")}
-          />
-          <TextInput
-            type="date"
-            label={t("places.frost.first")}
-            description={t("places.frost.firstHelp")}
-            {...form.getInputProps("first_frost")}
-          />
-          <Group justify="flex-end">
-            <Button variant="default" onClick={onClose}>
-              {t("common.cancel")}
-            </Button>
-            <Button type="submit" loading={save.isPending}>
-              {t("common.save")}
-            </Button>
-          </Group>
-        </Stack>
-      </form>
-    </Modal>
+    <form onSubmit={handleSubmit} noValidate>
+      <Stack gap="sm">
+        <ErrorAlert error={save.error} />
+        <Text size="sm" c="dimmed">
+          {t("places.frost.help")}
+        </Text>
+        <TextInput
+          type="date"
+          label={t("places.frost.last")}
+          description={t("places.frost.lastHelp")}
+          {...form.getInputProps("last_frost")}
+        />
+        <TextInput
+          type="date"
+          label={t("places.frost.first")}
+          description={t("places.frost.firstHelp")}
+          {...form.getInputProps("first_frost")}
+        />
+        <Group justify="flex-end">
+          <Button variant="default" onClick={onClose}>
+            {t("common.cancel")}
+          </Button>
+          <Button type="submit" loading={save.isPending}>
+            {t("common.save")}
+          </Button>
+        </Group>
+      </Stack>
+    </form>
   );
 }

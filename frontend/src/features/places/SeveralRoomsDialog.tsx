@@ -9,15 +9,15 @@ import {
   Text,
   TextInput,
 } from "@mantine/core";
+import { notifications } from "@mantine/notifications";
 import { IconPlus, IconX } from "@tabler/icons-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { type RoomInput, useAddRooms } from "../../api/places";
+import { type RoomInput, useAddRooms, useSite } from "../../api/places";
 import { ErrorAlert } from "../../components/ErrorAlert";
+import { type WindowAnswer, windowOptions } from "./directions";
 
-const DIRECTIONS = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"] as const;
-type Direction = (typeof DIRECTIONS)[number];
 /** Rooms most homes have, to tap instead of typing. */
 const COMMON = ["kitchen", "bedroom", "bathroom", "office", "hallway"] as const;
 const MAX_ROOMS = 12;
@@ -25,18 +25,62 @@ const MAX_ROOMS = 12;
 interface Row {
   key: number;
   name: string;
-  direction: Direction | null;
+  direction: WindowAnswer;
+}
+
+interface SeveralRoomsDialogProps {
+  siteId: number;
+  opened: boolean;
+  onClose: () => void;
 }
 
 /** Several rooms at once, each with which way its window faces: all that a light estimate
- * needs. Rooms without a name are left out. */
-export function SeveralRoomsDialog({ siteId, onClose }: { siteId: number; onClose: () => void }) {
+ * needs. Keep it on the page while it's closed, so the focus goes back to the button that
+ * opened it. */
+export function SeveralRoomsDialog({ siteId, opened, onClose }: SeveralRoomsDialogProps) {
   const { t } = useTranslation();
+  // Once there's something to lose, only the dialog's own buttons close it: not Escape, nor a
+  // tap beside it.
+  const [typed, setTyped] = useState(false);
+  return (
+    <Modal
+      opened={opened}
+      onClose={onClose}
+      title={t("rooms.title")}
+      closeOnEscape={!typed}
+      closeOnClickOutside={!typed}
+      closeButtonProps={{ "aria-label": t("common.close") }}
+    >
+      {/* Made afresh each time the dialog opens. */}
+      <Rooms siteId={siteId} onClose={onClose} onTyped={setTyped} />
+    </Modal>
+  );
+}
+
+/** Rooms without a name are left out. */
+function Rooms({
+  siteId,
+  onClose,
+  onTyped,
+}: {
+  siteId: number;
+  onClose: () => void;
+  onTyped: (typed: boolean) => void;
+}) {
+  const { t } = useTranslation();
+  const there = useSite(siteId).data?.locations.map((room) => room.name.trim().toLowerCase());
   const add = useAddRooms(siteId);
   const [rows, setRows] = useState<Row[]>(() =>
     [0, 1, 2].map((key) => ({ key, name: "", direction: null })),
   );
   const named = rows.filter((row) => row.name.trim());
+  const typed = named.length > 0;
+  useEffect(() => {
+    onTyped(typed);
+    return () => {
+      onTyped(false);
+    };
+  }, [typed, onTyped]);
 
   const change = (key: number, patch: Partial<Row>) => {
     setRows((current) => current.map((row) => (row.key === key ? { ...row, ...patch } : row)));
@@ -51,42 +95,39 @@ export function SeveralRoomsDialog({ siteId, onClose }: { siteId: number; onClos
       return current.length < MAX_ROOMS ? [...current, { key, name, direction: null }] : current;
     });
   };
-  const directions = [
-    { value: "", label: t("rooms.noWindow") },
-    ...DIRECTIONS.map((direction) => ({
-      value: direction,
-      label: t("rooms.facing", { direction: t(`directions.${direction}`) }),
-    })),
-  ];
+  const directions = windowOptions(t);
+  const common = COMMON.map((name) => t(`rooms.names.${name}`)).filter(
+    (label) => !there?.includes(label.toLowerCase()),
+  );
 
   return (
-    <Modal opened onClose={onClose} title={t("rooms.title")}>
-      <Stack gap="sm">
-        <Text size="sm">{t("rooms.intro")}</Text>
-        <ErrorAlert error={add.error} />
-        <Group gap="xs" aria-label={t("rooms.common")} role="group">
-          {COMMON.map((name) => {
-            const label = t(`rooms.names.${name}`);
-            const used = rows.some((row) => row.name.trim() === label);
-            return (
-              <Chip
-                key={name}
-                size="xs"
-                checked={used}
-                disabled={used}
-                onChange={() => {
-                  addRow(label);
-                }}
-              >
-                {label}
-              </Chip>
-            );
-          })}
-        </Group>
-        {rows.map((row, index) => (
-          <Group key={row.key} gap="xs" align="flex-end" wrap="nowrap">
+    <Stack gap="sm">
+      <Text size="sm">{t("rooms.intro")}</Text>
+      <ErrorAlert error={add.error} />
+      <Group gap="xs" aria-label={t("rooms.common")} role="group">
+        {common.map((label) => {
+          const used = rows.some((row) => row.name.trim() === label);
+          return (
+            <Chip
+              key={label}
+              size="xs"
+              checked={used}
+              disabled={used}
+              onChange={() => {
+                addRow(label);
+              }}
+            >
+              {label}
+            </Chip>
+          );
+        })}
+      </Group>
+      {rows.map((row, index) => (
+        <Group key={row.key} gap="xs" align="flex-end" wrap="nowrap">
+          {/* Side by side where a direction can be read whole, else one below the other. */}
+          <Group gap="xs" style={{ flex: 1 }}>
             <TextInput
-              style={{ flex: 1 }}
+              style={{ flex: "1 1 7rem" }}
               label={t("rooms.name", { number: index + 1 })}
               value={row.name}
               maxLength={100}
@@ -95,61 +136,69 @@ export function SeveralRoomsDialog({ siteId, onClose }: { siteId: number; onClos
               }}
             />
             <Select
-              style={{ flex: 1 }}
-              label={t("rooms.window", { number: index + 1 })}
+              style={{ flex: "1 1 8.25rem" }}
+              rightSectionWidth={24}
+              label={t("rooms.window")}
+              aria-label={`${t("rooms.name", { number: index + 1 })}: ${t("rooms.window")}`}
+              placeholder={t("rooms.choose")}
               data={directions}
               allowDeselect={false}
-              value={row.direction ?? ""}
+              value={row.direction}
               onChange={(value) => {
-                change(row.key, { direction: (value || null) as Direction | null });
+                change(row.key, { direction: value as WindowAnswer });
               }}
             />
-            <ActionIcon
-              variant="subtle"
-              color="gray"
-              size="lg"
-              aria-label={t("rooms.removeRow", { number: index + 1 })}
-              disabled={rows.length === 1}
-              onClick={() => {
-                setRows((current) => current.filter((other) => other.key !== row.key));
-              }}
-            >
-              <IconX size={16} />
-            </ActionIcon>
           </Group>
-        ))}
-        {rows.length < MAX_ROOMS && (
-          <Button
+          <ActionIcon
             variant="subtle"
-            leftSection={<IconPlus size={14} />}
-            style={{ alignSelf: "flex-start" }}
+            color="gray"
+            size="lg"
+            aria-label={t("rooms.removeRow", { number: index + 1 })}
+            disabled={rows.length === 1}
             onClick={() => {
-              addRow();
+              setRows((current) => current.filter((other) => other.key !== row.key));
             }}
           >
-            {t("rooms.addRow")}
-          </Button>
-        )}
-        <Group justify="flex-end">
-          <Button variant="default" onClick={onClose}>
-            {t("common.cancel")}
-          </Button>
-          <Button
-            disabled={named.length === 0}
-            loading={add.isPending}
-            onClick={() => {
-              const rooms: RoomInput[] = named.map((row) => ({
-                name: row.name.trim(),
-                kind: "indoor",
-                direction: row.direction,
-              }));
-              add.mutate(rooms, { onSuccess: onClose });
-            }}
-          >
-            {t("rooms.save", { count: named.length })}
-          </Button>
+            <IconX size={16} />
+          </ActionIcon>
         </Group>
-      </Stack>
-    </Modal>
+      ))}
+      {rows.length < MAX_ROOMS && (
+        <Button
+          variant="subtle"
+          leftSection={<IconPlus size={14} />}
+          style={{ alignSelf: "flex-start" }}
+          onClick={() => {
+            addRow();
+          }}
+        >
+          {t("rooms.addRow")}
+        </Button>
+      )}
+      <Group justify="flex-end">
+        <Button variant="default" onClick={onClose}>
+          {t("common.cancel")}
+        </Button>
+        <Button
+          disabled={named.length === 0}
+          loading={add.isPending}
+          onClick={() => {
+            const rooms: RoomInput[] = named.map((row) => ({
+              name: row.name.trim(),
+              kind: "indoor",
+              direction: row.direction || null,
+            }));
+            add.mutate(rooms, {
+              onSuccess: () => {
+                notifications.show({ message: t("rooms.added", { count: rooms.length }) });
+                onClose();
+              },
+            });
+          }}
+        >
+          {t("rooms.save", { count: named.length })}
+        </Button>
+      </Group>
+    </Stack>
   );
 }

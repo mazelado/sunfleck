@@ -31,7 +31,7 @@ export function RowLink({ to, leading, title, description, badge }: RowLinkProps
             {badge}
           </Group>
           {description && (
-            <Text size="sm" c="dimmed" style={{ overflowWrap: "break-word" }}>
+            <Text component="div" size="sm" c="dimmed" style={{ overflowWrap: "break-word" }}>
               {description}
             </Text>
           )}

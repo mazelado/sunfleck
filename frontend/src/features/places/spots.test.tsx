@@ -81,10 +81,10 @@ describe("finding the best spot", () => {
       await screen.findByText("Now, in Hallway, the light suits it in 0 of 4 seasons."),
     ).toBeVisible();
     expect(screen.getByRole("link", { name: /^Bedroom, south window/ })).toHaveTextContent(
-      "About 4.5 times the light it gets now · Good all year",
+      "Good all yearAbout 4.5 times the light it gets now",
     );
     expect(screen.getByRole("link", { name: /^Office, Shelf light/ })).toHaveTextContent(
-      "About as much light as it gets now · Good in spring and autumn",
+      "Good in spring and autumnAbout as much light as it gets now",
     );
     expect(screen.getByRole("link", { name: /^Bedroom/ })).toHaveAttribute(
       "href",

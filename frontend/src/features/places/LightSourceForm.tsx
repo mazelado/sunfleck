@@ -25,9 +25,9 @@ import {
 import { useUnits } from "../../lib/useUnits";
 import { useApplyFieldErrors } from "../auth/serverErrors";
 import { CompassButton } from "./CompassButton";
+import { directionOptions } from "./directions";
+import { lightName } from "./roomLight";
 import { useForm } from "../../lib/useForm";
-
-const DIRECTIONS: Direction[] = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
 
 /**
  * Typical brightness (PPFD, µmol/m²/s) at about 30 cm below common kinds of grow light, for
@@ -72,16 +72,35 @@ interface LightFormValues {
   enabled: boolean;
 }
 
-/** A dialog to add or edit a window or grow light. */
-export function LightSourceForm({
+/** A dialog to add or edit a window or grow light. Keep it on the page while it's closed, so the
+ * focus goes back to the button that opened it. */
+export function LightSourceForm({ opened, ...props }: LightSourceFormProps) {
+  const { t } = useTranslation();
+  const { light, kind, onClose } = props;
+  return (
+    <Modal
+      opened={opened}
+      onClose={onClose}
+      title={
+        light
+          ? t("places.editLight", { name: lightName(light, t) })
+          : t(kind === "window" ? "places.addWindow" : "places.addGrowLight")
+      }
+    >
+      {/* Made afresh each time the dialog opens. */}
+      <Fields {...props} />
+    </Modal>
+  );
+}
+
+function Fields({
   locationId,
   light,
   kind,
   chooseKind = false,
-  opened,
   onClose,
   onSaved,
-}: LightSourceFormProps) {
+}: Omit<LightSourceFormProps, "opened">) {
   const { t, i18n } = useTranslation();
   const applyFieldErrors = useApplyFieldErrors();
   const units = useUnits();
@@ -98,18 +117,16 @@ export function LightSourceForm({
       off_time: light?.off_time?.slice(0, 5) ?? "19:00",
       enabled: light?.enabled ?? true,
     },
+    validate: {
+      direction: (value, values) =>
+        values.kind === "window" && !value ? t("errors.direction_required") : null,
+    },
   });
   const values = form.getValues();
   const isWindow = values.kind === "window";
   const ppfd = ppfdOf(values);
   const hours = hoursOn(values.on_time, values.off_time);
   const dli = ppfd !== null && hours !== null && hours > 0 ? dailyLightIntegral(ppfd, hours) : null;
-
-  function close() {
-    save.reset();
-    form.reset();
-    onClose();
-  }
 
   const handleSubmit = form.onSubmit(async (formValues) => {
     try {
@@ -130,7 +147,7 @@ export function LightSourceForm({
         },
       });
       onSaved?.(saved);
-      close();
+      onClose();
     } catch (error) {
       applyFieldErrors(form, error, {
         ppfd: formValues.brightness === "custom" ? "ppfd" : "brightness",
@@ -140,148 +157,133 @@ export function LightSourceForm({
   });
 
   return (
-    <Modal
-      opened={opened}
-      onClose={close}
-      title={
-        light
-          ? t("places.editLight", { name: light.name || t(`places.${camel(light.kind)}`) })
-          : isWindow
-            ? t("places.addWindow")
-            : t("places.addGrowLight")
-      }
-    >
-      <form onSubmit={handleSubmit} noValidate>
-        <Stack gap="sm">
-          <ErrorAlert error={save.error} />
-          {(light || chooseKind) && (
-            <SegmentedControl
-              fullWidth
-              data={[
-                { value: "window", label: t("places.window") },
-                { value: "grow_light", label: t("places.growLight") },
-              ]}
-              {...form.getInputProps("kind")}
-            />
-          )}
-          <TextInput
-            label={t("places.lightName")}
-            placeholder={t("places.lightNamePlaceholder")}
-            description={t("common.optional")}
-            {...form.getInputProps("name")}
+    <form onSubmit={handleSubmit} noValidate>
+      <Stack gap="sm">
+        <ErrorAlert error={save.error} />
+        {(light || chooseKind) && (
+          <SegmentedControl
+            fullWidth
+            data={[
+              { value: "window", label: t("places.window") },
+              { value: "grow_light", label: t("places.growLight") },
+            ]}
+            {...form.getInputProps("kind")}
           />
-          {isWindow ? (
-            <>
-              <Select
-                label={t("places.direction")}
-                description={t("places.directionHelp")}
-                withAsterisk
-                aria-required
-                allowDeselect={false}
-                data={DIRECTIONS.map((direction) => ({
-                  value: direction,
-                  label: capitalize(t(`directions.${direction}`)),
-                }))}
-                {...form.getInputProps("direction")}
-              />
-              <CompassButton
-                onDirection={(direction) => {
-                  form.setFieldValue("direction", direction);
-                }}
-              />
-              <Text size="xs" c="dimmed">
-                {t("places.windowPlantsNote")}
-              </Text>
-            </>
-          ) : (
-            <>
-              <Select
-                label={t("places.brightness")}
-                description={t("places.brightnessHelp")}
-                withAsterisk
-                aria-required
-                allowDeselect={false}
-                data={[
-                  ...Object.entries(BRIGHTNESS_PRESETS).map(([key, value]) => ({
-                    value: key,
-                    label: t(`places.brightness${capitalize(key)}` as "places.brightnessSmall", {
-                      ppfd: value,
-                    }),
-                  })),
-                  { value: "custom", label: t("places.brightnessCustom") },
-                ]}
-                {...form.getInputProps("brightness")}
-              />
-              {values.brightness === "custom" && (
-                <Group grow align="flex-start">
-                  <NumberInput
-                    label={t("places.ppfd")}
-                    description={t("places.ppfdHelp")}
-                    withAsterisk
-                    aria-required
-                    min={1}
-                    max={2500}
-                    {...form.getInputProps("ppfd")}
-                  />
-                  <NumberInput
-                    label={`${t("places.measuredAt")} (${lengthUnit(units)})`}
-                    description={t("places.measuredAtHelp")}
-                    min={units === "imperial" ? 2 : 5}
-                    max={units === "imperial" ? 118 : 300}
-                    allowDecimal={false}
-                    {...form.getInputProps("measuredAt")}
-                  />
-                </Group>
-              )}
-              <Group grow>
-                <TextInput
-                  type="time"
-                  label={t("places.onTime")}
+        )}
+        <TextInput
+          label={t("places.lightName")}
+          placeholder={t("places.lightNamePlaceholder")}
+          description={t("common.optional")}
+          {...form.getInputProps("name")}
+        />
+        {isWindow ? (
+          <>
+            <Select
+              label={t("places.direction")}
+              description={t("places.directionHelp")}
+              withAsterisk
+              aria-required
+              allowDeselect={false}
+              data={directionOptions(t)}
+              {...form.getInputProps("direction")}
+            />
+            <CompassButton
+              onDirection={(direction) => {
+                form.setFieldValue("direction", direction);
+              }}
+            />
+            <Text size="xs" c="dimmed">
+              {t("places.windowPlantsNote")}
+            </Text>
+          </>
+        ) : (
+          <>
+            <Select
+              label={t("places.brightness")}
+              description={t("places.brightnessHelp")}
+              withAsterisk
+              aria-required
+              allowDeselect={false}
+              data={[
+                ...Object.entries(BRIGHTNESS_PRESETS).map(([key, value]) => ({
+                  value: key,
+                  label: t(`places.brightness${capitalize(key)}` as "places.brightnessSmall", {
+                    ppfd: value,
+                  }),
+                })),
+                { value: "custom", label: t("places.brightnessCustom") },
+              ]}
+              {...form.getInputProps("brightness")}
+            />
+            {values.brightness === "custom" && (
+              <Group grow align="flex-start">
+                <NumberInput
+                  label={t("places.ppfd")}
+                  description={t("places.ppfdHelp")}
                   withAsterisk
                   aria-required
-                  {...form.getInputProps("on_time")}
+                  min={1}
+                  max={2500}
+                  {...form.getInputProps("ppfd")}
                 />
-                <TextInput
-                  type="time"
-                  label={t("places.offTime")}
-                  withAsterisk
-                  aria-required
-                  {...form.getInputProps("off_time")}
+                <NumberInput
+                  label={`${t("places.measuredAt")} (${lengthUnit(units)})`}
+                  description={t("places.measuredAtHelp")}
+                  min={units === "imperial" ? 2 : 5}
+                  max={units === "imperial" ? 118 : 300}
+                  allowDecimal={false}
+                  {...form.getInputProps("measuredAt")}
                 />
               </Group>
-              {dli !== null && hours !== null && (
-                <Text size="sm" role="status">
-                  {t("places.dliPreview", {
-                    dli: formatNumber(dli, i18n.language),
-                    hours: formatNumber(hours, i18n.language),
-                    distance: `${String(
-                      values.brightness === "custom" && values.measuredAt !== ""
-                        ? values.measuredAt
-                        : cmToDisplay(PRESET_DISTANCE_CM, units),
-                    )} ${lengthUnit(units)}`,
-                  })}
-                </Text>
-              )}
-              <Text size="xs" c="dimmed">
-                {t("places.dliGuide")}
+            )}
+            <Group grow>
+              <TextInput
+                type="time"
+                label={t("places.onTime")}
+                withAsterisk
+                aria-required
+                {...form.getInputProps("on_time")}
+              />
+              <TextInput
+                type="time"
+                label={t("places.offTime")}
+                withAsterisk
+                aria-required
+                {...form.getInputProps("off_time")}
+              />
+            </Group>
+            {dli !== null && hours !== null && (
+              <Text size="sm" role="status">
+                {t("places.dliPreview", {
+                  dli: formatNumber(dli, i18n.language),
+                  hours: formatNumber(hours, i18n.language),
+                  distance: `${String(
+                    values.brightness === "custom" && values.measuredAt !== ""
+                      ? values.measuredAt
+                      : cmToDisplay(PRESET_DISTANCE_CM, units),
+                  )} ${lengthUnit(units)}`,
+                })}
               </Text>
-            </>
-          )}
-          <Switch
-            label={t("places.enabled")}
-            {...form.getInputProps("enabled", { type: "checkbox" })}
-          />
-          <Group justify="flex-end">
-            <Button variant="default" onClick={close}>
-              {t("common.cancel")}
-            </Button>
-            <Button type="submit" loading={save.isPending}>
-              {t("common.save")}
-            </Button>
-          </Group>
-        </Stack>
-      </form>
-    </Modal>
+            )}
+            <Text size="xs" c="dimmed">
+              {t("places.dliGuide")}
+            </Text>
+          </>
+        )}
+        <Switch
+          label={t("places.enabled")}
+          {...form.getInputProps("enabled", { type: "checkbox" })}
+        />
+        <Group justify="flex-end">
+          <Button variant="default" onClick={onClose}>
+            {t("common.cancel")}
+          </Button>
+          <Button type="submit" loading={save.isPending}>
+            {t("common.save")}
+          </Button>
+        </Group>
+      </Stack>
+    </form>
   );
 }
 
@@ -292,8 +294,4 @@ function ppfdOf(values: LightFormValues): number | null {
 
 function capitalize(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
-}
-
-function camel(kind: "window" | "grow_light"): "window" | "growLight" {
-  return kind === "window" ? "window" : "growLight";
 }

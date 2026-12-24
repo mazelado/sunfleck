@@ -34,8 +34,9 @@ export function RoomsPrompt({ rooms, siteId }: { rooms: number; siteId: number |
           </Button>
         )}
       </Stack>
-      {adding && siteId !== null && (
+      {siteId !== null && (
         <SeveralRoomsDialog
+          opened={adding}
           siteId={siteId}
           onClose={() => {
             setAdding(false);

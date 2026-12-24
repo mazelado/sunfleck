@@ -138,3 +138,23 @@ def test_which_locations_have_a_light_estimate(
         "F bed": True,
         "G bed, sun unknown": False,
     }
+
+
+def test_a_room_can_be_added_with_its_window(client_as: ClientAs, site: Site) -> None:
+    client = client_as(Role.GARDENER)
+    url = f"/api/v1/sites/{site.pk}/locations"
+
+    study = send(
+        client,
+        "POST",
+        url,
+        {"name": "Study", "kind": "indoor", "humidity": "low", "direction": "W"},
+    )
+    patio = send(client, "POST", url, {"name": "Patio", "kind": "outdoor", "direction": "W"})
+
+    assert study.status_code == 201
+    assert [light["direction"] for light in study.json()["light_sources"]] == ["W"]
+    assert (study.json()["humidity"], study.json()["light_estimate"]) == ("low", True)
+    assert patio.json()["error"]["code"] == "outdoor_window"
+    assert patio.json()["error"]["details"]["field"] == "direction"
+    assert not Location.objects.filter(name="Patio").exists()
