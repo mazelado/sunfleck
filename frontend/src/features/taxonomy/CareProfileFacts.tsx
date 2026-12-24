@@ -8,33 +8,28 @@ import {
   IconSun,
   IconTemperature,
 } from "@tabler/icons-react";
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { CareProfile } from "../../api/taxonomy";
-import { formatNumber, formatTemperature } from "../../lib/units";
+import { formatTemperature } from "../../lib/units";
 import { TermText } from "../glossary/TermText";
 import { useUnits } from "../../lib/useUnits";
+import { letDryText } from "./letDryText";
+import { lightLevel } from "./lightLevels";
+import { LightNeeds } from "./LightNeeds";
 import { forHemisphere, formatMonths } from "./months";
-
-type LightLevel = "low" | "medium" | "bright" | "someSun" | "fullSun";
-
-/** A plain-words light level for an ideal daily light integral (mol/m²/day). */
-function lightLevel(idealDli: number): LightLevel {
-  if (idealDli < 5) return "low";
-  if (idealDli < 9) return "medium";
-  if (idealDli < 15) return "bright";
-  if (idealDli < 25) return "someSun";
-  return "fullSun";
-}
 
 interface CareProfileFactsProps {
   profile: CareProfile;
   /** Whether the plant is in the southern hemisphere, which shifts the months. */
   southern: boolean;
+  /** Without the watering, where the page shows it on its own. */
+  withoutWater?: boolean;
 }
 
 /** The essentials of a care profile, in plain words: water, light, humidity, and so on. */
-export function CareProfileFacts({ profile, southern }: CareProfileFactsProps) {
+export function CareProfileFacts({ profile, southern, withoutWater }: CareProfileFactsProps) {
   const { t, i18n } = useTranslation();
   const units = useUnits();
   const months = (list: number[]) => formatMonths(forHemisphere(list, southern), i18n.language);
@@ -68,17 +63,12 @@ export function CareProfileFacts({ profile, southern }: CareProfileFactsProps) {
         : t("guide.waterEvery", { min, max });
   const { temperature_c: temp, fertilizing } = profile;
 
-  const facts: [Icon, string, string, string?][] = [
-    [IconDroplet, t("guide.water"), water, t(`guide.letDry.${profile.watering.let_dry}`)],
+  const facts: [Icon, string, string, ReactNode?][] = [
     [
       IconSun,
       t("guide.light"),
       t(`guide.lightLevel.${lightLevel(profile.light.dli_ideal)}`),
-      t("guide.dli", {
-        min: formatNumber(profile.light.dli_min, i18n.language),
-        max: formatNumber(profile.light.dli_max, i18n.language),
-        ideal: formatNumber(profile.light.dli_ideal, i18n.language),
-      }),
+      <LightNeeds key="light" light={profile.light} />,
     ],
     [IconMist, t("guide.humidity"), t(`guide.humidityLevel.${profile.humidity}`)],
     [
@@ -97,6 +87,9 @@ export function CareProfileFacts({ profile, southern }: CareProfileFactsProps) {
       fertilizing === null ? t("guide.neverFertilize") : fertilizingText(fertilizing),
     ],
   ];
+  if (!withoutWater) {
+    facts.unshift([IconDroplet, t("guide.water"), water, letDryText(profile, t)]);
+  }
   if (profile.dormancy_months_north.length > 0) {
     facts.push([
       IconMoon,
@@ -112,17 +105,19 @@ export function CareProfileFacts({ profile, southern }: CareProfileFactsProps) {
           <ThemeIcon variant="light" radius="xl" aria-hidden>
             <FactIcon size={16} />
           </ThemeIcon>
-          <Stack gap={0} style={{ minWidth: 0 }}>
+          <Stack gap={0} style={{ minWidth: 0, flexGrow: 1 }}>
             <Text size="xs" c="dimmed">
               <TermText text={label} />
             </Text>
             <Text size="sm">
               <TermText text={value} />
             </Text>
-            {detail && (
+            {typeof detail === "string" ? (
               <Text size="xs" c="dimmed">
                 <TermText text={detail} />
               </Text>
+            ) : (
+              detail
             )}
           </Stack>
         </Group>

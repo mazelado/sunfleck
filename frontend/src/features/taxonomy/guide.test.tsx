@@ -1,11 +1,12 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import type { Me } from "../../api/accounts";
 import type { Site } from "../../api/places";
 import type { Plant, PlantSummary } from "../../api/plants";
 import type { CareProfile, CareProfileSummary, SpeciesHit } from "../../api/taxonomy";
+import { accessibilityProblems } from "../../test/axe";
 import { renderApp } from "../../test/render";
 import { ada, server, signInAs } from "../../test/server";
 
@@ -482,9 +483,60 @@ describe("care guide", () => {
     renderApp("/guide/profiles/tropical_aroid");
 
     expect(await screen.findByRole("heading", { name: "Tropical aroid" })).toBeVisible();
-    expect(screen.getByText("12 d")).toBeVisible();
+    const seasons = screen.getByRole("heading", { name: "Days between waterings" }).parentElement;
+    expect(
+      within(seasons as HTMLElement)
+        .getAllByRole("listitem")
+        .map((season) => season.textContent.replace(" (now)", "")),
+    ).toEqual(["Spring7", "Summer6", "Autumn9", "Winter12"]);
     expect(screen.getByText("Monstera, Philodendron")).toBeVisible();
     expect(screen.getByText("Starting values")).toBeVisible();
+  });
+
+  it.each([
+    [51, "winter", "No water while it rests", "Winter (now)At rest"],
+    [-34, "summer", "Only in long dry spells", "Summer (now)Dry spells only"],
+  ])("says how to water this season, at latitude %i", async (latitude, season, water, cell) => {
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2027-01-15T12:00:00Z") });
+    try {
+      signInAs(gardener);
+      withReferenceData();
+      server.use(
+        http.get("*/api/v1/sites", () =>
+          HttpResponse.json([{ id: 1, name: "Home", latitude, locations: [] }]),
+        ),
+        http.get("*/api/v1/care-profiles/tropical_aroid", () =>
+          HttpResponse.json({
+            ...aroid,
+            watering: {
+              ...aroid.watering,
+              interval_days: { spring: 7, summer: null, autumn: 21, winter: null },
+            },
+            dormancy_months_north: [12, 1, 2],
+          }),
+        ),
+      );
+      renderApp("/guide/profiles/tropical_aroid");
+
+      expect(await screen.findByRole("heading", { name: `Water this ${season}` })).toBeVisible();
+      expect(screen.getByText(water)).toBeVisible();
+      expect(screen.getByText(/\(now\)/).closest("li")).toHaveTextContent(cell);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("keeps the title and the way back when a profile can't be loaded", async () => {
+    signInAs(gardener);
+    server.use(
+      http.get("*/api/v1/care-profiles/nope", () =>
+        HttpResponse.json({ detail: "Not found" }, { status: 404 }),
+      ),
+    );
+    renderApp("/guide/profiles/nope");
+
+    expect(await screen.findByRole("alert")).toBeVisible();
+    expect(screen.getByRole("heading", { level: 1, name: "Care profile" })).toBeVisible();
   });
 
   it("lists your plants that use a care profile, and none on one they don't", async () => {
@@ -527,6 +579,10 @@ describe("care guide", () => {
     withReferenceData();
     const { user } = renderApp("/guide/profiles/tropical_aroid");
 
+    const figures = await screen.findByRole("button", { name: "Exact figures" });
+    expect(figures).toHaveAttribute("aria-expanded", "false");
+    await user.click(figures);
+    expect(await accessibilityProblems()).toEqual([]);
     await user.click(await screen.findByRole("button", { name: "DLI" }));
 
     expect(await screen.findByRole("dialog")).toHaveTextContent(/^Daily light integral \(DLI\)/);

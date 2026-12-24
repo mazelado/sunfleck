@@ -26,3 +26,25 @@ export function formatMonths(months: number[], locale: string): string {
     });
   return runs.join(", ");
 }
+
+export const SEASONS = ["spring", "summer", "autumn", "winter"] as const;
+export type Season = (typeof SEASONS)[number];
+
+const NORTHERN_MONTHS: Record<Season, number[]> = {
+  spring: [3, 4, 5],
+  summer: [6, 7, 8],
+  autumn: [9, 10, 11],
+  winter: [12, 1, 2],
+};
+
+/** The season of a month (1–12), as the server counts them: winter is December to February. */
+export function seasonOf(month: number, southern: boolean): Season {
+  // Six months on is the same shift in both directions.
+  const [northern = month] = forHemisphere([month], southern);
+  return SEASONS.find((season) => NORTHERN_MONTHS[season].includes(northern)) ?? "winter";
+}
+
+/** Whether a plant with these (northern) dormant months rests for the whole season. */
+export function restsIn(season: Season, dormantMonthsNorth: number[]): boolean {
+  return NORTHERN_MONTHS[season].every((month) => dormantMonthsNorth.includes(month));
+}

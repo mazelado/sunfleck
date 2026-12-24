@@ -16,9 +16,17 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   in groups, such as **Succulents and cacti**, rather than one long list from A to Z (#502).
 - **The Care guide starts with your own plants:** the profiles they use come first, with your
   photos (#502).
+- **A care profile's page starts with water:** how often this season, in large text, and the four
+  seasons side by side with this one marked. A season without a number now says why: the plant is at
+  rest, or needs water only in dry spells (#503).
+- **Light is shown on a scale** from shade to full sun, also on species and plant pages. The numbers
+  (DLI) are under **Exact figures** (#503).
 
 ### Fixed
 
+- **Air plants no longer say "when the soil is dry":** they have no soil, so their care profile now
+  says to soak them once they're completely dry (#503).
+- **A care profile that can't be loaded has a title and a way back,** not only an error (#503).
 - **Care profiles fit a phone's screen:** a long web address among a profile's sources made most
   of these pages slide sideways. Now it breaks onto the next line (#482).
 - **Text no longer shows through the header and tab bar:** they were meant to blur the page
