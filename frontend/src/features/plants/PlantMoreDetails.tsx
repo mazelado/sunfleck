@@ -10,6 +10,7 @@ import {
   type PlantStatus,
   SOIL_TYPES,
 } from "../../api/plants";
+import { todayIso } from "../../lib/dates";
 import type { PlantFormValues } from "./plantForm";
 
 // The fields under "More details".
@@ -53,7 +54,7 @@ export function PlantMoreDetails({ form, editing }: PlantMoreDetailsProps) {
         }}
         style={{ alignSelf: "flex-start" }}
       >
-        {t("plants.moreDetails")}
+        {editing ? t("plants.moreDetailsEditing") : t("plants.moreDetails")}
       </Button>
       <Collapse expanded={showDetails} id={detailsId}>
         <Stack gap="md">
@@ -102,6 +103,7 @@ export function PlantMoreDetails({ form, editing }: PlantMoreDetailsProps) {
           />
           <TextInput
             type="date"
+            max={todayIso()}
             label={t("plants.acquiredOn")}
             description={t("common.optional")}
             {...form.getInputProps("acquiredOn")}

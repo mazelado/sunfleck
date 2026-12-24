@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { type SpeciesHit, useSpeciesSearch } from "../../api/taxonomy";
+import { useErrorMessage } from "../../api/useErrorMessage";
 import { sentenceCase } from "../../lib/text";
 
 /** What the picker needs to show a chosen species: its id and names. */
@@ -28,6 +29,7 @@ interface SpeciesPickerProps {
 /** Search the care dataset's genera and species by any name, and pick one. */
 export function SpeciesPicker({ value, onChange, error }: SpeciesPickerProps) {
   const { t } = useTranslation();
+  const errorMessage = useErrorMessage();
   const [search, setSearch] = useState(value ? label(value) : "");
   const [query] = useDebouncedValue(search, 250);
   // While the box shows the chosen species' label, don't search for that label.
@@ -42,10 +44,21 @@ export function SpeciesPicker({ value, onChange, error }: SpeciesPickerProps) {
       placeholder={t("guide.speciesPlaceholder")}
       searchable
       clearable
-      nothingFoundMessage={query.trim().length >= 2 ? t("guide.noResults") : t("guide.searchHint")}
+      nothingFoundMessage={
+        results.isError
+          ? errorMessage(results.error)
+          : query.trim().length >= 2
+            ? t("guide.noResults")
+            : t("guide.searchHint")
+      }
       rightSection={results.isFetching ? <Loader size="xs" /> : undefined}
-      // The server already searched; show its results as they are.
-      filter={({ options: all }) => all}
+      // The server already searched; show its results as they are, without the species chosen
+      // before while looking for another.
+      filter={({ options: all, search: typed }) =>
+        value && typed.trim() && typed !== label(value) && !hits.some((hit) => hit.id === value.id)
+          ? all.filter((option) => !("value" in option) || option.value !== String(value.id))
+          : all
+      }
       data={options.map((species) => ({ value: String(species.id), label: label(species) }))}
       value={value ? String(value.id) : null}
       searchValue={search}

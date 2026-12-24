@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { SymptomGuide } from "../../api/symptoms";
 import { montyPlant, withPlant } from "../../test/plant";
 import { renderApp } from "../../test/render";
-import { ada, server, signInAs } from "../../test/server";
+import { ada, apiError, server, signInAs } from "../../test/server";
 
 const SYMPTOMS = ["yellow_lower_leaves", "brown_tips", "leggy"];
 
@@ -174,5 +174,48 @@ describe("the symptom guide", () => {
     await waitFor(() => {
       expect(screen.getByRole("button", { name: "Diagnose from a photo" })).toBeVisible();
     });
+  });
+
+  it("keeps the list, and says why, when a symptom's causes can't load", async () => {
+    signInAs(ada);
+    withPlant(montyPlant());
+    server.use(
+      http.get("*/api/v1/plants/7/symptoms", ({ request }) =>
+        new URL(request.url).searchParams.has("symptom")
+          ? apiError(403, "permission_denied")
+          : HttpResponse.json({ symptoms: SYMPTOMS, ranking: null }),
+      ),
+    );
+    const { user } = renderApp("/plants/7/symptoms");
+    await user.click(await screen.findByRole("radio", { name: "Yellow lower leaves" }));
+
+    expect(await screen.findByRole("button", { name: "Try again" })).toBeVisible();
+    expect(screen.getByRole("radio", { name: "Yellow lower leaves" })).toBeChecked();
+  });
+
+  it("doesn't say it can't tell when several causes fit", async () => {
+    signInAs(ada);
+    withPlant(montyPlant());
+    server.use(
+      http.get("*/api/v1/plants/7/symptoms", () =>
+        HttpResponse.json({
+          symptoms: SYMPTOMS,
+          ranking: {
+            symptom: "leggy",
+            most_likely: null,
+            causes: ["low_light", "settling_in"].map((key) => ({
+              key,
+              signals: [{ code: "new_plant", details: { days: 0 } }],
+            })),
+            unchecked: [],
+          },
+        }),
+      ),
+    );
+    renderApp("/plants/7/symptoms?symptom=leggy");
+    expect(
+      await screen.findByRole("heading", { name: "More than one cause fits Monty's data" }),
+    ).toBeVisible();
+    expect(screen.getAllByText("Arrived today.")).toHaveLength(2);
   });
 });

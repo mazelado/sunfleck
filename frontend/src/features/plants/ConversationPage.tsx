@@ -1,4 +1,4 @@
-import { Alert, Button, Group, Stack, Text } from "@mantine/core";
+import { Alert, Button, Group, Stack, Text, Container } from "@mantine/core";
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useParams } from "react-router";
@@ -55,13 +55,15 @@ export function ConversationPage() {
     );
   }
   return (
-    <Stack gap="lg">
-      {conversation.data ? (
-        <Thread key={conversation.data.id} conversation={conversation.data} plantName={name} />
-      ) : (
-        <NewConversation plantId={plantId} plantName={name} />
-      )}
-    </Stack>
+    <Container size="reading" px={0} w="100%">
+      <Stack gap="lg">
+        {conversation.data ? (
+          <Thread key={conversation.data.id} conversation={conversation.data} plantName={name} />
+        ) : (
+          <NewConversation plantId={plantId} plantName={name} />
+        )}
+      </Stack>
+    </Container>
   );
 }
 
@@ -129,7 +131,7 @@ function Thread({ conversation, plantName }: { conversation: Conversation; plant
             : formatDateTime(conversation.created_at, i18n.language)
         }
       />
-      <Stack gap="sm">
+      <Stack gap="sm" role="log">
         {conversation.messages.map((message, index) => (
           <div key={message.id} ref={index === count - 2 ? latest : undefined}>
             <MessageBubble message={message} />

@@ -39,7 +39,7 @@
     "edit": "Editar",
     "delete": "Eliminar",
     "back": "Atrás",
-    "optional": "opcional",
+    "optional": "Opcional",
     "moreActions": "Más acciones",
     "backTo": "Volver a {{page}}"
   },
@@ -47,7 +47,8 @@
     "checkThis": "Es demasiado largo, demasiado grande o no es válido",
     "required": "Obligatorio",
     "email": "Escribe una dirección de correo válida",
-    "passwordsDiffer": "Las contraseñas no coinciden"
+    "passwordsDiffer": "Las contraseñas no coinciden",
+    "notYet": "Elige hoy o antes"
   },
   "notFound": {
     "title": "No se encuentra la página",
@@ -1028,7 +1029,8 @@
       "biggerPot": "Elige una maceta solo un poco más grande: unos {{size}} más ancha.",
       "log": "Registrar un trasplante"
     },
-    "notShown": "No se puede mostrar esta planta"
+    "notShown": "No se puede mostrar esta planta",
+    "moreDetailsEditing": "Más detalles: estado, material de la maceta, sustrato, notas"
   },
   "report": {
     "title": "Mirando atrás",
@@ -2189,7 +2191,7 @@
     "notifications": "Los canales de notificación no se exportan: cada persona vuelve a configurar los suyos."
   },
   "diagnosis": {
-    "button": "¿Qué le pasa?",
+    "button": "Diagnosticar con una foto",
     "title": "¿Qué le pasa a {{name}}?",
     "intro": "Haz o elige una foto en la que se vea el problema. La IA la mira junto con los cuidados, el lugar y el historial de esta planta, y sugiere causas probables y qué hacer.",
     "photo": "Hacer o elegir una foto",
@@ -2546,7 +2548,8 @@
       "fed_often_one": "{{count}} de sus últimos {{of}} abonados fue antes de lo sugerido.",
       "fed_often_other": "{{count}} de sus últimos {{of}} abonados fueron antes de lo sugerido.",
       "dormant": "Está en reposo.",
-      "winter": "Es invierno, cuando la mayoría de las plantas descansan."
+      "winter": "Es invierno, cuando la mayoría de las plantas descansan.",
+      "newToday": "Llegó hoy."
     },
     "causes": {
       "too_much_water": {
@@ -2625,6 +2628,7 @@
         "title": "Época de reposo",
         "todo": "La mayoría de las plantas crecen poco o nada en invierno, y entonces necesitan menos agua. Vuelven a crecer en primavera."
       }
-    }
+    },
+    "fitsSeveral": "Más de una causa encaja con los datos de {{plant}}"
   }
 }

@@ -16,6 +16,7 @@ import { PageHeader } from "../../components/PageHeader";
 import { ConfirmDeleteButton } from "../../components/ConfirmDeleteButton";
 import { LeaveDialog } from "../../components/LeaveDialog";
 import { preparePhoto } from "../../lib/photos";
+import { todayIso } from "../../lib/dates";
 import { sentenceCase } from "../../lib/text";
 import { useLeaveGuard } from "../../lib/useLeaveGuard";
 import { useUnits } from "../../lib/useUnits";
@@ -54,7 +55,10 @@ export function PlantForm({ sites, plant, wish }: { sites: Site[]; plant?: Plant
 
   const form = useForm<PlantFormValues>({
     initialValues: plantFormValues(plant, wish, searchParams.get("location"), units),
-    validate: { nickname: isNotEmpty(t("validation.required")) },
+    validate: {
+      nickname: isNotEmpty(t("validation.required")),
+      acquiredOn: (value) => (value > todayIso() ? t("validation.notYet") : null),
+    },
   });
   const leaveGuard = useLeaveGuard(form.isDirty);
   const values = form.getValues();
@@ -66,12 +70,17 @@ export function PlantForm({ sites, plant, wish }: { sites: Site[]; plant?: Plant
     plant?.care_profile && !plant.care_profile.chosen ? plant.care_profile.name : null,
   );
 
+  // The name the form filled in itself, which follows the species until someone changes it.
+  const [filledName, setFilledName] = useState("");
+
   function chooseSpecies(species: Species | null, name: string | null) {
     form.setFieldValue("species", species);
     setSpeciesProfile(species?.care_profile?.name ?? null);
-    // Name the plant after its species, unless it already has a name.
-    if (name && !form.getValues().nickname.trim()) {
+    // Name the plant after its species, unless someone has named it.
+    const nickname = form.getValues().nickname.trim();
+    if (name && (!nickname || nickname === filledName)) {
       form.setFieldValue("nickname", name);
+      setFilledName(name);
     }
   }
 

@@ -74,7 +74,7 @@ function Choices({ label, description, choices, value, onChange }: ChoicesProps)
           aria-describedby={description ? `${id}-help` : undefined}
         >
           {choices.map(([choice, text]) => (
-            <Chip key={choice} value={choice} variant="outline">
+            <Chip key={choice} name={id} value={choice} variant="outline">
               {text}
             </Chip>
           ))}

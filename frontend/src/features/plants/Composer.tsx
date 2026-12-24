@@ -3,6 +3,8 @@ import { IconSend } from "@tabler/icons-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ErrorAlert } from "../../components/ErrorAlert";
+import { LeaveDialog } from "../../components/LeaveDialog";
+import { useLeaveGuard } from "../../lib/useLeaveGuard";
 
 /** Questions to start from, for a new conversation. */
 const STARTERS = ["water", "light", "repot", "grow"] as const;
@@ -20,6 +22,7 @@ export function Composer({ label, pending, error, starters = false, onAsk }: Com
   const { t } = useTranslation();
   const [question, setQuestion] = useState("");
   const [asking, setAsking] = useState<string | null>(null);
+  const leaveGuard = useLeaveGuard(() => asking === null && question.trim() !== "");
 
   async function submit() {
     const text = question.trim();
@@ -56,7 +59,8 @@ export function Composer({ label, pending, error, starters = false, onAsk }: Com
             </Group>
           </>
         )}
-        {starters && !pending && (
+        {/* Not once there's a question: they'd take its place. */}
+        {starters && !pending && !question.trim() && (
           <Group gap="xs">
             {STARTERS.map((key) => (
               <Button
@@ -90,7 +94,8 @@ export function Composer({ label, pending, error, starters = false, onAsk }: Com
           autosize
           minRows={2}
           maxRows={8}
-          disabled={pending}
+          // Not disabled while it's asked, which would lose the keyboard's place.
+          readOnly={pending}
         />
         <ErrorAlert error={error} />
         <Group justify="space-between" align="flex-start" wrap="nowrap">
@@ -108,6 +113,7 @@ export function Composer({ label, pending, error, starters = false, onAsk }: Com
           </Button>
         </Group>
       </Stack>
+      <LeaveDialog blocker={leaveGuard.blocker} />
     </form>
   );
 }
