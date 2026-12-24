@@ -21,23 +21,34 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   rest, or needs water only in dry spells (#503).
 - **Light is shown on a scale** from shade to full sun, also on species and plant pages. The numbers
   (DLI) are under **Exact figures** (#503).
+<<<<<<< HEAD
 - **Plants in the Care guide link to each other:** a care profile lists its kinds by their common
-  names, each a link to its page, and a genus such as Hosta lists its species.
+  names, each a link to its page, and a genus such as Hosta lists its species (#505).
 - **A care profile's sources are links,** folded under **4 sources**, so they no longer take more
-  room than the care.
+  room than the care (#505).
 - **The glossary starts with all its words,** each a link to its entry.
+=======
+- **The glossary starts with all its words,** each a link to its entry (#504).
+>>>>>>> claude/guide-search
 
 ### Fixed
 
 - **Back returns to your search in the Care guide:** it forgot what you searched for, and whether
-  you chose Indoor or Outdoor.
-- **Open the glossary shows the word you tapped:** its name was hidden under the top bar.
+  you chose Indoor or Outdoor (#504).
+- **Open the glossary shows the word you tapped:** its name was hidden under the top bar (#504).
 - **The Care guide says when it's loading, and can try again:** it was blank while it loaded, and
+<<<<<<< HEAD
   after an error the only way on was to reload the page.
 - **Two "Peace lily" results can be told apart:** the one for the whole genus says **All kinds**.
-- **A species already on your wishlist says so,** instead of being added a second time.
-- **Grey labels such as Indoor have a visible shape** in light mode.
+- **A species already on your wishlist says so,** instead of being added a second time (#505).
+- **Grey labels such as Indoor have a visible shape** in light mode (#505).
 - **Search fields and words with a dotted underline are easier to tap** on a touch screen.
+=======
+  after an error the only way on was to reload the page (#504).
+- **Two "Peace lily" results can be told apart:** the one for the whole genus says **All
+  kinds** (#504).
+- **Search fields and words with a dotted underline are easier to tap** on a touch screen (#504).
+>>>>>>> claude/guide-search
 - **Air plants no longer say "when the soil is dry":** they have no soil, so their care profile now
   says to soak them once they're completely dry (#503).
 - **A care profile that can't be loaded has a title and a way back,** not only an error (#503).
