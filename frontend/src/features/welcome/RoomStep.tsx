@@ -9,6 +9,7 @@ import {
   type Location,
   type Site,
   useAddRoom,
+  useChangeRoom,
 } from "../../api/places";
 import { ErrorAlert } from "../../components/ErrorAlert";
 import { useApplyFieldErrors } from "../auth/serverErrors";
@@ -24,25 +25,40 @@ interface RoomValues {
   direction: Direction | null;
 }
 
+/** A room or spot, with the window that lights it, if it has one. */
+export interface Room {
+  location: Location;
+  light: LightSource | null;
+}
+
 interface RoomStepProps {
   site: Site;
+  /** The room made in this flow, when coming back to change it. */
+  room?: Room;
   step: number;
   of: number;
   onBack?: () => void;
-  onDone: (room: { location: Location; light: LightSource | null }) => void;
+  onDone: (room: Room) => void;
 }
 
 /**
  * "Which room or spot is the plant in?": its name, indoor or outdoor, and indoors whether a
  * window lights it and which way it faces, all on one screen (no window to add afterwards).
  */
-export function RoomStep({ site, step, of, onBack, onDone }: RoomStepProps) {
+export function RoomStep({ site, room, step, of, onBack, onDone }: RoomStepProps) {
   const { t } = useTranslation();
   const addRoom = useAddRoom(site.id);
+  const changeRoom = useChangeRoom();
+  const save = room ? changeRoom : addRoom;
   const applyFieldErrors = useApplyFieldErrors();
   const windowLabel = useId();
   const form = useForm<RoomValues>({
-    initialValues: { name: "", kind: "indoor", window: "yes", direction: null },
+    initialValues: {
+      name: room?.location.name ?? "",
+      kind: room?.location.kind ?? "indoor",
+      window: room && !room.light ? "no" : "yes",
+      direction: room?.light?.direction ?? null,
+    },
     validate: {
       name: isNotEmpty(t("validation.required")),
       direction: (value, all) =>
@@ -55,14 +71,13 @@ export function RoomStep({ site, step, of, onBack, onDone }: RoomStepProps) {
   const withWindow = values.kind === "indoor" && values.window === "yes";
 
   const handleSubmit = form.onSubmit(async (submitted) => {
+    const wanted = {
+      name: submitted.name,
+      kind: submitted.kind,
+      direction: withWindow ? submitted.direction : null,
+    };
     try {
-      onDone(
-        await addRoom.mutateAsync({
-          name: submitted.name,
-          kind: submitted.kind,
-          direction: withWindow ? submitted.direction : null,
-        }),
-      );
+      onDone(await (room ? changeRoom.mutateAsync({ room, wanted }) : addRoom.mutateAsync(wanted)));
     } catch (error) {
       applyFieldErrors(form, error);
     }
@@ -75,11 +90,11 @@ export function RoomStep({ site, step, of, onBack, onDone }: RoomStepProps) {
       question={t("welcome.room.question")}
       why={t("welcome.room.why", { place: site.name })}
       next={t("welcome.room.next")}
-      saving={addRoom.isPending}
+      saving={save.isPending}
       onSubmit={handleSubmit}
       onBack={onBack}
     >
-      <ErrorAlert error={addRoom.error} />
+      <ErrorAlert error={save.error} />
       <TextInput
         label={t("places.locationName")}
         placeholder={t("places.locationNamePlaceholder")}

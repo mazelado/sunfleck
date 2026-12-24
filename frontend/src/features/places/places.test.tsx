@@ -226,6 +226,8 @@ describe("site form", () => {
       value: { getCurrentPosition },
       configurable: true,
     });
+    // As over https: browsers tell no one else.
+    vi.stubGlobal("isSecureContext", true);
     try {
       const { user } = renderApp("/places/new");
 
@@ -239,6 +241,7 @@ describe("site form", () => {
       expect(await screen.findByText(/couldn.t tell us where you are/)).toBeVisible();
     } finally {
       Reflect.deleteProperty(navigator, "geolocation");
+      vi.unstubAllGlobals();
     }
   });
 

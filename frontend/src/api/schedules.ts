@@ -134,8 +134,9 @@ export function useRoutine(plantId: number) {
   };
 }
 
-/** Give a new plant the routine suggested for it: the care it recommends, as suggested. */
-export async function acceptSuggestedRoutine(plantId: number): Promise<void> {
+/** Give a new plant the routine suggested for it: the care it recommends, as suggested. Whether
+ * there was any: without a species, there may be none. */
+export async function acceptSuggestedRoutine(plantId: number): Promise<boolean> {
   const suggestions = unwrap(
     await api.GET("/api/v1/plants/{plant_id}/routine-suggestion", {
       params: { path: { plant_id: plantId } },
@@ -157,6 +158,7 @@ export async function acceptSuggestedRoutine(plantId: number): Promise<void> {
       }),
     );
   }
+  return items.length > 0;
 }
 
 export type HistoryEntry = components["schemas"]["HistoryEntryOut"];

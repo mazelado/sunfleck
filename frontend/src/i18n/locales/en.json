@@ -2243,7 +2243,7 @@
     },
     "place": {
       "question": "Where do your plants live?",
-      "why": "Its position gives Sunfleck the seasons, the daylight and the weather there. It isn't shared.",
+      "why": "Its position gives Sunfleck the seasons and the daylight. Outside Sunfleck, only the map uses it, and a weather plugin if an Admin turns one on.",
       "nameHelp": "Your home, a garden or an allotment. You can add more later.",
       "next": "Next: the room"
     },
@@ -2263,9 +2263,10 @@
       "next": "Next: its last watering"
     },
     "water": {
-      "question": "When was {{name}} last watered?",
+      "question": "When was {{name}} last cared for?",
       "next": "Finish"
-    }
+    },
+    "finishedWithoutRoutine": "{{name}} is added."
   },
   "fertilizers": {
     "title": "Fertilizers",

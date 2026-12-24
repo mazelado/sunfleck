@@ -259,6 +259,56 @@ export function useAddRoom(siteId: number) {
   });
 }
 
+/** Change a room and its window: moved, added, or taken away (without a `direction`). */
+export function useChangeRoom() {
+  const invalidate = useInvalidateSites();
+  return useMutation({
+    mutationFn: async ({
+      room: { location, light },
+      wanted: { name, kind, direction },
+    }: {
+      room: { location: Location; light: LightSource | null };
+      wanted: RoomInput;
+    }) => {
+      const changed = unwrap(
+        await api.PUT("/api/v1/locations/{location_id}", {
+          params: { path: { location_id: location.id } },
+          // It has only these yet: it was made a moment ago.
+          body: { name, kind },
+        }),
+      );
+      if (!direction) {
+        if (light) {
+          unwrap(
+            await api.DELETE("/api/v1/light-sources/{light_id}", {
+              params: { path: { light_id: light.id } },
+            }),
+          );
+        }
+        return { location: changed, light: null };
+      }
+      const body: LightSourceInput = {
+        kind: "window",
+        name: light?.name ?? "",
+        direction,
+        enabled: true,
+        ppfd_distance_cm: light?.ppfd_distance_cm ?? 30,
+      };
+      const saved = light
+        ? await api.PUT("/api/v1/light-sources/{light_id}", {
+            params: { path: { light_id: light.id } },
+            body,
+          })
+        : await api.POST("/api/v1/locations/{location_id}/light-sources", {
+            params: { path: { location_id: location.id } },
+            body,
+          });
+      return { location: changed, light: unwrap(saved) };
+    },
+    onSuccess: invalidate,
+  });
+}
+
 export type Spots = components["schemas"]["SpotsOut"];
 export type Spot = components["schemas"]["SpotOut"];
 
