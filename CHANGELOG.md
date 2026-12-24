@@ -233,6 +233,8 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   button says **Watered** instead of **Water**, so it's clear it tells what was done (#518).
 - **Going away:** changing the days no longer throws away a sitter link you just made, and the days
   are asked once. A page that breaks now says so in plain words, with a way to reload it (#518).
+- **Care that wasn't sent** says when it was skipped rather than done, asks before discarding it,
+  and explains itself in your language. **Undo** right after it was refused now works (#519).
 
 ## [2.10.0] - 2026-12-23
 

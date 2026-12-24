@@ -12,7 +12,7 @@ export function NotSentNotice() {
   const count = useKeptCare().filter((kept) => kept.notSent).length;
   if (count === 0 || pathname === NOT_SENT_PATH) return null;
   return (
-    <Group gap="xs" wrap="nowrap" c="red" mb="md">
+    <Group gap="xs" wrap="nowrap" c="var(--mantine-color-red-light-color)" mb="md">
       <IconAlertTriangle size={18} stroke={1.5} aria-hidden />
       <Text size="sm">
         {t("notSent.notice", { count })} ·{" "}

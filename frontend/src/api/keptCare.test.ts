@@ -5,7 +5,7 @@ import { waitFor } from "@testing-library/react";
 import { testQueryClient } from "../test/render";
 import { server } from "../test/server";
 import { startCareQueue } from "./careQueue";
-import { type KeptCare, keptCare, startKeptCare } from "./keptCare";
+import { type KeptCare, keptCare, startKeptCare, takeBackCare } from "./keptCare";
 import { noteReachable } from "./reachable";
 
 const ID = "6f1c2a52-8a39-4c39-9d43-0d4a8f1f0a11";
@@ -90,5 +90,15 @@ describe("care kept on this phone", () => {
     // Any request would fail the test: none has a handler.
     await new Promise((resolve) => setTimeout(resolve, 50));
     expect(keptCare(7)[0]?.notSent?.code).toBe("plant_not_found");
+  });
+
+  it("can still be undone after it was refused", () => {
+    localStorage.setItem(
+      "sunfleck-kept-care-7",
+      JSON.stringify([{ ...waiting, notSent: { code: "plant_not_found", message: "" } }]),
+    );
+    const client = started(7);
+    expect(takeBackCare(client, ID)).toBe(true);
+    expect(keptCare(7)).toEqual([]);
   });
 });
