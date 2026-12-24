@@ -15,7 +15,7 @@ export function AboutPage() {
   if (about.isPending) {
     return <FullPageLoader />;
   }
-  if (about.isError) {
+  if (!about.data) {
     return <PageLoadError title={t("about.title")} query={about} />;
   }
   const { version, release_name, care_dataset, source_url, release_notes_url } = about.data;

@@ -26,7 +26,7 @@ export function SensorChoices({ kind, choices, value, keyOf, onChange }: SensorC
       </Group>
     );
   }
-  if (choices.isError) {
+  if (choices.isError && !choices.data) {
     return (
       <Stack gap="xs" align="flex-start">
         <ErrorAlert error={choices.error} />

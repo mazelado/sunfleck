@@ -46,7 +46,7 @@ export function SowingCalendar({
   const [showLater, setShowLater] = useState(false);
 
   const data = calendar.data;
-  if (places.isError) return <LoadError query={places} />;
+  if (places.isError && !places.data) return <LoadError query={places} />;
   if (sites.length === 0 || (seeds.length === 0 && !data?.wishes.length)) {
     return null;
   }

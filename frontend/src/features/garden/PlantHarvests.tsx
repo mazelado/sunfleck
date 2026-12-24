@@ -60,7 +60,7 @@ export function PlantHarvests({ plant }: { plant: Plant }) {
   const [all, setAll] = useState(false);
   const data = harvests.data;
 
-  if (harvests.isError && edible) return <LoadError query={harvests} />;
+  if (harvests.isError && !data && edible) return <LoadError query={harvests} />;
   if (!data || (!edible && data.items.length === 0)) {
     return null;
   }

@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
 
@@ -6,7 +6,7 @@ import type { Me } from "../../api/accounts";
 import type { PlantSowing, Sowing } from "../../api/garden";
 import { accessibilityProblems } from "../../test/axe";
 import { montyPlant, withPlant } from "../../test/plant";
-import { renderApp } from "../../test/render";
+import { renderApp, testQueryClient } from "../../test/render";
 import { ada, apiError, server, signInAs } from "../../test/server";
 
 const gardener: Me = { ...ada, role: "gardener" };
@@ -40,6 +40,37 @@ describe("a plant grown from seed", () => {
     expect(screen.getByText("Sown indoors on Feb 14, 2027.")).toBeVisible();
     // Viewers can't change it.
     expect(screen.queryByRole("button", { name: "Change" })).not.toBeInTheDocument();
+  });
+
+  it("stays when it can't be loaded again, as does what was harvested", async () => {
+    signInAs(viewer);
+    withPlant({
+      ...tomato,
+      care_profile: { key: "fruiting_vegetable", name: "Fruiting vegetable", chosen: false },
+      lineage: { parent: null, propagation_method: "seed", offspring: [] },
+    });
+    let failing = false;
+    const once = (answer: object) => () =>
+      failing ? apiError(500, "server_error") : HttpResponse.json(answer);
+    server.use(
+      // The plant's care card, not tested here.
+      http.get("*/api/v1/care-profiles/fruiting_vegetable", () => apiError(404, "not_found")),
+      http.get("*/api/v1/plants/7/sowing", once({ sowing: sowing(), from_seed: true })),
+      http.get(
+        "*/api/v1/plants/7/harvests",
+        once({ items: [], this_year: { year: 2027, grams: null, pieces: 5, bunches: null } }),
+      ),
+    );
+    const queryClient = testQueryClient();
+    renderApp("/plants/7", queryClient);
+    expect(await screen.findByText("Sown indoors on Feb 14, 2027.")).toBeVisible();
+    expect(await screen.findByText(/5 pieces/)).toBeVisible();
+
+    failing = true;
+    await act(() => queryClient.refetchQueries({ queryKey: ["plants", 7] }));
+
+    expect(screen.getByText("Sown indoors on Feb 14, 2027.")).toBeVisible();
+    expect(screen.getByText(/5 pieces/)).toBeVisible();
   });
 
   it("offers a gardener to say when a crop was sown, and saves it", async () => {
