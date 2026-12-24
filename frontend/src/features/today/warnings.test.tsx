@@ -141,8 +141,8 @@ describe("early warnings on Today", () => {
           ],
           tasks: [],
           warnings: [
-            weather("cold", 1, "Basil", "2026-04-16", 9, 13),
-            weather("cold", 2, "Lemon", "2026-04-16", 9, 10),
+            weather("cold", 1, "Basil", "2026-04-17", 9, 13),
+            weather("cold", 2, "Lemon", "2026-04-17", 9, 10),
             weather("hot", 1, "Basil", "2026-04-17", 35, 32),
           ],
           unscheduled_plants: 0,

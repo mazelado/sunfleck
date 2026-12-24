@@ -156,7 +156,7 @@ const home: Site = {
 describe("planting out with the forecast", () => {
   it.each([
     [
-      { verdict: "frost", warm_nights: true, days: 7, on: "2027-04-22", min_c: -1 },
+      { verdict: "frost", warm_nights: true, days: 7, on: "2027-04-23", min_c: -1 },
       "Wait: frost likely on Thursday night (low of -1°C).",
     ],
     [

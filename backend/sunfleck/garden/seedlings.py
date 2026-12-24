@@ -114,11 +114,12 @@ def planting_out(
     forecast: tuple[DayForecast, ...], warm_nights: bool, rules: SeedlingRules
 ) -> PlantingOut:
     """Whether the days ahead are good for planting out: no frost, and for a crop that waits
-    for them, nights at least `warm_nights` warm."""
+    for them, nights at least `warm_nights` warm. `forecast` starts with today, whose low has
+    usually passed (it comes before dawn), so frost counts from tonight, tomorrow's low."""
     lows = [(day.date, day.min_c) for day in forecast if day.min_c is not None]
     if not lows:
         return PlantingOut("typical", warm_nights)
-    frost = next(((on, low) for on, low in lows if low <= FROST_C), None)
+    frost = next(((on, low) for on, low in lows if on > forecast[0].date and low <= FROST_C), None)
     if frost:
         return PlantingOut("frost", warm_nights, len(lows), frost[0], frost[1])
     cold = [(on, low) for on, low in lows if low < rules.warm_night_min_c]

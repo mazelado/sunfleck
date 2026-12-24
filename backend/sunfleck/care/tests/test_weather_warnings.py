@@ -28,10 +28,11 @@ pytestmark = pytest.mark.django_db
 
 # Tropical aroids take 13 °C to 32 °C (their profile's `min` and `max`).
 FORECAST = (
-    DayForecast(date(2026, 4, 15), min_c=15, max_c=25),
+    DayForecast(date(2026, 4, 15), min_c=2, max_c=25),  # today: its low has passed
     DayForecast(date(2026, 4, 16), min_c=9, max_c=28),
     DayForecast(date(2026, 4, 17), min_c=5.5, max_c=35),
-    DayForecast(date(2026, 4, 18), min_c=-2, max_c=40),  # beyond the 3 days looked at
+    DayForecast(date(2026, 4, 18), min_c=5.5, max_c=40),  # beyond the 3 days looked at for heat
+    DayForecast(date(2026, 4, 19), min_c=-2, max_c=40),  # beyond the 3 nights
 )
 
 
@@ -155,7 +156,7 @@ def test_the_digest_says_which_plants_outside_are_too_cold_or_hot(
     assert (message.title, message.body.split("\n")) == (
         "Plants outside: too cold or too hot",
         [
-            "Too cold tomorrow night at Home for Basil and Monty (a low of 9°C).",
+            "Too cold tonight at Home for Basil and Monty (a low of 9°C).",
             "Too hot on Friday at Home for Monty (a high of 35°C).",
         ],
     )

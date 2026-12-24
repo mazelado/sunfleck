@@ -707,7 +707,8 @@ summaries, and when each started learning.
 Today lists what's due or overdue, grouped by room (and by place too, once you have more than
 one home or garden), then what's coming up this week. The check mark marks care done; **Later**
 skips it this time or snoozes it. A row you've finished fades away, so the list doesn't jump. Each
-site's weather is shown at the top, with frost warnings, when the weather plugin is on. If
+site's weather is shown at the top when the weather plugin is on, with a warning when frost is
+likely tonight or on the next two nights, if you have plants outside there. If
 some plants have no schedules yet, Today says so and links to them: to the plant when there's
 one, or to the plant list showing only those. In the plant list, they're marked **No routine
 yet**.
@@ -726,9 +727,9 @@ look:
   interval, and at least a month. Log care for it, or change its status if it's gone, so the list
   stays true.
 
-- **Too cold, too hot,** with the weather plugin on: for plants outside, a day in the next three
-  when the forecast low is below what their care profile takes, or the high above it (the heat
-  only for plants in pots). Each plant is checked against its own profile, so a cactus and a fern
+- **Too cold, too hot,** with the weather plugin on: for plants outside, a night (tonight or
+  the next two) when the forecast low is below what their care profile takes, or a day in the
+  next three when the high is above it (only for plants in pots). Each plant is checked against its own profile, so a cactus and a fern
   on the same balcony get different warnings. Plants for the same day are listed together, with
   what to do; when there are more than three, **Show all** opens the full list. These are in the morning digest too, and go once the day has passed.
 

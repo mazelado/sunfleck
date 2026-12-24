@@ -255,6 +255,8 @@ def test_crops_planted_out_after_the_frost_wait_for_warm_nights() -> None:
         # Frost first, whatever the crop.
         ((12, 11, -1, 12), True, seedlings.PlantingOut("frost", True, 4, CHECK + timedelta(2), -1)),
         ((12, 0.0, 12), False, seedlings.PlantingOut("frost", False, 3, CHECK + timedelta(1), 0.0)),
+        # Today's low has passed.
+        ((-1, 12, 12), True, seedlings.PlantingOut("cold_nights", True, 3, CHECK, -1)),
         # Nights below 10 °C: until the last of them, with the coldest.
         (
             (6, 8, 12, 9, 12, 13),

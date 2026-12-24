@@ -50,7 +50,11 @@ class CareContext:
 
 @dataclass(frozen=True)
 class Alert:
-    """Something to warn about at a site, e.g. `frost` on a day."""
+    """Something to warn about at a site, e.g. `frost` on a day.
+
+    For `frost`, `on` is the date of the low. Lows usually come before dawn, so Sunfleck calls
+    it the night before: a low dated tomorrow is "tonight".
+    """
 
     kind: str
     on: date

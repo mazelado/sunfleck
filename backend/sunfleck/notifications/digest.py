@@ -213,7 +213,9 @@ def _weather_warning_lines(
     return lines
 
 
-def _night(on: date, today: date) -> str:
+def _night(low_on: date, today: date) -> str:
+    """The night of a date's low: the one before it, since lows usually come before dawn."""
+    on = low_on - timedelta(days=1)
     if on <= today:
         return gettext("tonight")
     if on == today + timedelta(days=1):

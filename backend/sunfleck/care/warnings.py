@@ -40,7 +40,8 @@ STILL_HERE_INTERVALS = 3
 STILL_HERE_MIN_DAYS = 30
 # A warning put aside comes back after this long, if it's still true.
 PUT_ASIDE_DAYS = 30
-# Too cold, too hot: the forecast's days looked at, from today, as for frost warnings.
+# Too hot: the forecast's days looked at, from today. Too cold: the nights, from tonight, as for
+# frost warnings.
 WEATHER_DAYS = 3
 
 
@@ -51,8 +52,9 @@ Kind = Literal["drying_out", "still_here", "cold", "hot"]
 @dataclass(frozen=True)
 class EarlyWarning:
     """An early warning about a plant. `days`: for "still with you", the days since anything
-    was logged for it (or since it was added). For too cold or too hot: the day (`on`), the
-    forecast low or high (`temperature_c`), and its profile's lowest or highest (`limit_c`)."""
+    was logged for it (or since it was added). For too cold or too hot: the day (`on`; a low
+    usually comes before its dawn, so it's the night before), the forecast low or high
+    (`temperature_c`), and its profile's lowest or highest (`limit_c`)."""
 
     kind: Kind
     plant: Plant
@@ -196,10 +198,14 @@ def plant_weather(plant: Plant, conditions: SiteConditions) -> list[EarlyWarning
     days = [
         day for day in conditions.days if today <= day.date < today + timedelta(days=WEATHER_DAYS)
     ]
+    # A date's low usually comes before dawn: tonight's is tomorrow's, and today's has passed.
+    nights = [
+        day for day in conditions.days if today < day.date <= today + timedelta(days=WEATHER_DAYS)
+    ]
     warnings = []
     low, high = temperature.get("min"), temperature.get("max")
     cold = next(
-        (d for d in days if low is not None and d.min_c is not None and d.min_c < low), None
+        (d for d in nights if low is not None and d.min_c is not None and d.min_c < low), None
     )
     if cold is not None:
         warnings.append(

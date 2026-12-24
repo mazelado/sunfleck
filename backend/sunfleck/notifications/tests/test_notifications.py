@@ -148,7 +148,7 @@ class Frost:
         return SiteConditions(
             attribution="Test weather",
             updated_at=NOW,
-            alerts=(Alert("frost", date(2026, 4, 16), {"min_c": -1.5}),),
+            alerts=(Alert("frost", date(2026, 4, 17), {"min_c": -1.5}),),
         )
 
 

@@ -68,6 +68,10 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 - **Small things on a plant's page:** care that isn't due shows its own icon instead of a tick, "still
   wet" has one colour everywhere, care kept without a connection is named, a name that's the same as
   the scientific one shows once, and when no spot has enough light, it suggests a grow light (#492).
+- **Frost and cold warnings name the right night:** the coldest hour is usually just before dawn,
+  so a low forecast for Friday is Thursday night's. Sunfleck said Friday night, a day too late to
+  bring plants in. It's right now on Today, in the morning digest and before planting out (#493).
+- **Frost warnings only show for places with plants outside,** not for every empty balcony (#493).
 
 ## [2.10.0] - 2026-12-23
 
