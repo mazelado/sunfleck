@@ -58,6 +58,7 @@ proposals until each release starts.
 | 2.8 | Yucca |
 | 2.9 | Zinnia |
 | 2.10 | Agave |
+| 2.11 | Begonia |
 
 **Phases** group the work by what it's for ("Smarter care"), not by a version number. A phase
 ships in one release or a few, and when plans change, only the release plan below changes.
@@ -93,6 +94,7 @@ ships in one release or a few, and when plans change, only the release plan belo
 | **2.8 Yucca** | [Care without a connection](#yucca-care-without-a-connection-released) | Released 2026-12-06 |
 | **2.9 Zinnia** | [Feedback you can act on](#zinnia-feedback-you-can-act-on-released) | Released 2026-12-14 |
 | **2.10 Agave** | [A calmer look](#agave-a-calmer-look-released) | Released 2026-12-23 |
+| **2.11 Begonia** | [Clearer pages](#begonia-clearer-pages-released) | Released 2026-12-24 |
 
 Not yet scheduled: [more integrations](#more-integrations), split from Fuchsia,
 [more gardening](#more-gardening), split from Gardenia, and
@@ -641,6 +643,20 @@ code found.
   care log grows (#478, #479).
 - **Fixes:** eleven bugs from the code review (#475), pages opened just before the app closes
   (#470), and plants tapped right after a search (#474).
+
+### Begonia: clearer pages (released)
+
+Like Agave, without a plan of its own: a review of each main page, and what it found.
+
+- **Today and a plant's page** put care first, with shorter notes and warnings, and Undo in more
+  places (#482 to #500).
+- **The Care guide** has drawings, starts with your own plants, and shows water and light at a
+  glance (#501 to #505).
+- **Places** shows the plants in each room and how much light it has, and finds a spot for a plant
+  (#506 to #509, #512).
+- **Everything else,** from the first steps and forms to seeds, plant sitters and settings, says what
+  went wrong and what changed (#510 to #524).
+- **Fixes:** eight bugs from a review of that work (#526 to #531).
 
 ### More platform
 
