@@ -1,4 +1,5 @@
 import {
+  Alert,
   Avatar,
   Button,
   FileButton,
@@ -11,9 +12,10 @@ import {
 } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { IconCrop, IconPhoto } from "@tabler/icons-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { type Me, useCropAvatar, useRemoveAvatar, useSetAvatar } from "../../api/accounts";
+import { ConfirmDeleteButton } from "../../components/ConfirmDeleteButton";
 import { Dialog } from "../../components/Dialog";
 import { ErrorAlert } from "../../components/ErrorAlert";
 import { PersonAvatar } from "../../components/PersonAvatar";
@@ -33,6 +35,7 @@ export function ProfilePicture({ me }: { me: Me }) {
   const cropAvatar = useCropAvatar();
   const removeAvatar = useRemoveAvatar();
   const [framing, setFraming] = useState<Framing | null>(null);
+  const resetFile = useRef<() => void>(null);
   // Pictures set before their photo was kept (1.1) can only be chosen again.
   const adjustable = Boolean(me.avatar_url && me.avatar_source_url);
 
@@ -49,6 +52,8 @@ export function ProfilePicture({ me }: { me: Me }) {
   }
 
   function close() {
+    // So the same photo can be chosen again.
+    resetFile.current?.();
     if (framing?.kind === "new") URL.revokeObjectURL(framing.url);
     setFraming(null);
   }
@@ -98,7 +103,11 @@ export function ProfilePicture({ me }: { me: Me }) {
               {t("profile.pictureHelp")}
             </Text>
             <Group gap="xs">
-              <FileButton accept="image/*" onChange={(file) => void choose(file)}>
+              <FileButton
+                resetRef={resetFile}
+                accept="image/*"
+                onChange={(file) => void choose(file)}
+              >
                 {(props) => (
                   <Button
                     {...props}
@@ -122,24 +131,19 @@ export function ProfilePicture({ me }: { me: Me }) {
                 </Button>
               )}
               {me.avatar_url && (
-                <Button
-                  variant="subtle"
-                  color="red"
-                  size="xs"
-                  loading={removeAvatar.isPending}
-                  onClick={() => {
-                    removeAvatar.mutate();
+                <ConfirmDeleteButton
+                  label={t("profile.pictureRemove")}
+                  title={t("profile.pictureRemoveTitle")}
+                  message={t("profile.pictureRemoveConfirm")}
+                  onConfirm={async () => {
+                    await removeAvatar.mutateAsync();
                   }}
-                >
-                  {t("profile.pictureRemove")}
-                </Button>
+                />
               )}
             </Group>
           </Stack>
         </Group>
-        <ErrorAlert
-          error={framing ? removeAvatar.error : (setAvatar.error ?? removeAvatar.error)}
-        />
+        {!framing && <ErrorAlert error={setAvatar.error} />}
       </Stack>
       {framing && (
         <FrameDialog
@@ -177,11 +181,27 @@ function FrameDialog({
 }) {
   const { t } = useTranslation();
   const [crop, setCrop] = useState<CropArea | null>(initial);
+  const [broken, setBroken] = useState(false);
 
   return (
     <Dialog onClose={onCancel} title={t("profile.pictureFrame")} size="lg">
       <Stack>
-        <PhotoCropper src={url} shape="round" aspect={1} initial={initial} onChange={setCrop} />
+        {broken ? (
+          <Alert color="red" role="alert">
+            {t("errors.invalid_image")}
+          </Alert>
+        ) : (
+          <PhotoCropper
+            src={url}
+            shape="round"
+            aspect={1}
+            initial={initial}
+            onChange={setCrop}
+            onBroken={() => {
+              setBroken(true);
+            }}
+          />
+        )}
         <ErrorAlert error={error} />
         <Group justify="space-between">
           {canUseMiddle ? (
@@ -203,6 +223,7 @@ function FrameDialog({
             </Button>
             <Button
               loading={saving}
+              disabled={broken}
               onClick={() => {
                 onSave(crop);
               }}

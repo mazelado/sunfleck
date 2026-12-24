@@ -154,7 +154,9 @@
     "pictureFrame": "Frame your picture",
     "pictureAdjust": "Adjust",
     "pictureAdjustLabel": "Adjust your profile picture",
-    "pictureMiddle": "Use the middle of the photo"
+    "pictureMiddle": "Use the middle of the photo",
+    "pictureRemoveTitle": "Remove your picture?",
+    "pictureRemoveConfirm": "The photo it was cut from is deleted too."
   },
   "household": {
     "title": "Household",
@@ -181,7 +183,14 @@
     "invitationNotEmailed": "No email server is set up, so send this link to {{email}} yourself:",
     "invitationExpires": "Expires {{date}}",
     "noInvitations": "No pending invitations.",
-    "revoke": "Revoke invitation for {{email}}"
+    "revoke": "Revoke invitation for {{email}}",
+    "roleChanged": "{{name}}'s role is now {{role}}.",
+    "removeSelfTitle": "Remove yourself?",
+    "removeSelfConfirm": "Your account will be deleted, and you'll be signed out. Your plants and care history stay in the household.",
+    "revokeButton": "Revoke",
+    "revokeTitle": "Revoke the invitation for {{email}}?",
+    "revokeConfirm": "Its link stops working. You can invite them again later.",
+    "revoked": "The invitation was revoked."
   },
   "areas": {
     "title": "Parts of the app",
@@ -2234,7 +2243,8 @@
     "profileAbout": "Your name, picture, language and units.",
     "pluginsAbout": "Extras an Admin can turn on: the weather, plant identification and AI.",
     "dataAbout": "Download your household's plants and history, or bring them into another Sunfleck.",
-    "fertilizersAbout": "The fertilizers you use: their N-P-K, and how you dilute them."
+    "fertilizersAbout": "The fertilizers you use: their N-P-K, and how you dilute them.",
+    "householdAboutMember": "Who's in your household, and what each of them can do."
   },
   "welcome": {
     "stepOf": "Step {{step}} of {{of}}",
@@ -2439,7 +2449,9 @@
     "remove": "Remove",
     "removeFor": "Remove {{name}}'s link",
     "removeTitle": "Remove {{name}}'s link?",
-    "removeMessage": "It has ended already. The care {{name}} logged stays in the plants' history."
+    "removeMessage": "It has ended already. The care {{name}} logged stays in the plants' history.",
+    "linkEnded": "{{name}}'s link no longer works.",
+    "removed": "{{name}}'s link was removed from the list."
   },
   "warnings": {
     "dryingOut": {

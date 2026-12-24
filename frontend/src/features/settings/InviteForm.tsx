@@ -2,7 +2,12 @@ import { Button, Paper, Select, Stack, Text, TextInput } from "@mantine/core";
 import { isEmail } from "@mantine/form";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { type InvitationCreated, type Role, useCreateInvitation } from "../../api/accounts";
+import {
+  type InvitationCreated,
+  type Role,
+  useCreateInvitation,
+  useInvitations,
+} from "../../api/accounts";
 import { CopyableLink } from "../../components/CopyableLink";
 import { ErrorAlert } from "../../components/ErrorAlert";
 import { LeaveDialog } from "../../components/LeaveDialog";
@@ -15,6 +20,9 @@ export function InviteForm() {
   const roleOptions = useRoleOptions();
   const createInvitation = useCreateInvitation();
   const [created, setCreated] = useState<InvitationCreated | null>(null);
+  // Not once it's revoked, or used: its link no longer works.
+  const pending = useInvitations(true).data;
+  const works = !pending || pending.some((each) => each.id === created?.id);
   const form = useForm<{ email: string; role: Role }>({
     initialValues: { email: "", role: "gardener" },
     validate: { email: isEmail(t("validation.email")) },
@@ -64,7 +72,7 @@ export function InviteForm() {
         title={t("household.inviteNotSentTitle")}
         message={t("household.inviteNotSent", { button: t("household.sendInvitation") })}
       />
-      {created && (
+      {created && works && (
         <Paper withBorder radius="md" p="md" bg="var(--mantine-color-green-light)" role="status">
           <Stack gap="xs">
             <Text fw={500}>{t("household.invitationCreated")}</Text>

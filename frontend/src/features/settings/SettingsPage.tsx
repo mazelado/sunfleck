@@ -37,7 +37,7 @@ export function SettingsPage() {
       to: "/settings/household",
       icon: IconUsers,
       name: t("nav.household"),
-      about: t("settings.householdAbout"),
+      about: t(isAdmin ? "settings.householdAbout" : "settings.householdAboutMember"),
       shortcut: isAdmin
         ? { to: "/settings/household#invite", label: t("household.inviteSomeone") }
         : undefined,
@@ -116,6 +116,7 @@ export function SettingsPage() {
                       to={area.shortcut.to}
                       size="sm"
                       pos="relative"
+                      className="sunfleck-tall-link"
                       style={{ zIndex: 1, alignSelf: "flex-start" }}
                     >
                       {area.shortcut.label}

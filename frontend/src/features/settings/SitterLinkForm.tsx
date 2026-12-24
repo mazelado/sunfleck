@@ -4,7 +4,7 @@ import { isNotEmpty } from "@mantine/form";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { type SitterLink, useCreateSitterLink } from "../../api/sitters";
+import { type SitterLink, useCreateSitterLink, useSitterLinks } from "../../api/sitters";
 import { CopyableLink } from "../../components/CopyableLink";
 import { ErrorAlert } from "../../components/ErrorAlert";
 import { QrCode } from "../../components/QrCode";
@@ -34,6 +34,9 @@ export function SitterLinkForm({ days }: SitterLinkFormProps = {}) {
   const { t, i18n } = useTranslation();
   const create = useCreateSitterLink();
   const [made, setMade] = useState<(SitterLink & { url: string }) | null>(null);
+  // Not once it's ended: it no longer works.
+  const links = useSitterLinks().data?.items;
+  const works = !links || links.some((link) => link.id === made?.id && link.status !== "ended");
   // It's shown only this once: to it, wherever the page was.
   const result = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -120,7 +123,7 @@ export function SitterLinkForm({ days }: SitterLinkFormProps = {}) {
           </Button>
         </Stack>
       </form>
-      {made && (
+      {made && works && (
         <Paper
           ref={result}
           tabIndex={-1}

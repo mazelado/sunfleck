@@ -1,6 +1,7 @@
+import { Container } from "@mantine/core";
 import type { QueryClient } from "@tanstack/react-query";
 import type { ComponentType } from "react";
-import { Navigate, type RouteObject, type ShouldRevalidateFunction } from "react-router";
+import { Navigate, Outlet, type RouteObject, type ShouldRevalidateFunction } from "react-router";
 
 import { startMe } from "./api/accounts";
 import { startPlants } from "./api/plants";
@@ -210,38 +211,48 @@ export function createRoutes(queryClient: QueryClient): RouteObject[] {
                   ...page(() => import("./features/settings/SettingsPage"), "SettingsPage"),
                 },
                 {
-                  path: "/settings/profile",
-                  ...page(() => import("./features/settings/ProfilePage"), "ProfilePage"),
-                },
-                {
-                  path: "/settings/household",
-                  ...page(() => import("./features/settings/HouseholdPage"), "HouseholdPage"),
-                },
-                {
-                  path: "/settings/care-types",
-                  ...page(() => import("./features/care/CareTypesPage"), "CareTypesPage"),
-                },
-                {
-                  path: "/settings/fertilizers",
-                  ...page(
-                    () => import("./features/fertilizers/FertilizersPage"),
-                    "FertilizersPage",
+                  // Forms and short lists: no wider than reads well.
+                  element: (
+                    <Container size="reading" px={0}>
+                      <Outlet />
+                    </Container>
                   ),
-                },
-                {
-                  path: "/settings/notifications",
-                  ...page(
-                    () => import("./features/settings/NotificationsPage"),
-                    "NotificationsPage",
-                  ),
-                },
-                {
-                  path: "/settings/plugins",
-                  ...page(() => import("./features/settings/PluginsPage"), "PluginsPage"),
-                },
-                {
-                  path: "/settings/data",
-                  ...page(() => import("./features/settings/DataPage"), "DataPage"),
+                  children: [
+                    {
+                      path: "/settings/profile",
+                      ...page(() => import("./features/settings/ProfilePage"), "ProfilePage"),
+                    },
+                    {
+                      path: "/settings/household",
+                      ...page(() => import("./features/settings/HouseholdPage"), "HouseholdPage"),
+                    },
+                    {
+                      path: "/settings/care-types",
+                      ...page(() => import("./features/care/CareTypesPage"), "CareTypesPage"),
+                    },
+                    {
+                      path: "/settings/fertilizers",
+                      ...page(
+                        () => import("./features/fertilizers/FertilizersPage"),
+                        "FertilizersPage",
+                      ),
+                    },
+                    {
+                      path: "/settings/notifications",
+                      ...page(
+                        () => import("./features/settings/NotificationsPage"),
+                        "NotificationsPage",
+                      ),
+                    },
+                    {
+                      path: "/settings/plugins",
+                      ...page(() => import("./features/settings/PluginsPage"), "PluginsPage"),
+                    },
+                    {
+                      path: "/settings/data",
+                      ...page(() => import("./features/settings/DataPage"), "DataPage"),
+                    },
+                  ],
                 },
                 // Inside the app, so the menu is still there.
                 { path: "*", element: <NotFoundPage /> },

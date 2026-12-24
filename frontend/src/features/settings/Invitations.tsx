@@ -1,7 +1,8 @@
-import { ActionIcon, Group, Paper, Stack, Text, Title } from "@mantine/core";
-import { IconX } from "@tabler/icons-react";
+import { Group, Paper, Stack, Text, Title } from "@mantine/core";
+import { notifications } from "@mantine/notifications";
 import { useTranslation } from "react-i18next";
 import { useInvitations, useRevokeInvitation } from "../../api/accounts";
+import { ConfirmDeleteButton } from "../../components/ConfirmDeleteButton";
 import { ErrorAlert } from "../../components/ErrorAlert";
 
 // --- Invitations ------------------------------------------------------------------------------
@@ -18,7 +19,7 @@ export function Invitations() {
         <Title order={2} fz="h4">
           {t("household.invitations")}
         </Title>
-        <ErrorAlert error={invitations.error ?? revoke.error} />
+        <ErrorAlert error={invitations.error} />
         {invitations.data?.length === 0 && (
           <Text size="sm" c="dimmed">
             {t("household.noInvitations")}
@@ -35,16 +36,16 @@ export function Invitations() {
                 })}
               </Text>
             </Stack>
-            <ActionIcon
-              variant="subtle"
-              color="red"
-              aria-label={t("household.revoke", { email: invitation.email })}
-              onClick={() => {
-                revoke.mutate(invitation.id);
+            <ConfirmDeleteButton
+              label={t("household.revokeButton")}
+              iconLabel={t("household.revoke", { email: invitation.email })}
+              title={t("household.revokeTitle", { email: invitation.email })}
+              message={t("household.revokeConfirm")}
+              onConfirm={async () => {
+                await revoke.mutateAsync(invitation.id);
+                notifications.show({ message: t("household.revoked") });
               }}
-            >
-              <IconX size={18} />
-            </ActionIcon>
+            />
           </Group>
         ))}
       </Stack>

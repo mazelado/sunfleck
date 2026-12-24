@@ -40,7 +40,8 @@
     display: inline-flex;
   }
 
-  /* The links under a sign-in form's button. */
+  /* Links on a line of their own, as easy to touch as a button. */
+  .sunfleck-tall-link,
   .sunfleck-auth-card a.mantine-Anchor-root {
     display: inline-flex;
     align-items: center;

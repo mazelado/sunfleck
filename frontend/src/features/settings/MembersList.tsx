@@ -18,6 +18,7 @@ import { useTranslation } from "react-i18next";
 import {
   type Me,
   type Member,
+  type Role,
   useChangeRole,
   useCreatePasswordResetLink,
   useMembers,
@@ -27,6 +28,7 @@ import { useErrorMessage } from "../../api/useErrorMessage";
 import { CopyableLink } from "../../components/CopyableLink";
 import { ErrorAlert } from "../../components/ErrorAlert";
 import { PersonAvatar } from "../../components/PersonAvatar";
+import { showUndo } from "../../components/showUndo";
 import { useRoleOptions } from "./useRoleOptions";
 
 // --- Members ----------------------------------------------------------------------------------
@@ -73,9 +75,22 @@ function MemberRow({ member, isMe, isAdmin }: { member: Member; isMe: boolean; i
     notifications.show({ color: "red", message: errorMessage(error) });
   }
 
+  async function change(role: Role, undoable = true) {
+    try {
+      await changeRole.mutateAsync({ memberId: member.id, role });
+    } catch (error) {
+      showError(error);
+      return;
+    }
+    const message = t("household.roleChanged", { name, role: t(`roles.${role}`) });
+    // Someone no longer an Admin can't make themselves one again.
+    if (!undoable || isMe) notifications.show({ message });
+    else showUndo(message, t("care.undo"), () => void change(member.role, false));
+  }
+
   return (
-    <Group justify="space-between" wrap="nowrap" gap="sm">
-      <Group gap="sm" wrap="nowrap" style={{ minWidth: 0 }}>
+    <Group justify="space-between" wrap={isAdmin ? "wrap" : "nowrap"} gap="sm">
+      <Group gap="sm" wrap="nowrap" style={{ minWidth: 0, flex: "1 1 14rem" }}>
         <PersonAvatar url={member.avatar_url} size="md" />
         <Stack gap={0} style={{ minWidth: 0 }}>
           <Text fw={500} truncate>
@@ -100,9 +115,7 @@ function MemberRow({ member, isMe, isAdmin }: { member: Member; isMe: boolean; i
             allowDeselect={false}
             w={130}
             onChange={(role) => {
-              if (role && role !== member.role) {
-                changeRole.mutateAsync({ memberId: member.id, role: role }).catch(showError);
-              }
+              if (role && role !== member.role) void change(role);
             }}
           />
           <Menu position="bottom-end">
@@ -133,7 +146,9 @@ function MemberRow({ member, isMe, isAdmin }: { member: Member; isMe: boolean; i
           </Menu>
         </Group>
       ) : (
-        <Badge variant="light">{t(`roles.${member.role}`)}</Badge>
+        <Badge variant="light" style={{ flexShrink: 0 }}>
+          {t(`roles.${member.role}`)}
+        </Badge>
       )}
 
       <Modal
@@ -154,10 +169,12 @@ function MemberRow({ member, isMe, isAdmin }: { member: Member; isMe: boolean; i
         onClose={() => {
           setConfirmingRemoval(false);
         }}
-        title={t("household.removeTitle", { name })}
+        title={isMe ? t("household.removeSelfTitle") : t("household.removeTitle", { name })}
       >
         <Stack gap="md">
-          <Text size="sm">{t("household.removeConfirm")}</Text>
+          <Text size="sm">
+            {t(isMe ? "household.removeSelfConfirm" : "household.removeConfirm")}
+          </Text>
           <ErrorAlert error={removeMember.error} />
           <Group justify="flex-end">
             <Button
