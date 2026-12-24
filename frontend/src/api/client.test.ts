@@ -65,7 +65,8 @@ describe("fetchSunfleck", () => {
 describe("asking again after an error", () => {
   const { retry } = queryClientDefaults.queries;
 
-  it("doesn't for what isn't there", () => {
+  it("doesn't for what isn't there or allowed", () => {
+    expect(retry(0, new ApiError(403, "forbidden", "Not allowed."))).toBe(false);
     expect(retry(0, new ApiError(404, "not_found", "Not found."))).toBe(false);
   });
 

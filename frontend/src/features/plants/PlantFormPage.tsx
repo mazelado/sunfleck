@@ -1,10 +1,11 @@
+import { useTranslation } from "react-i18next";
 import { Navigate, useParams, useSearchParams } from "react-router";
 
 import { usePlant } from "../../api/plants";
 import { useSites } from "../../api/places";
 import { useWishlist } from "../../api/wishlist";
-import { ErrorAlert } from "../../components/ErrorAlert";
 import { FullPageLoader } from "../../components/FullPageLoader";
+import { PageLoadError } from "../../components/PageLoadError";
 import { useCanEdit } from "../../lib/useCanEdit";
 import { PlantForm } from "./PlantForm";
 
@@ -13,6 +14,7 @@ import { PlantForm } from "./PlantForm";
  * wishlist) or edit one (`/plants/:id/edit`).
  */
 export function PlantFormPage() {
+  const { t } = useTranslation();
   const params = useParams();
   const [searchParams] = useSearchParams();
   const plantId = params.plantId ? Number(params.plantId) : null;
@@ -33,12 +35,26 @@ export function PlantFormPage() {
   ) {
     return <FullPageLoader />;
   }
-  if (plantId !== null && !plant.data) {
-    return <ErrorAlert error={plant.error ?? new Error("not found")} />;
+  // Never the form without its rooms or its wish: saving it would take the plant out of its room.
+  const failed = [plantId !== null && plant, sites, wishId !== null && wishlist].find(
+    (query) => query && !query.data,
+  );
+  if (failed || !sites.data) {
+    return (
+      <PageLoadError
+        title={plantId !== null ? t("plants.editPlant") : t("plants.newPlant")}
+        back={
+          plant.data
+            ? { to: `/plants/${String(plantId)}`, label: plant.data.nickname }
+            : { to: "/plants", label: t("plants.title") }
+        }
+        query={failed || sites}
+      />
+    );
   }
   return (
     <PlantForm
-      sites={sites.data ?? []}
+      sites={sites.data}
       plant={plantId !== null ? plant.data : undefined}
       // Gone if someone else got it meanwhile: then it's an ordinary new plant.
       wish={wishlist.data?.find((each) => each.id === wishId)}

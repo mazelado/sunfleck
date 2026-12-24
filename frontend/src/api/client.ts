@@ -77,6 +77,17 @@ api.use({
  */
 export const EARLY_FRESHNESS_MS = 10_000;
 
+/** The server understood, and the answer is no; asking again gives the same one. */
+function isRefusal(error: Error): boolean {
+  return (
+    error instanceof ApiError &&
+    error.status >= 400 &&
+    error.status < 500 &&
+    error.status !== 408 &&
+    error.status !== 429
+  );
+}
+
 /**
  * Requests are sent whatever TanStack Query thinks of the network, and fail when Sunfleck can't
  * be reached, so a page says so ("unreachable") rather than waiting without a word. The app
@@ -85,9 +96,9 @@ export const EARLY_FRESHNESS_MS = 10_000;
 export const queryClientDefaults = {
   queries: {
     networkMode: "always",
-    // What isn't there won't be a second later: say so at once. Anything else, up to 3 times.
-    retry: (failures: number, error: Error) =>
-      failures < 3 && !(error instanceof ApiError && error.status === 404),
+    // What isn't there, or isn't allowed, won't be a second later: say so at once. Anything
+    // else, up to 3 times.
+    retry: (failures: number, error: Error) => failures < 3 && !isRefusal(error),
   },
   mutations: { networkMode: "always" },
 } satisfies DefaultOptions;

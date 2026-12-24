@@ -196,6 +196,11 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 - **Searching the Care guide finds care profiles too:** "succulent" and "herbs" found nothing. Screen
   readers now hear how many matches there are (#501).
 - **The keyboard's place shows on cards that are links,** such as care profiles and plants (#501).
+- **Saving a plant while its rooms couldn't be loaded no longer takes it out of its room.** The form
+  says what's wrong and lets you try again, instead of opening without your rooms and lights (#513).
+- **When a form can't be saved, you see why:** the message is right above **Save**, and what's too
+  long, too large or not valid is marked at its field. A page that can't be loaded keeps its title,
+  a way back and **Try again**, and says at once when you aren't allowed to see it (#513).
 
 ## [2.10.0] - 2026-12-23
 
@@ -468,7 +473,7 @@ export gains one optional list, a plant's times in flower (older exports still i
 - **Sowing dates for crops sown outdoors checked against sources**: carrots, lettuce, radishes
   and the others sown straight in the garden, potatoes, onion sets, garlic and the herbs were
   checked against university extension services' guides, with days to harvest and days to come
-  up for every crop. **Garlic** is now planted 1 to 2 weeks *after* the first autumn frost,
+  up for every crop. **Garlic** is now planted 1 to 2 weeks _after_ the first autumn frost,
   not before it. Lettuce, radishes and carrots are no longer suggested for sowing in midsummer,
   onion sets are ready a little sooner, and **Nothing yet?** waits longer for slow crops such as
   carrots ([seeds](docs/user-guide.md#seeds)) (#397).
@@ -960,7 +965,7 @@ them, Sunfleck in Spanish, and toxicity to people next to toxicity to pets.
   in, a browser set to Spanish gets it too. The whole app is translated, with numbers written
   the Spanish way ("3,6"), and so are the emails and notifications: the daily digest, frost
   warnings, invitations and the calendar. The care guide has Spanish names for 109 plants
-  (*costilla de Adán*, *aguacate* or *palta*), from Wikidata, and shows the others by their
+  (_costilla de Adán_, _aguacate_ or _palta_), from Wikidata, and shows the others by their
   scientific names rather than in English; the care profiles are still in English
   (#260, #261, #262, #263, #264, #266).
 - **Toxicity to people**: a plant's page, and its species' page in the Care guide, now say
@@ -971,8 +976,8 @@ them, Sunfleck in Spanish, and toxicity to people next to toxicity to pets.
 
 ### Changed
 
-- **Searching for a plant ignores accents**: "arandano" finds *arándano azul*, and "pina"
-  finds *piña*, in the care guide, a plant's species and the Plants page's search by species
+- **Searching for a plant ignores accents**: "arandano" finds _arándano azul_, and "pina"
+  finds _piña_, in the care guide, a plant's species and the Plants page's search by species
   (#267).
 
 ### Fixed
@@ -1011,7 +1016,7 @@ second usability test, on phones.
   be toxic to cats or dogs, up from 29. Among them are garden and kitchen plants such as
   tulips, daffodils, daylilies (to cats), onions and garlic, tomatoes, citrus, mint, lavender
   and hydrangeas, and houseplants such as the ZZ plant, croton and string of pearls. Catnip,
-  pencil cactus and two *Cordyline* species are new to the dataset. Where the ASPCA's list has
+  pencil cactus and two _Cordyline_ species are new to the dataset. Where the ASPCA's list has
   no entry, the NC State Extension Plant Toolbox or Pet Poison Helpline is the source. Each
   flag cites its source, and a plant without one still says "not known", never "safe"; see
   the [review](docs/toxicity-review-2026-11.md) (#238).
@@ -1284,7 +1289,7 @@ check these, which can change how your Sunfleck behaves:
 - The message when your browser can't tell where you are (choosing a place) had too little
   contrast.
 - **Searching for "bromeliad" found nothing** when adding a plant: each bromeliad genus
-  (*Guzmania*, *Vriesea*, *Aechmea* and others) now has "bromeliad" as a common name, so it's
+  (_Guzmania_, _Vriesea_, _Aechmea_ and others) now has "bromeliad" as a common name, so it's
   found and gets the Bromeliad care profile.
 - **Snoozed care came back early** whenever its due date moved: after editing the plant
   (its pot, light or room), or with every new forecast from the weather plugin. A snooze now
@@ -1477,8 +1482,8 @@ leaving the plant form.
 - **Add a window or grow light from the plant form** (#98): when a plant's room has no lights
   yet, or is missing one, add it without leaving the form. The new light is chosen for the
   plant, and nothing typed is lost.
-- **In the care dataset:** the Madagascar dragon tree (*Dracaena marginata*), known to be toxic
-  to cats and dogs (ASPCA), and the avocado (*Persea americana*), as an indoor tree.
+- **In the care dataset:** the Madagascar dragon tree (_Dracaena marginata_), known to be toxic
+  to cats and dogs (ASPCA), and the avocado (_Persea americana_), as an indoor tree.
 - **Garden beds**: an outdoor location can be a raised bed or a bed in the ground, with its
   width and length. Raised beds dry out sooner, so their plants are watered a little more
   often, and a bed's size gives how much water the whole bed needs ("about 20 mm: 60 L for the
