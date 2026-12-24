@@ -37,6 +37,7 @@ const aroid: CareProfile = {
   status: "draft",
   sources: ["Sunfleck contributors' general horticultural knowledge (2026)."],
   genera: ["Monstera", "Philodendron"],
+  kinds: [{ id: 1, scientific_name: "Monstera", common_name: null }],
 };
 
 const summaries: CareProfileSummary[] = [
@@ -66,6 +67,7 @@ const deliciosa: SpeciesHit = {
   common_name: "Swiss cheese plant",
   common_names: ["Swiss cheese plant", "split-leaf philodendron"],
   synonyms: [],
+  kinds: [],
   note: null,
   care_profile: { key: "tropical_aroid", name: "Tropical aroid" },
   matched_name: null,
@@ -79,6 +81,7 @@ const snakePlant: SpeciesHit = {
   common_name: "snake plant",
   common_names: ["snake plant", "mother-in-law's tongue"],
   synonyms: ["Sansevieria trifasciata"],
+  kinds: [],
   note: null,
   care_profile: { key: "low_light_tough", name: "Tough low-light foliage" },
   matched_name: "Sansevieria trifasciata",
@@ -297,6 +300,83 @@ describe("care guide", () => {
 
     expect(await screen.findByRole("link", { name: /^Tropical aroid/ })).toBeVisible();
     expect(screen.queryByRole("button", { name: "Try again" })).not.toBeInTheDocument();
+  });
+
+  it("lists a genus's kinds, each with its own page", async () => {
+    signInAs(gardener);
+    withReferenceData();
+    server.use(
+      http.get("*/api/v1/species/3", () =>
+        HttpResponse.json({
+          ...deliciosa,
+          scientific_name: "Hosta",
+          common_name: "hosta",
+          rank: "genus",
+          kinds: [{ id: 5, scientific_name: "Hosta sieboldiana", common_name: null }],
+        }),
+      ),
+    );
+    renderApp("/guide/species/3");
+
+    expect(await screen.findByRole("heading", { level: 1, name: "Hosta" })).toBeVisible();
+    // Its scientific name is the same, so only the family is under the title.
+    expect(screen.getByText("Araceae family")).toBeVisible();
+    expect(screen.getByRole("link", { name: "Hosta sieboldiana" })).toHaveAttribute(
+      "href",
+      "/guide/species/5",
+    );
+    expect(await accessibilityProblems()).toEqual([]);
+  });
+
+  it("links a profile's sources, once they're opened", async () => {
+    signInAs(gardener);
+    withReferenceData();
+    server.use(
+      http.get("*/api/v1/care-profiles/tropical_aroid", () =>
+        HttpResponse.json({
+          ...aroid,
+          sources: [
+            "Pothos. Penn State Extension. https://example.edu/pothos, accessed 2026-11-15",
+          ],
+        }),
+      ),
+    );
+    const { user } = renderApp("/guide/profiles/tropical_aroid");
+
+    await user.click(await screen.findByRole("button", { name: "1 source" }));
+
+    expect(
+      await screen.findByRole("link", { name: "Pothos. Penn State Extension." }),
+    ).toHaveAttribute("href", "https://example.edu/pothos");
+  });
+
+  it("says when a species is on the wishlist already, so it isn't added twice", async () => {
+    signInAs(gardener);
+    withReferenceData();
+    server.use(
+      http.get("*/api/v1/wishlist", () =>
+        HttpResponse.json({
+          items: [
+            {
+              id: 1,
+              name: "Swiss cheese plant",
+              species: { ...deliciosa },
+              link: "",
+              notes: "",
+              created_at: "2026-05-01T10:00:00Z",
+            },
+          ],
+          count: 1,
+        }),
+      ),
+    );
+    renderApp("/guide/species/3");
+
+    expect(await screen.findByRole("link", { name: "On your wishlist" })).toHaveAttribute(
+      "href",
+      "/plants/wishlist",
+    );
+    expect(screen.queryByRole("button", { name: "Add to the wishlist" })).toBeNull();
   });
 
   it("adds a species to the wishlist", async () => {
@@ -554,7 +634,10 @@ describe("care guide", () => {
         .getAllByRole("listitem")
         .map((season) => season.textContent.replace(" (now)", "")),
     ).toEqual(["Spring7", "Summer6", "Autumn9", "Winter12"]);
-    expect(screen.getByText("Monstera, Philodendron")).toBeVisible();
+    expect(screen.getByRole("link", { name: "Monstera" })).toHaveAttribute(
+      "href",
+      "/guide/species/1",
+    );
     expect(screen.getByText("Starting values")).toBeVisible();
   });
 

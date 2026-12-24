@@ -22,6 +22,7 @@ const tomato: SpeciesHit = {
   common_name: "tomato",
   common_names: ["tomato"],
   synonyms: [],
+  kinds: [],
   note: null,
   care_profile: { key: "fruiting_vegetable", name: "Fruiting vegetable" },
   matched_name: null,

@@ -31,6 +31,7 @@ const aroid: CareProfile = {
   status: "draft",
   sources: ["Sunfleck contributors' general horticultural knowledge (2026)."],
   genera: ["Monstera"],
+  kinds: [],
 };
 
 function withNoSensors() {

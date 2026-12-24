@@ -655,6 +655,7 @@
     "deleted": "Deleted {{name}}"
   },
   "wishlist": {
+    "onWishlist": "On your wishlist",
     "title": "Wishlist",
     "intro": "Plants you'd like to have, with where to find them. Got one? It becomes a plant, and comes off the list.",
     "empty": "Nothing on the wishlist yet.",
@@ -1362,9 +1363,12 @@
     "speciesHelp": "Optional. Sets its care profile.",
     "careProfileHelp": "Optional. Choose one if you don't know the species, or it needs different care.",
     "careProfilePlaceholderFromSpecies": "From its species: {{name}}",
-    "family": "Family",
+    "inFamily": "{{family}} family",
+    "kindsOfGenus": "Kinds in the care guide",
     "allKinds": "All kinds",
     "wrongHelp": "On each plant's page",
+    "showSources_one": "{{count}} source",
+    "showSources_other": "{{count}} sources",
     "olderNames": "Older names",
     "commonNames": "Also called",
     "careFromSpecies": "Its care comes from its species: {{name}}.",

@@ -1576,6 +1576,7 @@
     "deleted": "Se ha eliminado {{name}}"
   },
   "wishlist": {
+    "onWishlist": "En tu lista de deseos",
     "title": "Lista de deseos",
     "intro": "Plantas que te gustaría tener, con dónde encontrarlas. ¿Ya la tienes? Se convierte en una planta y sale de la lista.",
     "empty": "Aún no hay nada en la lista de deseos.",
@@ -1731,9 +1732,12 @@
     "speciesHelp": "Opcional. Determina su perfil de cuidados.",
     "careProfileHelp": "Opcional. Elige uno si no sabes la especie o si necesita otros cuidados.",
     "careProfilePlaceholderFromSpecies": "Según su especie: {{name}}",
-    "family": "Familia",
+    "inFamily": "Familia {{family}}",
+    "kindsOfGenus": "Tipos en la guía de cuidados",
     "allKinds": "Todos los tipos",
     "wrongHelp": "En la página de cada planta",
+    "showSources_one": "{{count}} fuente",
+    "showSources_other": "{{count}} fuentes",
     "olderNames": "Nombres anteriores",
     "commonNames": "Otros nombres",
     "careFromSpecies": "Sus cuidados vienen de su especie: {{name}}.",

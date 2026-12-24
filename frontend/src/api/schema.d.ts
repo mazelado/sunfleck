@@ -3122,6 +3122,12 @@ export interface components {
             humidity: "low" | "medium" | "medium_high" | "high";
             /** Key */
             key: string;
+            /**
+             * Kinds
+             * @description Those genera, and the species that have this profile unlike their genus.
+             * @default []
+             */
+            kinds: components["schemas"]["KindOut"][];
             light: components["schemas"]["LightOut"];
             /** Name */
             name: string;
@@ -6548,6 +6554,12 @@ export interface components {
             /** Id */
             id: number;
             /**
+             * Kinds
+             * @description A genus's species in the guide. Only when reading one genus, not in lists or searches.
+             * @default []
+             */
+            kinds: components["schemas"]["KindOut"][];
+            /**
              * Matched Name
              * @description The common or older name that matched, if it wasn't the scientific name.
              */
@@ -6582,6 +6594,12 @@ export interface components {
             harmful_to_people?: components["schemas"]["HarmToPeopleOut"] | null;
             /** Id */
             id: number;
+            /**
+             * Kinds
+             * @description A genus's species in the guide. Only when reading one genus, not in lists or searches.
+             * @default []
+             */
+            kinds: components["schemas"]["KindOut"][];
             /** Note */
             note: string | null;
             rank: components["schemas"]["TaxonRank"];
