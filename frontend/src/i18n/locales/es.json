@@ -42,7 +42,8 @@
     "optional": "Opcional",
     "moreActions": "Más acciones",
     "backTo": "Volver a {{page}}",
-    "showAll": "Mostrar todo ({{count}})"
+    "showAll": "Mostrar todo ({{count}})",
+    "newPasswordHelp": "Al menos 8 caracteres. Unas cuantas palabras poco comunes van bien."
   },
   "validation": {
     "checkThis": "Es demasiado largo, demasiado grande o no es válido",
@@ -53,7 +54,8 @@
   },
   "notFound": {
     "title": "No se encuentra la página",
-    "home": "Ir a la página de inicio"
+    "home": "Ir a Hoy",
+    "help": "Puede que el enlace sea antiguo o esté mal escrito."
   },
   "offline": {
     "offline": "Sin conexión",
@@ -125,21 +127,28 @@
     "title": "¿Has olvidado tu contraseña?",
     "intro": "Escribe tu dirección de correo y te enviaremos un enlace para elegir una contraseña nueva.",
     "submit": "Enviar el enlace",
-    "sent": "Si existe una cuenta para {{email}}, el enlace ya está en camino. ¿No llega ningún correo? El Admin de tu hogar puede crearte un enlace para restablecerla."
+    "sent": "Si existe una cuenta para {{email}}, el enlace ya está en camino. ¿No llega ningún correo? El Admin de tu hogar puede crearte un enlace para restablecerla.",
+    "noEmail": "Este Sunfleck no envía correos. Pide al Admin de tu hogar un enlace para elegir una contraseña nueva: puede crearlo en Ajustes, Hogar.",
+    "firstAccount": "¿Es la contraseña de la primera cuenta? Quien administra el servidor puede poner una nueva allí, con:"
   },
   "resetPassword": {
     "title": "Elige una contraseña nueva",
     "newPassword": "Contraseña nueva",
     "confirmPassword": "Repite la contraseña nueva",
     "submit": "Guardar la contraseña",
-    "done": "Tu contraseña se ha cambiado."
+    "done": "Tu contraseña se ha cambiado.",
+    "linkProblem": "Este enlace no funciona",
+    "newLink": "Pedir un enlace nuevo"
   },
   "invite": {
     "title": "Únete a {{household}}",
-    "intro": "{{inviter}} te ha invitado a Sunfleck como {{role}}. Crea tu cuenta para empezar.",
-    "introNoInviter": "Te han invitado a Sunfleck como {{role}}. Crea tu cuenta para empezar.",
+    "intro": "{{inviter}} te ha invitado a Sunfleck. Tu rol: {{role}}.",
+    "introNoInviter": "Te han invitado a Sunfleck. Tu rol: {{role}}.",
     "submit": "Crear la cuenta",
-    "invalid": "Este enlace de invitación no es válido, ya se ha usado o ha caducado. Pide uno nuevo al Admin de tu hogar."
+    "invalid": "Este enlace de invitación no es válido, ya se ha usado o ha caducado. Pide uno nuevo al Admin de tu hogar.",
+    "invalidTitle": "Esta invitación no funciona",
+    "notLoaded": "No se pudo cargar la invitación",
+    "signedInAs": "Has iniciado sesión como {{name}}. Al crear esta cuenta, saldrás de esa."
   },
   "roles": {
     "admin": "Admin",

@@ -61,6 +61,7 @@ export function SetupPage() {
           <PasswordField
             label={t("common.password")}
             name="new-password"
+            description={t("common.newPasswordHelp")}
             autoComplete="new-password"
             withAsterisk
             aria-required

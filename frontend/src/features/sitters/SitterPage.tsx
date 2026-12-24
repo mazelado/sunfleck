@@ -1,10 +1,10 @@
-import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router";
 
 import { ApiError } from "../../api/errors";
 import { useSitterPage } from "../../api/sitters";
 import { FullPageLoader } from "../../components/FullPageLoader";
+import { usePageTitle } from "../../lib/usePageTitle";
 import { SitterLinkProblem } from "./SitterLinkProblem";
 import { SitterTasks } from "./SitterTasks";
 import { useNoReferrer } from "./useNoReferrer";
@@ -19,12 +19,7 @@ export function SitterPage() {
   useNoReferrer();
   const page = useSitterPage(token);
   const household = page.data?.household_name;
-  useEffect(() => {
-    if (household) document.title = `${t("sitter.pageTitle", { household })} · Sunfleck`;
-    return () => {
-      document.title = "Sunfleck";
-    };
-  }, [household, t]);
+  usePageTitle(household && t("sitter.pageTitle", { household }));
 
   // The link itself stopped working (ended, say), rather than one reload of the page failing.
   const refused = page.error instanceof ApiError && page.error.code.startsWith("sitter_link_");

@@ -6,6 +6,7 @@ import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
+import { usePageTitle } from "../lib/usePageTitle";
 import { PageBarContent } from "./PageBarContent";
 import { usePageBar } from "./pageBar";
 import { useScrolledAway } from "./useScrolledAway";
@@ -60,13 +61,7 @@ export function PageHeader({
       setActive(false);
     };
   }, [inBar, setActive]);
-  // The browser's tab and history say which page it is, as do screen readers.
-  useEffect(() => {
-    document.title = `${title} · Sunfleck`;
-    return () => {
-      document.title = "Sunfleck";
-    };
-  }, [title]);
+  usePageTitle(title);
 
   return (
     <Stack gap="xs">

@@ -239,6 +239,10 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   room's window if you leave and come back, and let you go back to change the room. The map no
   longer covers the buttons, and **Use my location** is offered only where browsers allow it (https)
   (#520).
+- **Forgot your password?** says so when the server doesn't send email, and who can help, instead of
+  promising a link that never comes. A used-up reset link is refused before you make up a new
+  password; an invitation that couldn't be loaded can be tried again; new passwords come with a
+  hint; and a wrong address keeps the menu (#521).
 
 ## [2.10.0] - 2026-12-23
 

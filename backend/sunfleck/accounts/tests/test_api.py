@@ -62,7 +62,10 @@ SETUP_DATA = {
 @pytest.mark.django_db
 def test_setup_creates_the_first_admin_and_signs_in() -> None:
     client = csrf_client()
-    assert client.get("/api/v1/setup").json() == {"needs_setup": True}
+    assert client.get("/api/v1/setup").json() == {
+        "needs_setup": True,
+        "email_configured": False,
+    }
 
     response = csrf_post(client, "/api/v1/setup", SETUP_DATA)
 
@@ -70,7 +73,7 @@ def test_setup_creates_the_first_admin_and_signs_in() -> None:
     assert response.json()["role"] == "admin"
     assert response.json()["household"]["name"] == "Fern Gully"
     assert client.get("/api/v1/me").json()["email"] == "ada@example.com"
-    assert client.get("/api/v1/setup").json() == {"needs_setup": False}
+    assert client.get("/api/v1/setup").json()["needs_setup"] is False
 
 
 @pytest.mark.django_db

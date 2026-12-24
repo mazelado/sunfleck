@@ -66,12 +66,12 @@ export function useSetupStatus() {
 }
 
 /** Cached data that doesn't depend on who is signed in. */
-const SHARED_QUERY_KEYS = new Set<unknown>([keys.setup[0], "invitation"]);
+const SHARED_QUERY_KEYS = new Set<unknown>([keys.setup[0], "invitation", "password-reset"]);
 
 /**
  * After signing in or out, everything cached belongs to the previous person, so start over.
  * Shared data is kept: refetching it would briefly show loading screens, and an invitation
- * that was just accepted can't be fetched again (it's used up).
+ * that was just accepted can't be fetched again (it's used up), nor a link to reset a password.
  */
 function useResetCache() {
   const queryClient = useQueryClient();
@@ -138,6 +138,20 @@ export function useSignOut(leave: () => unknown) {
 
 export function useRequestPasswordReset() {
   return useMutation({ mutationFn: (email: string) => allauth.requestPasswordReset(email) });
+}
+
+/** Whether a reset link still works, before asking for a new password. */
+export function usePasswordResetCheck(key: string) {
+  return useQuery({
+    queryKey: ["password-reset", key],
+    queryFn: async () => {
+      await allauth.checkPasswordReset(key);
+      return true;
+    },
+    retry: false,
+    // Once: it's used up by the new password.
+    staleTime: Infinity,
+  });
 }
 
 export function useResetPassword() {

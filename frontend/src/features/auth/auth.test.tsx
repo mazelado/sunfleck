@@ -1,6 +1,6 @@
 import { screen, waitFor } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { startCareQueue } from "../../api/careQueue";
 import { startKeptCare } from "../../api/keptCare";
@@ -70,7 +70,7 @@ describe("first-run setup", () => {
       expect(password).toHaveFocus();
     });
     expect(password).toBeInvalid();
-    expect(password).toHaveAccessibleDescription("This password is too common.");
+    expect(password).toHaveAccessibleDescription(/This password is too common\./);
   });
 
   it("marks fields as required without calling them wrong before they're filled in", async () => {
@@ -102,7 +102,7 @@ describe("first-run setup", () => {
     });
     const password = screen.getByLabelText(/^Password/);
     expect(password).toBeInvalid();
-    expect(password).toHaveAccessibleDescription("Required");
+    expect(password).toHaveAccessibleDescription(/Required/);
   });
 });
 
@@ -308,6 +308,34 @@ describe("signing in", () => {
 });
 
 describe("passwords", () => {
+  beforeEach(() => {
+    server.use(
+      http.get("*/_allauth/browser/v1/auth/password/reset", ({ request }) =>
+        request.headers.get("X-Password-Reset-Key") === "abc-123"
+          ? HttpResponse.json({ status: 200 })
+          : HttpResponse.json(
+              {
+                status: 400,
+                errors: [{ code: "invalid_password_reset", message: "x", param: "key" }],
+              },
+              { status: 400 },
+            ),
+      ),
+    );
+  });
+
+  it("says who can help when the server doesn't send email", async () => {
+    server.use(
+      http.get("*/api/v1/setup", () =>
+        HttpResponse.json({ needs_setup: false, email_configured: false }),
+      ),
+    );
+    renderApp("/forgot-password");
+
+    expect(await screen.findByText(/This Sunfleck doesn't send email/)).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Send link" })).not.toBeInTheDocument();
+  });
+
   it("confirms that a reset link was requested", async () => {
     server.use(
       http.post("*/_allauth/browser/v1/auth/password/request", () =>
@@ -353,24 +381,17 @@ describe("passwords", () => {
     expect(await screen.findByText("The passwords don't match")).toBeVisible();
   });
 
-  it("explains an invalid reset link", async () => {
-    server.use(
-      http.post("*/_allauth/browser/v1/auth/password/reset", () =>
-        HttpResponse.json(
-          { status: 400, errors: [{ code: "invalid_password_reset", message: "x", param: "key" }] },
-          { status: 400 },
-        ),
-      ),
+  it("says a reset link was used before asking for a new password", async () => {
+    renderApp("/reset-password/used");
+
+    expect(await screen.findByRole("heading", { name: "This link doesn't work" })).toBeVisible();
+    expect(screen.getByRole("alert")).toHaveTextContent("invalid or has already been used");
+    expect(screen.queryByLabelText(/^New password/)).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Get a new link" })).toHaveAttribute(
+      "href",
+      "/forgot-password",
     );
-    const { user } = renderApp("/reset-password/used");
-
-    await user.type(await screen.findByLabelText(/^New password/), "a fresh passphrase");
-    await user.type(screen.getByLabelText(/Repeat/), "a fresh passphrase");
-    await user.click(screen.getByRole("button", { name: "Save password" }));
-
-    await waitFor(() => {
-      expect(screen.getByRole("alert")).toHaveTextContent("invalid or has already been used");
-    });
+    expect(document.title).toBe("This link doesn't work · Sunfleck");
   });
 });
 
@@ -395,7 +416,9 @@ describe("invitations", () => {
     const { user } = renderApp("/invite/tok");
 
     expect(await screen.findByRole("heading", { name: "Join Fern Gully" })).toBeVisible();
-    expect(screen.getByText(/Ada invited you to Sunfleck as a Gardener/)).toBeVisible();
+    expect(
+      screen.getByText(/Ada invited you to Sunfleck. Your role: Gardener. Add and edit plants/),
+    ).toBeVisible();
     // Shown read-only (not disabled), so a password manager saves it with the new password.
     const email = screen.getByLabelText(/Email/);
     expect(email).toHaveValue("basil@example.com");
@@ -417,12 +440,40 @@ describe("invitations", () => {
 
     expect(await screen.findByRole("alert")).toHaveTextContent("invalid, already used, or expired");
   });
+
+  it("doesn't blame the invitation when Sunfleck has a problem, and says who's signed in", async () => {
+    signInAs(ada);
+    let broken = true;
+    server.use(
+      http.get("*/api/v1/invitations/:token", () =>
+        broken
+          ? apiError(500, "server_error")
+          : HttpResponse.json({
+              household_name: "Fern Gully",
+              email: "basil@example.com",
+              role: "admin",
+              invited_by: null,
+            }),
+      ),
+    );
+    const { user } = renderApp("/invite/tok");
+
+    expect(
+      await screen.findByRole("heading", { name: "The invitation couldn't be loaded" }),
+    ).toBeVisible();
+    broken = false;
+    await user.click(screen.getByRole("button", { name: "Try again" }));
+    expect(await screen.findByRole("heading", { name: "Join Fern Gully" })).toBeVisible();
+    expect(screen.getByText(/You're signed in as Ada/)).toBeVisible();
+  });
 });
 
 describe("unknown pages", () => {
-  it("shows a not-found page", async () => {
+  it("shows a not-found page, with the menu", async () => {
+    signInAs(ada);
     renderApp("/no/such/page");
 
     expect(await screen.findByRole("heading", { name: "Page not found" })).toBeVisible();
+    expect(screen.getAllByRole("link", { name: "Plants" })[0]).toBeVisible();
   });
 });

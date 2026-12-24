@@ -13,8 +13,12 @@ async function request(
   path: string,
   body?: unknown,
   okStatuses = [200],
+  extraHeaders: Record<string, string> = {},
 ): Promise<void> {
-  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...extraHeaders,
+  };
   if (needsCsrfToken(method)) {
     headers["X-CSRFToken"] = getCsrfToken();
   }
@@ -41,6 +45,13 @@ export function signOut(): Promise<void> {
 
 export function requestPasswordReset(email: string): Promise<void> {
   return request("POST", "/auth/password/request", { email });
+}
+
+/** Fails when a reset link can't be used (any more). */
+export function checkPasswordReset(key: string): Promise<void> {
+  return request("GET", "/auth/password/reset", undefined, [200], {
+    "X-Password-Reset-Key": key,
+  });
 }
 
 export function resetPassword(key: string, password: string): Promise<void> {

@@ -3,11 +3,13 @@ import { isNotEmpty } from "@mantine/form";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useParams } from "react-router";
 
-import { useAcceptInvitation, useInvitationPreview } from "../../api/accounts";
+import { useAcceptInvitation, useInvitationPreview, useMe } from "../../api/accounts";
+import { ApiError } from "../../api/errors";
 import { AuthCard } from "../../components/AuthCard";
 import { PasswordField } from "../../components/PasswordField";
 import { ErrorAlert } from "../../components/ErrorAlert";
 import { FullPageLoader } from "../../components/FullPageLoader";
+import { LoadError } from "../../components/LoadError";
 import { useApplyFieldErrors } from "./serverErrors";
 import { useForm } from "../../lib/useForm";
 
@@ -18,6 +20,7 @@ export function AcceptInvitationPage() {
   const { token = "" } = useParams();
   const preview = useInvitationPreview(token);
   const accept = useAcceptInvitation(token);
+  const me = useMe().data;
   const form = useForm({
     initialValues: { display_name: "", password: "" },
     validate: {
@@ -30,11 +33,18 @@ export function AcceptInvitationPage() {
     return <FullPageLoader />;
   }
   if (preview.isError) {
+    // Only then is the link at fault; otherwise it may be fine, and is worth trying again.
+    const invalid =
+      preview.error instanceof ApiError && preview.error.code === "invitation_invalid";
     return (
-      <AuthCard title={t("app.name")}>
-        <Alert color="orange" role="alert">
-          {t("invite.invalid")}
-        </Alert>
+      <AuthCard title={t(invalid ? "invite.invalidTitle" : "invite.notLoaded")}>
+        {invalid ? (
+          <Alert color="orange" role="alert">
+            {t("invite.invalid")}
+          </Alert>
+        ) : (
+          <LoadError query={preview} />
+        )}
         <Anchor component={Link} to="/sign-in" size="sm">
           {t("common.backToSignIn")}
         </Anchor>
@@ -58,8 +68,10 @@ export function AcceptInvitationPage() {
       <Text c="dimmed">
         {invitation.invited_by
           ? t("invite.intro", { inviter: invitation.invited_by, role })
-          : t("invite.introNoInviter", { role })}
+          : t("invite.introNoInviter", { role })}{" "}
+        {t(`roles.${invitation.role}Description`)}.
       </Text>
+      {me && <Alert color="orange">{t("invite.signedInAs", { name: me.display_name })}</Alert>}
       <form onSubmit={handleSubmit} noValidate>
         <Stack gap="sm">
           <ErrorAlert error={accept.error} />
@@ -83,6 +95,7 @@ export function AcceptInvitationPage() {
           <PasswordField
             label={t("common.password")}
             name="new-password"
+            description={t("common.newPasswordHelp")}
             autoComplete="new-password"
             withAsterisk
             aria-required

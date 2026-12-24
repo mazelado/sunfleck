@@ -2122,6 +2122,7 @@
     },
     "response": {
       "(body)": "object",
+      "email_configured": "boolean",
       "needs_setup": "boolean"
     }
   },
