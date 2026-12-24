@@ -43,9 +43,17 @@ from sunfleck.plants.models import Flowering, Photo, Plant, PlantLight, Wish
 from sunfleck.plants.tests.factories import image_bytes
 from sunfleck.plugins import services as plugin_services
 from sunfleck.sensors import kinds
-from sunfleck.sensors.models import CareReading, PlantSensor, SensorDay
+from sunfleck.sensors.models import (
+    CareReading,
+    LocationSensor,
+    LocationSensorDay,
+    PlantSensor,
+    SensorDay,
+)
 from sunfleck.sensors.tests.factories import (
     CareReadingFactory,
+    LocationSensorDayFactory,
+    LocationSensorFactory,
     PlantSensorFactory,
     SensorDayFactory,
 )
@@ -551,6 +559,55 @@ def test_exports_from_before_sensors_import(filled: Household) -> None:
     assert CareEvent.objects.filter(plant__household=target).count() == 3
     assert _sensors(target) == []
     assert _care_readings(target) == []
+
+
+def test_a_rooms_sensors_and_their_summaries_are_kept(filled: Household) -> None:
+    location = Location.objects.filter(site__household=filled).order_by("pk")[0]
+    sensor = LocationSensorFactory.create(location=location)
+    LocationSensor.objects.filter(pk=sensor.pk).update(
+        created_at=datetime(2026, 4, 20, 8, tzinfo=UTC)
+    )
+    LocationSensorDayFactory.create(sensor=sensor)
+
+    def kept(household: Household) -> list[tuple[Any, ...]]:
+        return list(
+            LocationSensorDay.objects.filter(
+                sensor__location__site__household=household
+            ).values_list(
+                "sensor__location__name",
+                "sensor__kind",
+                "sensor__plugin_id",
+                "sensor__sensor_id",
+                "sensor__name",
+                "sensor__value",
+                "sensor__measured_at",
+                "sensor__created_at",
+                "date",
+                "low",
+                "high",
+                "mean",
+                "last",
+                "count",
+            )
+        )
+
+    target = new_household()
+    importer.import_into(target, io.BytesIO(export_bytes(filled)))
+    assert len(kept(target)) == 1
+    assert kept(target) == kept(filled)
+
+
+def test_exports_from_before_room_sensors_import(filled: Household) -> None:
+    def drop_room_sensors(exported: dict[str, Any]) -> None:
+        for site in exported["sites"]:
+            for room in site["locations"]:
+                del room["sensors"]
+
+    target = new_household()
+    importer.import_into(target, io.BytesIO(rewrite(export_bytes(filled), drop_room_sensors)))
+
+    assert Location.objects.filter(site__household=target).exists()
+    assert not LocationSensor.objects.filter(location__site__household=target).exists()
 
 
 def test_exports_from_before_calibration_import(filled: Household) -> None:

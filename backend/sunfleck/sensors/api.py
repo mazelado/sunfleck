@@ -1,6 +1,7 @@
-"""Sensors API: the sensors plugins offer, a plant's chosen sensors and their daily summaries.
+"""Sensors API: the sensors plugins offer, a plant's or a room's chosen sensors and their daily
+summaries.
 
-Everyone in the household can see a plant's sensors; Gardeners and Admins choose them.
+Everyone in the household can see the sensors; Gardeners and Admins choose them.
 """
 
 import datetime as dt
@@ -13,12 +14,15 @@ from pydantic import Field
 from sunfleck.accounts.models import Role
 from sunfleck.accounts.permissions import require_role
 from sunfleck.core.pagination import ListQuery, paginate
+from sunfleck.places.models import LocationKind
+from sunfleck.places.time import site_today
 from sunfleck.plants.models import Plant
 from sunfleck.plants.selectors import get_plant
 from sunfleck.plants.time import plant_today
 from sunfleck.prediction.calibration import MIN_ANSWERS, MIN_KINDS
 from sunfleck.sensors import choosing, selectors
-from sunfleck.sensors.models import PlantSensor, SensorDay
+from sunfleck.sensors.kinds import AIR_KINDS
+from sunfleck.sensors.models import DaySummary, LocationSensor, LocationSensorDay, PlantSensor
 
 router = Router(tags=["sensors"], auth=django_auth)
 
@@ -56,6 +60,15 @@ class DailyLightOut(Schema):
     days: int = Field(description="How many full days of the last week it's the average of.")
 
 
+class WeeklyAirOut(Schema):
+    value: float | None = Field(
+        description="The average that watering predictions use instead of the room's setting, "
+        "in the kind's unit, rounded; none until there are enough full days."
+    )
+    days: int = Field(description="How many full days of the last week there are.")
+    needed: int = Field(description="How many full days it needs.")
+
+
 class PlantSensorOut(Schema):
     kind: str = Field(description=f"What it measures: {KIND}")
     plugin_id: str = Field(description="The plugin it's read through.")
@@ -73,6 +86,10 @@ class PlantSensorOut(Schema):
         description="For illuminance: the light it measured over the last week, from days "
         "it was read for at least 20 hours; none with fewer than 3 such days.",
     )
+    weekly_air: WeeklyAirOut | None = Field(
+        description="For temperature and humidity, indoors: the last week's average, used to "
+        "predict watering. None for other kinds, and for plants that aren't indoors.",
+    )
 
 
 def _calibration_out(sensor: PlantSensor) -> CalibrationOut | None:
@@ -89,6 +106,18 @@ def _calibration_out(sensor: PlantSensor) -> CalibrationOut | None:
     )
 
 
+def _weekly_air_out(sensor: PlantSensor, plant: Plant) -> WeeklyAirOut | None:
+    indoor = plant.location is not None and plant.location.kind == LocationKind.INDOOR
+    if not indoor or sensor.kind not in AIR_KINDS:
+        return None
+    days = selectors.air_days([sensor]).get(sensor.pk, {})
+    return _week_out(selectors.air_week(sensor.kind, days, plant_today(plant)))
+
+
+def _week_out(week: selectors.AirWeek) -> WeeklyAirOut:
+    return WeeklyAirOut(value=week.value, days=week.days, needed=selectors.AIR_MIN_DAYS)
+
+
 def _sensor_out(sensor: PlantSensor, plant: Plant) -> PlantSensorOut:
     """The sensor, with what its readings say (`plant`: its plant, already loaded)."""
     light = selectors.daily_lights([sensor], plant_today(plant)).get(sensor.pk)
@@ -101,7 +130,40 @@ def _sensor_out(sensor: PlantSensor, plant: Plant) -> PlantSensorOut:
         measured_at=sensor.measured_at,
         calibration=_calibration_out(sensor),
         daily_light=DailyLightOut(dli=light.dli, days=light.days) if light else None,
+        weekly_air=_weekly_air_out(sensor, plant),
     )
+
+
+class LocationSensorOut(Schema):
+    kind: str = Field(description="What it measures: temperature (°C) or humidity (%).")
+    plugin_id: str = Field(description="The plugin it's read through.")
+    sensor_id: str = Field(description="The plugin's own id for it.")
+    name: str = Field(description="As the plugin named it when it was chosen.")
+    value: float | None = Field(
+        description="The latest reading, in the kind's unit; none until it's first read, or "
+        "while the sensor is unavailable."
+    )
+    measured_at: dt.datetime | None = Field(description="When the sensor last reported.")
+    weekly_air: WeeklyAirOut = Field(
+        description="The last week's average, used to predict watering for the room's plants "
+        "that have none of their own."
+    )
+
+
+def _room_sensors_out(sensors: list[LocationSensor], today: dt.date) -> list[LocationSensorOut]:
+    days = selectors.air_days(sensors, LocationSensorDay)
+    return [
+        LocationSensorOut(
+            kind=sensor.kind,
+            plugin_id=sensor.plugin_id,
+            sensor_id=sensor.sensor_id,
+            name=sensor.name,
+            value=sensor.value,
+            measured_at=sensor.measured_at,
+            weekly_air=_week_out(selectors.air_week(sensor.kind, days.get(sensor.pk, {}), today)),
+        )
+        for sensor in sensors
+    ]
 
 
 class PlantSensorsOut(Schema):
@@ -109,6 +171,10 @@ class PlantSensorsOut(Schema):
     count: int = Field(description="How many sensors the plant has, across all pages.")
     plugin_on: bool = Field(
         description="Whether a plugin that offers sensors is on for the household."
+    )
+    room: list[LocationSensorOut] = Field(
+        description="The sensors of the room it's in, by kind. Used where the plant has none of "
+        "its own of that kind with enough readings; they're changed on the room."
     )
 
 
@@ -124,6 +190,10 @@ def list_plant_sensors(
         items=[_sensor_out(sensor, plant) for sensor in sensors],
         count=count,
         plugin_on=selectors.plugin_on(household),
+        room=_room_sensors_out(
+            list(selectors.room_sensors(plant.location)) if plant.location else [],
+            plant_today(plant),
+        ),
     )
 
 
@@ -209,7 +279,7 @@ class SensorDayOut(Schema):
     count: int = Field(description="How many readings there were that day.")
 
 
-def _day_out(day: SensorDay) -> SensorDayOut:
+def _day_out(day: DaySummary) -> SensorDayOut:
     return SensorDayOut(
         date=day.date, low=day.low, high=day.high, mean=day.mean, last=day.last, count=day.count
     )
@@ -228,4 +298,62 @@ def list_sensor_days(
     household = require_role(request, Role.VIEWER).household
     sensor = choosing.get_sensor(get_plant(household, plant_id), kind)
     days, count = paginate(selectors.sensor_days(sensor), query)
+    return SensorDaysOut(items=[_day_out(day) for day in days], count=count)
+
+
+# --- A room's sensors -------------------------------------------------------------------------
+
+
+class LocationSensorsOut(Schema):
+    items: list[LocationSensorOut] = Field(description="By kind; at most one of each.")
+    count: int = Field(description="How many sensors the room has, across all pages.")
+    plugin_on: bool = Field(
+        description="Whether a plugin that offers sensors is on for the household."
+    )
+
+
+@router.get("/locations/{location_id}/sensors", response=LocationSensorsOut)
+def list_location_sensors(
+    request: HttpRequest, location_id: int, query: Query[ListQuery]
+) -> LocationSensorsOut:
+    """The room's air sensors, shared by the plants in it, with their latest readings."""
+    household = require_role(request, Role.VIEWER).household
+    location = choosing.get_room(household, location_id)
+    sensors, count = paginate(selectors.room_sensors(location), query)
+    return LocationSensorsOut(
+        items=_room_sensors_out(list(sensors), site_today(location.site)),
+        count=count,
+        plugin_on=selectors.plugin_on(household),
+    )
+
+
+@router.put("/locations/{location_id}/sensors/{kind}", response=LocationSensorOut)
+def choose_location_sensor(
+    request: HttpRequest, location_id: int, kind: str, data: SensorIn
+) -> LocationSensorOut:
+    """Choose an indoor room's temperature or humidity sensor, from the sensor choices, for all
+    the plants in it. A plant's own sensor still wins. Choosing another sensor than the room
+    has replaces it, and its daily summaries start afresh."""
+    household = require_role(request, Role.GARDENER).household
+    location = choosing.get_room(household, location_id)
+    sensor = choosing.choose_room_sensor(location, kind, data.plugin_id, data.sensor_id)
+    return _room_sensors_out([sensor], site_today(location.site))[0]
+
+
+@router.delete("/locations/{location_id}/sensors/{kind}", response={204: None})
+def remove_location_sensor(request: HttpRequest, location_id: int, kind: str) -> Status[None]:
+    """Stop reading the room's sensor of this kind, and forget its daily summaries."""
+    household = require_role(request, Role.GARDENER).household
+    choosing.remove_room_sensor(choosing.get_room(household, location_id), kind)
+    return Status(204, None)
+
+
+@router.get("/locations/{location_id}/sensors/{kind}/days", response=SensorDaysOut)
+def list_location_sensor_days(
+    request: HttpRequest, location_id: int, kind: str, query: Query[ListQuery]
+) -> SensorDaysOut:
+    """A summary of the room sensor's readings for each day, the newest first."""
+    household = require_role(request, Role.VIEWER).household
+    sensor = choosing.get_room_sensor(choosing.get_room(household, location_id), kind)
+    days, count = paginate(selectors.room_sensor_days(sensor), query)
     return SensorDaysOut(items=[_day_out(day) for day in days], count=count)

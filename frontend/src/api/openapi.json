@@ -4692,6 +4692,99 @@
         "title": "LocationPlantsOut",
         "type": "object"
       },
+      "LocationSensorOut": {
+        "properties": {
+          "kind": {
+            "description": "What it measures: temperature (°C) or humidity (%).",
+            "title": "Kind",
+            "type": "string"
+          },
+          "measured_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the sensor last reported.",
+            "title": "Measured At"
+          },
+          "name": {
+            "description": "As the plugin named it when it was chosen.",
+            "title": "Name",
+            "type": "string"
+          },
+          "plugin_id": {
+            "description": "The plugin it's read through.",
+            "title": "Plugin Id",
+            "type": "string"
+          },
+          "sensor_id": {
+            "description": "The plugin's own id for it.",
+            "title": "Sensor Id",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The latest reading, in the kind's unit; none until it's first read, or while the sensor is unavailable.",
+            "title": "Value"
+          },
+          "weekly_air": {
+            "$ref": "#/components/schemas/WeeklyAirOut",
+            "description": "The last week's average, used to predict watering for the room's plants that have none of their own."
+          }
+        },
+        "required": [
+          "kind",
+          "plugin_id",
+          "sensor_id",
+          "name",
+          "value",
+          "measured_at",
+          "weekly_air"
+        ],
+        "title": "LocationSensorOut",
+        "type": "object"
+      },
+      "LocationSensorsOut": {
+        "properties": {
+          "count": {
+            "description": "How many sensors the room has, across all pages.",
+            "title": "Count",
+            "type": "integer"
+          },
+          "items": {
+            "description": "By kind; at most one of each.",
+            "items": {
+              "$ref": "#/components/schemas/LocationSensorOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "plugin_on": {
+            "description": "Whether a plugin that offers sensors is on for the household.",
+            "title": "Plugin On",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "items",
+          "count",
+          "plugin_on"
+        ],
+        "title": "LocationSensorsOut",
+        "type": "object"
+      },
       "LookBackCareOut": {
         "properties": {
           "care_type": {
@@ -6708,6 +6801,17 @@
             ],
             "description": "The latest reading, in the kind's unit; none until it's first read, or while the sensor is unavailable.",
             "title": "Value"
+          },
+          "weekly_air": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WeeklyAirOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "For temperature and humidity, indoors: the last week's average, used to predict watering. None for other kinds, and for plants that aren't indoors."
           }
         },
         "required": [
@@ -6718,7 +6822,8 @@
           "value",
           "measured_at",
           "calibration",
-          "daily_light"
+          "daily_light",
+          "weekly_air"
         ],
         "title": "PlantSensorOut",
         "type": "object"
@@ -6742,12 +6847,21 @@
             "description": "Whether a plugin that offers sensors is on for the household.",
             "title": "Plugin On",
             "type": "boolean"
+          },
+          "room": {
+            "description": "The sensors of the room it's in, by kind. Used where the plant has none of its own of that kind with enough readings; they're changed on the room.",
+            "items": {
+              "$ref": "#/components/schemas/LocationSensorOut"
+            },
+            "title": "Room",
+            "type": "array"
           }
         },
         "required": [
           "items",
           "count",
-          "plugin_on"
+          "plugin_on",
+          "room"
         ],
         "title": "PlantSensorsOut",
         "type": "object"
@@ -11044,6 +11158,39 @@
         "title": "WateringOut",
         "type": "object"
       },
+      "WeeklyAirOut": {
+        "properties": {
+          "days": {
+            "description": "How many full days of the last week there are.",
+            "title": "Days",
+            "type": "integer"
+          },
+          "needed": {
+            "description": "How many full days it needs.",
+            "title": "Needed",
+            "type": "integer"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The average that watering predictions use instead of the room's setting, in the kind's unit, rounded; none until there are enough full days.",
+            "title": "Value"
+          }
+        },
+        "required": [
+          "value",
+          "days",
+          "needed"
+        ],
+        "title": "WeeklyAirOut",
+        "type": "object"
+      },
       "WishIn": {
         "properties": {
           "link": {
@@ -13856,6 +14003,240 @@
         "summary": "Create Light Source",
         "tags": [
           "places"
+        ]
+      }
+    },
+    "/api/v1/locations/{location_id}/sensors": {
+      "get": {
+        "description": "The room's air sensors, shared by the plants in it, with their latest readings.",
+        "operationId": "sunfleck_sensors_api_list_location_sensors",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "location_id",
+            "required": true,
+            "schema": {
+              "title": "Location Id",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "How many to return; everything up to 500 by default.",
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 500,
+              "description": "How many to return; everything up to 500 by default.",
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "How many to skip.",
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "description": "How many to skip.",
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocationSensorsOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "List Location Sensors",
+        "tags": [
+          "sensors"
+        ]
+      }
+    },
+    "/api/v1/locations/{location_id}/sensors/{kind}": {
+      "delete": {
+        "description": "Stop reading the room's sensor of this kind, and forget its daily summaries.",
+        "operationId": "sunfleck_sensors_api_remove_location_sensor",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "location_id",
+            "required": true,
+            "schema": {
+              "title": "Location Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "title": "Kind",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Remove Location Sensor",
+        "tags": [
+          "sensors"
+        ]
+      },
+      "put": {
+        "description": "Choose an indoor room's temperature or humidity sensor, from the sensor choices, for all\nthe plants in it. A plant's own sensor still wins. Choosing another sensor than the room\nhas replaces it, and its daily summaries start afresh.",
+        "operationId": "sunfleck_sensors_api_choose_location_sensor",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "location_id",
+            "required": true,
+            "schema": {
+              "title": "Location Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "title": "Kind",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SensorIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocationSensorOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Choose Location Sensor",
+        "tags": [
+          "sensors"
+        ]
+      }
+    },
+    "/api/v1/locations/{location_id}/sensors/{kind}/days": {
+      "get": {
+        "description": "A summary of the room sensor's readings for each day, the newest first.",
+        "operationId": "sunfleck_sensors_api_list_location_sensor_days",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "location_id",
+            "required": true,
+            "schema": {
+              "title": "Location Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "title": "Kind",
+              "type": "string"
+            }
+          },
+          {
+            "description": "How many to return; everything up to 500 by default.",
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 500,
+              "description": "How many to return; everything up to 500 by default.",
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "How many to skip.",
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "description": "How many to skip.",
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SensorDaysOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "List Location Sensor Days",
+        "tags": [
+          "sensors"
         ]
       }
     },

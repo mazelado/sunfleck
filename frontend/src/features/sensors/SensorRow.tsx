@@ -1,7 +1,8 @@
-import { Group, Stack, Text } from "@mantine/core";
+import { Anchor, Group, Stack, Text } from "@mantine/core";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router";
 
-import type { PlantSensor } from "../../api/sensors";
+import type { Sensor, SensorOwner } from "../../api/sensors";
 import { relativeTime } from "../../lib/relativeTime";
 import { formatNumber } from "../../lib/units";
 import { useUnits } from "../../lib/useUnits";
@@ -12,20 +13,21 @@ import { formatReading, kindName } from "./sensorKinds";
 import { SensorMenu } from "./SensorMenu";
 
 interface SensorRowProps {
-  plantId: number;
-  plantName: string;
-  sensor: PlantSensor;
+  owner: SensorOwner;
+  sensor: Sensor;
+  /** On a plant's page, where the room's sensor is changed. */
+  roomPath?: string;
   /** Whether the person may change it; and whether there's a plugin to choose another from. */
   canEdit: boolean;
   canChoose: boolean;
-  onChange: () => void;
+  onChange?: () => void;
 }
 
-/** One of a plant's sensors: what it measures, its latest reading and its last 30 days. */
+/** One of a plant's or a room's sensors: what it measures, its latest reading and its last 30 days. */
 export function SensorRow({
-  plantId,
-  plantName,
+  owner,
   sensor,
+  roomPath,
   canEdit,
   canChoose,
   onChange,
@@ -38,7 +40,7 @@ export function SensorRow({
           <Text fw={600}>{kindName(sensor.kind, t)}</Text>
           <Reading sensor={sensor} />
           {sensor.calibration && (
-            <SensorCalibrationText calibration={sensor.calibration} plantName={plantName} />
+            <SensorCalibrationText calibration={sensor.calibration} plantName={owner.name} />
           )}
           {sensor.daily_light && (
             <Text size="sm">
@@ -51,27 +53,47 @@ export function SensorRow({
               })}
             </Text>
           )}
+          <WeeklyAir sensor={sensor} />
           <Text size="sm" c="dimmed">
             {sensor.name}
           </Text>
+          {roomPath && (
+            <Anchor component={Link} to={roomPath} size="sm">
+              {t("sensors.fromRoom", { room: owner.name })}
+            </Anchor>
+          )}
         </Stack>
-        {canEdit && (
-          <SensorMenu
-            plantId={plantId}
-            plantName={plantName}
-            sensor={sensor}
-            canChoose={canChoose}
-            onChange={onChange}
-          />
+        {canEdit && onChange && (
+          <SensorMenu owner={owner} sensor={sensor} canChoose={canChoose} onChange={onChange} />
         )}
       </Group>
-      <SensorChart plantId={plantId} kind={sensor.kind} />
+      <SensorChart owner={owner} kind={sensor.kind} />
     </Stack>
   );
 }
 
+/** Whether watering predictions use a temperature or humidity sensor's last week, indoors. */
+function WeeklyAir({ sensor }: { sensor: Sensor }) {
+  const { t, i18n } = useTranslation();
+  const units = useUnits();
+  if (!sensor.weekly_air) return null;
+  const { value, days, needed } = sensor.weekly_air;
+  return value === null ? (
+    <Text size="sm" c="dimmed">
+      {t("sensors.airNotYet", { count: days, needed })}
+    </Text>
+  ) : (
+    <Text size="sm">
+      {t("sensors.airUsed", {
+        value: formatReading(sensor.kind, value, units, i18n.language),
+        count: days,
+      })}
+    </Text>
+  );
+}
+
 /** "42% · 10 minutes ago", "Unavailable · 2 hours ago", or "No reading yet". */
-function Reading({ sensor }: { sensor: PlantSensor }) {
+function Reading({ sensor }: { sensor: Sensor }) {
   const { t, i18n } = useTranslation();
   const units = useUnits();
   if (sensor.measured_at === null) {

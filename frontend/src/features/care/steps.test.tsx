@@ -89,7 +89,7 @@ function withSchedules(schedules: Schedule[], sensors: PlantSensor[] = []) {
       HttpResponse.json({ fertilizer: grow, strength: "half" }),
     ),
     http.get("*/api/v1/plants/7/sensors", () =>
-      HttpResponse.json({ available: sensors.length > 0, items: sensors }),
+      HttpResponse.json({ items: sensors, count: sensors.length, room: [], plugin_on: true }),
     ),
     http.get("*/api/v1/plants/7/sensors/:kind/days", () => HttpResponse.json([])),
   );
@@ -222,6 +222,7 @@ describe("a care card's steps", () => {
           value: 40,
           measured_at: "2026-04-15T09:00:00Z",
           daily_light: null,
+          weekly_air: null,
           calibration: {
             watering_point: 28,
             answers: 5,

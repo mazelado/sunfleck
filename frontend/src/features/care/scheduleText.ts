@@ -111,15 +111,25 @@ export function explainFactor(factor: Factor, { t, locale, units }: ExplainConte
       case "no_location":
         return t("schedules.factors.noLocation");
       case "temperature":
-        return t("schedules.factors.temperature", {
-          temperature: temperature(number("temperature_c")),
-          min: temperature(number("ideal_min_c")),
-          max: temperature(number("ideal_max_c")),
-        });
+        return t(
+          details.sensor
+            ? "schedules.factors.temperatureMeasured"
+            : "schedules.factors.temperature",
+          {
+            temperature: temperature(number("temperature_c")),
+            min: temperature(number("ideal_min_c")),
+            max: temperature(number("ideal_max_c")),
+            sensor: details.sensor,
+          },
+        );
       case "humidity": {
-        const text = details.estimated
-          ? t("schedules.factors.humidityEstimated", { percent: number("percent") })
-          : t("schedules.factors.humiditySetting", { percent: number("percent") });
+        const percent = number("percent");
+        let text = t("schedules.factors.humiditySetting", { percent });
+        if (details.sensor) {
+          text = t("schedules.factors.humidityMeasured", { percent, sensor: details.sensor });
+        } else if (details.estimated) {
+          text = t("schedules.factors.humidityEstimated", { percent });
+        }
         return details.likes_humid ? `${text}. ${t("schedules.factors.likesHumid")}` : text;
       }
       case "pot_size": {

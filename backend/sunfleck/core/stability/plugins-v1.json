@@ -226,6 +226,7 @@
       "grow_lights",
       "humidity_estimated",
       "humidity_percent",
+      "humidity_sensor",
       "indoor",
       "latitude",
       "pot_diameter_cm",
@@ -235,6 +236,7 @@
       "raised_bed",
       "temperature_max_c",
       "temperature_min_c",
+      "temperature_sensor",
       "windows"
     ],
     "DayForecast": [

@@ -240,6 +240,7 @@
     "invalid_longitude": "Longitude must be between -180 and 180.",
     "temperature_order": "The lowest temperature can't be higher than the highest.",
     "location_has_light_sources": "Remove this room's windows and grow lights before making it outdoor.",
+    "location_has_sensors": "Remove this room's sensors before making it outdoor.",
     "direction_required": "Choose the direction it faces.",
     "ppfd_required": "Enter the light's brightness.",
     "schedule_required": "Enter when it turns on and off.",
@@ -306,8 +307,10 @@
     "conversation_too_long": "This conversation is as long as it can get. Start a new one.",
     "conversation_not_found": "This conversation doesn't exist. It may have been deleted.",
     "sensor_not_a_choice": "The plugins don't offer this sensor any more. Please choose again.",
-    "sensor_not_found": "This plant has no such sensor any more.",
-    "sensor_kind_not_found": "Sunfleck doesn't know this kind of sensor."
+    "sensor_not_found": "This sensor isn't chosen any more.",
+    "sensor_kind_not_found": "Sunfleck doesn't know this kind of sensor.",
+    "sensor_kind_not_shared": "Only air temperature and humidity sensors can be chosen for a room.",
+    "sensor_outdoors": "Only indoor rooms and spots can have sensors."
   },
   "places": {
     "title": "Places",
@@ -356,6 +359,7 @@
     "humidityHigh": "High (bathroom, terrarium)",
     "humidityEstimate": "About {{percent}}% humidity today, estimated from the weather.",
     "humiditySettingWins": "Watering uses the humidity set for this room instead.",
+    "humiditySensorWins": "Watering uses this room's humidity sensor instead.",
     "exposure": "Sun exposure",
     "exposureFullSun": "Full sun (6+ hours of direct sun)",
     "exposurePartShade": "Part shade (3–6 hours)",
@@ -1632,6 +1636,8 @@
       "noLightOutdoor": "Light: not known yet. Set its spot's sun exposure to refine this",
       "noLocation": "No room or spot yet. Add one to take its light and temperature into account",
       "temperature": "The room is about {{temperature}}; its care profile likes {{min}}–{{max}}",
+      "temperatureMeasured": "The air is about {{temperature}}, measured by {{sensor}} over the last week; its care profile likes {{min}}–{{max}}",
+      "humidityMeasured": "The air is about {{percent}}% <humidity>humidity</humidity>, measured by {{sensor}} over the last week",
       "humidityEstimated": "The air indoors is about {{percent}}% <humidity>humidity</humidity> today (<estimated>estimated</estimated> from the weather)",
       "humiditySetting": "The air in this room is about {{percent}}% <humidity>humidity</humidity>",
       "likesHumid": "That's dry for this plant, which likes humid air: a tray of wet pebbles or grouping plants helps",
@@ -2114,7 +2120,15 @@
       "relearned": "{{plant}}'s soil sensor is learning when to water again."
     },
     "dailyLight_one": "Light: {{word}}, about {{dli}} mol/m²/day over the last full day.",
-    "dailyLight_other": "Light: {{word}}, about {{dli}} mol/m²/day on average over the last {{count}} full days."
+    "dailyLight_other": "Light: {{word}}, about {{dli}} mol/m²/day on average over the last {{count}} full days.",
+    "fromRoom": "From {{room}}",
+    "roomHelp": "Used for every plant in {{room}} that doesn't have its own.",
+    "airUsed": "Used to predict watering: {{value}} on average over the last {{count}} full days.",
+    "airNotYet": "Not used to predict watering yet: {{count}} of {{needed}} full days of readings so far.",
+    "airHint": {
+      "temperature": "For an indoor plant, it's used to predict watering. Choose the air's temperature, not the soil's or the dew point.",
+      "humidity": "For an indoor plant, it's used to predict watering. Choose the air's humidity, not the soil's moisture."
+    }
   },
   "routine": {
     "suggest": "You've been watering about every {{yours}} days, but the schedule says every {{schedule}}. Match the schedule to your routine?",

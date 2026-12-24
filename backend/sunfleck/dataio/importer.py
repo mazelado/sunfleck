@@ -49,7 +49,13 @@ from sunfleck.places.models import LightSource, Location, Site
 from sunfleck.plants.models import Flowering, Photo, Plant, PlantLight, Wish
 from sunfleck.plugins import services as plugin_services
 from sunfleck.plugins.registry import registry
-from sunfleck.sensors.models import CareReading, PlantSensor, SensorDay
+from sunfleck.sensors.models import (
+    CareReading,
+    LocationSensor,
+    LocationSensorDay,
+    PlantSensor,
+    SensorDay,
+)
 from sunfleck.taxonomy.models import CareArchetype, Taxon
 
 MAX_DATA_BYTES = 200 * 1024 * 1024
@@ -249,6 +255,11 @@ class _Importer:
                     _check(light, f"light {light_item.name!r}")
                     light.save()
                     self.lights[light_item.ref] = light
+                for sensor_item in loc.sensors:
+                    where = f"sensor of {loc.name!r}"
+                    self.import_sensor(
+                        LocationSensor(location=location), LocationSensorDay, sensor_item, where
+                    )
 
     def read_photo(self, name: str, where: str) -> bytes:
         if name not in self.names:
@@ -465,7 +476,12 @@ class _Importer:
             self.import_conversation(plant, conversation_item)
 
         for sensor_item in item.sensors:
-            self.import_sensor(plant, sensor_item)
+            self.import_sensor(
+                PlantSensor(plant=plant, calibrated_since=sensor_item.calibrated_since),
+                SensorDay,
+                sensor_item,
+                f"sensor of {plant.nickname!r}",
+            )
 
         for schedule_item in item.schedules:
             schedule = CareSchedule(
@@ -523,38 +539,29 @@ class _Importer:
             messages.append(message)
         Message.objects.bulk_create(messages)
 
-    def import_sensor(self, plant: Plant, item: schema.PlantSensor) -> None:
-        where = f"sensor of {plant.nickname!r}"
+    def import_sensor[D: (SensorDay, LocationSensorDay)](
+        self,
+        sensor: PlantSensor | LocationSensor,
+        day_model: type[D],
+        item: schema.LocationSensor,
+        where: str,
+    ) -> None:
+        """Fill in and save a plant's or a room's new `sensor`, with its days."""
         # The sensor's id is the plugin's own: with the same source (e.g. the same Home
         # Assistant), it keeps working; otherwise the plugin won't find it when reading.
-        sensor = PlantSensor(
-            plant=plant,
-            kind=item.kind,
-            plugin_id=item.plugin_id,
-            sensor_id=item.sensor_id,
-            name=item.name,
-            value=item.value,
-            measured_at=item.measured_at,
-            calibrated_since=item.calibrated_since,
-        )
+        sensor.kind = item.kind
+        sensor.plugin_id = item.plugin_id
+        sensor.sensor_id = item.sensor_id
+        sensor.name = item.name
+        sensor.value = item.value
+        sensor.measured_at = item.measured_at
         _check(sensor, where)
         sensor.save()
-        PlantSensor.objects.filter(pk=sensor.pk).update(created_at=item.created_at)
-        days = [
-            SensorDay(
-                sensor=sensor,
-                date=day.date,
-                low=day.low,
-                high=day.high,
-                mean=day.mean,
-                last=day.last,
-                count=day.count,
-            )
-            for day in item.days
-        ]
+        type(sensor)._default_manager.filter(pk=sensor.pk).update(created_at=item.created_at)
+        days = [day_model(sensor_id=sensor.pk, **day.model_dump()) for day in item.days]
         for day in days:
             _check(day, where)
-        SensorDay.objects.bulk_create(days)
+        day_model._default_manager.bulk_create(days)
 
     def member(self, ref: int | None) -> User | None:
         return self.members.get(ref) if ref is not None else None

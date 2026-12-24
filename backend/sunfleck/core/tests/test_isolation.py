@@ -40,7 +40,7 @@ from sunfleck.plants import services as plants
 from sunfleck.plants.models import Flowering, Plant, Wish
 from sunfleck.plants.tests.factories import image_bytes
 from sunfleck.sensors import kinds
-from sunfleck.sensors.models import PlantSensor, SensorDay
+from sunfleck.sensors.models import LocationSensor, PlantSensor, SensorDay
 from sunfleck.sitters import services as sitters
 from sunfleck.sitters.models import SitterLink
 
@@ -134,6 +134,10 @@ BODIES: dict[tuple[str, str], Any] = {
     ("POST", "/api/v1/plants/{plant_id}/findings/respond"): {"code": "not_fed", "kind": "tried"},
     ("POST", "/api/v1/plants/{plant_id}/findings/bring-back"): {"code": "not_fed"},
     ("PUT", "/api/v1/plants/{plant_id}/loss-cause"): {"cause": "not_sure"},
+    ("PUT", "/api/v1/locations/{location_id}/sensors/{kind}"): {
+        "plugin_id": "homeassistant",
+        "sensor_id": "sensor.kitchen_temperature",
+    },
     ("PUT", "/api/v1/plants/{plant_id}/sensors/{kind}"): {
         "plugin_id": "homeassistant",
         "sensor_id": "sensor.monty_soil_moisture",
@@ -263,6 +267,13 @@ def make_household(name: str) -> World:
     )
     SensorDay.objects.create(
         sensor=sensor, date=date(2026, 4, 1), low=30, high=50, mean=40, last=35, count=96
+    )
+    LocationSensor.objects.create(
+        location=location,
+        kind=kinds.TEMPERATURE,
+        plugin_id="homeassistant",
+        sensor_id="sensor.kitchen_temperature",
+        name="Kitchen temperature",
     )
     link, _ = sitters.create_link(household, admin.user, "Ana", date(2099, 1, 1), date(2099, 1, 5))
     channel = NotificationChannel.objects.create(

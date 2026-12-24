@@ -470,6 +470,7 @@
     "invalid_longitude": "La longitud tiene que estar entre -180 y 180.",
     "temperature_order": "La temperatura más baja no puede ser mayor que la más alta.",
     "location_has_light_sources": "Quita las ventanas y las lámparas de cultivo de esta habitación antes de hacerla exterior.",
+    "location_has_sensors": "Quita los sensores de esta habitación antes de hacerla exterior.",
     "direction_required": "Elige hacia dónde da.",
     "ppfd_required": "Escribe la intensidad de la luz.",
     "schedule_required": "Escribe cuándo se enciende y se apaga.",
@@ -536,8 +537,10 @@
     "conversation_too_long": "Esta conversación ha llegado a su longitud máxima. Empieza una nueva.",
     "conversation_not_found": "Esta conversación no existe. Puede que se haya eliminado.",
     "sensor_not_a_choice": "Los complementos ya no ofrecen este sensor. Vuelve a elegir, por favor.",
-    "sensor_not_found": "Esta planta ya no tiene ese sensor.",
-    "sensor_kind_not_found": "Sunfleck no conoce este tipo de sensor."
+    "sensor_not_found": "Este sensor ya no está elegido.",
+    "sensor_kind_not_found": "Sunfleck no conoce este tipo de sensor.",
+    "sensor_kind_not_shared": "Para una habitación solo se pueden elegir sensores de temperatura y humedad del aire.",
+    "sensor_outdoors": "Solo las habitaciones y los espacios interiores pueden tener sensores."
   },
   "settings": {
     "title": "Ajustes",
@@ -687,6 +690,7 @@
     "humidityHigh": "Alta (baño, terrario)",
     "humidityEstimate": "Hoy, alrededor de un {{percent}} % de humedad, según el tiempo.",
     "humiditySettingWins": "Para el riego se usa la humedad indicada para esta habitación.",
+    "humiditySensorWins": "Para el riego se usa el sensor de humedad de esta habitación.",
     "exposure": "Horas de sol",
     "exposureFullSun": "Pleno sol (6 horas o más de sol directo)",
     "exposurePartShade": "Semisombra (de 3 a 6 horas)",
@@ -1434,7 +1438,15 @@
       "relearned": "El sensor de humedad de {{plant}} vuelve a aprender cuándo regar."
     },
     "dailyLight_one": "Luz: {{word}}, unos {{dli}} mol/m²/día en el último día completo.",
-    "dailyLight_other": "Luz: {{word}}, unos {{dli}} mol/m²/día de media en los últimos {{count}} días completos."
+    "dailyLight_other": "Luz: {{word}}, unos {{dli}} mol/m²/día de media en los últimos {{count}} días completos.",
+    "fromRoom": "De {{room}}",
+    "roomHelp": "Se usan para todas las plantas de {{room}} que no tienen los suyos.",
+    "airUsed": "Se usa para predecir el riego: {{value}} de media en los últimos {{count}} días completos.",
+    "airNotYet": "Todavía no se usa para predecir el riego: {{count}} de {{needed}} días completos de lecturas por ahora.",
+    "airHint": {
+      "temperature": "En una planta de interior, se usa para predecir el riego. Elige la temperatura del aire, no la de la tierra ni el punto de rocío.",
+      "humidity": "En una planta de interior, se usa para predecir el riego. Elige la humedad del aire, no la de la tierra."
+    }
   },
   "suggest": {
     "button": "Sugerir con IA",
@@ -2015,6 +2027,8 @@
       "noLightOutdoor": "Luz: aún no se conoce. Indica las horas de sol de su espacio para afinarlo",
       "noLocation": "Aún sin habitación ni espacio. Añade una habitación o un espacio para tener en cuenta su luz y su temperatura",
       "temperature": "La habitación está a unos {{temperature}}; a su perfil de cuidados le gustan {{min}}–{{max}}",
+      "temperatureMeasured": "El aire está a unos {{temperature}}, medidos por {{sensor}} en la última semana; a su perfil de cuidados le gustan {{min}}–{{max}}",
+      "humidityMeasured": "El aire tiene alrededor de un {{percent}} % de <humidity>humedad</humidity>, medido por {{sensor}} en la última semana",
       "humidityEstimated": "Hoy, el aire de dentro tiene alrededor de un {{percent}} % de <humidity>humedad</humidity> (<estimated>estimado</estimated> según el tiempo)",
       "humiditySetting": "El aire de esta habitación tiene alrededor de un {{percent}} % de <humidity>humedad</humidity>",
       "likesHumid": "Es aire seco para esta planta, a la que le gusta la humedad: una bandeja con guijarros mojados o agrupar las plantas ayuda",

@@ -1,7 +1,7 @@
 import { todayIso } from "../../lib/dates";
 import { useTranslation } from "react-i18next";
 
-import { useSensorDays } from "../../api/sensors";
+import { type SensorOwner, useSensorDays } from "../../api/sensors";
 import { Chart } from "../../components/chart/Chart";
 import { ErrorAlert } from "../../components/ErrorAlert";
 import { useUnits } from "../../lib/useUnits";
@@ -10,7 +10,7 @@ import { CHART_DAYS, chartRange, chartSlots } from "./chartDays";
 import { chartValue, formatReading, kindName } from "./sensorKinds";
 
 interface SensorChartProps {
-  plantId: number;
+  owner: SensorOwner;
   kind: string;
 }
 
@@ -19,10 +19,10 @@ interface SensorChartProps {
  * line, and a gap for a day without readings. In words too: a summary, and a table for screen
  * readers.
  */
-export function SensorChart({ plantId, kind }: SensorChartProps) {
+export function SensorChart({ owner, kind }: SensorChartProps) {
   const { t, i18n } = useTranslation();
   const units = useUnits();
-  const days = useSensorDays(plantId, kind);
+  const days = useSensorDays(owner, kind);
   if (days.isError && !days.data) {
     return <ErrorAlert error={days.error} />;
   }

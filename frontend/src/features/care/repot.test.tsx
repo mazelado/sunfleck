@@ -26,6 +26,7 @@ const soilSensor = {
     since: null,
   },
   daily_light: null,
+  weekly_air: null,
 };
 
 /** The fake server: Monty in a 12 cm plastic pot, with or without a soil sensor. */
@@ -41,7 +42,12 @@ function withMonty(sensor: boolean) {
   const recalibrated: string[] = [];
   server.use(
     http.get("*/api/v1/plants/:plantId/sensors", () =>
-      HttpResponse.json({ items: sensor ? [soilSensor] : [], count: 0, plugin_on: sensor }),
+      HttpResponse.json({
+        items: sensor ? [soilSensor] : [],
+        count: 0,
+        room: [],
+        plugin_on: sensor,
+      }),
     ),
     http.get("*/api/v1/plants/:plantId/sensors/:kind/days", () =>
       HttpResponse.json({ items: [], count: 0 }),

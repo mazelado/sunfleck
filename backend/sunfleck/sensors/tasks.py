@@ -14,8 +14,8 @@ logger = logging.getLogger(__name__)
 
 @db_periodic_task(crontab(minute="*/15"), name="sensors.read_sensors")
 def read_sensors() -> None:
-    """Every 15 minutes: read the sensors chosen for plants, keep the latest readings, and add
-    them to the day's summaries. Plants whose soil crossed their watering point, or whose
+    """Every 15 minutes: read the sensors chosen for plants and rooms, keep the latest readings,
+    and add them to the day's summaries. Plants whose soil crossed their watering point, or whose
     sensor went quiet, get their watering date worked out again now, so Today and reminders
     follow it."""
     collected = collect_readings()
@@ -24,5 +24,5 @@ def read_sensors() -> None:
         recalculate_out_of_date()
     if collected.sensors:
         logger.info(
-            "Read %d plant sensors, %d daily summaries updated", collected.sensors, collected.days
+            "Read %d sensors, %d daily summaries updated", collected.sensors, collected.days
         )

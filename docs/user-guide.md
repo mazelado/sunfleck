@@ -504,7 +504,8 @@ lists the latest harvests. Exports include them.
     the plant's page shows what it took into account.
   - **Humidity indoors**: dry air dries the soil sooner. Set a room's humidity if you
     know it. If you don't, and the weather plugin is on, Sunfleck estimates it in cold
-    weather: heated winter air is dry, often 20–30%. The room's page shows the estimate.
+    weather: heated winter air is dry, often 20–30%. The room's page shows the estimate. A
+    humidity sensor chosen for the plant is used instead of both ([Sensors](#sensors)).
   - **Every few days**: a fixed interval, for anything else, or if you prefer it.
 - **Soil feedback**: when you water, say whether the soil was **Too dry**, **Just right** or
   **Still wet**. On the plant's page, the question appears under **Water** once you've logged it.
@@ -710,10 +711,31 @@ its reading changes may never have enough: then nothing is shown. Sensors measur
 which Sunfleck converts as for daylight (1 lx is about 0.0185 µmol/m²/s), so under white LED
 grow lights it reads up to about a third high; and a sensor in a leaf's shade reads low.
 
+**An air temperature or humidity sensor makes an indoor plant's watering fit the room.** Its
+average over the last 7 full days is used instead of the room's typical temperature and
+humidity: warm or dry air dries the soil sooner. It needs 3 full days, each with at least 12
+readings. Until then, and when a sensor goes quiet for some days, the room's settings are used.
+The **Sensors** card says which: "Used to predict watering: 24°C on average over the last 6 full
+days". **Why?** names the sensor. The average is rounded to 1 °C and 5%, so dates don't move for
+small changes.
+
+Choose the **air's** temperature: Home Assistant may also offer the soil's temperature or the dew
+point, and Sunfleck can't tell them apart. Some soil sensors report their moisture as humidity;
+don't choose that as the air's humidity. Outdoors, these sensors are only shown: the weather
+plugin covers the air there.
+
+**One air sensor can serve a whole room.** On an indoor room's page (under **Places**), the
+**Sensors** card has **Add a sensor** for its temperature and its humidity. Every plant in the
+room then uses it, also plants added or moved there later. A plant's page shows it with a link,
+such as **From Living room**. If one plant's air is different, say in a cabinet, choose a sensor
+on that plant's page: its own wins once it has 3 full days of readings. Plants that already had
+the same sensor keep it until you remove it from them. Soil moisture and light are always
+chosen for each plant: every pot dries differently, and light changes within a step of the
+window. Before you make a room outdoor, remove its sensors.
+
 Viewers see the readings, but can't choose sensors. Without a sensor plugin turned on, plants
-have no **Sensors** card. Only soil moisture changes the predictions; measured light is shown
-next to the estimate, but watering still uses the estimate, and temperature and humidity
-sensors are shown, not used. Exports include each plant's sensors, their daily
+have no **Sensors** card. Measured light is shown next to the estimate, but watering
+still uses the estimate. Exports include each plant's and room's sensors, their daily
 summaries, and when each started learning.
 
 ## The Today page

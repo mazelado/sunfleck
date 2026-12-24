@@ -179,6 +179,19 @@
     },
     "response": {}
   },
+  "DELETE /api/v1/locations/{location_id}/sensors/{kind}": {
+    "request": {
+      "fields": {
+        "path:kind": "string",
+        "path:location_id": "integer"
+      },
+      "required": [
+        "path:kind",
+        "path:location_id"
+      ]
+    },
+    "response": {}
+  },
   "DELETE /api/v1/me/avatar": {
     "request": {
       "fields": {},
@@ -1103,6 +1116,59 @@
       "[].name": "string"
     }
   },
+  "GET /api/v1/locations/{location_id}/sensors": {
+    "request": {
+      "fields": {
+        "path:location_id": "integer",
+        "query:limit": "integer",
+        "query:offset": "integer"
+      },
+      "required": [
+        "path:location_id"
+      ]
+    },
+    "response": {
+      "(body)": "object",
+      "count": "integer",
+      "items": "array",
+      "items[].kind": "string",
+      "items[].measured_at": "null|string",
+      "items[].name": "string",
+      "items[].plugin_id": "string",
+      "items[].sensor_id": "string",
+      "items[].value": "null|number",
+      "items[].weekly_air": "object",
+      "items[].weekly_air.days": "integer",
+      "items[].weekly_air.needed": "integer",
+      "items[].weekly_air.value": "null|number",
+      "plugin_on": "boolean"
+    }
+  },
+  "GET /api/v1/locations/{location_id}/sensors/{kind}/days": {
+    "request": {
+      "fields": {
+        "path:kind": "string",
+        "path:location_id": "integer",
+        "query:limit": "integer",
+        "query:offset": "integer"
+      },
+      "required": [
+        "path:kind",
+        "path:location_id"
+      ]
+    },
+    "response": {
+      "(body)": "object",
+      "count": "integer",
+      "items": "array",
+      "items[].count": "integer",
+      "items[].date": "string",
+      "items[].high": "number",
+      "items[].last": "number",
+      "items[].low": "number",
+      "items[].mean": "number"
+    }
+  },
   "GET /api/v1/me": {
     "request": {
       "fields": {},
@@ -1804,7 +1870,19 @@
       "items[].plugin_id": "string",
       "items[].sensor_id": "string",
       "items[].value": "null|number",
-      "plugin_on": "boolean"
+      "items[].weekly_air": "null|object",
+      "items[].weekly_air.days": "integer",
+      "items[].weekly_air.needed": "integer",
+      "items[].weekly_air.value": "null|number",
+      "plugin_on": "boolean",
+      "room": "array",
+      "room[].kind": "string",
+      "room[].measured_at": "null|string",
+      "room[].name": "string",
+      "room[].plugin_id": "string",
+      "room[].sensor_id": "string",
+      "room[].value": "null|number",
+      "room[].weekly_air": "object"
     }
   },
   "GET /api/v1/plants/{plant_id}/sensors/{kind}/days": {
@@ -3985,7 +4063,11 @@
       "name": "string",
       "plugin_id": "string",
       "sensor_id": "string",
-      "value": "null|number"
+      "value": "null|number",
+      "weekly_air": "null|object",
+      "weekly_air.days": "integer",
+      "weekly_air.needed": "integer",
+      "weekly_air.value": "null|number"
     }
   },
   "POST /api/v1/plants/{plant_id}/warnings/put-aside": {
@@ -4673,6 +4755,35 @@
       "temperature_min_c": "null|number"
     }
   },
+  "PUT /api/v1/locations/{location_id}/sensors/{kind}": {
+    "request": {
+      "fields": {
+        "path:kind": "string",
+        "path:location_id": "integer",
+        "plugin_id": "string",
+        "sensor_id": "string"
+      },
+      "required": [
+        "path:kind",
+        "path:location_id",
+        "plugin_id",
+        "sensor_id"
+      ]
+    },
+    "response": {
+      "(body)": "object",
+      "kind": "string",
+      "measured_at": "null|string",
+      "name": "string",
+      "plugin_id": "string",
+      "sensor_id": "string",
+      "value": "null|number",
+      "weekly_air": "object",
+      "weekly_air.days": "integer",
+      "weekly_air.needed": "integer",
+      "weekly_air.value": "null|number"
+    }
+  },
   "PUT /api/v1/me/avatar/crop": {
     "request": {
       "fields": {
@@ -5189,7 +5300,11 @@
       "name": "string",
       "plugin_id": "string",
       "sensor_id": "string",
-      "value": "null|number"
+      "value": "null|number",
+      "weekly_air": "null|object",
+      "weekly_air.days": "integer",
+      "weekly_air.needed": "integer",
+      "weekly_air.value": "null|number"
     }
   },
   "PUT /api/v1/plants/{plant_id}/sowing": {

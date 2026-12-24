@@ -38,7 +38,7 @@ describe("looking back at a plant that died", () => {
     withPlant({ ...died, care_profile: null });
     server.use(
       http.get("*/api/v1/plants/:plantId/sensors", () =>
-        HttpResponse.json({ items: [], count: 0, plugin_on: false }),
+        HttpResponse.json({ items: [], count: 0, room: [], plugin_on: false }),
       ),
     );
 
@@ -57,7 +57,7 @@ describe("looking back at a plant that died", () => {
     withPlant(montyPlant());
     server.use(
       http.get("*/api/v1/plants/:plantId/sensors", () =>
-        HttpResponse.json({ items: [], count: 0, plugin_on: false }),
+        HttpResponse.json({ items: [], count: 0, room: [], plugin_on: false }),
       ),
     );
 

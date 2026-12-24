@@ -2,13 +2,15 @@
 their daily summaries (see docs/STYLE_GUIDE.md: selectors read, services change)."""
 
 from collections import defaultdict
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 
 from django.db.models import QuerySet
+from django.utils import timezone
 
 from sunfleck.accounts.models import Household
+from sunfleck.places.models import Location
 from sunfleck.plants.models import Plant
 from sunfleck.plugins import SensorChoice
 from sunfleck.plugins import services as plugin_services
@@ -18,7 +20,14 @@ from sunfleck.prediction.engine import Factor, Soil
 from sunfleck.prediction.light import measured_dli
 from sunfleck.sensors import kinds
 from sunfleck.sensors.kinds import KINDS
-from sunfleck.sensors.models import CareReading, PlantSensor, SensorDay
+from sunfleck.sensors.models import (
+    CareReading,
+    LocationSensor,
+    LocationSensorDay,
+    PlantSensor,
+    Sensor,
+    SensorDay,
+)
 
 HOOK = "sensor_choices"
 
@@ -28,6 +37,15 @@ HOOK = "sensor_choices"
 LIGHT_DAYS = 7
 LIGHT_MIN_DAYS = 3
 LIGHT_MIN_READINGS = 80
+
+# Measured air: the average of the last week's full days, rounded so that a small change from day
+# to day doesn't change the prediction. A day needs only enough readings to tell the day from
+# the night, as a battery sensor may report every hour or two.
+AIR_DAYS = 7
+AIR_MIN_DAYS = 3
+# shortcut: a guess, check it with a real sensor that reports only when its value changes.
+AIR_MIN_READINGS = 12
+AIR_STEPS = {kinds.TEMPERATURE: 1, kinds.HUMIDITY: 5}  # °C, %
 
 # A soil reading older than this isn't used by the predictions: the sensor may have stopped
 # reporting, or been taken out of the pot.
@@ -91,6 +109,16 @@ def plant_sensors(plant: Plant) -> QuerySet[PlantSensor]:
 def plant_sensor(plant: Plant, kind: str) -> PlantSensor | None:
     """The plant's sensor of this kind, if one is chosen."""
     return PlantSensor.objects.filter(plant=plant, kind=kind).first()
+
+
+def room_sensors(location: Location) -> QuerySet[LocationSensor]:
+    """The room's chosen sensors, by kind (at most one of each)."""
+    return LocationSensor.objects.filter(location=location).order_by("kind")
+
+
+def room_sensor_days(sensor: LocationSensor) -> QuerySet[LocationSensorDay]:
+    """The room sensor's daily summaries, the newest first."""
+    return LocationSensorDay.objects.filter(sensor=sensor).order_by("-date")
 
 
 def sensor_days(sensor: PlantSensor) -> QuerySet[SensorDay]:
@@ -191,3 +219,43 @@ def daily_lights(sensors: Iterable[PlantSensor], today: date) -> dict[int, Daily
         for sensor_id, found in means.items()
         if len(found) >= LIGHT_MIN_DAYS
     }
+
+
+@dataclass(frozen=True)
+class AirWeek:
+    """The last week's average of an air temperature (°C) or humidity (%) sensor."""
+
+    # None until there are enough full days.
+    value: float | None
+    # How many full days of the last week there are.
+    days: int
+
+
+def air_days(
+    sensors: Iterable[Sensor], model: type[SensorDay | LocationSensorDay] = SensorDay
+) -> dict[int, dict[date, float]]:
+    """The recent full days of these sensors that measure air (others are left out): each
+    day's average, by sensor id, in one query. For `air_week`. `model`: where their
+    days are, so plants' and rooms' sensors are asked for apart."""
+    air = [sensor for sensor in sensors if sensor.kind in kinds.AIR_KINDS]
+    if not air:
+        return {}
+    # A day more than needed: the plant's today can be the day before UTC's.
+    since = timezone.now().date() - timedelta(days=AIR_DAYS + 1)
+    rows = model._default_manager.filter(
+        sensor_id__in=[sensor.pk for sensor in air], count__gte=AIR_MIN_READINGS, date__gte=since
+    ).values_list("sensor_id", "date", "mean")
+    days: dict[int, dict[date, float]] = defaultdict(dict)
+    for sensor_id, on, mean in rows:
+        days[sensor_id][on] = mean
+    return dict(days)
+
+
+def air_week(kind: str, days: Mapping[date, float], today: date) -> AirWeek:
+    """What the sensor measured over the last week, not counting today, which isn't over.
+    `days` comes from `air_days`; `today` is the plant's."""
+    means = [mean for on, mean in days.items() if 0 < (today - on).days <= AIR_DAYS]
+    if len(means) < AIR_MIN_DAYS:
+        return AirWeek(None, len(means))
+    step = AIR_STEPS[kind]
+    return AirWeek(round(sum(means) / len(means) / step) * step, len(means))

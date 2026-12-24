@@ -14,7 +14,7 @@ import { PlantFlowering } from "../flowering/PlantFlowering";
 import { FindingsCard } from "../findings/FindingsCard";
 import { PlantHarvests } from "../garden/PlantHarvests";
 import { PlantSowing } from "../garden/PlantSowing";
-import { SensorsCard } from "../sensors/SensorsCard";
+import { PlantSensorsCard } from "../sensors/PlantSensorsCard";
 import { PlantMilestones } from "../milestones/PlantMilestones";
 import { FirstWeeksCard } from "./FirstWeeksCard";
 import { LightCard } from "./LightCard";
@@ -79,7 +79,7 @@ export function PlantPage() {
       <FindingsCard plant={data} />
       <PlantConversations plantId={data.id} plantName={data.nickname} canEdit={canEdit} />
       <LightCard plant={data} />
-      <SensorsCard plantId={data.id} plantName={data.nickname} canEdit={canEdit} />
+      <PlantSensorsCard plant={data} canEdit={canEdit} />
       <PlantPhotos
         plant={data}
         canEdit={canEdit}

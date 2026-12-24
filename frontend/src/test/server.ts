@@ -111,6 +111,10 @@ export const server = setupServer(
   ),
   // Only its humidity estimate is read from here; the rest comes with the sites.
   http.get("*/api/v1/locations/:id", () => HttpResponse.json({ humidity_estimate: null })),
+  // No plugin that reads sensors is on, so a room's page has no Sensors card.
+  http.get("*/api/v1/locations/:id/sensors", () =>
+    HttpResponse.json({ items: [], count: 0, plugin_on: false }),
+  ),
   // The plant page's label asks for the public address: none set, unless a test says so.
   http.get("*/api/v1/about", () =>
     HttpResponse.json({
@@ -155,7 +159,7 @@ export const server = setupServer(
   http.get("*/api/v1/plants/:plantId/routine-suggestion", () => HttpResponse.json([])),
   // No plugin that reads sensors is on, so the plant page has no Sensors card.
   http.get("*/api/v1/plants/:plantId/sensors", () =>
-    HttpResponse.json({ items: [], count: 0, plugin_on: false }),
+    HttpResponse.json({ items: [], count: 0, room: [], plugin_on: false }),
   ),
   http.get("*/api/v1/plants/:plantId/timeline", () =>
     HttpResponse.json({ items: [], next_cursor: null }),

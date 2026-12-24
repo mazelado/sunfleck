@@ -10,4 +10,7 @@ ILLUMINANCE = "illuminance"
 TEMPERATURE = "temperature"
 HUMIDITY = "humidity"
 
+# The air around the plant: a week of it is used for watering indoors.
+AIR_KINDS: tuple[str, ...] = (TEMPERATURE, HUMIDITY)
+
 KINDS: tuple[str, ...] = (SOIL_MOISTURE, ILLUMINANCE, TEMPERATURE, HUMIDITY)
