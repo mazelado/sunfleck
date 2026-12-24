@@ -27,15 +27,19 @@ export function useSitterPage(token: string) {
 }
 
 export function useSitterLogCare(token: string) {
+  const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (care: SitterCare) =>
       unwrap(
         await api.POST("/api/v1/sit/{token}/care", { params: { path: { token } }, body: care }),
       ),
+    // A page asked for before this was logged would still list it as to do.
+    onSuccess: () => queryClient.cancelQueries({ queryKey: ["sit", token] }),
   });
 }
 
 export function useSitterUndo(token: string) {
+  const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (eventId: number) => {
       unwrap(
@@ -44,6 +48,8 @@ export function useSitterUndo(token: string) {
         }),
       );
     },
+    // It's to do again: the page may have been loaded since it was done, without it.
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["sit", token] }),
   });
 }
 

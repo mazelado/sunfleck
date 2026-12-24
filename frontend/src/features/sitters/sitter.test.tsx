@@ -140,6 +140,35 @@ describe("a plant sitter's page", () => {
     expect(screen.getByRole("button", { name: "Undo: Rotate Fern" })).toBeVisible();
   });
 
+  it.each(["the sitter takes it back", "the household takes it back"])(
+    "shows care as to do again after a reload, when %s",
+    async (who) => {
+      let tasks = [water];
+      withLink();
+      server.use(
+        http.get("*/api/v1/sit/abc", () => HttpResponse.json({ ...page, tasks })),
+        http.delete("*/api/v1/sit/abc/care/41", () => {
+          tasks = [water];
+          return new HttpResponse(null, { status: 204 });
+        }),
+      );
+      const first = renderApp("/sit/abc");
+      await first.user.click(await screen.findByRole("button", { name: "Watered: Monty" }));
+      await first.user.click(screen.getByRole("button", { name: "A little damp" }));
+      await screen.findByText("Done");
+      first.unmount();
+      tasks = who === "the sitter takes it back" ? [] : [water];
+
+      const { user } = renderApp("/sit/abc");
+      if (tasks.length === 0) {
+        await user.click(await screen.findByRole("button", { name: "Undo: Water Monty" }));
+      }
+
+      expect(await screen.findByRole("button", { name: "Watered: Monty" })).toBeVisible();
+      expect(screen.queryByText("Done")).not.toBeInTheDocument();
+    },
+  );
+
   it("says so when the link ends while the page is open", async () => {
     withLink({ ...page, tasks: [rotate] });
     const { user } = renderApp("/sit/abc");

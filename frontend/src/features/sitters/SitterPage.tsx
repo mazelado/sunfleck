@@ -31,6 +31,7 @@ export function SitterPage() {
       key={page.data.today}
       token={token}
       data={page.data}
+      loadedAt={page.dataUpdatedAt}
       onLinkProblem={() => void page.refetch()}
     />
   );
