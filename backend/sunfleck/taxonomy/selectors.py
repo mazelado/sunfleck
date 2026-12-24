@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 
 from sunfleck.prediction.symptoms import Symptom, symptoms_from
-from sunfleck.taxonomy.models import CareDataset, Taxon, fold
+from sunfleck.taxonomy.models import CareDataset, Taxon, TaxonRank, fold
 
 MIN_QUERY_LENGTH = 2
 
@@ -50,6 +50,19 @@ def search_taxa(query: str, limit: int = 20) -> list[SearchHit]:
         SearchHit(taxon, None if name == taxon.scientific_name else name)
         for *_, taxon, name in ranked[:limit]
     ]
+
+
+def kinds_known_harmful(taxon: Taxon) -> tuple[list[Taxon], list[Taxon]]:
+    """For a genus the dataset doesn't call toxic itself: its species known to be toxic to pets,
+    and those known to harm people. A source about one species says nothing about the others, so
+    the genus isn't flagged, but "not known" alone would hide what is known."""
+    if taxon.rank != TaxonRank.GENUS or (taxon.toxicity and taxon.harmful_to_people):
+        return [], []
+    species = list(Taxon.objects.filter(genus=taxon.genus, rank=TaxonRank.SPECIES))
+    return (
+        [] if taxon.toxicity else [each for each in species if each.toxicity],
+        [] if taxon.harmful_to_people else [each for each in species if each.harmful_to_people],
+    )
 
 
 @dataclass(frozen=True)

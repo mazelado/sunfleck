@@ -26,7 +26,7 @@ from sunfleck.taxonomy.models import (
     translated,
     translated_names,
 )
-from sunfleck.taxonomy.selectors import search_taxa
+from sunfleck.taxonomy.selectors import kinds_known_harmful, search_taxa
 
 router = Router(tags=["taxonomy"], auth=django_auth)
 
@@ -128,6 +128,19 @@ class HarmToPeopleOut(Schema):
     note: str | None
 
 
+class KindOut(Schema):
+    id: int
+    scientific_name: str
+    common_name: str | None
+
+
+class HarmfulKindsOut(Schema):
+    """A genus's species known to be harmful, where nothing is known about the genus itself."""
+
+    to_pets: list[KindOut]
+    to_people: list[KindOut]
+
+
 class CropStepOut(Schema):
     action: Literal["sow_indoors", "sow_outdoors", "plant_out"]
     after: Literal["last_frost", "first_frost"] = Field(description="The frost date it's timed by.")
@@ -167,6 +180,9 @@ class SpeciesOut(Schema):
     toxicity: ToxicityOut | None = None
     harmful_to_people: HarmToPeopleOut | None = None
     crop: CropOut | None = None
+    harmful_kinds: HarmfulKindsOut | None = Field(
+        default=None, description="Only when reading one genus, not in lists or searches."
+    )
 
 
 class SpeciesHitOut(SpeciesOut):
@@ -286,6 +302,24 @@ def harm_to_people_out(taxon: Taxon, lang: str) -> HarmToPeopleOut | None:
     )
 
 
+def harmful_kinds_out(taxon: Taxon, lang: str) -> HarmfulKindsOut | None:
+    """Makes a query for a genus, so it's not for lists. Also used by the plants API."""
+    to_pets, to_people = (
+        [
+            KindOut(
+                id=each.pk,
+                scientific_name=each.scientific_name,
+                common_name=next(iter(translated_names(each.common_names, lang)), None),
+            )
+            for each in kinds
+        ]
+        for kinds in kinds_known_harmful(taxon)
+    )
+    if not to_pets and not to_people:
+        return None
+    return HarmfulKindsOut(to_pets=to_pets, to_people=to_people)
+
+
 def toxicity_out(taxon: Taxon, lang: str) -> ToxicityOut | None:
     """Also used by the plants API."""
     toxicity = taxon.toxicity
@@ -341,7 +375,10 @@ def get_species(request: HttpRequest, taxon_id: int) -> SpeciesOut:
     taxon = Taxon.objects.select_related("archetype").filter(pk=taxon_id).first()
     if taxon is None:
         raise ApiError(404, "species_not_found", "This species isn't in the list.")
-    return species_out(taxon, language(request))
+    lang = language(request)
+    species = species_out(taxon, lang)
+    species.harmful_kinds = harmful_kinds_out(taxon, lang)
+    return species
 
 
 @router.get("/care-profiles", response=list[CareProfileSummaryOut])

@@ -3974,6 +3974,16 @@ export interface components {
              */
             sources: string[];
         };
+        /**
+         * HarmfulKindsOut
+         * @description A genus's species known to be harmful, where nothing is known about the genus itself.
+         */
+        HarmfulKindsOut: {
+            /** To People */
+            to_people: components["schemas"]["KindOut"][];
+            /** To Pets */
+            to_pets: components["schemas"]["KindOut"][];
+        };
         /** HarvestIn */
         HarvestIn: {
             /** Amount */
@@ -4264,6 +4274,15 @@ export interface components {
             /** Invited By */
             invited_by: string | null;
             role: components["schemas"]["Role"];
+        };
+        /** KindOut */
+        KindOut: {
+            /** Common Name */
+            common_name: string | null;
+            /** Id */
+            id: number;
+            /** Scientific Name */
+            scientific_name: string;
         };
         /** LastFertilizingOut */
         LastFertilizingOut: {
@@ -5258,6 +5277,8 @@ export interface components {
         PlantSpeciesOut: {
             /** Common Name */
             common_name: string | null;
+            /** @description Only when reading one plant, not in lists. */
+            harmful_kinds?: components["schemas"]["HarmfulKindsOut"] | null;
             /** @description Known harm to people; None means unknown, never safe. */
             harmful_to_people?: components["schemas"]["HarmToPeopleOut"] | null;
             /** Id */
@@ -6476,6 +6497,8 @@ export interface components {
             crop?: components["schemas"]["CropOut"] | null;
             /** Family */
             family: string;
+            /** @description Only when reading one genus, not in lists or searches. */
+            harmful_kinds?: components["schemas"]["HarmfulKindsOut"] | null;
             harmful_to_people?: components["schemas"]["HarmToPeopleOut"] | null;
             /** Id */
             id: number;
@@ -6509,6 +6532,8 @@ export interface components {
             crop?: components["schemas"]["CropOut"] | null;
             /** Family */
             family: string;
+            /** @description Only when reading one genus, not in lists or searches. */
+            harmful_kinds?: components["schemas"]["HarmfulKindsOut"] | null;
             harmful_to_people?: components["schemas"]["HarmToPeopleOut"] | null;
             /** Id */
             id: number;

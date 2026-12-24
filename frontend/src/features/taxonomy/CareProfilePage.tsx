@@ -8,6 +8,7 @@ import { ErrorAlert } from "../../components/ErrorAlert";
 import { FullPageLoader } from "../../components/FullPageLoader";
 import { CareProfileFacts } from "./CareProfileFacts";
 import { ProfilePlants } from "./ProfilePlants";
+import { useSouthern } from "./useSouthern";
 
 const SEASONS = ["spring", "summer", "autumn", "winter"] as const;
 
@@ -15,6 +16,7 @@ export function CareProfilePage() {
   const { t } = useTranslation();
   const key = useParams().key ?? "";
   const profile = useCareProfile(key);
+  const southern = useSouthern();
 
   if (profile.isPending) {
     return <FullPageLoader />;
@@ -41,7 +43,7 @@ export function CareProfilePage() {
         }
       />
       <Paper withBorder radius="lg" p="lg">
-        <CareProfileFacts profile={data} />
+        <CareProfileFacts profile={data} southern={southern} />
       </Paper>
       <ProfilePlants profile={data.key} />
       <ProfileDetails profile={data} />

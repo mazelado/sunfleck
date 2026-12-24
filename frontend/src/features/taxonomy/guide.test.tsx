@@ -112,6 +112,69 @@ describe("care guide", () => {
     expect(screen.queryByRole("link", { name: /^Tropical aroid/ })).not.toBeInTheDocument();
   });
 
+  it("finds care profiles by name too, and says how many matches there are", async () => {
+    signInAs(gardener);
+    withReferenceData();
+    const { user } = renderApp("/guide");
+    const search = await screen.findByRole("searchbox", { name: "Search plants" });
+
+    await user.type(search, "aroids");
+    expect(await screen.findByText("1 match")).toHaveAttribute("role", "status");
+    expect(screen.getByRole("link", { name: "Tropical aroid Care profile" })).toHaveAttribute(
+      "href",
+      "/guide/profiles/tropical_aroid",
+    );
+
+    await user.clear(search);
+    await user.type(search, "zzz");
+    expect(await screen.findByText(/^No plants found/)).toHaveAttribute("role", "status");
+  });
+
+  it("gives the months for a home in the southern hemisphere", async () => {
+    signInAs(gardener);
+    withReferenceData();
+    server.use(
+      http.get("*/api/v1/sites", () =>
+        HttpResponse.json([{ id: 1, name: "Home", latitude: -33.9, locations: [] }]),
+      ),
+    );
+    renderApp("/guide/profiles/tropical_aroid");
+
+    expect(
+      await screen.findByText(wholeLine("Every 30 days, but not in May–Aug, at half strength")),
+    ).toBeVisible();
+  });
+
+  it("names a genus's kinds that are known to be toxic", async () => {
+    signInAs(gardener);
+    withReferenceData();
+    server.use(
+      http.get("*/api/v1/species/3", () =>
+        HttpResponse.json({
+          ...deliciosa,
+          scientific_name: "Monstera",
+          rank: "genus",
+          harmful_kinds: {
+            to_pets: [
+              { id: 4, scientific_name: "Monstera adansonii", common_name: null },
+              { id: 5, scientific_name: "Monstera deliciosa", common_name: "Swiss cheese plant" },
+            ],
+            to_people: [],
+          },
+        }),
+      ),
+    );
+    renderApp("/guide/species/3");
+
+    expect(await screen.findByText("Some kinds are known to be toxic to pets")).toBeVisible();
+    expect(screen.getByRole("link", { name: "Monstera adansonii" })).toHaveAttribute(
+      "href",
+      "/guide/species/4",
+    );
+    expect(screen.queryByText(/^Toxicity to pets: not known/)).not.toBeInTheDocument();
+    expect(screen.getByText(/^Toxicity to people: not known/)).toBeVisible();
+  });
+
   it("finds plants by older names and lists care profiles by setting", async () => {
     signInAs(gardener);
     withReferenceData();

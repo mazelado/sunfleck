@@ -54,6 +54,7 @@ def test_search_species(client_as: ClientAs) -> None:
             "note": "Insoluble calcium oxalates",
         },
         "harmful_to_people": MONSTERA_HARM,
+        "harmful_kinds": None,
         "crop": None,
         "matched_name": "Swiss cheese plant",
     }
@@ -174,6 +175,32 @@ def test_harm_to_people_is_unknown_without_a_source(client_as: ClientAs) -> None
 
 
 @pytest.mark.django_db
+def test_a_genus_names_its_kinds_known_to_be_harmful(client_as: ClientAs) -> None:
+    client = client_as(Role.GARDENER)
+
+    def kinds(name: str) -> Any:
+        return client.get(f"/api/v1/species/{_taxon(name).pk}").json()["harmful_kinds"]
+
+    monstera = kinds("Monstera")
+    assert [kind["scientific_name"] for kind in monstera["to_pets"]] == [
+        "Monstera adansonii",
+        "Monstera deliciosa",
+    ]
+    assert monstera["to_pets"][1]["common_name"] == "Swiss cheese plant"
+    assert monstera["to_people"] == []  # the genus itself is known to harm people
+    # Only what a source says: rosemary's entry isn't about sage.
+    assert [kind["scientific_name"] for kind in kinds("Salvia")["to_people"]] == [
+        "Salvia rosmarinus"
+    ]
+    assert kinds("Monstera deliciosa") is None  # a species has its own
+    assert kinds("Lithops") is None
+
+    genus = _taxon("Monstera").pk
+    plant = send(client, "POST", "/api/v1/plants", {"nickname": "Monty", "taxon_id": genus})
+    assert plant.json()["species"]["harmful_kinds"] == monstera
+
+
+@pytest.mark.django_db
 def test_list_and_read_care_profiles(client_as: ClientAs) -> None:
     client = client_as(Role.VIEWER)
 
@@ -267,6 +294,7 @@ def test_plant_gets_its_species_care_profile(client_as: ClientAs) -> None:
             "note": "Insoluble calcium oxalates",
         },
         "harmful_to_people": MONSTERA_HARM,
+        "harmful_kinds": None,
     }
     assert plant["care_profile"] == {
         "key": "tropical_aroid",

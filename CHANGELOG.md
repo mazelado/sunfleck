@@ -108,6 +108,15 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 - **Today is clearer when something's different:** it has **Try again** when it can't be loaded, tells
   Viewers who marks care done, doesn't say "All caught up" under a weather warning, and shows the
   date at home when you're in another time zone (#500).
+- **A group of plants says which of its kinds are toxic:** Monstera's page said "Toxicity to pets:
+  not known", though both kinds of Monstera in the Care guide are known to be toxic. Now pages for
+  a whole genus name those kinds, for pets and for people, as does the page of a plant whose species
+  is only a genus.
+- **The Care guide's months fit the southern hemisphere:** they were always the northern ones, so
+  it said not to fertilize in the growing season. A plant's own page was already right.
+- **Searching the Care guide finds care profiles too:** "succulent" and "herbs" found nothing. Screen
+  readers now hear how many matches there are.
+- **The keyboard's place shows on cards that are links,** such as care profiles and plants.
 
 ## [2.10.0] - 2026-12-23
 

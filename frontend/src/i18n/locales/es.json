@@ -1410,6 +1410,9 @@
       "skinOnly": "Tocarla puede irritar la piel o causar alergia",
       "unknown": "Toxicidad para las personas: no se conoce. Eso no significa que sea segura: si alguien la ha comido, llama a un centro de toxicología."
     },
+    "somePets": "Se sabe que algunas especies son tóxicas para las mascotas",
+    "somePeople": "Se sabe que algunas especies son dañinas para las personas",
+    "otherKinds": "De las demás especies no se sabe. Eso no significa que sean seguras.",
     "details": "Detalles y fuentes"
   },
   "calendar": {
@@ -1630,6 +1633,8 @@
     "searchLabel": "Buscar plantas",
     "searchPlaceholder": "p. ej., Monstera, lengua de suegra",
     "searchHint": "Escribe al menos 2 letras.",
+    "resultCount_one": "{{count}} resultado",
+    "resultCount_other": "{{count}} resultados",
     "noResults": "No se ha encontrado ninguna planta. Prueba con el nombre científico o elige un perfil de cuidados más abajo.",
     "matched": "otro nombre: {{name}}",
     "profiles": "Perfiles de cuidados",

@@ -1264,6 +1264,8 @@
     "searchLabel": "Search plants",
     "searchPlaceholder": "e.g. Monstera, snake plant",
     "searchHint": "Type at least 2 letters.",
+    "resultCount_one": "{{count}} match",
+    "resultCount_other": "{{count}} matches",
     "noResults": "No plants found. Try the scientific name, or pick a care profile below.",
     "matched": "also known as {{name}}",
     "profiles": "Care profiles",
@@ -2107,6 +2109,9 @@
       "skinOnly": "Touching it can irritate skin or cause an allergy",
       "unknown": "Toxicity to people: not known. That doesn't mean it's safe: if someone has eaten it, call a poison control centre."
     },
+    "somePets": "Some kinds are known to be toxic to pets",
+    "somePeople": "Some kinds are known to harm people",
+    "otherKinds": "Nothing is known about its other kinds, which doesn't mean they're safe.",
     "details": "Details and sources"
   },
   "putOff": {
