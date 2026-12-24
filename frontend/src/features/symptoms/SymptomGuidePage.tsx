@@ -1,4 +1,4 @@
-import { Chip, Container, Group, Stack, Text } from "@mantine/core";
+import { Chip, Container, Group, Loader, Stack, Text } from "@mantine/core";
 import { useReducedMotion } from "@mantine/hooks";
 import { useEffect, useId, useRef } from "react";
 import { useTranslation } from "react-i18next";
@@ -6,7 +6,7 @@ import { useParams, useSearchParams } from "react-router";
 
 import { usePlant } from "../../api/plants";
 import { useSymptomGuide } from "../../api/symptoms";
-import { ErrorAlert } from "../../components/ErrorAlert";
+import { LoadError } from "../../components/LoadError";
 import { PageLoadError } from "../../components/PageLoadError";
 import { PageHeader } from "../../components/PageHeader";
 import { useCanEdit } from "../../lib/useCanEdit";
@@ -26,6 +26,8 @@ export function SymptomGuidePage() {
   const [params, setParams] = useSearchParams();
   const symptom = params.get("symptom");
   const plant = usePlant(plantId);
+  // The list on its own, so it stays while the causes of a symptom load, or can't.
+  const list = useSymptomGuide(plantId, null);
   const guide = useSymptomGuide(plantId, symptom);
   const canEdit = useCanEdit();
   const labelId = useId();
@@ -46,7 +48,7 @@ export function SymptomGuidePage() {
     }
   }, [ranked, symptom, reducedMotion]);
 
-  if (plant.isPending || guide.isPending) return <PlantSkeleton />;
+  if (plant.isPending || list.isPending) return <PlantSkeleton />;
   if (!plant.data) {
     return (
       <PageLoadError
@@ -57,16 +59,17 @@ export function SymptomGuidePage() {
     );
   }
   const name = plant.data.nickname;
-  if (!guide.data) {
+  if (!list.data) {
     return (
       <PageLoadError
         title={t("symptomGuide.title", { plant: name })}
         back={{ to: `/plants/${String(plantId)}`, label: name }}
-        query={guide}
+        query={list}
       />
     );
   }
-  const { ranking } = guide.data;
+  // Not the causes of the symptom chosen before, while these load.
+  const ranking = ranked === symptom ? guide.data?.ranking : null;
 
   return (
     <Container size="reading" px={0}>
@@ -95,15 +98,18 @@ export function SymptomGuidePage() {
                 tapped.current = false;
               }}
             >
-              {guide.data.symptoms.map((key) => (
-                <Chip key={key} value={key} variant="outline">
+              {list.data.symptoms.map((key) => (
+                <Chip key={key} name={labelId} value={key} variant="outline">
                   {symptomName(key, t)}
                 </Chip>
               ))}
             </Group>
           </Chip.Group>
         </Stack>
-        {guide.error && <ErrorAlert error={guide.error} />}
+        {symptom && guide.isFetching && !ranking && (
+          <Loader size="sm" role="status" aria-label={t("common.loading")} />
+        )}
+        {symptom && <LoadError query={guide} />}
         {ranking && (
           <div ref={result}>
             <SymptomResult ranking={ranking} plantName={name} />

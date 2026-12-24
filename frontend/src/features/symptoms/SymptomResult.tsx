@@ -27,7 +27,9 @@ export function SymptomResult({
           ? t("symptomGuide.mostLikely", { plant: plantName })
           : ranking.causes.length === 1
             ? t("symptomGuide.theCause")
-            : t("symptomGuide.cantTell", { plant: plantName })}
+            : ranking.causes.some((cause) => cause.signals.length > 0)
+              ? t("symptomGuide.fitsSeveral", { plant: plantName })
+              : t("symptomGuide.cantTell", { plant: plantName })}
       </Title>
       {likely ? (
         <>

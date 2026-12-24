@@ -108,10 +108,10 @@ export function RoomStep({ site, step, of, onBack, onDone }: RoomStepProps) {
             }}
           >
             <Group gap="xs" role="radiogroup" aria-labelledby={windowLabel}>
-              <Chip value="yes" variant="outline">
+              <Chip name={windowLabel} value="yes" variant="outline">
                 {t("welcome.room.windowYes")}
               </Chip>
-              <Chip value="no" variant="outline">
+              <Chip name={windowLabel} value="no" variant="outline">
                 {t("welcome.room.windowNo")}
               </Chip>
             </Group>

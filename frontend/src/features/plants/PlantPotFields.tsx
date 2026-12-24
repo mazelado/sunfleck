@@ -4,8 +4,11 @@ import { useEffect, useId, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation } from "react-router";
 
-import { lengthUnit, type UnitSystem } from "../../lib/units";
+import { cmToDisplay, lengthUnit, type UnitSystem } from "../../lib/units";
 import type { PlantFormValues } from "./plantForm";
+
+/** As large as Sunfleck takes them. */
+const MAX_POT_CM = 500;
 
 interface PlantPotFieldsProps {
   form: UseFormReturnType<PlantFormValues>;
@@ -30,7 +33,10 @@ export function PlantPotFields({ form, units }: PlantPotFieldsProps) {
         <NumberInput
           ref={diameter}
           label={`${t("plants.potDiameter")} (${lengthUnit(units)})`}
+          placeholder={t("common.optional")}
           min={1}
+          max={cmToDisplay(MAX_POT_CM, units)}
+          allowDecimal={false}
           aria-describedby={potHelpId}
           {...form.getInputProps("potDiameter")}
         />
@@ -38,6 +44,8 @@ export function PlantPotFields({ form, units }: PlantPotFieldsProps) {
           label={`${t("plants.potHeight")} (${lengthUnit(units)})`}
           placeholder={t("common.optional")}
           min={1}
+          max={cmToDisplay(MAX_POT_CM, units)}
+          allowDecimal={false}
           aria-describedby={potHelpId}
           {...form.getInputProps("potHeight")}
         />

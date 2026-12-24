@@ -74,7 +74,7 @@ export function LightPicker({
               <NumberInput
                 ml={32}
                 maw={240}
-                size="xs"
+                size="sm"
                 label={`${
                   light.kind === "window"
                     ? t("plants.distanceFromWindow")
@@ -82,6 +82,7 @@ export function LightPicker({
                 } (${lengthUnit(units)})`}
                 description={t("common.optional")}
                 min={0}
+                allowDecimal={false}
                 value={choice.distance}
                 onChange={(value) => {
                   onChange(light.id, {

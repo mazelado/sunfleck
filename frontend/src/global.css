@@ -345,6 +345,14 @@ html[data-keyboard="open"] .sunfleck-form-actions {
   position: static;
 }
 
+/* So does a chip's, on a narrow screen. */
+.mantine-Chip-label {
+  height: auto;
+  min-height: var(--chip-size);
+  max-width: 100%;
+  white-space: normal;
+}
+
 /* A long label takes a second line rather than being cut, or pushing the page sideways. */
 .sunfleck-long-button {
   display: inline-flex;

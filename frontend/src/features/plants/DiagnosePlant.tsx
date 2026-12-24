@@ -56,6 +56,8 @@ export function DiagnosePlant({ plantId, plantName }: { plantId: number; plantNa
         }}
         title={t("diagnosis.title", { name: plantName })}
         size="lg"
+        // A tap beside it would lose the photo and the words.
+        closeOnClickOutside={false}
       >
         {/* It starts again each time the dialog opens. */}
         {opened && <DiagnoseForm plantId={plantId} />}
@@ -125,7 +127,7 @@ function DiagnoseForm({ plantId }: { plantId: number }) {
       <Stack>
         <Text size="sm">{t("diagnosis.intro")}</Text>
         <Group>
-          <FileButton onChange={(file) => void choose(file)} accept="image/*" capture="environment">
+          <FileButton onChange={(file) => void choose(file)} accept="image/*">
             {(props) => (
               <Button
                 {...props}

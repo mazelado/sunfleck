@@ -1,4 +1,4 @@
-import { Button, Group, Loader, NumberInput, Stack, Text } from "@mantine/core";
+import { Button, Center, Group, Loader, NumberInput, Stack, Text } from "@mantine/core";
 import type { GetInputPropsReturnType } from "@mantine/form";
 import { IconCurrentLocation } from "@tabler/icons-react";
 import { lazy, Suspense, useState } from "react";
@@ -6,6 +6,11 @@ import { useTranslation } from "react-i18next";
 
 // The map library is large, so it's only downloaded when a place's position is asked for.
 const MapPicker = lazy(() => import("./MapPicker"));
+/** The map's own height, so nothing moves when it arrives. */
+const MAP_HEIGHT = 260;
+
+/** Both coordinates in one text, as maps give them: "52.3702, 4.8952". */
+const PAIR = /^\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$/;
 
 interface SitePositionFieldsProps {
   latitude: number | "";
@@ -56,7 +61,13 @@ export function SitePositionFields({
       <Text size="xs" c="dimmed">
         {t("places.whereHelp")}
       </Text>
-      <Suspense fallback={<Loader size="sm" role="status" aria-label={t("places.loadingMap")} />}>
+      <Suspense
+        fallback={
+          <Center h={MAP_HEIGHT}>
+            <Loader size="sm" role="status" aria-label={t("places.loadingMap")} />
+          </Center>
+        }
+      >
         <MapPicker
           latitude={latitude === "" ? null : latitude}
           longitude={longitude === "" ? null : longitude}
@@ -80,11 +91,22 @@ export function SitePositionFields({
           {t("places.locationUnavailable")}
         </Text>
       )}
-      <Group grow>
+      <Group
+        grow
+        align="flex-start"
+        onPaste={(event) => {
+          const pair = PAIR.exec(event.clipboardData.getData("text"));
+          if (!pair) return;
+          event.preventDefault();
+          pick(Number(pair[1]), Number(pair[2]));
+        }}
+      >
         <NumberInput
           label={t("places.latitude")}
           min={-90}
           max={90}
+          // A wrong number is said to be wrong when saving, not changed to 90 without a word.
+          clampBehavior="none"
           decimalScale={6}
           withAsterisk
           aria-required
@@ -94,6 +116,7 @@ export function SitePositionFields({
           label={t("places.longitude")}
           min={-180}
           max={180}
+          clampBehavior="none"
           decimalScale={6}
           withAsterisk
           aria-required

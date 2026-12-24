@@ -14,7 +14,7 @@ describe("when the plant form can't load or save", () => {
     let failing = true;
     server.use(
       http.get("*/api/v1/sites", () =>
-        failing ? apiError(403, "forbidden") : HttpResponse.json([site()]),
+        failing ? apiError(403, "permission_denied") : HttpResponse.json([site()]),
       ),
     );
     const { user } = renderApp("/plants/7/edit");

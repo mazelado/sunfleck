@@ -1081,7 +1081,8 @@ describe("plant page", () => {
     expect(ask).toBeDisabled();
     const fileInput = dialog.querySelector<HTMLInputElement>('input[type="file"]');
     if (!fileInput) throw new Error("No file input");
-    expect(fileInput).toHaveAttribute("capture", "environment");
+    // A photo already on the phone will do too.
+    expect(fileInput).not.toHaveAttribute("capture");
     const chosen = new File(["not really a jpeg"], "leaves.jpg", { type: "image/jpeg" });
     await user.upload(fileInput, chosen);
     await user.type(

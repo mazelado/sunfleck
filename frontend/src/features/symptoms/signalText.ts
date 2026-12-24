@@ -34,7 +34,9 @@ export function signalText(signal: Signal, t: TFunction, units: UnitSystem, loca
       return t(`symptomGuide.signals.${signal.code}Inside`, { ...values, location: d.location });
     }
     case "new_plant":
-      return t("symptomGuide.signals.new_plant", { count: Number(d.days) });
+      return Number(d.days) === 0
+        ? t("symptomGuide.signals.newToday")
+        : t("symptomGuide.signals.new_plant", { count: Number(d.days) });
     case "not_fed":
       return t("symptomGuide.signals.not_fed", {
         count: Number(d.days),

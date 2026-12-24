@@ -38,6 +38,9 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 - **A care profile's sources are links,** folded under **4 sources**, so they no longer take more
   room than the care (#505).
 - **The glossary starts with all its words,** each a link to its entry (#504).
+- **The plant form keeps up with you:** choosing another species changes the name it filled in, a
+  photo you took away can be chosen again, and a pair of coordinates copied from a map fills in both
+  fields (#514).
 
 - **A room says what's missing to know its light,** such as **No window or grow light added** or
   **Sun not set**, instead of "No light estimate". Windows are listed by the way they face,
@@ -201,6 +204,12 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 - **When a form can't be saved, you see why:** the message is right above **Save**, and what's too
   long, too large or not valid is marked at its field. A page that can't be loaded keeps its title,
   a way back and **Try again**, and says at once when you aren't allowed to see it (#513).
+- **What's wrong with a plant:** choosing another symptom no longer shows the causes of the one
+  before, when several causes fit equally well it says so, and long symptoms no longer push the page
+  sideways on a small phone (#514).
+- **Questions to the AI aren't lost:** leaving with one you haven't sent asks first, and a suggested
+  question no longer replaces yours. A photo for a diagnosis can come from your phone's photos too,
+  not only its camera (#514).
 
 ## [2.10.0] - 2026-12-23
 

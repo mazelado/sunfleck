@@ -19,7 +19,7 @@
     "edit": "Edit",
     "delete": "Delete",
     "back": "Back",
-    "optional": "optional",
+    "optional": "Optional",
     "moreActions": "More actions",
     "backTo": "Back to {{page}}"
   },
@@ -194,7 +194,8 @@
     "checkThis": "Too long, too large or not valid",
     "required": "Required",
     "email": "Enter a valid email address",
-    "passwordsDiffer": "The passwords don't match"
+    "passwordsDiffer": "The passwords don't match",
+    "notYet": "Choose today or earlier"
   },
   "errors": {
     "setup_already_completed": "Sunfleck has already been set up. Sign in instead.",
@@ -918,7 +919,8 @@
       "biggerPot": "Choose a pot only a little bigger: about {{size}} wider.",
       "log": "Log a repot"
     },
-    "notShown": "This plant can't be shown"
+    "notShown": "This plant can't be shown",
+    "moreDetailsEditing": "More details: status, pot material, soil, notes"
   },
   "report": {
     "title": "Looking back",
@@ -2553,7 +2555,8 @@
       "fed_often_one": "{{count}} of its last {{of}} fertilizings came earlier than suggested.",
       "fed_often_other": "{{count}} of its last {{of}} fertilizings came earlier than suggested.",
       "dormant": "It's dormant.",
-      "winter": "It's winter, when most plants rest."
+      "winter": "It's winter, when most plants rest.",
+      "newToday": "Arrived today."
     },
     "causes": {
       "too_much_water": {
@@ -2632,7 +2635,8 @@
         "title": "Resting season",
         "todo": "Most plants grow slowly or not at all in winter, and need less water then. Growth starts again in spring."
       }
-    }
+    },
+    "fitsSeveral": "More than one cause fits {{plant}}'s data"
   },
   "findings": {
     "title": "What Sunfleck noticed",
