@@ -297,9 +297,70 @@ describe("first-run flow", () => {
       "POST /sites",
       "POST /sites/5/locations/several",
       "PUT /sites/5",
-      "PUT /locations/50",
       "DELETE /light-sources/60",
+      "PUT /locations/50",
     ]);
+  });
+
+  it("can turn a room with a window into a spot outdoors, and back", async () => {
+    signInAs(gardener);
+    let windows = [southWindow];
+    let sent: unknown;
+    server.use(
+      http.get("*/api/v1/sites", () => HttpResponse.json([home])),
+      http.post("*/api/v1/sites/5/locations/several", () =>
+        HttpResponse.json([{ ...kitchen, light_sources: windows }], { status: 201 }),
+      ),
+      http.put("*/api/v1/locations/50", async ({ request }) => {
+        const { kind } = (await request.json()) as { kind: string };
+        if (kind === "outdoor" && windows.length > 0) {
+          return apiError(409, "location_has_light_sources");
+        }
+        return HttpResponse.json({ ...kitchen, kind, light_sources: windows });
+      }),
+      http.delete("*/api/v1/light-sources/60", () => {
+        windows = [];
+        return new HttpResponse(null, { status: 204 });
+      }),
+      http.post("*/api/v1/locations/50/light-sources", () => {
+        windows = [{ ...southWindow, id: 61 }];
+        return HttpResponse.json(windows[0], { status: 201 });
+      }),
+      http.post("*/api/v1/plants", async ({ request }) => {
+        sent = await request.json();
+        return apiError(500, "server_error");
+      }),
+    );
+    const { user } = renderApp("/welcome");
+    const press = async (name: string) => {
+      await user.click(await screen.findByRole("button", { name }));
+    };
+    const faceSouth = async () => {
+      await user.click(screen.getByRole("combobox", { name: /Direction it faces/ }));
+      await user.click(await screen.findByRole("option", { name: "south" }));
+    };
+
+    await user.type(await screen.findByRole("textbox", { name: /^Name/ }), "Kitchen");
+    await faceSouth();
+    await press("Next: the plant");
+    await press("Back");
+    await user.click(await screen.findByRole("radio", { name: "Outdoor" }));
+    await press("Next: the plant");
+    expect(await screen.findByRole("heading", { name: "Which plant is it?" })).toBeVisible();
+    expect(windows).toEqual([]);
+
+    // Indoors again, with a window: the plant gets its light.
+    await press("Back");
+    await user.click(await screen.findByRole("radio", { name: "Indoor" }));
+    await user.click(await screen.findByRole("radio", { name: "Yes" }));
+    await faceSouth();
+    await press("Next: the plant");
+    await screen.findByRole("heading", { name: "Which plant is it?" });
+    await user.type(await screen.findByRole("textbox", { name: /^Name/ }), "Monty");
+    await press("Next: its last watering");
+    await press("Finish");
+    expect(await screen.findByRole("alert")).toBeVisible();
+    expect(sent).toMatchObject({ light_sources: [{ light_source_id: 61, distance_cm: null }] });
   });
 
   it("comes back to a room with its window", async () => {
