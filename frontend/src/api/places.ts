@@ -270,6 +270,14 @@ export function useChangeRoom() {
       room: { location: Location; light: LightSource | null };
       wanted: RoomInput;
     }) => {
+      // First, since a spot outdoors can't have a window.
+      if (light && !direction) {
+        const removed = await api.DELETE("/api/v1/light-sources/{light_id}", {
+          params: { path: { light_id: light.id } },
+        });
+        // Gone already, when an earlier try stopped after this.
+        if (removed.response.status !== 404) unwrap(removed);
+      }
       const changed = unwrap(
         await api.PUT("/api/v1/locations/{location_id}", {
           params: { path: { location_id: location.id } },
@@ -277,16 +285,7 @@ export function useChangeRoom() {
           body: { name, kind },
         }),
       );
-      if (!direction) {
-        if (light) {
-          unwrap(
-            await api.DELETE("/api/v1/light-sources/{light_id}", {
-              params: { path: { light_id: light.id } },
-            }),
-          );
-        }
-        return { location: changed, light: null };
-      }
+      if (!direction) return { location: changed, light: null };
       const body: LightSourceInput = {
         kind: "window",
         name: light?.name ?? "",
@@ -294,16 +293,18 @@ export function useChangeRoom() {
         enabled: true,
         ppfd_distance_cm: light?.ppfd_distance_cm ?? 30,
       };
-      const saved = light
-        ? await api.PUT("/api/v1/light-sources/{light_id}", {
-            params: { path: { light_id: light.id } },
-            body,
-          })
-        : await api.POST("/api/v1/locations/{location_id}/light-sources", {
-            params: { path: { location_id: location.id } },
-            body,
-          });
-      return { location: changed, light: unwrap(saved) };
+      const saved = unwrap(
+        light
+          ? await api.PUT("/api/v1/light-sources/{light_id}", {
+              params: { path: { light_id: light.id } },
+              body,
+            })
+          : await api.POST("/api/v1/locations/{location_id}/light-sources", {
+              params: { path: { location_id: location.id } },
+              body,
+            }),
+      );
+      return { location: { ...changed, light_sources: [saved] }, light: saved };
     },
     onSuccess: invalidate,
   });
