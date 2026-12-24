@@ -84,4 +84,15 @@ describe("a place's position", () => {
     });
     expect(screen.getByRole("textbox", { name: /^Longitude/ })).toHaveValue("-3.7038");
   });
+
+  it("doesn't take one number with a decimal comma for two", async () => {
+    signInAs(ada);
+    const { user } = renderApp("/places/new");
+    const longitude = await screen.findByRole("textbox", { name: /^Longitude/ });
+    await user.type(longitude, "-3.7038");
+    await user.click(screen.getByRole("textbox", { name: /^Latitude/ }));
+    await user.paste("40,4168");
+    expect(screen.getByRole("textbox", { name: /^Latitude/ })).not.toHaveValue("40");
+    expect(longitude).toHaveValue("-3.7038");
+  });
 });

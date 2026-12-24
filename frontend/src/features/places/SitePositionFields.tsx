@@ -10,7 +10,7 @@ const MapPicker = lazy(() => import("./MapPicker"));
 const MAP_HEIGHT = 260;
 
 /** Both coordinates in one text, as maps give them: "52.3702, 4.8952". */
-const PAIR = /^\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$/;
+const PAIR = /^\s*(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)\s*$/;
 
 interface SitePositionFieldsProps {
   latitude: number | "";
