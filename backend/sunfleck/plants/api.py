@@ -54,6 +54,7 @@ from sunfleck.plants.schemas import (
     FloweringIn,
     FloweringOut,
     FloweringPage,
+    LocationPlantsOut,
     LossCauseIn,
     MovePlantsIn,
     PageQuery,
@@ -216,6 +217,34 @@ def list_plants_by_care_profile(request: HttpRequest) -> list[ProfilePlantsOut]:
         group.nicknames.append(plant.nickname)
         if group.cover_thumbnail_url is None and plant.cover_photo:
             group.cover_thumbnail_url = thumbnail_url(plant.cover_photo)
+    return list(found.values())
+
+
+# How many photos stand for a location's plants.
+LOCATION_PHOTOS = 4
+
+
+@router.get("/plants/by-location", response=list[LocationPlantsOut])
+def list_plants_by_location(request: HttpRequest) -> list[LocationPlantsOut]:
+    """How many plants the household looks after in each location, with a few of their photos.
+    At most one item per location, none for those without plants, so it isn't paginated."""
+    household = require_role(request, Role.VIEWER).household
+    plants = (
+        household.plants.filter(status__in=CARED_FOR, location__isnull=False)
+        .select_related("cover_photo")
+        .order_by("nickname", "id")
+    )
+    found: dict[int, LocationPlantsOut] = {}
+    for plant in plants:
+        if plant.location_id is None:  # for mypy: filtered above
+            continue
+        here = found.setdefault(
+            plant.location_id,
+            LocationPlantsOut(location_id=plant.location_id, count=0, cover_thumbnail_urls=[]),
+        )
+        here.count += 1
+        if plant.cover_photo and len(here.cover_thumbnail_urls) < LOCATION_PHOTOS:
+            here.cover_thumbnail_urls.append(thumbnail_url(plant.cover_photo))
     return list(found.values())
 
 

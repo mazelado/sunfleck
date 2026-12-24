@@ -4595,6 +4595,18 @@
             "title": "Light Estimate",
             "type": "boolean"
           },
+          "light_now": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Its estimated light this season (DLI, mol/m²/day), at a typical distance from its windows; none without an estimate.",
+            "title": "Light Now"
+          },
           "light_sources": {
             "items": {
               "$ref": "#/components/schemas/LightSourceOut"
@@ -4646,9 +4658,38 @@
           "bed_width_cm",
           "bed_length_cm",
           "light_sources",
-          "light_estimate"
+          "light_estimate",
+          "light_now"
         ],
         "title": "LocationOut",
+        "type": "object"
+      },
+      "LocationPlantsOut": {
+        "description": "The plants a household looks after in one location.",
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "cover_thumbnail_urls": {
+            "description": "Up to four of their cover photos, by the plants' names.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Cover Thumbnail Urls",
+            "type": "array"
+          },
+          "location_id": {
+            "title": "Location Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "location_id",
+          "count",
+          "cover_thumbnail_urls"
+        ],
+        "title": "LocationPlantsOut",
         "type": "object"
       },
       "LookBackCareOut": {
@@ -14871,6 +14912,38 @@
           }
         ],
         "summary": "Create Plant",
+        "tags": [
+          "plants"
+        ]
+      }
+    },
+    "/api/v1/plants/by-location": {
+      "get": {
+        "description": "How many plants the household looks after in each location, with a few of their photos.\nAt most one item per location, none for those without plants, so it isn't paginated.",
+        "operationId": "sunfleck_plants_api_list_plants_by_location",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/LocationPlantsOut"
+                  },
+                  "title": "Response",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "List Plants By Location",
         "tags": [
           "plants"
         ]

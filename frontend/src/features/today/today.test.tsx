@@ -46,6 +46,7 @@ const kitchen: Location = {
   bed_length_cm: null,
   light_sources: [],
   light_estimate: false,
+  light_now: null,
 };
 const [water, fertilize, , , mist] = builtinCareTypes;
 if (!water || !fertilize || !mist) throw new Error("care types");

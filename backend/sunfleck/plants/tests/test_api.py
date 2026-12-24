@@ -326,6 +326,29 @@ def test_care_profiles_of_the_households_plants(
 
 
 @pytest.mark.django_db
+def test_plants_by_location(
+    client_as: ClientAs,
+    household: Household,
+    location: Location,
+    django_assert_max_num_queries: Any,
+) -> None:
+    for name in ["Aloe", "Basil", "Calathea", "Dracaena", "Fern"]:
+        _photo(PlantFactory.create(household=household, nickname=name, location=location))
+    PlantFactory.create(household=household, nickname="No photo", location=location)
+    PlantFactory.create(household=household, location=location, status="deceased")
+    PlantFactory.create(household=household)  # in no location
+    PlantFactory.create(location=LocationFactory.create())  # someone else's
+    client = client_as(Role.VIEWER)
+
+    # Who's asking (3), and all the plants at once.
+    with django_assert_max_num_queries(4):
+        [here] = client.get("/api/v1/plants/by-location").json()
+
+    assert (here["location_id"], here["count"]) == (location.pk, 6)
+    assert len(here["cover_thumbnail_urls"]) == 4
+
+
+@pytest.mark.django_db
 def test_plants_without_a_care_schedule_are_marked_and_filterable(
     client_as: ClientAs, household: Household
 ) -> None:

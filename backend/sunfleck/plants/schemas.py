@@ -174,6 +174,16 @@ class ProfilePlantsOut(Schema):
     cover_thumbnail_url: str | None = Field(description="The first of their cover photos.")
 
 
+class LocationPlantsOut(Schema):
+    """The plants a household looks after in one location."""
+
+    location_id: int
+    count: int
+    cover_thumbnail_urls: list[str] = Field(
+        description="Up to four of their cover photos, by the plants' names."
+    )
+
+
 class WishIn(Schema):
     name: str = Field(min_length=1, max_length=100)
     taxon_id: int | None = Field(default=None, description="Its species, if known.")

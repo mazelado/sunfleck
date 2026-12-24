@@ -114,13 +114,17 @@ def location_light(location: Location) -> list[SourceLight]:
     return [light for light in found if light is not None]
 
 
-def has_light_estimate(location: Location) -> bool:
-    """Whether Sunfleck can estimate the light there: an outdoor location with its sun
-    exposure, or an indoor one with a window in use that has a direction, or a grow light in
-    use with its brightness and hours. Reads `location.light_sources`: prefetch it for many."""
+def light_now(location: Location, today: date) -> float | None:
+    """The light there at this time of year (DLI): outdoors from its sun, indoors from the
+    windows (at a typical distance) and grow lights in use together. None while Sunfleck can't
+    estimate it. Reads `location.light_sources`: prefetch it for many."""
+    latitude = location.site.latitude
+    season = season_of(today, latitude)
     if location.kind == LocationKind.OUTDOOR:
-        return bool(location.exposure)
-    return any(
-        light.enabled and source_light(light, location.site.latitude) is not None
-        for light in location.light_sources.all()
+        dli = outdoor_dli(location.exposure or None, season, latitude)
+        return None if dli is None else round(dli, 1)
+    in_use = (
+        source_light(light, latitude) for light in location.light_sources.all() if light.enabled
     )
+    known = [source.dli[season] for source in in_use if source is not None]
+    return round(min(sum(known), MAX_INDOOR_DLI), 1) if known else None

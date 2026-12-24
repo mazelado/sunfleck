@@ -25,7 +25,6 @@ from sunfleck.places.light import (
     grow_light_dli,
     hours_on,
 )
-from sunfleck.places.light_report import has_light_estimate
 from sunfleck.places.models import (
     BedType,
     Direction,
@@ -38,6 +37,7 @@ from sunfleck.places.models import (
     LocationKind,
     Site,
 )
+from sunfleck.places.time import site_today
 from sunfleck.plants.models import Plant, Wish
 from sunfleck.plants.selectors import get_plant
 from sunfleck.prediction.light import ASSUMED_WINDOW_DISTANCE_CM
@@ -119,6 +119,10 @@ class LocationOut(Schema):
     light_estimate: bool = Field(
         description="Whether its light can be estimated: indoors, a window in use with its "
         "direction, or a grow light with its brightness and hours; outdoors, its sun exposure."
+    )
+    light_now: float | None = Field(
+        description="Its estimated light this season (DLI, mol/m²/day), at a typical distance "
+        "from its windows; none without an estimate."
     )
 
 
@@ -244,6 +248,7 @@ def _location_out(location: Location, *, with_estimate: bool = False) -> Locatio
     estimate = None
     if with_estimate and location.kind == LocationKind.INDOOR:
         estimate = estimated_humidity(location)
+    light = light_report.light_now(location, site_today(location.site))
     return LocationOut(
         id=location.pk,
         site_id=location.site_id,
@@ -258,7 +263,8 @@ def _location_out(location: Location, *, with_estimate: bool = False) -> Locatio
         bed_length_cm=location.bed_length_cm,
         light_sources=[light_source_out(light) for light in location.light_sources.all()],
         humidity_estimate=round(estimate) if estimate is not None else None,
-        light_estimate=has_light_estimate(location),
+        light_estimate=light is not None,
+        light_now=light,
     )
 
 

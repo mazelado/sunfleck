@@ -1061,6 +1061,7 @@
       "id": "integer",
       "kind": "string",
       "light_estimate": "boolean",
+      "light_now": "null|number",
       "light_sources": "array",
       "light_sources[].direction": "null|string",
       "light_sources[].dli": "null|number",
@@ -1304,6 +1305,18 @@
       "items[].species.toxicity.note": "null|string",
       "items[].species.toxicity.sources": "array",
       "items[].status": "string"
+    }
+  },
+  "GET /api/v1/plants/by-location": {
+    "request": {
+      "fields": {},
+      "required": []
+    },
+    "response": {
+      "(body)": "array",
+      "[].count": "integer",
+      "[].cover_thumbnail_urls": "array",
+      "[].location_id": "integer"
     }
   },
   "GET /api/v1/plants/care-profiles": {
@@ -2182,6 +2195,7 @@
       "[].locations[].id": "integer",
       "[].locations[].kind": "string",
       "[].locations[].light_estimate": "boolean",
+      "[].locations[].light_now": "null|number",
       "[].locations[].light_sources": "array",
       "[].locations[].light_sources[].direction": "null|string",
       "[].locations[].light_sources[].dli": "null|number",
@@ -2230,6 +2244,7 @@
       "locations[].id": "integer",
       "locations[].kind": "string",
       "locations[].light_estimate": "boolean",
+      "locations[].light_now": "null|number",
       "locations[].light_sources": "array",
       "locations[].light_sources[].direction": "null|string",
       "locations[].light_sources[].dli": "null|number",
@@ -4169,6 +4184,7 @@
       "locations[].id": "integer",
       "locations[].kind": "string",
       "locations[].light_estimate": "boolean",
+      "locations[].light_now": "null|number",
       "locations[].light_sources": "array",
       "locations[].light_sources[].direction": "null|string",
       "locations[].light_sources[].dli": "null|number",
@@ -4222,6 +4238,7 @@
       "id": "integer",
       "kind": "string",
       "light_estimate": "boolean",
+      "light_now": "null|number",
       "light_sources": "array",
       "light_sources[].direction": "null|string",
       "light_sources[].dli": "null|number",
@@ -4266,6 +4283,7 @@
       "[].id": "integer",
       "[].kind": "string",
       "[].light_estimate": "boolean",
+      "[].light_now": "null|number",
       "[].light_sources": "array",
       "[].light_sources[].direction": "null|string",
       "[].light_sources[].dli": "null|number",
@@ -4634,6 +4652,7 @@
       "id": "integer",
       "kind": "string",
       "light_estimate": "boolean",
+      "light_now": "null|number",
       "light_sources": "array",
       "light_sources[].direction": "null|string",
       "light_sources[].dli": "null|number",
@@ -5384,6 +5403,7 @@
       "locations[].id": "integer",
       "locations[].kind": "string",
       "locations[].light_estimate": "boolean",
+      "locations[].light_now": "null|number",
       "locations[].light_sources": "array",
       "locations[].light_sources[].direction": "null|string",
       "locations[].light_sources[].dli": "null|number",
@@ -5434,6 +5454,7 @@
       "locations[].id": "integer",
       "locations[].kind": "string",
       "locations[].light_estimate": "boolean",
+      "locations[].light_now": "null|number",
       "locations[].light_sources": "array",
       "locations[].light_sources[].direction": "null|string",
       "locations[].light_sources[].dli": "null|number",

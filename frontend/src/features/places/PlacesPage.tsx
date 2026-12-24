@@ -3,7 +3,8 @@ import { IconPencil, IconPlus } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
-import { useSites } from "../../api/places";
+import { type Site, useSites } from "../../api/places";
+import { usePlantsByLocation } from "../../api/plants";
 import { EmptyState } from "../../components/EmptyState";
 import { LoadError } from "../../components/LoadError";
 import { PageHeader } from "../../components/PageHeader";
@@ -19,6 +20,7 @@ import { SiteContent } from "./SiteContent";
 export function PlacesPage() {
   const { t } = useTranslation();
   const sites = useSites();
+  const plants = usePlantsByLocation();
   const canEdit = useCanEdit();
   const addSite = (
     <Button component={Link} to="/places/new" leftSection={<IconPlus size={16} />}>
@@ -26,20 +28,32 @@ export function PlacesPage() {
     </Button>
   );
 
-  if (sites.isPending) {
+  // Both, so the rooms don't move once their plants are known; without them if that fails.
+  if (sites.isPending || (!plants.isFetched && plants.failureCount === 0)) {
     return (
       <SkeletonPage>
         <Skeleton h={280} radius="lg" />
       </SkeletonPage>
     );
   }
+  /** "5 plants · 3 rooms and spots" */
+  const facts = (site: Site) => {
+    const rooms = new Set(site.locations.map((location) => location.id));
+    const count = (plants.data ?? [])
+      .filter((room) => rooms.has(room.location_id))
+      .reduce((sum, room) => sum + room.count, 0);
+    return [
+      ...(count > 0 ? [t("places.plantCount", { count })] : []),
+      t("places.locationCount", { count: site.locations.length }),
+    ].join(" · ");
+  };
   const only = sites.data?.length === 1 ? sites.data[0] : undefined;
   if (only) {
     return (
       <Stack gap="lg">
         <PageHeader
           title={only.name}
-          subtitle={t("places.locationCount", { count: only.locations.length })}
+          subtitle={facts(only)}
           menu={
             canEdit && (
               <>
@@ -86,7 +100,7 @@ export function PlacesPage() {
                 </Anchor>
               </Title>
               <Text size="sm" c="dimmed">
-                {t("places.locationCount", { count: site.locations.length })}
+                {facts(site)}
               </Text>
             </div>
             <RoomList site={site} />

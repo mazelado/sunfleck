@@ -138,6 +138,14 @@ export function usePlantsByProfile() {
   });
 }
 
+/** How many plants are in each location, with a few of their photos. */
+export function usePlantsByLocation() {
+  return useQuery({
+    queryKey: [...PLANTS, "by-location"],
+    queryFn: async () => unwrap(await api.GET("/api/v1/plants/by-location")),
+  });
+}
+
 export function usePlant(plantId: number | null) {
   return useQuery({
     queryKey: [...PLANTS, plantId],

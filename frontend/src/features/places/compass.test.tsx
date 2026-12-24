@@ -38,6 +38,7 @@ const livingRoom: Location = {
     },
   ],
   light_estimate: true,
+  light_now: null,
 };
 
 const home: Site = {

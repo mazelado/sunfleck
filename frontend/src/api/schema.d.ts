@@ -1409,6 +1409,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/plants/by-location": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Plants By Location
+         * @description How many plants the household looks after in each location, with a few of their photos.
+         *     At most one item per location, none for those without plants, so it isn't paginated.
+         */
+        get: operations["sunfleck_plants_api_list_plants_by_location"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/plants/care-profiles": {
         parameters: {
             query?: never;
@@ -4537,6 +4558,11 @@ export interface components {
              * @description Whether its light can be estimated: indoors, a window in use with its direction, or a grow light with its brightness and hours; outdoors, its sun exposure.
              */
             light_estimate: boolean;
+            /**
+             * Light Now
+             * @description Its estimated light this season (DLI, mol/m²/day), at a typical distance from its windows; none without an estimate.
+             */
+            light_now: number | null;
             /** Light Sources */
             light_sources: components["schemas"]["LightSourceOut"][];
             /** Name */
@@ -4547,6 +4573,21 @@ export interface components {
             temperature_max_c: number | null;
             /** Temperature Min C */
             temperature_min_c: number | null;
+        };
+        /**
+         * LocationPlantsOut
+         * @description The plants a household looks after in one location.
+         */
+        LocationPlantsOut: {
+            /** Count */
+            count: number;
+            /**
+             * Cover Thumbnail Urls
+             * @description Up to four of their cover photos, by the plants' names.
+             */
+            cover_thumbnail_urls: string[];
+            /** Location Id */
+            location_id: number;
         };
         /** LookBackCareOut */
         LookBackCareOut: {
@@ -9397,6 +9438,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PlantOut"];
+                };
+            };
+        };
+    };
+    sunfleck_plants_api_list_plants_by_location: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LocationPlantsOut"][];
                 };
             };
         };

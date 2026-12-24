@@ -9,6 +9,12 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 
 ## [Unreleased]
 
+### Added
+
+- **Places shows the plants in each room:** their photos, how many there are, and how many need
+  care today, only when some do. Rooms with plants come first, and each says how much light it has
+  now, such as "medium light now" (#509).
+
 ### Changed
 
 - **The Care guide has pictures:** every care profile has a drawing of its kind of plant, and names
