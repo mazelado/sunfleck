@@ -1260,6 +1260,15 @@
   },
   "guide": {
     "title": "Care guide",
+    "forYourPlants": "For your plants",
+    "groups": {
+      "leafy": "Leafy houseplants",
+      "succulents": "Succulents and cacti",
+      "trees": "Indoor trees and palms",
+      "flowering": "Flowers and curiosities",
+      "edible": "Vegetables and herbs",
+      "garden": "Garden flowers and shrubs"
+    },
     "intro": "Typical care for groups of plants. Sunfleck starts from these and learns from each plant's history.",
     "searchLabel": "Search plants",
     "searchPlaceholder": "e.g. Monstera, snake plant",
@@ -1274,8 +1283,6 @@
       "outdoor": "Outdoor",
       "either": "Indoor or outdoor"
     },
-    "genusCount_one": "{{count}} genus",
-    "genusCount_other": "{{count}} genera",
     "careProfile": "Care profile",
     "fromSpecies": "From its species",
     "chosen": "Chosen for this plant",

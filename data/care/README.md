@@ -27,7 +27,7 @@ under the same license. Why we write our own data rather than copy it is explain
 | `key` | Stable identifier, e.g. `tropical_aroid`. Never change it once released: plants refer to it |
 | `name`, `description`, `notes` | Text per language code (`en` is required). Sunfleck shows the person's language, or English |
 | `setting` | `indoor`, `outdoor`, or `either` |
-| `examples` | Genera that typify the profile, or a species when no genus has the profile (rosemary, in *Salvia*). Each must be in `genera.yaml` with this profile |
+| `examples` | Genera that typify the profile, or a species when no genus has the profile (rosemary, in *Salvia*) or people know it better (tomato, in *Solanum*). The Care guide shows the first three by their common names. Each must be in `genera.yaml` with this profile |
 | `watering.interval_days` | Typical days between waterings in spring, summer, autumn and winter, for a plant in an average pot and spot. `null` means only in long dry spells, or not at all while dormant. Sunfleck adjusts this for light, temperature, pot size, weather and feedback |
 | `watering.let_dry` | How much soil should dry first: `keep_moist`, `top_quarter`, `top_third`, `top_half`, `mostly`, `completely` |
 | `light.dli_min`, `dli_ideal`, `dli_max` | Daily light integral in mol/m²/day: roughly 2–6 is low light, 6–12 bright indirect light, 15+ direct sun |

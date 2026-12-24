@@ -1629,6 +1629,15 @@
   },
   "guide": {
     "title": "Guía de cuidados",
+    "forYourPlants": "Para tus plantas",
+    "groups": {
+      "leafy": "Plantas de interior de hoja",
+      "succulents": "Suculentas y cactus",
+      "trees": "Árboles y palmeras de interior",
+      "flowering": "Flores y rarezas",
+      "edible": "Hortalizas y hierbas",
+      "garden": "Flores y arbustos de jardín"
+    },
     "intro": "Los cuidados habituales de cada grupo de plantas. Sunfleck parte de ellos y aprende del historial de cada planta.",
     "searchLabel": "Buscar plantas",
     "searchPlaceholder": "p. ej., Monstera, lengua de suegra",
@@ -1643,8 +1652,6 @@
       "outdoor": "Exterior",
       "either": "Interior o exterior"
     },
-    "genusCount_one": "{{count}} género",
-    "genusCount_other": "{{count}} géneros",
     "careProfile": "Perfil de cuidados",
     "fromSpecies": "Según su especie",
     "chosen": "Elegido para esta planta",

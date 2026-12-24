@@ -1,29 +1,35 @@
-import {
-  SegmentedControl,
-  SimpleGrid,
-  Group,
-  Paper,
-  Stack,
-  Text,
-  ThemeIcon,
-  Title,
-} from "@mantine/core";
+import { SegmentedControl, SimpleGrid, Group, Paper, Stack, ThemeIcon, Title } from "@mantine/core";
 import { IconBook } from "@tabler/icons-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router";
 
 import { type CareProfileSummary, useCareProfiles } from "../../api/taxonomy";
 import { PageHeader } from "../../components/PageHeader";
 import { ErrorAlert } from "../../components/ErrorAlert";
 import { RowLink } from "../../components/RowLink";
+import { sentenceCase } from "../../lib/text";
 import { GuideSearch } from "./GuideSearch";
+import { PROFILE_GROUPS, type ProfileGroup, profileLook } from "./profileLook";
+import { ProfileTile } from "./ProfileTile";
+import { YourProfiles } from "./YourProfiles";
 
 // Profiles for "either" setting show under both Indoor and Outdoor.
 const FILTERS = ["all", "indoor", "outdoor"] as const;
 type Filter = (typeof FILTERS)[number];
 
-/** The care guide: search plants by name, or browse the care profiles (indoor or outdoor). */
+const GROUPS = Object.keys(PROFILE_GROUPS) as ProfileGroup[];
+
+/** "Monstera, philodendron, pothos"; nothing if that only repeats the profile's name. */
+function examples({ name, example_names }: CareProfileSummary): string {
+  return sentenceCase(
+    example_names.filter((example) => example.toLowerCase() !== name.toLowerCase()).join(", "),
+  );
+}
+
+/**
+ * The care guide: search plants by name, see the profiles of your own plants, or browse them
+ * all in groups (indoor or outdoor).
+ */
 export function GuidePage() {
   const { t } = useTranslation();
   const profiles = useCareProfiles();
@@ -38,6 +44,8 @@ export function GuidePage() {
 
       <GuideSearch profiles={profiles.data ?? []} />
 
+      <YourProfiles profiles={profiles.data ?? []} />
+
       <Paper withBorder radius="lg" p="xs">
         <RowLink
           to="/guide/glossary"
@@ -51,13 +59,14 @@ export function GuidePage() {
         />
       </Paper>
 
-      <Stack gap="sm">
+      <Stack gap="md">
         <Group justify="space-between" gap="sm">
           <Title order={2} fz="h4">
             {t("guide.profiles")}
           </Title>
           <SegmentedControl
             aria-label={t("guide.showProfiles")}
+            bg="var(--sunfleck-track)"
             value={setting}
             onChange={(value) => {
               setSetting(value);
@@ -66,42 +75,22 @@ export function GuidePage() {
           />
         </Group>
         <ErrorAlert error={profiles.error} />
-        <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="xs">
-          {shown.map((profile) => (
-            <ProfileLink key={profile.key} profile={profile} />
-          ))}
-        </SimpleGrid>
+        {GROUPS.map((group) => {
+          const inGroup = shown.filter((profile) => profileLook(profile.key).group === group);
+          return inGroup.length === 0 ? null : (
+            <Stack key={group} gap="xs">
+              <Title order={3} fz="h5">
+                {t(`guide.groups.${group}`)}
+              </Title>
+              <SimpleGrid cols={{ base: 2, sm: 3, md: 4 }} spacing="sm">
+                {inGroup.map((profile) => (
+                  <ProfileTile key={profile.key} profile={profile} detail={examples(profile)} />
+                ))}
+              </SimpleGrid>
+            </Stack>
+          );
+        })}
       </Stack>
     </Stack>
-  );
-}
-
-function ProfileLink({ profile }: { profile: CareProfileSummary }) {
-  const { t } = useTranslation();
-  return (
-    <Paper
-      component={Link}
-      to={`/guide/profiles/${profile.key}`}
-      withBorder
-      radius="lg"
-      px="md"
-      py="sm"
-      c="var(--mantine-color-text)"
-      td="none"
-    >
-      <Stack gap={2}>
-        <Group justify="space-between" wrap="nowrap" align="baseline" gap="xs">
-          <Text fw={600} truncate>
-            {profile.name}
-          </Text>
-          <Text size="xs" c="dimmed" style={{ flexShrink: 0 }}>
-            {t("guide.genusCount", { count: profile.genus_count })}
-          </Text>
-        </Group>
-        <Text size="sm" c="dimmed" lineClamp={2} lh={1.4}>
-          {profile.description}
-        </Text>
-      </Stack>
-    </Paper>
   );
 }

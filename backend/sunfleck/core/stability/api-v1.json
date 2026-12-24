@@ -512,6 +512,7 @@
     "response": {
       "(body)": "array",
       "[].description": "string",
+      "[].example_names": "array",
       "[].genus_count": "integer",
       "[].key": "string",
       "[].name": "string",
@@ -1299,6 +1300,18 @@
       "items[].species.toxicity.note": "null|string",
       "items[].species.toxicity.sources": "array",
       "items[].status": "string"
+    }
+  },
+  "GET /api/v1/plants/care-profiles": {
+    "request": {
+      "fields": {},
+      "required": []
+    },
+    "response": {
+      "(body)": "array",
+      "[].care_profile": "string",
+      "[].cover_thumbnail_url": "null|string",
+      "[].nicknames": "array"
     }
   },
   "GET /api/v1/plants/{plant_id}": {

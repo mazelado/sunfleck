@@ -304,6 +304,28 @@ def test_plants_are_filtered_by_the_care_profile_they_use(
 
 
 @pytest.mark.django_db
+def test_care_profiles_of_the_households_plants(
+    client_as: ClientAs, household: Household, django_assert_max_num_queries: Any
+) -> None:
+    aroid = CareArchetype.objects.get(key="tropical_aroid")
+    pothos = Taxon.objects.get(scientific_name="Epipremnum aureum")
+    PlantFactory.create(household=household, nickname="Basil")  # without a profile
+    _photo(PlantFactory.create(household=household, nickname="Monty", care_profile=aroid))
+    PlantFactory.create(household=household, nickname="Goldie", taxon=pothos)
+    PlantFactory.create(household=household, nickname="Gone", care_profile=aroid, status="deceased")
+    PlantFactory.create(nickname="Someone else's", care_profile=aroid)
+    client = client_as(Role.VIEWER)
+
+    # Who's asking (3), and all the plants at once.
+    with django_assert_max_num_queries(4):
+        [profile] = client.get("/api/v1/plants/care-profiles").json()
+
+    assert profile["care_profile"] == "tropical_aroid"
+    assert profile["nicknames"] == ["Goldie", "Monty"]
+    assert profile["cover_thumbnail_url"]  # Monty's: Goldie has no photo
+
+
+@pytest.mark.django_db
 def test_plants_without_a_care_schedule_are_marked_and_filterable(
     client_as: ClientAs, household: Household
 ) -> None:

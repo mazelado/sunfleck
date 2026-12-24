@@ -1,10 +1,17 @@
 import { expect, it } from "vitest";
 
+import type { CareProfileSummary } from "../../api/taxonomy";
 import { searchProfiles } from "./searchProfiles";
 
 const profiles = ["Succulent", "Mediterranean herbs and shrubs", "Leafy herb", "Orquídea"].map(
-  (name) =>
-    ({ key: name, name, description: "Water it.", setting: "indoor", genus_count: 1 }) as const,
+  (name): CareProfileSummary => ({
+    key: name,
+    name,
+    description: "Water it.",
+    setting: "indoor",
+    genus_count: 1,
+    example_names: [],
+  }),
 );
 
 it.each([

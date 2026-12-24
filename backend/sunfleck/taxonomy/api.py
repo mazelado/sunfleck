@@ -88,6 +88,9 @@ class CareProfileSummaryOut(Schema):
     description: str
     setting: Setting
     genus_count: int
+    example_names: list[str] = Field(
+        default=[], description="A few plants with this profile, by their most common names."
+    )
 
 
 class CareProfileOut(Schema):
@@ -389,6 +392,14 @@ def list_care_profiles(request: HttpRequest) -> list[CareProfileSummaryOut]:
     profiles = CareArchetype.objects.annotate(
         genus_count=Count("taxa", filter=Q(taxa__rank=TaxonRank.GENUS))
     )
+    names = {
+        taxon.scientific_name: next(
+            iter(translated_names(taxon.common_names, lang)), taxon.scientific_name
+        )
+        for taxon in Taxon.objects.filter(
+            scientific_name__in={name for each in profiles for name in each.profile["examples"]}
+        )
+    }
     summaries = [
         CareProfileSummaryOut(
             key=archetype.key,
@@ -396,6 +407,10 @@ def list_care_profiles(request: HttpRequest) -> list[CareProfileSummaryOut]:
             description=translated(archetype.profile["description"], lang),
             setting=archetype.profile["setting"],
             genus_count=archetype.genus_count,
+            # Two genera can share a name, such as coneflowers.
+            example_names=list(
+                dict.fromkeys(names.get(name, name) for name in archetype.profile["examples"])
+            )[:3],
         )
         for archetype in profiles
     ]

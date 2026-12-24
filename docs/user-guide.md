@@ -138,7 +138,8 @@ that's sorted out, or **Discard** it.
 
 - A plant has a **name**, a **species** (search by common, scientific or older names) and a
   **care profile**, which comes with its species. Choose another care profile if it needs
-  different care, or if you don't know the species. The **Care guide** describes each profile;
+  different care, or if you don't know the species. The **Care guide** describes each profile,
+  with those of your own plants first and the rest in groups, such as **Succulents and cacti**;
   **Indoor** or **Outdoor** above the list shows only those, and the search finds plants and
   profiles ("succulent"). Its months are for where your home is, north or south. A profile's page lists **your
   plants with this profile** (chosen for them, or from their species), and its words have

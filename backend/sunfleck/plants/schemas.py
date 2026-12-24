@@ -166,6 +166,14 @@ class PlantSpeciesOut(Schema):
     )
 
 
+class ProfilePlantsOut(Schema):
+    """The plants a household looks after that share a care profile."""
+
+    care_profile: str = Field(description="The care profile's key.")
+    nicknames: list[str]
+    cover_thumbnail_url: str | None = Field(description="The first of their cover photos.")
+
+
 class WishIn(Schema):
     name: str = Field(min_length=1, max_length=100)
     taxon_id: int | None = Field(default=None, description="Its species, if known.")
