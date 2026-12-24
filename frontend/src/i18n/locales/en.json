@@ -1022,8 +1022,8 @@
     "daysRequired": "Enter the first and last day.",
     "startsInThePast": "The first day can't be in the past.",
     "endsBeforeStart": "The last day can't be before the first.",
-    "tooLong_one": "Sunfleck can look up to {{count}} day ahead.",
-    "tooLong_other": "Sunfleck can look up to {{count}} days ahead.",
+    "tooLong_one": "A trip can be up to {{count}} day.",
+    "tooLong_other": "A trip can be up to {{count}} days.",
     "estimated": "Estimated from when each plant is predicted to need water. The weather while you're away can change that.",
     "noPlants": "No plants being looked after yet.",
     "wateringDue": "Watering due {{date}}",
@@ -1058,7 +1058,7 @@
     },
     "tips": {
       "title": "Before you go",
-      "waterWell": "Water well the day before you go, until water runs out of the bottom of the pot.",
+      "waterWell": "Water the ones that need it well the day before you go, until water runs out of the bottom of the pot.",
       "outOfSun": "Move plants out of direct sun, so they dry out more slowly.",
       "someone": "Most plants manage a few days on their own. For longer than a week or two, ask someone to water them: a plant sitter link shows them what's due."
     },
@@ -2377,17 +2377,22 @@
     "soil": {
       "too_dry": "Dry",
       "just_right": "A little damp",
-      "still_wet": "Still wet: don't water"
+      "still_wet": "Still wet: I didn't water"
     },
     "footer": "This page works until {{until}}. Keep its address to yourself: anyone with it can log the plants' care.",
     "problem": {
       "title": "This link doesn't work",
-      "help": "Ask whoever sent it to you for a new one.",
+      "help": "It may have been ended. If you still need it, ask whoever sent it to you for a new one.",
       "notYet": "This link opens on {{date}}",
       "notYetHelp": "Come back then: the plants' care will be here.",
       "ended": "This link has ended",
-      "endedHelp": "Thank you for looking after the plants!"
-    }
+      "endedHelp": "Thank you for looking after the plants!",
+      "notLoaded": "The plants couldn't be loaded"
+    },
+    "pageTitle": "{{household}}'s plants",
+    "doneFor": "{{care}}: {{plant}}",
+    "skipFor": "Skip: {{care}} {{plant}}",
+    "undoFor": "Undo: {{care}} {{plant}}"
   },
   "sitters": {
     "title": "Plant sitters",
@@ -2746,5 +2751,10 @@
     "month_one": "{{month}}: {{right}} of {{count}} answer",
     "month_other": "{{month}}: {{right}} of {{count}} answers",
     "changes": "Why its interval changed lately:"
+  },
+  "crash": {
+    "title": "Something went wrong on this page",
+    "help": "It's a fault in Sunfleck, not in what you did. Nothing that was saved is lost.",
+    "reload": "Reload the page"
   }
 }

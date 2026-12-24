@@ -1,10 +1,11 @@
 import { Container, Loader, Paper, Stack, Text } from "@mantine/core";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router";
 
 import { type AwayGroupName, type AwayPlant, useAway } from "../../api/away";
 import { useMe } from "../../api/accounts";
-import { ErrorAlert } from "../../components/ErrorAlert";
+import { LoadError } from "../../components/LoadError";
 import { PageHeader } from "../../components/PageHeader";
 import { AwayDaysForm } from "./AwayDaysForm";
 import { awayDays, awayDaysProblem } from "./awayDays";
@@ -31,6 +32,9 @@ export function GoingAwayPage() {
   const inGroup = (group: AwayGroupName): AwayPlant[] =>
     plants.filter((item) => item.group === group);
   const needSomeone = inGroup("needs_someone").length > 0;
+  // Once offered, it stays while the days change: a link just made is shown only this once.
+  const [offered, setOffered] = useState(false);
+  if (needSomeone && !offered) setOffered(true);
 
   return (
     <Container size="reading" px={0}>
@@ -49,7 +53,7 @@ export function GoingAwayPage() {
             }}
           />
         </Paper>
-        {valid && away.isError && <ErrorAlert error={away.error} />}
+        {valid && <LoadError query={away} />}
         {valid && away.isPending && (
           <Loader role="status" aria-label={t("common.loading")} mx="auto" />
         )}
@@ -75,9 +79,11 @@ export function GoingAwayPage() {
                 )
               );
             })}
-            {isAdmin && needSomeone && <AwaySitter from={from} to={to} />}
-            {plants.length > 0 && <AwayTips />}
           </>
+        )}
+        {isAdmin && offered && <AwaySitter from={from} to={to} />}
+        {valid && plants.length > 0 && (
+          <AwayTips waterFirst={needSomeone || inGroup("water_before").length > 0} />
         )}
       </Stack>
     </Container>

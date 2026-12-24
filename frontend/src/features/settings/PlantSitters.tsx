@@ -4,7 +4,7 @@ import { Link } from "react-router";
 
 import { type SitterLink, useEndSitterLink, useSitterLinks } from "../../api/sitters";
 import { ConfirmDeleteButton } from "../../components/ConfirmDeleteButton";
-import { ErrorAlert } from "../../components/ErrorAlert";
+import { LoadError } from "../../components/LoadError";
 import { formatDate } from "../plants/dates";
 import { SitterLinkForm } from "./SitterLinkForm";
 
@@ -29,7 +29,7 @@ export function PlantSitters() {
           {t("away.link")}
         </Anchor>
         <SitterLinkForm />
-        <ErrorAlert error={links.error} />
+        <LoadError query={links} />
         {links.data?.items.length === 0 && (
           <Text size="sm" c="dimmed">
             {t("sitters.none")}
@@ -54,7 +54,7 @@ function LinkRow({ link }: { link: SitterLink }) {
           <Text fw={500} truncate>
             {link.sitter_name}
           </Text>
-          <Badge variant="light" color={STATUS_COLOR[link.status]}>
+          <Badge variant="light" color={STATUS_COLOR[link.status]} style={{ flexShrink: 0 }}>
             {t(`sitters.status.${link.status}`)}
           </Badge>
         </Group>

@@ -1,5 +1,5 @@
 import { todayIso } from "../../lib/dates";
-import { screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
 
@@ -66,7 +66,10 @@ describe("going away", () => {
 
     expect(await screen.findByRole("heading", { name: "Needs someone: 1 plant" })).toBeVisible();
     const needs = group(/Needs someone/);
-    expect(within(needs).getByRole("link", { name: "Monty" })).toHaveAttribute("href", "/plants/1");
+    expect(within(needs).getByRole("link", { name: /^Monty/ })).toHaveAttribute(
+      "href",
+      "/plants/1",
+    );
     expect(within(needs).getByText(/^Watering due .*, every 4 days$/)).toBeVisible();
     expect(within(needs).getByText("Can wait until you're back: Fertilize")).toBeVisible();
     expect(within(group(/Water well before you go/)).getByText("Fern")).toBeVisible();
@@ -82,14 +85,35 @@ describe("going away", () => {
 
   it("offers Admins a plant sitter link for those days when a plant needs someone", async () => {
     signInAs(ada);
-    server.use(http.get("*/api/v1/household/sitter-links", () => HttpResponse.json(listOf([]))));
+    const sent: unknown[] = [];
+    server.use(
+      http.get("*/api/v1/household/sitter-links", () => HttpResponse.json(listOf([]))),
+      http.post("*/api/v1/household/sitter-links", async ({ request }) => {
+        const body = (await request.json()) as Record<string, string>;
+        sent.push(body);
+        return HttpResponse.json(
+          { id: 1, ...body, status: "upcoming", url: "https://plants.example.com/sit/abc" },
+          { status: 201 },
+        );
+      }),
+    );
     withAway([plant(1, "Monty", "needs_someone", addDays(firstDay, 1))]);
 
-    renderApp(page);
+    const { user } = renderApp(page);
 
     const sitter = await screen.findByRole("region", { name: "A plant sitter for these days" });
-    expect(within(sitter).getByLabelText(/^First day/)).toHaveValue(firstDay);
-    expect(within(sitter).getByLabelText(/^Last day/)).toHaveValue(lastDay);
+    await user.type(within(sitter).getByLabelText(/^Sitter's name/), "Ana");
+    await user.click(within(sitter).getByRole("button", { name: "Make a link" }));
+    const made = await within(sitter).findByText(/^A link for Ana/);
+    expect(made.closest("[role=status]")).toHaveFocus();
+    // For the days the page asks about, without asking again.
+    expect(sent).toEqual([{ sitter_name: "Ana", starts_on: firstDay, ends_on: lastDay }]);
+
+    // Other days don't throw it away: it can't be shown again.
+    fireEvent.change(screen.getByLabelText(/^Last day away/), {
+      target: { value: addDays(lastDay, 1) },
+    });
+    expect(await screen.findByText(/^A link for Ana/)).toBeVisible();
   });
 
   it("asks again when the days change, and not for days it can't look at", async () => {
@@ -112,7 +136,7 @@ describe("going away", () => {
 
     await user.clear(last);
     await user.type(last, addDays(firstDay, 60));
-    expect(await screen.findByText("Sunfleck can look up to 60 days ahead.")).toBeVisible();
+    expect(await screen.findByText("A trip can be up to 60 days.")).toBeVisible();
     expect(asked).not.toContain(`${firstDay}/${addDays(firstDay, 60)}`);
   });
 
@@ -125,6 +149,16 @@ describe("going away", () => {
     expect(await screen.findByText("No plants being looked after yet.")).toBeVisible();
     const tomorrow = addDays(todayIso(), 1);
     expect(asked).toEqual([`${tomorrow}/${addDays(tomorrow, 6)}`]);
+  });
+
+  it("starts with a week from tomorrow too when its address has no real dates", async () => {
+    signInAs(ada);
+    const asked = withAway([]);
+
+    renderApp("/away?from=banana&to=2027-02-99");
+
+    expect(await screen.findByText("No plants being looked after yet.")).toBeVisible();
+    expect(asked[0]).toBe(`${addDays(todayIso(), 1)}/${addDays(todayIso(), 7)}`);
   });
 
   it("is linked from plant sitters in the household's settings", async () => {

@@ -2,7 +2,7 @@ import { List, Paper, Stack, Title } from "@mantine/core";
 import { useTranslation } from "react-i18next";
 
 /** A few tips for leaving plants, from the Tulip content review (docs/). */
-export function AwayTips() {
+export function AwayTips({ waterFirst }: { waterFirst: boolean }) {
   const { t } = useTranslation();
   return (
     <Paper withBorder radius="lg" p="lg" component="section" aria-labelledby="away-tips">
@@ -11,7 +11,7 @@ export function AwayTips() {
           {t("away.tips.title")}
         </Title>
         <List size="sm" spacing={4}>
-          <List.Item>{t("away.tips.waterWell")}</List.Item>
+          {waterFirst && <List.Item>{t("away.tips.waterWell")}</List.Item>}
           <List.Item>{t("away.tips.outOfSun")}</List.Item>
           <List.Item>{t("away.tips.someone")}</List.Item>
         </List>

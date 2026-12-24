@@ -18,9 +18,11 @@ export function AwayDaysForm({ from, to, onChange }: AwayDaysFormProps) {
   const toProblem =
     problem && problem !== "away.startsInThePast" ? t(problem, { count: MAX_AWAY_DAYS }) : null;
   return (
-    <Group grow align="flex-start">
+    <Group align="flex-start">
       <TextInput
         type="date"
+        // Side by side only where the whole date fits.
+        style={{ flex: "1 1 8.5rem" }}
         label={t("away.firstDay")}
         min={todayIso()}
         withAsterisk
@@ -33,6 +35,7 @@ export function AwayDaysForm({ from, to, onChange }: AwayDaysFormProps) {
       />
       <TextInput
         type="date"
+        style={{ flex: "1 1 8.5rem" }}
         label={t("away.lastDay")}
         min={from}
         withAsterisk
