@@ -20,10 +20,13 @@ import { SitterTaskCard } from "./SitterTaskCard";
 export function SitterTasks({
   token,
   data,
+  loadedAt,
   onLinkProblem,
 }: {
   token: string;
   data: SitterPage;
+  /** When the server gave `data`. */
+  loadedAt: number;
   /** The link stopped working while the page was open. */
   onLinkProblem: () => void;
 }) {
@@ -69,9 +72,13 @@ export function SitterTasks({
 
   // The server lists only what's still to do: what was done today stays, after it.
   const listed = new Set(data.tasks.map(taskKey));
+  // Unless it lists it since: then it's to do again, e.g. the household took back what was logged.
+  const done = Object.fromEntries(
+    Object.entries(logged).filter(([key, item]) => !listed.has(key) || loadedAt <= item.loggedAt),
+  );
   const shown = [
     ...data.tasks,
-    ...Object.values(logged)
+    ...Object.values(done)
       .map((item) => item.task)
       .filter((task) => !listed.has(taskKey(task))),
   ];
@@ -104,12 +111,12 @@ export function SitterTasks({
                   task={task}
                   today={data.today}
                   units={data.unit_system}
-                  logged={logged[key]}
-                  canUndo={Date.parse(logged[key]?.undoUntil ?? "") > now}
+                  logged={done[key]}
+                  canUndo={Date.parse(done[key]?.undoUntil ?? "") > now}
                   busy={busy === key}
                   onLog={(skipped, feedback) =>
                     void run(task, async () => {
-                      const done = await logCare.mutateAsync({
+                      const care = await logCare.mutateAsync({
                         schedule_id: task.schedule_id,
                         skipped,
                         feedback,
@@ -117,9 +124,10 @@ export function SitterTasks({
                       return (all) => ({
                         ...all,
                         [key]: {
-                          eventId: done.event_id,
+                          eventId: care.event_id,
                           skipped,
-                          undoUntil: done.undo_until,
+                          undoUntil: care.undo_until,
+                          loggedAt: Date.now(),
                           task,
                         },
                       });

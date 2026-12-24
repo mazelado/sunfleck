@@ -5,6 +5,8 @@ export interface Logged {
   eventId: number;
   skipped: boolean;
   undoUntil: string;
+  /** When, by this browser's clock. */
+  loggedAt: number;
   /** What it was, to keep showing it: the server lists only what's still to do. */
   task: SitterTask;
 }
