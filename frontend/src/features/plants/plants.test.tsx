@@ -86,6 +86,7 @@ const livingRoom: Location = {
   bed_length_cm: null,
   light_sources: [bayWindow, growLight],
   light_estimate: true,
+  light_now: null,
 };
 
 const home: Site = {

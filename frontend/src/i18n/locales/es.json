@@ -769,7 +769,13 @@
     "waterDueHere": "Regar las {{count}} que lo necesitan",
     "waterDueIn": "Regar las {{count}} que lo necesitan en {{location}}",
     "whichWindow": "¿Hacia dónde da su ventana?",
-    "whichWindowHelp": "Con eso Sunfleck ya puede estimar su luz. Puedes añadir más ventanas y lámparas de cultivo en la página de la habitación."
+    "whichWindowHelp": "Con eso Sunfleck ya puede estimar su luz. Puedes añadir más ventanas y lámparas de cultivo en la página de la habitación.",
+    "lightNow": "luz {{light}} ahora",
+    "plantCount_one": "{{count}} planta",
+    "plantCount_other": "{{count}} plantas",
+    "needCare_one": "{{count}} necesita cuidados",
+    "needCare_other": "{{count}} necesitan cuidados",
+    "noPlantsYet": "Aún sin plantas"
   },
   "rooms": {
     "open": "Añadir varias habitaciones",

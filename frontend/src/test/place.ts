@@ -16,6 +16,7 @@ export function location(overrides: Partial<Location> = {}): Location {
     bed_length_cm: null,
     light_sources: [],
     light_estimate: false,
+    light_now: null,
     ...overrides,
   };
 }

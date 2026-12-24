@@ -82,7 +82,8 @@ that's sorted out, or **Discard** it.
   OpenStreetMap, which sees the area shown while you pick the spot; you can type the
   coordinates instead.)
 - **The Places tab**: with one home, it is that home's page: its rooms and spots, **Add a room
-  or spot**, and its frost dates. Rename it, or add another home or garden, from its **⋯**
+  or spot**, and its frost dates. Each room shows photos of its plants, how much light it has at
+  this time of year and, when some of its plants need care today, how many. Rename it, or add another home or garden, from its **⋯**
   menu. With several, the tab lists them, each with its rooms and **Add a room
   or spot**.
 - A **room or spot** is where plants live in a site: a room, a shelf, a bed or a balcony,
@@ -113,8 +114,8 @@ that's sorted out, or **Discard** it.
   Sunfleck over HTTPS, and iPhones ask for permission first.
 - **Finding the best spot:** in the **Light** card on a plant's page,
   **Find the best spot** compares your windows and grow lights with what its care profile
-  likes, through the year: "Bedroom, south window: about 4.5 times the light it gets now · Good
-  all year". Each window is taken at the same distance as the plant is from its own (or about a
+  likes, through the year: "Bedroom, south window: Good all year, about 4.5 times the light it
+  gets now". Each window is taken at the same distance as the plant is from its own (or about a
   metre), and a plant outdoors is compared with spots outdoors. On the wishlist, **Where it
   would do well** does the same for a wish with a species, before you buy it. These are
   estimates. With fewer than three rooms to compare, it asks you to add the others.

@@ -6,11 +6,12 @@ from datetime import time
 from typing import Any
 
 import pytest
+import time_machine
 from django.test import Client
 
 from sunfleck.accounts.models import Household, Role
 from sunfleck.places.models import Location, LocationKind, Site
-from sunfleck.places.tests.factories import LocationFactory, SiteFactory
+from sunfleck.places.tests.factories import LocationFactory, SiteFactory, WindowFactory
 
 ClientAs = Callable[[Role], Client]
 
@@ -158,3 +159,29 @@ def test_a_room_can_be_added_with_its_window(client_as: ClientAs, site: Site) ->
     assert patio.json()["error"]["code"] == "outdoor_window"
     assert patio.json()["error"]["details"]["field"] == "direction"
     assert not Location.objects.filter(name="Patio").exists()
+
+
+@time_machine.travel("2026-01-15 12:00Z")
+def test_a_rooms_light_now_is_for_the_season_there(client_as: ClientAs, site: Site) -> None:
+    room = LocationFactory.create(site=site)
+    east = WindowFactory.create(location=room, direction="E")
+    WindowFactory.create(location=room, direction="N", enabled=False)
+    balcony = LocationFactory.create(site=site, kind=LocationKind.OUTDOOR, exposure="full_sun")
+    client = client_as(Role.VIEWER)
+
+    def light() -> dict[int, float | None]:
+        [home] = client.get("/api/v1/sites").json()
+        return {found["id"]: found["light_now"] for found in home["locations"]}
+
+    winter = light()
+    [source] = client.get(f"/api/v1/locations/{room.pk}/light").json()[:1]
+    # Only the window in use counts, in the season it is there.
+    assert winter[room.pk] == source["dli"]["winter"]
+    site.latitude = -33.87
+    site.save()
+    summer = light()
+    assert (summer[room.pk] or 0) > (winter[room.pk] or 0)
+    assert (summer[balcony.pk] or 0) > (winter[balcony.pk] or 0)
+    east.enabled = False
+    east.save()
+    assert light()[room.pk] is None

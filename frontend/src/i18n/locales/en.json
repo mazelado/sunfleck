@@ -446,7 +446,13 @@
     "waterDueHere": "Water the {{count}} due",
     "waterDueIn": "Water the {{count}} due in {{location}}",
     "whichWindow": "Which way does its window face?",
-    "whichWindowHelp": "Enough for Sunfleck to estimate its light. You can add more windows and grow lights on the room's page."
+    "whichWindowHelp": "Enough for Sunfleck to estimate its light. You can add more windows and grow lights on the room's page.",
+    "lightNow": "{{light}} light now",
+    "plantCount_one": "{{count}} plant",
+    "plantCount_other": "{{count}} plants",
+    "needCare_one": "{{count}} needs care",
+    "needCare_other": "{{count}} need care",
+    "noPlantsYet": "No plants yet"
   },
   "rooms": {
     "open": "Add several rooms",
