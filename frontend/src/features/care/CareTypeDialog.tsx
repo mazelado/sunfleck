@@ -1,17 +1,15 @@
 import {
   Button,
   Group,
+  Radio,
   SimpleGrid,
   Stack,
   Switch,
-  Text,
   TextInput,
   ThemeIcon,
-  UnstyledButton,
 } from "@mantine/core";
 import { isNotEmpty } from "@mantine/form";
 import { notifications } from "@mantine/notifications";
-import { useId } from "react";
 import { useTranslation } from "react-i18next";
 
 import { type CareType, useDeleteCareType, useSaveCareType } from "../../api/care";
@@ -48,7 +46,6 @@ export function CareTypeDialog({ careType, onClose, onSaved }: CareTypeDialogPro
     validate: { name: isNotEmpty(t("validation.required")) },
   });
   const icon = form.getValues().icon;
-  const iconLabel = useId();
 
   const handleSubmit = form.onSubmit(async (values) => {
     try {
@@ -76,20 +73,15 @@ export function CareTypeDialog({ careType, onClose, onSaved }: CareTypeDialogPro
             maxLength={50}
             {...form.getInputProps("name")}
           />
-          <Stack gap={4}>
-            <Text size="sm" fw={500} id={iconLabel}>
-              {t("care.settings.icon")}
-            </Text>
-            <SimpleGrid cols={6} spacing={6} role="radiogroup" aria-labelledby={iconLabel}>
+          <Radio.Group label={t("care.settings.icon")} {...form.getInputProps("icon")}>
+            <SimpleGrid cols={6} spacing={6} mt={4}>
               {Object.keys(CARE_ICONS).map((key) => (
-                <UnstyledButton
+                <Radio.Card
                   key={key}
-                  role="radio"
-                  aria-checked={icon === key}
+                  value={key}
+                  withBorder={false}
+                  w="auto"
                   aria-label={t(`care.icons.${key}` as "care.icons.leaf")}
-                  onClick={() => {
-                    form.setFieldValue("icon", key);
-                  }}
                 >
                   <ThemeIcon
                     size="xl"
@@ -99,10 +91,10 @@ export function CareTypeDialog({ careType, onClose, onSaved }: CareTypeDialogPro
                   >
                     <CareIcon icon={key} size={20} />
                   </ThemeIcon>
-                </UnstyledButton>
+                </Radio.Card>
               ))}
             </SimpleGrid>
-          </Stack>
+          </Radio.Group>
           <Switch
             label={t("care.settings.countsAsWatering")}
             description={t("care.settings.countsAsWateringHelp")}

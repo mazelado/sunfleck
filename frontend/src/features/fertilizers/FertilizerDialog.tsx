@@ -51,6 +51,8 @@ export function FertilizerDialog({ fertilizer, onClose }: FertilizerDialogProps)
     },
   });
   const values = form.getValues();
+  // Mantine sends it along for finding the field, but its types don't say so.
+  const { "data-path": dosePath } = form.getInputProps("dose") as { "data-path"?: string };
   const npk = (field: "nitrogen" | "phosphorus" | "potassium") => (
     <NumberInput
       label={t(`fertilizers.${field}`)}
@@ -119,6 +121,7 @@ export function FertilizerDialog({ fertilizer, onClose }: FertilizerDialogProps)
           {values.form === "liquid" && (
             <DoseFields
               value={values.dose}
+              path={dosePath}
               error={(form.errors.dose ?? form.errors.dose_amount) as string | undefined}
               onChange={(dose) => {
                 form.setFieldValue("dose", dose);

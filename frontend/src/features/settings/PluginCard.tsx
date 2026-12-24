@@ -18,7 +18,7 @@ import {
   IconCircleCheck,
   IconWorldUpload,
 } from "@tabler/icons-react";
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   type Plugin,
@@ -56,7 +56,13 @@ function rememberOpen(pluginId: string, open: boolean) {
   }
 }
 
-export function PluginCard({ plugin }: { plugin: Plugin }) {
+interface PluginCardProps {
+  plugin: Plugin;
+  /** Told whether there are changes to save, so the page can ask before they're lost. */
+  onDirtyChange: (pluginId: string, dirty: boolean) => void;
+}
+
+export function PluginCard({ plugin, onDirtyChange }: PluginCardProps) {
   const { t, i18n } = useTranslation();
   const detailsId = useId();
   // Collapsed by default when off and without a problem, so the page stays short.
@@ -83,6 +89,11 @@ export function PluginCard({ plugin }: { plugin: Plugin }) {
       setChecked(null);
     },
   });
+  const stateWord = form.getValues().enabled ? t("plugins.on") : t("plugins.off");
+  const dirty = form.isDirty();
+  useEffect(() => {
+    onDirtyChange(plugin.id, dirty);
+  }, [onDirtyChange, plugin.id, dirty]);
   const fieldNames = Object.fromEntries(
     Object.keys(plugin.settings ?? {}).map((key) => [key, `settings.${key}`]),
   );
@@ -108,6 +119,8 @@ export function PluginCard({ plugin }: { plugin: Plugin }) {
       });
       form.resetDirty();
       notifications.show({ message: t("plugins.saved", { name: plugin.name }) });
+      // Saved as on isn't the same as working, e.g. without its key.
+      if (values.enabled && plugin.can_check) void handleCheck();
     } catch (error) {
       applyFieldErrors(form, error, fieldNames);
     }
@@ -117,8 +130,8 @@ export function PluginCard({ plugin }: { plugin: Plugin }) {
     <Paper withBorder radius="lg" p="lg">
       <form onSubmit={handleSubmit} noValidate>
         <Stack gap="sm">
-          <Group justify="space-between" align="flex-start" wrap="nowrap">
-            <Group gap="xs" wrap="nowrap" align="flex-start">
+          <Group justify="space-between" align="flex-start" gap="xs">
+            <Group gap="xs" wrap="nowrap" align="flex-start" style={{ flex: "1 1 12rem" }}>
               <ActionIcon
                 variant="subtle"
                 color="gray"
@@ -138,32 +151,31 @@ export function PluginCard({ plugin }: { plugin: Plugin }) {
                 <Title order={2} fz="h4" data-name>
                   {plugin.name}
                 </Title>
-                {!open && (
-                  <Group gap={6}>
-                    {plugin.last_error && (
-                      <Badge color="red" variant="light">
-                        {t("plugins.badgeError")}
-                      </Badge>
-                    )}
-                    {plugin.sends_data_to.length > 0 && (
-                      <Badge color="blue" variant="light">
-                        {t("plugins.badgeSendsData")}
-                      </Badge>
-                    )}
-                    {form.isDirty() && (
-                      <Badge color="yellow" variant="light">
-                        {t("plugins.badgeUnsaved")}
-                      </Badge>
-                    )}
-                  </Group>
-                )}
+                <Group gap={6}>
+                  {!open && plugin.last_error && (
+                    <Badge color="red" variant="light">
+                      {t("plugins.badgeError")}
+                    </Badge>
+                  )}
+                  {!open && plugin.sends_data_to.length > 0 && (
+                    <Badge color="blue" variant="light">
+                      {t("plugins.badgeSendsData")}
+                    </Badge>
+                  )}
+                  {/* Open too: the switch looks as if it works at once. */}
+                  {dirty && (
+                    <Badge color="yellow" variant="light">
+                      {t("plugins.badgeUnsaved")}
+                    </Badge>
+                  )}
+                </Group>
               </Stack>
             </Group>
             <Switch
               // What it is now, in words as well as the switch's position.
-              label={form.getValues().enabled ? t("plugins.on") : t("plugins.off")}
+              label={stateWord}
               labelPosition="left"
-              aria-label={t("plugins.turnOn", { name: plugin.name })}
+              aria-label={`${plugin.name}: ${stateWord}`}
               {...form.getInputProps("enabled", { type: "checkbox" })}
               onChange={(event) => {
                 form.setFieldValue("enabled", event.currentTarget.checked);

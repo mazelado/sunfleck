@@ -16,10 +16,12 @@ interface DoseFieldsProps {
   value: DoseValues;
   onChange: (value: DoseValues) => void;
   error?: string;
+  /** Where the form finds the field, to move to it when something's wrong. */
+  path?: string;
 }
 
 /** The label's full-strength dose: so much (ml, spoons or grams) in so much water. */
-export function DoseFields({ value, onChange, error }: DoseFieldsProps) {
+export function DoseFields({ value, onChange, error, path }: DoseFieldsProps) {
   const { t } = useTranslation();
   const units = useUnits();
   const number = { min: 0, decimalScale: 2, allowNegative: false, hideControls: true };
@@ -39,6 +41,7 @@ export function DoseFields({ value, onChange, error }: DoseFieldsProps) {
         <NumberInput
           {...number}
           aria-label={t("fertilizers.doseAmount")}
+          data-path={path}
           inputMode="decimal"
           value={value.amount}
           error={error}

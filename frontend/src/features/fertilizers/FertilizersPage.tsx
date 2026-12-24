@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { type Fertilizer, useFertilizers } from "../../api/fertilizers";
-import { ErrorAlert } from "../../components/ErrorAlert";
+import { PageLoadError } from "../../components/PageLoadError";
 import { FullPageLoader } from "../../components/FullPageLoader";
 import { PageHeader } from "../../components/PageHeader";
 import { useCanEdit } from "../../lib/useCanEdit";
@@ -24,7 +24,16 @@ export function FertilizersPage() {
   if (fertilizers.isPending) {
     return <FullPageLoader />;
   }
-  const all = fertilizers.data ?? [];
+  if (!fertilizers.data) {
+    return (
+      <PageLoadError
+        title={t("fertilizers.title")}
+        back={{ to: "/settings", label: t("settings.title") }}
+        query={fertilizers}
+      />
+    );
+  }
+  const all = fertilizers.data;
 
   return (
     <Stack gap="lg">
@@ -33,7 +42,6 @@ export function FertilizersPage() {
         back={{ to: "/settings", label: t("settings.title") }}
         subtitle={t("fertilizers.intro")}
       />
-      <ErrorAlert error={fertilizers.error} />
 
       <Paper withBorder radius="lg" p="lg">
         <Stack gap="md">
@@ -56,7 +64,7 @@ export function FertilizersPage() {
           </Group>
           {all.length === 0 && (
             <Text size="sm" c="dimmed">
-              {t("fertilizers.noneYet")}
+              {t(canEdit ? "fertilizers.noneYet" : "fertilizers.noneYetViewer")}
             </Text>
           )}
           {all.map((fertilizer) => {

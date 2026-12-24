@@ -92,8 +92,9 @@ export function AppLayout() {
             {/* The word, not only the gear: in the usability test, people looked for Settings
                 in their profile, Today, the care guide and Plants first. */}
             <Button
-              component={Link}
+              component={NavLink}
               to="/settings"
+              className="sunfleck-nav-link"
               variant="subtle"
               color="gray"
               radius="xl"

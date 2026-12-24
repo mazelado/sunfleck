@@ -45,6 +45,7 @@ export function EditChannelForm({ channel, onDone }: { channel: Channel; onDone:
       <Stack gap="sm">
         <TextInput
           label={t("notifications.label")}
+          autoFocus
           withAsterisk
           aria-required
           maxLength={100}

@@ -1,4 +1,15 @@
-import { Alert, Button, FileInput, Group, List, Paper, Stack, Text, Title } from "@mantine/core";
+import {
+  Alert,
+  Anchor,
+  Button,
+  FileInput,
+  Group,
+  List,
+  Paper,
+  Stack,
+  Text,
+  Title,
+} from "@mantine/core";
 import { IconDownload, IconFileZip, IconUpload } from "@tabler/icons-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
@@ -6,12 +17,29 @@ import { useTranslation } from "react-i18next";
 
 import { EXPORT_URL, importExport, type ImportSummary, useImportStatus } from "../../api/dataio";
 import { PageHeader } from "../../components/PageHeader";
+import { LoadError } from "../../components/LoadError";
+import { useMe } from "../../api/accounts";
 import { ErrorAlert } from "../../components/ErrorAlert";
+
+const IMPORT_HELP =
+  "https://github.com/mazelado/sunfleck/blob/main/docs/install.md#troubleshooting";
 
 /** Admins download the household's data, or import an export into a new household. */
 export function DataPage() {
   const { t } = useTranslation();
+  const me = useMe().data;
 
+  if (me?.role !== "admin") {
+    return (
+      <Stack gap="md">
+        <PageHeader
+          title={t("data.title")}
+          back={{ to: "/settings", label: t("settings.title") }}
+        />
+        <Text>{t("data.adminsOnly")}</Text>
+      </Stack>
+    );
+  }
   return (
     <Stack gap="md">
       <PageHeader title={t("data.title")} back={{ to: "/settings", label: t("settings.title") }} />
@@ -78,10 +106,24 @@ function ImportSection() {
         ) : (
           <>
             <Text size="sm">{t("data.importIntro")}</Text>
+            <LoadError query={status} />
             <ErrorAlert error={importFile.error} />
             <FileInput
               label={t("data.file")}
-              description={t("data.fileHelp")}
+              description={
+                <>
+                  {t("data.fileHelp")}{" "}
+                  <Anchor
+                    href={IMPORT_HELP}
+                    target="_blank"
+                    rel="noreferrer"
+                    size="xs"
+                    underline="always"
+                  >
+                    {t("data.fileHelpLink")}
+                  </Anchor>
+                </>
+              }
               accept=".zip,application/zip"
               clearable
               leftSection={<IconFileZip size={16} />}

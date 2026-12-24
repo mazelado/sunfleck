@@ -1,7 +1,7 @@
 import { Alert, Badge, Button, Group, Paper, Stack, Switch, Text } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { IconAlertTriangle, IconPencil, IconSend } from "@tabler/icons-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import {
@@ -24,6 +24,7 @@ export function ChannelRow({ channel }: { channel: Channel }) {
   const remove = useDeleteChannel();
   const test = useTestChannel();
   const [editing, setEditing] = useState(false);
+  const editButton = useRef<HTMLButtonElement>(null);
 
   async function sendTest() {
     try {
@@ -50,10 +51,17 @@ export function ChannelRow({ channel }: { channel: Channel }) {
             checked={channel.enabled}
             disabled={update.isPending}
             onChange={(event) => {
-              update.mutate({
-                id: channel.id,
-                body: { label: channel.label, enabled: event.currentTarget.checked },
-              });
+              update.mutate(
+                {
+                  id: channel.id,
+                  body: { label: channel.label, enabled: event.currentTarget.checked },
+                },
+                {
+                  onError: (error) => {
+                    notifications.show({ color: "red", message: errorMessage(error) });
+                  },
+                },
+              );
             }}
           />
         </Group>
@@ -75,6 +83,8 @@ export function ChannelRow({ channel }: { channel: Channel }) {
             channel={channel}
             onDone={() => {
               setEditing(false);
+              // Back to where the keyboard was, once the button is there again.
+              setTimeout(() => editButton.current?.focus());
             }}
           />
         ) : (
@@ -88,6 +98,7 @@ export function ChannelRow({ channel }: { channel: Channel }) {
               {t("notifications.test")}
             </Button>
             <Button
+              ref={editButton}
               variant="subtle"
               leftSection={<IconPencil size={16} />}
               onClick={() => {

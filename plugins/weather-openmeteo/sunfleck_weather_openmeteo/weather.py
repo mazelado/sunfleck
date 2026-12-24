@@ -212,7 +212,8 @@ def check() -> SettingsCheck:
     try:
         data = download(request_url(CHECK_LATITUDE, CHECK_LONGITUDE))
     except (OSError, ValueError) as exc:  # network errors, timeouts, invalid JSON
-        return SettingsCheck("unavailable", f"Open-Meteo couldn't be reached: {exc}")
+        logger.info("Open-Meteo couldn't be reached: %s", exc)
+        return SettingsCheck("unavailable", "api.open-meteo.com didn't answer.")
     try:
         parse(data, timezone.now())
     except WeatherError as exc:

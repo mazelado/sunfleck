@@ -15,6 +15,8 @@ import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 
 import { type NotificationPreferences, useUpdatePreferences } from "../../api/notifications";
+import { LeaveDialog } from "../../components/LeaveDialog";
+import { useLeaveGuard } from "../../lib/useLeaveGuard";
 import { useApplyFieldErrors } from "../auth/serverErrors";
 import { useForm } from "../../lib/useForm";
 
@@ -53,6 +55,8 @@ export function PreferencesForm({ preferences, hasChannels }: Props) {
     },
   });
 
+  const leaveGuard = useLeaveGuard(() => form.isDirty());
+
   const handleSubmit = form.onSubmit(async (values) => {
     try {
       await update.mutateAsync({
@@ -60,6 +64,7 @@ export function PreferencesForm({ preferences, hasChannels }: Props) {
         reminder_time: values.reminder ? values.reminder_time : null,
         timezone: values.timezone,
       });
+      form.resetDirty();
       notifications.show({
         color: hasChannels ? undefined : "yellow",
         message: t(hasChannels ? "notifications.saved" : "notifications.savedNothingSent"),
@@ -117,6 +122,7 @@ export function PreferencesForm({ preferences, hasChannels }: Props) {
           </Group>
         </Stack>
       </form>
+      <LeaveDialog blocker={leaveGuard.blocker} />
     </Paper>
   );
 }

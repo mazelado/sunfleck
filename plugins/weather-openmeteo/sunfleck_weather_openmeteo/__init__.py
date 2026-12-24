@@ -38,8 +38,9 @@ plugin = PluginInfo(
     version="0.1.0",
     api_version="1",
     description=(
-        "Each site's weather on the Today page, frost warnings, and outdoor watering that "
-        "follows the rain and the temperature. Weather data by Open-Meteo.com (CC BY 4.0)."
+        "The weather at each of your places on the Today page, frost warnings, and outdoor "
+        "watering that follows the rain and the temperature. Weather data by Open-Meteo.com "
+        "(CC BY 4.0)."
     ),
     django_app="sunfleck_weather_openmeteo",
     hooks="sunfleck_weather_openmeteo.hooks",

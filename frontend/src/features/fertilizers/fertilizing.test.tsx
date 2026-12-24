@@ -97,7 +97,7 @@ describe("logging fertilizing", () => {
     const dialog = await openFertilizing(user);
 
     expect(
-      await within(dialog).findByText("Half strength: 10 ml in 4.5 litres of water"),
+      await within(dialog).findByText("Half strength: 10 ml in 4.5 liters of water"),
     ).toBeVisible();
     // The selects show their labels once they've caught up with the chosen values.
     await waitFor(() => {
@@ -123,7 +123,7 @@ describe("logging fertilizing", () => {
     const { user } = renderApp("/plants/7");
 
     const dialog = await openFertilizing(user);
-    await within(dialog).findByText("Half strength: 10 ml in 4.5 litres of water");
+    await within(dialog).findByText("Half strength: 10 ml in 4.5 liters of water");
     await user.type(
       within(dialog).getByRole("textbox", { name: /^How much water did you mix it with\?/ }),
       "1.5",
@@ -137,7 +137,7 @@ describe("logging fertilizing", () => {
     expect(logged()).toMatchObject({ fertilizer_id: feed.id, amount_ml: 1500 });
 
     const again = await openFertilizing(user);
-    await within(again).findByText("Half strength: 10 ml in 4.5 litres of water");
+    await within(again).findByText("Half strength: 10 ml in 4.5 liters of water");
     await user.click(within(again).getByRole("combobox", { name: /Fertilizer used/ }));
     await user.click(await screen.findByRole("option", { name: "Granules" }));
     expect(
@@ -150,7 +150,7 @@ describe("logging fertilizing", () => {
     const { user } = renderApp("/plants/7");
 
     const dialog = await openFertilizing(user);
-    await within(dialog).findByText("Half strength: 10 ml in 4.5 litres of water");
+    await within(dialog).findByText("Half strength: 10 ml in 4.5 liters of water");
     await user.click(within(dialog).getByRole("combobox", { name: /Fertilizer used/ }));
     await user.click(await screen.findByRole("option", { name: "Granules" }));
 

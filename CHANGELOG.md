@@ -247,6 +247,10 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   role says so, with Undo; revoking an invitation and removing your picture ask first; a link that
   no longer works disappears; a profile can't be saved without a name; and settings pages are no
   wider than reads well (#522).
+- **Plugins, notifications and care types**: a plugin's changes that aren't saved say so and aren't
+  lost without asking; one you turn on is tested as it's saved; numbers out of range are no longer
+  changed for you; **New bottle** asks first; and a list that couldn't be loaded says so, instead of
+  "none yet" (#523).
 
 ## [2.10.0] - 2026-12-23
 
