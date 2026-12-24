@@ -20,9 +20,13 @@ export function InviteForm() {
   const roleOptions = useRoleOptions();
   const createInvitation = useCreateInvitation();
   const [created, setCreated] = useState<InvitationCreated | null>(null);
-  // Not once it's revoked, or used: its link no longer works.
-  const pending = useInvitations(true).data;
-  const works = !pending || pending.some((each) => each.id === created?.id);
+  // Not once it's revoked, or used: its link no longer works. Only a list loaded since it was
+  // made can tell.
+  const pending = useInvitations(true);
+  const works =
+    !pending.data ||
+    (createInvitation.isSuccess && pending.dataUpdatedAt <= createInvitation.submittedAt) ||
+    pending.data.some((each) => each.id === created?.id);
   const form = useForm<{ email: string; role: Role }>({
     initialValues: { email: "", role: "gardener" },
     validate: { email: isEmail(t("validation.email")) },
