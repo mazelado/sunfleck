@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { Me, Member } from "../../api/accounts";
 import { accessibilityProblems } from "../../test/axe";
-import { ada, basil, server, signInAs } from "../../test/server";
+import { ada, apiError, basil, server, signInAs } from "../../test/server";
 import { renderApp } from "../../test/render";
 
 // Uploads are checked in api/accounts.test.ts: jsdom's FormData doesn't survive Node's fetch.
@@ -307,6 +307,37 @@ describe("household", () => {
     await waitFor(() => {
       expect(screen.queryByDisplayValue("http://localhost/invite/secret")).not.toBeInTheDocument();
     });
+  });
+
+  it("shows a new invitation's link even when the list can't be loaded again", async () => {
+    signInAs(ada);
+    withMembers([adaMember]);
+    withInvitations();
+    server.use(
+      http.post("*/api/v1/household/invitations", () => {
+        server.use(http.get("*/api/v1/household/invitations", () => apiError(500, "server_error")));
+        return HttpResponse.json(
+          {
+            id: 7,
+            email: "new@example.com",
+            role: "gardener",
+            invited_by: "Ada",
+            created_at: "2026-10-27T00:00:00Z",
+            expires_at: "2026-11-03T00:00:00Z",
+            url: "http://localhost/invite/secret",
+            email_sent: false,
+          },
+          { status: 201 },
+        );
+      }),
+    );
+    const { user } = renderApp("/settings/household");
+    await screen.findByText("No pending invitations.");
+
+    await user.type(await screen.findByLabelText(/Their email address/), "new@example.com");
+    await user.click(screen.getByRole("button", { name: "Create invitation" }));
+
+    expect(await screen.findByDisplayValue("http://localhost/invite/secret")).toBeVisible();
   });
 
   it("asks before leaving with an email typed but nobody invited", async () => {

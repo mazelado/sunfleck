@@ -56,6 +56,22 @@ async function sittersCard(): Promise<HTMLElement> {
 }
 
 describe("plant sitters in the household's settings", () => {
+  it("shows a new link even when the list of links can't be loaded again", async () => {
+    signInAs(ada);
+    withLinks([]);
+    const { user } = renderApp("/settings/household");
+    const card = await sittersCard();
+    await within(card).findByText("No links yet.");
+    server.use(
+      http.get("*/api/v1/household/sitter-links", () => new HttpResponse(null, { status: 500 })),
+    );
+
+    await user.type(within(card).getByRole("textbox", { name: /^Sitter's name/ }), "Ben");
+    await user.click(within(card).getByRole("button", { name: "Make a link" }));
+
+    expect(await within(card).findByRole("status")).toHaveTextContent(/^A link for Ben/);
+  });
+
   it("makes a link for a week from today, shown once to copy or scan", async () => {
     signInAs(ada);
     const sent = withLinks([]);

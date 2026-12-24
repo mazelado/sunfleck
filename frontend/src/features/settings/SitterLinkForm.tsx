@@ -34,9 +34,12 @@ export function SitterLinkForm({ days }: SitterLinkFormProps = {}) {
   const { t, i18n } = useTranslation();
   const create = useCreateSitterLink();
   const [made, setMade] = useState<(SitterLink & { url: string }) | null>(null);
-  // Not once it's ended: it no longer works.
-  const links = useSitterLinks().data?.items;
-  const works = !links || links.some((link) => link.id === made?.id && link.status !== "ended");
+  // Not once it's ended: it no longer works. Only a list loaded since it was made can tell.
+  const links = useSitterLinks();
+  const works =
+    !links.data ||
+    (create.isSuccess && links.dataUpdatedAt <= create.submittedAt) ||
+    links.data.items.some((link) => link.id === made?.id && link.status !== "ended");
   // It's shown only this once: to it, wherever the page was.
   const result = useRef<HTMLDivElement>(null);
   useEffect(() => {
