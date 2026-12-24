@@ -19,6 +19,8 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 
 ### Changed
 
+- **Fields, tick boxes and switches are easier to see:** their edges are darker in light mode and
+  lighter in dark mode (#511).
 - **The Care guide has pictures:** every care profile has a drawing of its kind of plant, and names
   plants you may know, such as "Tomato, pepper, cucumber", instead of "9 genera". The profiles are
   in groups, such as **Succulents and cacti**, rather than one long list from A to Z (#502).
