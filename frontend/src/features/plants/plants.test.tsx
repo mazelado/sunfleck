@@ -281,7 +281,7 @@ describe("plant list", () => {
     const fern = screen.getByRole("link", { name: /^Old fern/ });
     expect(within(fern).getByText("Died")).toBeVisible();
     expect(within(fern).getByText("No room yet")).toBeVisible();
-    expect(screen.getByText("2 plants")).toBeVisible();
+    expect(screen.getByRole("status")).toHaveTextContent("2 plants");
     expect(screen.queryByRole("link", { name: "Add a plant" })).not.toBeInTheDocument();
 
     await user.type(screen.getByRole("searchbox", { name: "Search plants" }), "fern");

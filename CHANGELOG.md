@@ -45,6 +45,8 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   away, so your packets are easier to reach; and both cards at the top follow the place you choose.
   A step of hardening off started by mistake can be taken back, seedlings that are ready early can
   be planted out, and you can see all of a plant's harvests (#516).
+- **Plants that died or were given away come last** in the plant list, after the ones you look after
+  (#517).
 
 - **A room says what's missing to know its light,** such as **No window or grow light added** or
   **Sun not set**, instead of "No light estimate". Windows are listed by the way they face,
@@ -221,6 +223,11 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 - **Seeds you've sown aren't told to be sown again:** the sowing calendar shows when you sowed them,
   and Today's note and the morning digest leave them out. Plants grown from a packet no longer say
   that the plant they came from was deleted (#516).
+- **The plant list tells the truth when it can't load**, instead of "No plants yet"; its filter
+  works with the keyboard; and "No plants match" can clear the search and the filters. Plant names
+  are no longer cut short to make room for **Dormant** or **Given away** (#517).
+- **QR labels leave out plants that died or were given away**, and one label no longer prints a
+  blank second page (#517).
 
 ## [2.10.0] - 2026-12-23
 

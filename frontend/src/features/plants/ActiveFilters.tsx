@@ -2,6 +2,7 @@ import { Button, Group } from "@mantine/core";
 import { IconX } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 
+import { focusFilterButton } from "./filterButton";
 import type { PlantFilterValues, PlantFiltersProps } from "./PlantFilters";
 
 /** The filters in use, as chips under the search field, each with a button to remove it. */
@@ -29,6 +30,7 @@ export function ActiveFilters({ sites, values, onChange }: PlantFiltersProps) {
           aria-label={t("plants.removeFilter", { name: label })}
           onClick={() => {
             onChange(cleared);
+            focusFilterButton();
           }}
         >
           {label}

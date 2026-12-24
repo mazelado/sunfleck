@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 
 import type { Site } from "../../api/places";
 import { PLANT_STATUSES, type PlantStatus } from "../../api/plants";
+import { FILTER_BUTTON } from "./filterButton";
 import { locationOptions } from "./locationOptions";
 
 export interface PlantFilterValues {
@@ -27,11 +28,12 @@ export function PlantFilters({ sites, values, onChange }: PlantFiltersProps) {
   const active = activeCount(values);
   const button = (
     <Button
+      id={FILTER_BUTTON}
       variant="default"
       leftSection={<IconAdjustmentsHorizontal size={16} />}
       rightSection={
         active > 0 ? (
-          <Badge size="sm" circle>
+          <Badge size="sm" circle variant="light">
             {active}
           </Badge>
         ) : undefined
@@ -43,10 +45,21 @@ export function PlantFilters({ sites, values, onChange }: PlantFiltersProps) {
       {t("plants.filter")}
     </Button>
   );
-  const choices = <FilterChoices sites={sites} values={values} onChange={onChange} />;
+  const choices = (
+    // The drawer would cut off their lists; in the popover, one outside it would close it.
+    <FilterChoices sites={sites} values={values} onChange={onChange} listsOutside={!wide} />
+  );
   if (wide) {
     return (
-      <Popover opened={opened} onChange={toggle} position="bottom-end" width={300} withinPortal>
+      <Popover
+        opened={opened}
+        onChange={toggle}
+        position="bottom-end"
+        width={300}
+        withinPortal
+        trapFocus
+        returnFocus
+      >
         <Popover.Target>{button}</Popover.Target>
         <Popover.Dropdown>{choices}</Popover.Dropdown>
       </Popover>
@@ -73,7 +86,12 @@ export function PlantFilters({ sites, values, onChange }: PlantFiltersProps) {
   );
 }
 
-function FilterChoices({ sites, values, onChange }: PlantFiltersProps) {
+function FilterChoices({
+  sites,
+  values,
+  onChange,
+  listsOutside,
+}: PlantFiltersProps & { listsOutside: boolean }) {
   const { t } = useTranslation();
   return (
     <Stack gap="sm">
@@ -82,7 +100,7 @@ function FilterChoices({ sites, values, onChange }: PlantFiltersProps) {
           label={t("plants.filterLocation")}
           placeholder={t("plants.allLocations")}
           clearable
-          comboboxProps={{ withinPortal: false }}
+          comboboxProps={{ withinPortal: listsOutside }}
           data={locationOptions(sites)}
           value={values.locationId}
           onChange={(locationId) => {
@@ -94,7 +112,7 @@ function FilterChoices({ sites, values, onChange }: PlantFiltersProps) {
         label={t("plants.filterStatus")}
         placeholder={t("plants.allStatuses")}
         clearable
-        comboboxProps={{ withinPortal: false }}
+        comboboxProps={{ withinPortal: listsOutside }}
         data={PLANT_STATUSES.map((value) => ({ value, label: t(`plants.statuses.${value}`) }))}
         value={values.status}
         onChange={(status) => {

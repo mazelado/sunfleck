@@ -16,9 +16,10 @@ import { useSearchParams } from "react-router";
 
 import type { PlantSummary } from "../../api/plants";
 import { PageHeader } from "../../components/PageHeader";
-import { ErrorAlert } from "../../components/ErrorAlert";
+import { LoadError } from "../../components/LoadError";
 import { QrCode } from "../../components/QrCode";
 import { usePlantUrl } from "./plantUrl";
+import { LOOKED_AFTER } from "../plants/lookedAfter";
 import { useAllPlants } from "../plants/useAllPlants";
 import "./labels.css";
 
@@ -40,7 +41,9 @@ export function LabelsPage() {
   const locationId = params.get("location") ? Number(params.get("location")) : null;
   const onlyPlant = params.get("plant") ? Number(params.get("plant")) : null;
   // Labels are for all of them, not a page at a time.
-  const { query: plants, all, loading } = useAllPlants(locationId);
+  const { query: plants, all: listed, loading } = useAllPlants(locationId);
+  // Not for plants that are gone, unless it's the one asked for.
+  const all = listed.filter((plant) => LOOKED_AFTER.has(plant.status) || plant.id === onlyPlant);
   const plantUrl = usePlantUrl();
   const sizeLabel = useId();
   const [size, setSize] = useState<Size>("medium");
@@ -63,100 +66,103 @@ export function LabelsPage() {
 
   return (
     <Stack gap="lg">
-      <PageHeader
-        title={t("labels.title")}
-        back={{ to: "/plants", label: t("plants.title") }}
-        subtitle={t("labels.intro")}
-      />
-      <ErrorAlert error={plants.error} />
+      {/* Not drawn in print at all: hidden, it would still take up a page. */}
+      <Stack gap="lg" className="label-controls">
+        <PageHeader
+          title={t("labels.title")}
+          back={{ to: "/plants", label: t("plants.title") }}
+          subtitle={t("labels.intro")}
+        />
+        <LoadError query={plants} />
 
-      <Paper withBorder radius="lg" p="lg">
-        <Stack gap="md">
-          <Stack gap={4}>
-            <Text size="sm" fw={500} id={sizeLabel}>
-              {t("labels.size")}
-            </Text>
-            <SegmentedControl
-              aria-labelledby={sizeLabel}
-              value={size}
-              onChange={(value) => {
-                setSize(value);
+        <Paper withBorder radius="lg" p="lg">
+          <Stack gap="md">
+            <Stack gap={4}>
+              <Text size="sm" fw={500} id={sizeLabel}>
+                {t("labels.size")}
+              </Text>
+              <SegmentedControl
+                aria-labelledby={sizeLabel}
+                value={size}
+                onChange={(value) => {
+                  setSize(value);
+                }}
+                data={(Object.keys(SIZES) as Size[]).map((value) => ({
+                  value,
+                  label: t(`labels.sizes.${value}`),
+                }))}
+              />
+            </Stack>
+            <Switch
+              label={t("labels.withSpecies")}
+              checked={withSpecies}
+              onChange={(event) => {
+                setWithSpecies(event.currentTarget.checked);
               }}
-              data={(Object.keys(SIZES) as Size[]).map((value) => ({
-                value,
-                label: t(`labels.sizes.${value}`),
-              }))}
             />
-          </Stack>
-          <Switch
-            label={t("labels.withSpecies")}
-            checked={withSpecies}
-            onChange={(event) => {
-              setWithSpecies(event.currentTarget.checked);
-            }}
-          />
-          <Stack gap={6}>
-            <Group justify="space-between">
-              <Text size="sm" fw={500}>
-                {t("labels.plants")}
-              </Text>
-              <Group gap="xs">
-                <Button
-                  variant="subtle"
-                  size="compact-sm"
-                  onClick={() => {
-                    setChosen(null);
-                  }}
-                >
-                  {t("labels.all")}
-                </Button>
-                <Button
-                  variant="subtle"
-                  size="compact-sm"
-                  onClick={() => {
-                    setChosen(new Set());
-                  }}
-                >
-                  {t("labels.none")}
-                </Button>
-              </Group>
-            </Group>
-            {loading ? (
-              <Loader size="sm" role="status" aria-label={t("common.loading")} />
-            ) : all.length === 0 ? (
-              <Text size="sm" c="dimmed">
-                {t("labels.noPlants")}
-              </Text>
-            ) : (
-              <Stack gap={6} mah={320} style={{ overflowY: "auto" }}>
-                {all.map((plant) => (
-                  <Checkbox
-                    key={plant.id}
-                    label={plant.nickname}
-                    checked={isChosen(plant)}
-                    onChange={(event) => {
-                      toggle(plant, event.currentTarget.checked);
+            <Stack gap={6}>
+              <Group justify="space-between">
+                <Text size="sm" fw={500}>
+                  {t("labels.plants")}
+                </Text>
+                <Group gap="xs">
+                  <Button
+                    variant="subtle"
+                    size="compact-sm"
+                    onClick={() => {
+                      setChosen(null);
                     }}
-                  />
-                ))}
-              </Stack>
-            )}
+                  >
+                    {t("labels.all")}
+                  </Button>
+                  <Button
+                    variant="subtle"
+                    size="compact-sm"
+                    onClick={() => {
+                      setChosen(new Set());
+                    }}
+                  >
+                    {t("labels.none")}
+                  </Button>
+                </Group>
+              </Group>
+              {loading ? (
+                <Loader size="sm" role="status" aria-label={t("common.loading")} />
+              ) : !plants.data ? null : all.length === 0 ? (
+                <Text size="sm" c="dimmed">
+                  {t("labels.noPlants")}
+                </Text>
+              ) : (
+                <Stack gap={6} mah={320} style={{ overflowY: "auto" }}>
+                  {all.map((plant) => (
+                    <Checkbox
+                      key={plant.id}
+                      label={plant.nickname}
+                      checked={isChosen(plant)}
+                      onChange={(event) => {
+                        toggle(plant, event.currentTarget.checked);
+                      }}
+                    />
+                  ))}
+                </Stack>
+              )}
+            </Stack>
+            <Text size="xs" c="dimmed">
+              {t("labels.opens", { address: plantUrl(0).replace(/\/0$/, "/…") })}
+            </Text>
+            <Button
+              leftSection={<IconPrinter size={16} />}
+              disabled={printed.length === 0}
+              onClick={() => {
+                window.print();
+              }}
+              style={{ alignSelf: "flex-start" }}
+            >
+              {t("labels.print", { count: printed.length })}
+            </Button>
           </Stack>
-          <Text size="xs" c="dimmed">
-            {t("labels.opens", { address: plantUrl(0).replace(/\/0$/, "/…") })}
-          </Text>
-          <Button
-            leftSection={<IconPrinter size={16} />}
-            disabled={printed.length === 0}
-            onClick={() => {
-              window.print();
-            }}
-            style={{ alignSelf: "flex-start" }}
-          >
-            {t("labels.print", { count: printed.length })}
-          </Button>
-        </Stack>
-      </Paper>
+        </Paper>
+      </Stack>
 
       {printed.length > 0 && (
         <section aria-label={t("labels.preview")}>
