@@ -828,7 +828,10 @@
     "fewRooms_other": "Sunfleck conoce {{count}} habitaciones con su luz. Añade las demás donde podría ir una planta, con sus ventanas, para compararlas todas.",
     "estimated": "Estimado a partir de la orientación de las ventanas y las lámparas de cultivo, y comparado con su perfil de cuidados ({{profile}}). Las ventanas se toman a la misma distancia que ahora, o a un metro.",
     "wishLink": "Dónde estaría bien",
-    "wishTitle": "Dónde estaría bien {{name}}"
+    "wishTitle": "Dónde estaría bien {{name}}",
+    "findForPlant": "Buscar sitio para una planta",
+    "plant": "Planta",
+    "choosePlant": "Elige una planta"
   },
   "directions": {
     "N": "norte",

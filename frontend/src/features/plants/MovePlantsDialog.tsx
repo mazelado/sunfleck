@@ -1,12 +1,14 @@
 import { Button, Group, Checkbox, Modal, ScrollArea, Stack, Text, TextInput } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { IconSearch } from "@tabler/icons-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { Location } from "../../api/places";
-import { type PlantSummary, useMovePlants, usePlants } from "../../api/plants";
+import { type PlantSummary, useMovePlants } from "../../api/plants";
 import { ErrorAlert } from "../../components/ErrorAlert";
+import { groupByLocation } from "./groupByLocation";
 import { LOOKED_AFTER } from "./lookedAfter";
+import { useAllPlants } from "./useAllPlants";
 
 /** Choose plants from elsewhere (those without a location first) to move into `location`. Keep it
  * on the page while it's closed, so the focus goes back to the button that opened it. */
@@ -35,17 +37,11 @@ export function MovePlantsDialog({
 function Choice({ location, onClose }: { location: Location; onClose: () => void }) {
   const { t } = useTranslation();
   const move = useMovePlants();
-  const plants = usePlants();
-  const { hasNextPage, isFetchingNextPage, fetchNextPage } = plants;
+  const plants = useAllPlants();
   const [chosen, setChosen] = useState<string[]>([]);
   const [search, setSearch] = useState("");
 
-  // All of them, to choose from.
-  useEffect(() => {
-    if (hasNextPage && !isFetchingNextPage) void fetchNextPage();
-  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
-
-  const elsewhere = (plants.data?.pages.flatMap((page) => page.items) ?? []).filter(
+  const elsewhere = plants.all.filter(
     (plant) => plant.location?.id !== location.id && LOOKED_AFTER.has(plant.status),
   );
   const query = search.trim().toLowerCase();
@@ -75,7 +71,7 @@ function Choice({ location, onClose }: { location: Location; onClose: () => void
 
   return (
     <Stack gap="md">
-      {plants.isPending ? null : elsewhere.length === 0 ? (
+      {plants.query.isPending ? null : elsewhere.length === 0 ? (
         <Text size="sm">{t("places.noPlantsToMove")}</Text>
       ) : (
         <Stack gap="xs">
@@ -138,23 +134,3 @@ function Choice({ location, onClose }: { location: Location; onClose: () => void
 
 // With more plants than this, the list gets a search box.
 const SEARCH_FROM = 8;
-
-/** Plants grouped by where they are now: those without a location first. */
-function groupByLocation(plants: PlantSummary[], noLocation: string) {
-  const groups = new Map<string, { value: string; label: string }[]>();
-  const sorted = [...plants].sort((a, b) => {
-    if (!a.location !== !b.location) return a.location ? 1 : -1;
-    const where = (plant: PlantSummary) =>
-      plant.location ? `${plant.location.site_name} · ${plant.location.name}` : "";
-    return where(a).localeCompare(where(b)) || a.nickname.localeCompare(b.nickname);
-  });
-  for (const plant of sorted) {
-    const group = plant.location
-      ? `${plant.location.site_name} · ${plant.location.name}`
-      : noLocation;
-    const items = groups.get(group) ?? [];
-    items.push({ value: String(plant.id), label: plant.nickname });
-    groups.set(group, items);
-  }
-  return [...groups].map(([group, items]) => ({ group, items }));
-}

@@ -10,6 +10,7 @@ import { LoadError } from "../../components/LoadError";
 import { PageHeader } from "../../components/PageHeader";
 import { SkeletonPage } from "../../components/SkeletonPage";
 import { useCanEdit } from "../../lib/useCanEdit";
+import { FindSpot } from "./FindSpot";
 import { RoomList } from "./RoomList";
 import { SiteContent } from "./SiteContent";
 
@@ -72,6 +73,7 @@ export function PlacesPage() {
           }
         />
         <SiteContent site={only} />
+        {only.locations.length > 0 && <FindSpot />}
       </Stack>
     );
   }
@@ -120,6 +122,7 @@ export function PlacesPage() {
           </Stack>
         </Paper>
       ))}
+      {sites.data?.some((site) => site.locations.length > 0) && <FindSpot />}
     </Stack>
   );
 }

@@ -10,15 +10,16 @@ import {
   Text,
 } from "@mantine/core";
 import { IconPrinter } from "@tabler/icons-react";
-import { useEffect, useId, useState } from "react";
+import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router";
 
-import { type PlantSummary, usePlants } from "../../api/plants";
+import type { PlantSummary } from "../../api/plants";
 import { PageHeader } from "../../components/PageHeader";
 import { ErrorAlert } from "../../components/ErrorAlert";
 import { QrCode } from "../../components/QrCode";
 import { usePlantUrl } from "./plantUrl";
+import { useAllPlants } from "../plants/useAllPlants";
 import "./labels.css";
 
 // Each size's label width, and its QR code's, in millimetres.
@@ -38,8 +39,8 @@ export function LabelsPage() {
   const [params] = useSearchParams();
   const locationId = params.get("location") ? Number(params.get("location")) : null;
   const onlyPlant = params.get("plant") ? Number(params.get("plant")) : null;
-  const plants = usePlants({ locationId });
-  const { hasNextPage, isFetchingNextPage, fetchNextPage } = plants;
+  // Labels are for all of them, not a page at a time.
+  const { query: plants, all, loading } = useAllPlants(locationId);
   const plantUrl = usePlantUrl();
   const sizeLabel = useId();
   const [size, setSize] = useState<Size>("medium");
@@ -49,17 +50,8 @@ export function LabelsPage() {
     onlyPlant === null ? null : new Set([onlyPlant]),
   );
 
-  // Labels are for all of them, not a page at a time.
-  useEffect(() => {
-    if (hasNextPage && !isFetchingNextPage) {
-      void fetchNextPage();
-    }
-  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
-
-  const all: PlantSummary[] = plants.data?.pages.flatMap((page) => page.items) ?? [];
   const isChosen = (plant: PlantSummary) => (chosen === null ? true : chosen.has(plant.id));
   const printed = all.filter(isChosen);
-  const loading = plants.isPending || hasNextPage;
   const dimensions = SIZES[size];
 
   function toggle(plant: PlantSummary, on: boolean) {

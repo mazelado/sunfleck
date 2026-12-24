@@ -505,7 +505,10 @@
     "fewRooms_other": "Sunfleck knows {{count}} rooms with their light. Add the others where a plant could go, with their windows, to compare them all.",
     "estimated": "Estimated from the windows' directions and grow lights, and compared with its care profile ({{profile}}). Windows are taken at the same distance as now, or about a metre.",
     "wishLink": "Where it would do well",
-    "wishTitle": "Where {{name}} would do well"
+    "wishTitle": "Where {{name}} would do well",
+    "findForPlant": "Find a spot for a plant",
+    "plant": "Plant",
+    "choosePlant": "Choose a plant"
   },
   "directions": {
     "N": "north",

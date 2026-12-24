@@ -14,6 +14,8 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 - **Places shows the plants in each room:** their photos, how many there are, and how many need
   care today, only when some do. Rooms with plants come first, and each says how much light it has
   now, such as "medium light now" (#509).
+- **Find a spot for a plant, from Places:** choose one of your plants, and see which rooms have the
+  light it likes. It gives the same answer as **Find the best spot** on the plant's page (#512).
 - **With the keyboard, you can skip the menu:** the first press of Tab on any page shows **Skip to
   the content** (#510).
 
