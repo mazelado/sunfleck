@@ -9,13 +9,15 @@ import { type CareInQueue, useLogCare } from "../../api/careQueue";
 import { type Task } from "../../api/today";
 import { useErrorMessage } from "../../api/useErrorMessage";
 import { isSecondTap } from "../../lib/isSecondTap";
-import { CareEventDialog } from "../care/CareEventDialog";
+import { waterVolume } from "../../lib/units";
+import { useUnits } from "../../lib/useUnits";
 import { CareIcon } from "../care/icons";
 import { PutOffDialog } from "../care/PutOffDialog";
 import { urgency, URGENCY_TEXT } from "../care/urgency";
 import { useCareTypeName } from "../care/useCareTypeName";
 import { useUndoable } from "../care/useUndoable";
 import { PlantImage } from "../plants/PlantImage";
+import { plantTodayOf } from "./grouping";
 import { LaterMenu } from "./LaterMenu";
 
 interface TaskRowProps {
@@ -27,17 +29,18 @@ interface TaskRowProps {
 
 /** One plant's care: its photo and name, when it's due, done, and "Later" (snooze or skip). */
 export function TaskRow({ task, canEdit, queued }: TaskRowProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const units = useUnits();
   const { name, done } = useCareTypeName();
   const errorMessage = useErrorMessage();
   const logCare = useLogCare(task.plant.id, task.plant.nickname);
   const undoable = useUndoable();
-  const [detailsOpen, setDetailsOpen] = useState(false);
   const [puttingOff, setPuttingOff] = useState(false);
   // Done or skipped: the row fades and folds away before the list drops it, so the rows below
   // don't jump under the thumb.
   const [leaving, setLeaving] = useState(false);
   const care = name(task.care_type);
+  const amount = task.water_ml ? waterVolume(task.water_ml / 1000, units) : null;
   const labels = { care, plant: task.plant.nickname };
   async function log(skipped: boolean) {
     setLeaving(true);
@@ -86,10 +89,20 @@ export function TaskRow({ task, canEdit, queued }: TaskRowProps) {
               {task.plant.nickname}
             </Anchor>
             <Group gap={6} wrap="wrap" style={{ rowGap: 0 }}>
-              <CareIcon icon={task.care_type.icon} size={14} />
-              <Text span size="sm">
-                {care}
-              </Text>
+              <Group gap={6} wrap="nowrap">
+                <CareIcon icon={task.care_type.icon} size={14} />
+                <Text span size="sm">
+                  {amount
+                    ? t("sitter.careWithAmount", {
+                        care,
+                        amount: t(`amounts.${amount.unit}`, {
+                          value: new Intl.NumberFormat(i18n.language).format(amount.value),
+                          count: amount.value,
+                        }),
+                      })
+                    : care}
+                </Text>
+              </Group>
               {status}
             </Group>
           </Stack>
@@ -121,9 +134,6 @@ export function TaskRow({ task, canEdit, queued }: TaskRowProps) {
                 onPutOff={() => {
                   setPuttingOff(true);
                 }}
-                onDetails={() => {
-                  setDetailsOpen(true);
-                }}
               />
             </Group>
           )
@@ -132,17 +142,10 @@ export function TaskRow({ task, canEdit, queued }: TaskRowProps) {
           <PutOffDialog
             plantName={task.plant.nickname}
             care={[{ ...task, id: task.schedule_id }]}
+            today={plantTodayOf(task)}
+            quickChoices={false}
             onClose={() => {
               setPuttingOff(false);
-            }}
-          />
-        )}
-        {detailsOpen && (
-          <CareEventDialog
-            plantId={task.plant.id}
-            careTypeId={task.care_type.id}
-            onClose={() => {
-              setDetailsOpen(false);
             }}
           />
         )}

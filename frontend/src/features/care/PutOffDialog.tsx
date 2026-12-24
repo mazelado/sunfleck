@@ -18,16 +18,26 @@ interface PutOffDialogProps {
   care: SnoozableCare[];
   /** The care to start with; the first otherwise. */
   initialId?: number;
+  /** The plant's own day, when it's known (it may be in another time zone); else the device's. */
+  today?: string;
+  /** Leave out "Tomorrow", "In 3 days" and "In a week" where they were just offered. */
+  quickChoices?: boolean;
   onClose: () => void;
 }
 
 /** Put a plant's care off until a day: so it isn't due, or reminded of, before then. */
-export function PutOffDialog({ plantName, care, initialId, onClose }: PutOffDialogProps) {
+export function PutOffDialog({
+  plantName,
+  care,
+  initialId,
+  today = todayIso(),
+  quickChoices = true,
+  onClose,
+}: PutOffDialogProps) {
   const { t, i18n } = useTranslation();
   const { name } = useCareTypeName();
   const snooze = useSnoozeCare(plantName);
   const [chosen, setChosen] = useState(String(initialId ?? care[0]?.id ?? ""));
-  const today = todayIso();
   const [until, setUntil] = useState(addDays(today, 1));
   const item = care.find((each) => String(each.id) === chosen);
   const quick = [
@@ -85,20 +95,22 @@ export function PutOffDialog({ plantName, care, initialId, onClose }: PutOffDial
                   setUntil(event.currentTarget.value);
                 }}
               />
-              <Group gap={6}>
-                {quick.map(([day, label]) => (
-                  <Chip
-                    key={day}
-                    size="xs"
-                    checked={until === day}
-                    onChange={() => {
-                      setUntil(day);
-                    }}
-                  >
-                    {label}
-                  </Chip>
-                ))}
-              </Group>
+              {quickChoices && (
+                <Group gap={6}>
+                  {quick.map(([day, label]) => (
+                    <Chip
+                      key={day}
+                      size="xs"
+                      checked={until === day}
+                      onChange={() => {
+                        setUntil(day);
+                      }}
+                    >
+                      {label}
+                    </Chip>
+                  ))}
+                </Group>
+              )}
             </Stack>
           </>
         )}

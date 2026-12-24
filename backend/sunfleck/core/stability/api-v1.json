@@ -2373,6 +2373,7 @@
       "tasks[].plant.nickname": "string",
       "tasks[].schedule_id": "integer",
       "tasks[].snoozed_until": "null|string",
+      "tasks[].water_ml": "integer|null",
       "unscheduled_plant_id": "integer|null",
       "unscheduled_plants": "integer",
       "warnings": "array",

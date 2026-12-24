@@ -1655,6 +1655,7 @@
     "done": "Done: {{care}} {{plant}}",
     "more": "Later: {{care}} {{plant}}",
     "skip": "Skip this time",
+    "skipNext": "Next around {{date}}",
     "skipped": "Skipped: {{care}} {{plant}}",
     "snoozeTomorrow": "Snooze until tomorrow",
     "snoozeDays": "Snooze for {{count}} days",

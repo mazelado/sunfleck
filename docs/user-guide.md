@@ -705,8 +705,9 @@ summaries, and when each started learning.
 ## The Today page
 
 Today lists what's due or overdue, grouped by room (and by place too, once you have more than
-one home or garden), then what's coming up this week. The check mark marks care done; **Later**
-skips it this time or snoozes it. A row you've finished fades away, so the list doesn't jump.
+one home or garden), then what's coming up this week. For watering, each row says about how much, once
+the pot's size is known. The check mark marks care done; **Later**
+snoozes it, or skips it this time and says when it's next due. A row you've finished fades away, so the list doesn't jump.
 After you water a plant, the message at the bottom asks **How was the soil?**: one tap answers. After
 watering a whole room, the same question opens a list, to answer for the plants you checked. Each
 site's weather is shown at the top when the weather plugin is on, with a warning when frost is
