@@ -1,16 +1,20 @@
-import { SegmentedControl, SimpleGrid, Group, Paper, Stack, ThemeIcon, Title } from "@mantine/core";
-import { IconBook } from "@tabler/icons-react";
-import { useState } from "react";
+import { SegmentedControl, Group, Paper, Stack, ThemeIcon, Title } from "@mantine/core";
+import { IconBook, IconStethoscope } from "@tabler/icons-react";
+import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
+import { useSearchParams } from "react-router";
 
 import { type CareProfileSummary, useCareProfiles } from "../../api/taxonomy";
 import { PageHeader } from "../../components/PageHeader";
-import { ErrorAlert } from "../../components/ErrorAlert";
+import { LoadError } from "../../components/LoadError";
 import { RowLink } from "../../components/RowLink";
 import { sentenceCase } from "../../lib/text";
+import { PlantsSkeleton } from "../plants/PlantsSkeleton";
+import { rememberGuide } from "./guideAddress";
 import { GuideSearch } from "./GuideSearch";
 import { PROFILE_GROUPS, type ProfileGroup, profileLook } from "./profileLook";
 import { ProfileTile } from "./ProfileTile";
+import { TileGrid } from "./TileGrid";
 import { YourProfiles } from "./YourProfiles";
 
 // Profiles for "either" setting show under both Indoor and Outdoor.
@@ -28,12 +32,29 @@ function examples({ name, example_names }: CareProfileSummary): string {
 
 /**
  * The care guide: search plants by name, see the profiles of your own plants, or browse them
- * all in groups (indoor or outdoor).
+ * all in groups (indoor or outdoor). The search and the filter are in the address, so Back
+ * returns to them.
  */
 export function GuidePage() {
   const { t } = useTranslation();
   const profiles = useCareProfiles();
-  const [setting, setSetting] = useState<Filter>("all");
+  const [params, setParams] = useSearchParams();
+  const setting: Filter = FILTERS.find((filter) => filter === params.get("show")) ?? "all";
+  const change = (name: "q" | "show", value: string) => {
+    setParams(
+      (now) => {
+        const next = new URLSearchParams(now);
+        if (value) next.set(name, value);
+        else next.delete(name);
+        return next;
+      },
+      { replace: true, preventScrollReset: true },
+    );
+  };
+  const query = params.toString();
+  useEffect(() => {
+    rememberGuide(query && `?${query}`);
+  }, [query]);
   const shown = (profiles.data ?? []).filter(
     (profile) => setting === "all" || profile.setting === setting || profile.setting === "either",
   );
@@ -42,7 +63,13 @@ export function GuidePage() {
     <Stack gap="lg">
       <PageHeader title={t("guide.title")} subtitle={t("guide.intro")} />
 
-      <GuideSearch profiles={profiles.data ?? []} />
+      <GuideSearch
+        profiles={profiles.data ?? []}
+        query={params.get("q") ?? ""}
+        onSearch={(text) => {
+          change("q", text.trim());
+        }}
+      />
 
       <YourProfiles profiles={profiles.data ?? []} />
 
@@ -57,6 +84,16 @@ export function GuidePage() {
           title={t("guide.glossary")}
           description={t("guide.glossaryHelp")}
         />
+        <RowLink
+          to="/plants"
+          leading={
+            <ThemeIcon variant="light" radius="xl" aria-hidden>
+              <IconStethoscope size={16} />
+            </ThemeIcon>
+          }
+          title={t("symptomGuide.button")}
+          description={t("guide.wrongHelp")}
+        />
       </Paper>
 
       <Stack gap="md">
@@ -69,12 +106,13 @@ export function GuidePage() {
             bg="var(--sunfleck-track)"
             value={setting}
             onChange={(value) => {
-              setSetting(value);
+              change("show", value === "all" ? "" : value);
             }}
             data={FILTERS.map((value) => ({ value, label: t(`guide.filters.${value}`) }))}
           />
         </Group>
-        <ErrorAlert error={profiles.error} />
+        <LoadError query={profiles} />
+        {profiles.isPending && <PlantsSkeleton />}
         {GROUPS.map((group) => {
           const inGroup = shown.filter((profile) => profileLook(profile.key).group === group);
           return inGroup.length === 0 ? null : (
@@ -82,11 +120,13 @@ export function GuidePage() {
               <Title order={3} fz="h5">
                 {t(`guide.groups.${group}`)}
               </Title>
-              <SimpleGrid cols={{ base: 2, sm: 3, md: 4 }} spacing="sm">
+              <TileGrid>
                 {inGroup.map((profile) => (
-                  <ProfileTile key={profile.key} profile={profile} detail={examples(profile)} />
+                  <li key={profile.key}>
+                    <ProfileTile profile={profile} detail={examples(profile)} />
+                  </li>
                 ))}
-              </SimpleGrid>
+              </TileGrid>
             </Stack>
           );
         })}

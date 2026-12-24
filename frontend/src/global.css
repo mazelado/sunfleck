@@ -21,7 +21,8 @@
   .mantine-Button-root,
   .mantine-Menu-item,
   .mantine-Chip-label,
-  .mantine-SegmentedControl-label {
+  .mantine-SegmentedControl-label,
+  .mantine-Input-input[type="search"] {
     min-height: 44px;
   }
 
@@ -402,6 +403,19 @@ html:has(.sunfleck-form-actions) {
   text-underline-offset: 0.2em;
   cursor: help;
   white-space: normal;
+}
+
+/* Easier to tap than its line of text is tall, without moving the lines apart. */
+@media (pointer: coarse) {
+  .sunfleck-term {
+    position: relative;
+  }
+
+  .sunfleck-term::after {
+    content: "";
+    position: absolute;
+    inset: -10px -4px;
+  }
 }
 
 /* A term with the punctuation touching it, kept on one line (TermText). */

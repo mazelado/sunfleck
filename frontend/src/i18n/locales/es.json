@@ -1732,6 +1732,8 @@
     "careProfileHelp": "Opcional. Elige uno si no sabes la especie o si necesita otros cuidados.",
     "careProfilePlaceholderFromSpecies": "Según su especie: {{name}}",
     "family": "Familia",
+    "allKinds": "Todos los tipos",
+    "wrongHelp": "En la página de cada planta",
     "olderNames": "Nombres anteriores",
     "commonNames": "Otros nombres",
     "careFromSpecies": "Sus cuidados vienen de su especie: {{name}}.",
@@ -1743,9 +1745,10 @@
     },
     "fertilizeStrength": "{{when}}, a <strength>{{strength}}</strength>",
     "glossary": "Glosario",
-    "glossaryHelp": "Qué significan DLI, N-P-K y las demás palabras"
+    "glossaryHelp": "Qué significan las palabras"
   },
   "glossary": {
+    "jumpTo": "Ir a una palabra",
     "title": "Glosario",
     "intro": "Qué significan las palabras que usa Sunfleck para los cuidados. Si una palabra está subrayada con puntos, tócala para ver su explicación.",
     "source": "Fuente: {{name}}",

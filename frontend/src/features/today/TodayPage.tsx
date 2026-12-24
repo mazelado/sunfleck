@@ -1,4 +1,4 @@
-import { Anchor, Button, Container, Group, Stack, Text, Title } from "@mantine/core";
+import { Anchor, Container, Stack, Text, Title } from "@mantine/core";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
@@ -7,7 +7,7 @@ import { useSites } from "../../api/places";
 import { usePlants } from "../../api/plants";
 import { useToday } from "../../api/today";
 import { EmptyState } from "../../components/EmptyState";
-import { ErrorAlert } from "../../components/ErrorAlert";
+import { LoadError } from "../../components/LoadError";
 import { useCanEdit } from "../../lib/useCanEdit";
 import { useAreas } from "../../lib/useAreas";
 import { GardenNote } from "../garden/GardenNote";
@@ -41,12 +41,7 @@ export function TodayPage() {
       <Container size="reading" px={0}>
         <Stack gap="lg">
           <TodayHeader />
-          <ErrorAlert error={today.error} />
-          <Group>
-            <Button loading={today.isFetching} onClick={() => void today.refetch()}>
-              {t("unreachable.retry")}
-            </Button>
-          </Group>
+          <LoadError query={today} />
         </Stack>
       </Container>
     );

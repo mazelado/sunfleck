@@ -1,11 +1,12 @@
-import { Container, Paper, Stack, Title } from "@mantine/core";
+import { Anchor, Container, Group, Paper, Stack, Title } from "@mantine/core";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { useLocation } from "react-router";
+import { Link, useLocation } from "react-router";
 
 import { PageHeader } from "../../components/PageHeader";
 import { GlossaryEntry } from "./GlossaryEntry";
-import { GLOSSARY_TERMS } from "./terms";
+import { guideAddress } from "../taxonomy/guideAddress";
+import { GLOSSARY_TERMS, glossaryPath } from "./terms";
 
 /** Every glossary entry, by name in the reader's language. `#term` opens at that entry. */
 export function GlossaryPage() {
@@ -28,12 +29,31 @@ export function GlossaryPage() {
         <PageHeader
           title={t("glossary.title")}
           subtitle={t("glossary.intro")}
-          back={{ to: "/guide", label: t("guide.title") }}
+          back={{ to: guideAddress(), label: t("guide.title") }}
         />
+        <Group component="nav" aria-label={t("glossary.jumpTo")} gap="md">
+          {entries.map(({ term, name }) => (
+            <Anchor
+              key={term}
+              component={Link}
+              to={glossaryPath(term)}
+              className="sunfleck-text-button"
+            >
+              {name}
+            </Anchor>
+          ))}
+        </Group>
         {entries.map(({ term, name }) => (
-          <Paper key={term} id={term} withBorder radius="lg" p="lg">
+          <Paper
+            key={term}
+            id={term}
+            withBorder
+            radius="lg"
+            p="lg"
+            className="sunfleck-below-header"
+          >
             <Stack gap="xs" align="flex-start">
-              <Title order={2} fz="h5">
+              <Title order={2} fz="h4" data-name>
                 {name}
               </Title>
               <GlossaryEntry term={term} />

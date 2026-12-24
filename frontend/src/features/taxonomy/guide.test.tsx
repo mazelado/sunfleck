@@ -234,6 +234,71 @@ describe("care guide", () => {
     ).toBeVisible();
   });
 
+  it("keeps the search and the filter for the way back, by a link or the browser's Back", async () => {
+    signInAs(gardener);
+    withReferenceData();
+    server.use(
+      http.get("*/api/v1/species/9", () => HttpResponse.json(snakePlant)),
+      http.get("*/api/v1/care-profiles/low_light_tough", () => HttpResponse.json(aroid)),
+    );
+    const { user, router } = renderApp("/guide?show=outdoor");
+
+    expect(await screen.findByRole("link", { name: /^Spring bulb/ })).toBeVisible();
+    expect(screen.queryByRole("link", { name: /^Tropical aroid/ })).not.toBeInTheDocument();
+    const field = screen.getByRole("searchbox", { name: "Search plants" });
+    await user.type(field, "s");
+    expect(screen.getByRole("status")).toHaveTextContent("Type at least 2 letters.");
+    await user.type(field, "nake");
+    await user.click(await screen.findByRole("link", { name: /^Snake plant/ }));
+    await screen.findByRole("heading", { level: 1, name: "Snake plant" });
+
+    await user.click(screen.getByRole("link", { name: /Care guide$/, current: false }));
+    expect(await screen.findByRole("searchbox")).toHaveValue("snake");
+    expect(router.state.location.search).toBe("?show=outdoor&q=snake");
+
+    await router.navigate("/guide/profiles/tropical_aroid");
+    await screen.findByRole("heading", { level: 1, name: "Tropical aroid" });
+    await router.navigate(-1);
+    expect(await screen.findByRole("searchbox")).toHaveValue("snake");
+  });
+
+  it("says which result is a whole genus, as its species can have the same name", async () => {
+    signInAs(gardener);
+    withReferenceData();
+    server.use(
+      http.get("*/api/v1/species", () =>
+        HttpResponse.json([
+          { ...deliciosa, id: 1, scientific_name: "Spathiphyllum", rank: "genus" },
+          deliciosa,
+        ]),
+      ),
+    );
+    renderApp("/guide?q=peace");
+
+    expect(await screen.findByText("All kinds · Tropical aroid")).toBeVisible();
+    expect(screen.getAllByText(/^All kinds/)).toHaveLength(1);
+  });
+
+  it("tries again when the care profiles can't be loaded", async () => {
+    signInAs(gardener);
+    withReferenceData();
+    let calls = 0;
+    server.use(
+      http.get("*/api/v1/care-profiles", () => {
+        calls += 1;
+        return calls === 1
+          ? HttpResponse.json({ code: "broken" }, { status: 400 })
+          : HttpResponse.json(summaries);
+      }),
+    );
+    const { user } = renderApp("/guide");
+
+    await user.click(await screen.findByRole("button", { name: "Try again" }));
+
+    expect(await screen.findByRole("link", { name: /^Tropical aroid/ })).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Try again" })).not.toBeInTheDocument();
+  });
+
   it("adds a species to the wishlist", async () => {
     signInAs({ ...ada, role: "gardener" });
     withReferenceData();

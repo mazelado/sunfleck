@@ -19,10 +19,10 @@ export function SpeciesName({ species, size = "md" }: SpeciesNameProps) {
   }
   return (
     <>
-      <Text size={size} fw={500} truncate>
+      <Text size={size} fw={500}>
         {sentenceCase(species.common_name)}
       </Text>
-      <Text size={smaller} c="dimmed" fs="italic" truncate>
+      <Text size={smaller} c="dimmed" fs="italic">
         {species.scientific_name}
       </Text>
     </>
