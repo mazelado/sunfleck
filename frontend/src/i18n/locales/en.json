@@ -48,7 +48,8 @@
     "install": "Install app",
     "about": "About Sunfleck",
     "settings": "Settings",
-    "fertilizers": "Fertilizers"
+    "fertilizers": "Fertilizers",
+    "skip": "Skip to the content"
   },
   "about": {
     "title": "About Sunfleck",

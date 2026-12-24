@@ -31,6 +31,8 @@ const DESTINATIONS: Destination[] = [
 // The tab bar's height. Mantine adds the space for the iPhone's home indicator below it.
 const TAB_BAR_HEIGHT = "4rem";
 
+const CONTENT_ID = "content";
+
 /** The frame around every page for signed-in people: the header with the main pages (on wide
  * screens) and the account menu, and a tab bar with the main pages on phones. */
 export function AppLayout() {
@@ -50,6 +52,18 @@ export function AppLayout() {
       footer={{ height: TAB_BAR_HEIGHT, collapsed: wide || keyboard }}
       padding="md"
     >
+      {/* For the keyboard: past the header and its links, straight to the page. */}
+      <a
+        href={`#${CONTENT_ID}`}
+        className="sunfleck-skip mantine-focus-auto"
+        onClick={(event) => {
+          // Not the link's own jump, which would add "#content" to the page's address.
+          event.preventDefault();
+          document.getElementById(CONTENT_ID)?.focus();
+        }}
+      >
+        {t("nav.skip")}
+      </a>
       <AppShell.Header>
         {!wide && subPage && <div ref={setBarTarget} className="sunfleck-page-bar" />}
         <Group
@@ -94,6 +108,8 @@ export function AppLayout() {
       </AppShell.Header>
       {/* Mantine leaves the home indicator's space out of the room it keeps for the tab bar. */}
       <AppShell.Main
+        id={CONTENT_ID}
+        tabIndex={-1}
         style={{
           paddingBottom:
             "calc(var(--app-shell-footer-offset, 0rem) + var(--app-shell-padding) + env(safe-area-inset-bottom))",

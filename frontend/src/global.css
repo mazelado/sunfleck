@@ -372,6 +372,27 @@ html[data-keyboard="open"] .sunfleck-form-actions {
   text-align: start;
 }
 
+/* "Skip to the content", the page's first link: only seen once the keyboard is on it. */
+.sunfleck-skip {
+  position: fixed;
+  top: var(--mantine-spacing-xs);
+  left: var(--mantine-spacing-xs);
+  z-index: 200;
+  padding: var(--mantine-spacing-xs) var(--mantine-spacing-md);
+  border-radius: var(--mantine-radius-md);
+  background: var(--mantine-primary-color-filled);
+  color: var(--mantine-primary-color-contrast);
+  font-weight: 600;
+}
+
+.sunfleck-skip:not(:focus) {
+  clip-path: inset(50%);
+}
+
+main:focus {
+  outline: none;
+}
+
 /* What the keyboard focuses never scrolls to behind the top bar or the tab bar. */
 html {
   scroll-padding-block: calc(var(--app-shell-header-offset, 0rem) + var(--mantine-spacing-md))
