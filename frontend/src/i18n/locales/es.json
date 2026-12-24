@@ -1128,6 +1128,13 @@
       "intro": "Todos los cuidados registrados en tu hogar, como hoja de cálculo (CSV): el día, la planta, el cuidado, el agua, el abono, la respuesta sobre la tierra y quién lo hizo. Para hacer tus propios gráficos.",
       "download": "Descargar el registro (CSV)",
       "notBackup": "No es una copia de seguridad: para guardar o mover tu hogar, usa Exportar e importar en Ajustes."
+    },
+    "worthALook": {
+      "title": "Conviene mirar",
+      "intro_one": "{{count}} planta cuyos datos sugieren un cambio. Su página dice qué probar.",
+      "intro_other": "{{count}} plantas cuyos datos sugieren un cambio. La página de cada una dice qué probar.",
+      "more_one": "Y {{count}} más.",
+      "more_other": "Y {{count}} más."
     }
   },
   "away": {
@@ -2693,5 +2700,97 @@
     "title": "Algo ha fallado en esta página",
     "help": "Es un fallo de Sunfleck, no de lo que has hecho. No se pierde nada de lo guardado.",
     "reload": "Recargar la página"
+  },
+  "findings": {
+    "title": "Lo que Sunfleck ha notado",
+    "showNumbers": "Mostrar los números",
+    "try": "Prueba esto:",
+    "nothingToChange": "No hay nada que cambiar. Sus respuestas sobre la tierra son casi todas «perfecta».",
+    "notEnoughAnswers": "Sunfleck necesita algunas respuestas más sobre la tierra para decir algo de esta planta.",
+    "tried": {
+      "tried": "Lo he probado",
+      "triedFor": "Lo he probado: {{finding}}",
+      "putAside": "Dejar para después",
+      "putAsideFor": "Dejar para después: {{finding}}",
+      "note": "¿Qué has probado para «{{finding}}»? (opcional)",
+      "save": "Guardar",
+      "cancel": "Cancelar",
+      "on": "Lo probaste el {{date}}.",
+      "onWithNote": "Lo probaste el {{date}}: {{note}}",
+      "repotted": "La trasplantaste el {{date}}.",
+      "answers": "Respuestas sobre la tierra desde entonces: {{since}}. Antes: {{before}}.",
+      "noAnswers": "ninguna todavía",
+      "justRight_one": "{{count}} perfecta",
+      "justRight_other": "{{count}} perfecta",
+      "tooDry_one": "{{count}} demasiado seca",
+      "tooDry_other": "{{count}} demasiado seca",
+      "stillWet_one": "{{count}} aún húmeda",
+      "stillWet_other": "{{count}} aún húmeda",
+      "noLonger": "Ya no aparece: {{finding}}",
+      "putAsideDone": "«{{finding}}» se deja para dentro de 30 días. Después vuelve, si sigue siendo cierto."
+    },
+    "at_limit": {
+      "title": "Cambiar los días de riego no lo arregla",
+      "too_dry_one": "La tierra de {{plant}} estaba demasiado seca {{count}} de las últimas {{of}} veces, y Sunfleck ya la riega con toda la frecuencia posible.",
+      "too_dry_other": "La tierra de {{plant}} estaba demasiado seca {{count}} de las últimas {{of}} veces, y Sunfleck ya la riega con toda la frecuencia posible.",
+      "still_wet_one": "La tierra de {{plant}} aún estaba húmeda {{count}} de las últimas {{of}} veces, y Sunfleck ya espera todo lo posible entre riegos.",
+      "still_wet_other": "La tierra de {{plant}} aún estaba húmeda {{count}} de las últimas {{of}} veces, y Sunfleck ya espera todo lo posible entre riegos.",
+      "try_too_dry": "Pasa algo más que los días de riego. Mira si hay raíces en el fondo de la maceta (puede que necesite una más grande) y comprueba lo rápido que pasa el agua por la tierra.",
+      "try_still_wet": "Pasa algo más que los días de riego. Comprueba que la maceta drena, que la tierra no es demasiado densa y que recibe suficiente luz.",
+      "guide": "Abrir la guía de síntomas",
+      "numbers": "Cada respuesta sobre la tierra cambia un poco su riego, entre ×0,6 y ×1,6. Está en ×{{limit}}, el límite.",
+      "rule": "Se muestra cuando al menos 4 de las últimas 5 respuestas sobre la tierra son iguales, la más reciente en los últimos 60 días."
+    },
+    "early_still_wet": {
+      "title": "Se regó antes de que le hiciera falta",
+      "fact": "Se regó cada {{every}} días más o menos, cuando Sunfleck sugería cada {{suggested}}, y la tierra aún estaba húmeda.",
+      "try": "Espera a la fecha que da Sunfleck, o a que la parte de arriba de la tierra esté seca.",
+      "rule": "Se muestra cuando más de la mitad de los riegos de los últimos 60 días se adelantaron y al menos 2 de las últimas 3 respuestas fueron que la tierra aún estaba húmeda."
+    },
+    "routine": {
+      "title": "Tu rutina",
+      "rule": "Se muestra cuando los últimos 3 intervalos entre riegos fueron todos al menos un cuarto más largos (o más cortos) que lo previsto, en los últimos 90 días, y las respuestas sobre la tierra no decían otra cosa."
+    },
+    "drying_out": {
+      "title": "Se seca una y otra vez",
+      "fact": "Sus últimas 3 respuestas fueron que la tierra estaba demasiado seca, aunque Sunfleck la riega antes.",
+      "try": "Puede que la maceta se le haya quedado pequeña. Mira si hay raíces en el fondo y trasplántala a una maceta un poco más grande.",
+      "tryPot": "Puede que su maceta de {{size}} se le haya quedado pequeña. Mira si hay raíces en el fondo y trasplántala a una un poco más grande.",
+      "rule": "Se muestra cuando las últimas 3 respuestas fueron que la tierra estaba demasiado seca, la más reciente en los últimos 30 días."
+    },
+    "low_light": {
+      "title": "Muy poca luz"
+    },
+    "high_light": {
+      "title": "Demasiada luz"
+    },
+    "not_fed": {
+      "title": "Sin abonar últimamente",
+      "try": "Abónala la próxima vez que la riegues, salvo que esté en reposo.",
+      "rule": "Se muestra cuando pasa más del doble de su intervalo de abonado sin abonarla."
+    },
+    "fed_often": {
+      "title": "Abonada a menudo",
+      "try": "Espera a la fecha que da Sunfleck: demasiado abono puede quemar las raíces.",
+      "rule": "Se muestra cuando 2 de sus últimos 3 abonados, en el último medio año, se adelantaron."
+    },
+    "watering_point": {
+      "title": "Su sensor sabe cuándo regar",
+      "fact": "Riega cuando {{sensor}} marque menos del {{value}} %.",
+      "numbers_one": "Calculado a partir de su última respuesta sobre la tierra y la lectura justo anterior.",
+      "numbers_other": "Calculado a partir de sus últimas {{count}} respuestas sobre la tierra y las lecturas justo anteriores."
+    }
+  },
+  "learning": {
+    "show": "Mostrar cómo aprende Sunfleck",
+    "notEnough_one": "Tiene {{count}} respuesta sobre la tierra hasta ahora: aún no basta para decir cómo está aprendiendo.",
+    "notEnough_other": "Tiene {{count}} respuestas sobre la tierra hasta ahora: aún no bastan para decir cómo está aprendiendo.",
+    "answers_one": "Aprendido de su última respuesta sobre la tierra.",
+    "answers_other": "Aprendido de sus últimas {{count}} respuestas sobre la tierra (guarda las 10 últimas).",
+    "feedback": "Ahora mismo, las respuestas sobre la tierra dejan su intervalo en {{now}} respecto a lo que sería sin ellas. Pueden llevarlo de {{lowest}} a {{highest}}.",
+    "byMonth": "Respuestas «perfecta», mes a mes:",
+    "month_one": "{{month}}: {{right}} de {{count}} respuesta",
+    "month_other": "{{month}}: {{right}} de {{count}} respuestas",
+    "changes": "Por qué ha cambiado su intervalo últimamente:"
   }
 }

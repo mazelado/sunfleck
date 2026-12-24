@@ -251,6 +251,8 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   lost without asking; one you turn on is tested as it's saved; numbers out of range are no longer
   changed for you; **New bottle** asks first; and a list that couldn't be loaded says so, instead of
   "none yet" (#523).
+- **Spanish** is complete again: what Sunfleck noticed about a plant, and how it learns, were still
+  in English. On phones, the whole row of a tick box now ticks it (#524).
 
 ## [2.10.0] - 2026-12-23
 
