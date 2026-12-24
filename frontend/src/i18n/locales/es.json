@@ -345,7 +345,8 @@
       "deleted": "{{name}} se ha eliminado.",
       "countsAsWatering": "Cuenta como riego",
       "countsAsWateringHelp": "Actualiza cuándo se regó la planta por última vez y pregunta cómo estaba la tierra. Por ejemplo, el riego por abajo.",
-      "wateringBadge": "Riego"
+      "wateringBadge": "Riego",
+      "introViewer": "Los tipos de cuidado que tu hogar puede registrar."
     },
     "icons": {
       "droplet": "Gota de agua",
@@ -2112,7 +2113,6 @@
     "none": "No hay complementos instalados.",
     "problems": "Algunos complementos instalados no se han podido cargar",
     "on": "Activado",
-    "turnOn": "{{name}} está activado",
     "sendsData": "Cuando está activado, envía datos a:",
     "lastError": "Falló por última vez el {{when}}:",
     "saved": "{{name}} guardado",
@@ -2134,7 +2134,10 @@
       "failed": "El complemento ha fallado durante la prueba."
     },
     "off": "Desactivado",
-    "version": "Versión {{version}}"
+    "version": "Versión {{version}}",
+    "between": "De {{min}} a {{max}}.",
+    "atLeast": "Al menos {{min}}.",
+    "atMost": "Como máximo {{max}}."
   },
   "notifications": {
     "title": "Notificaciones",
@@ -2215,7 +2218,7 @@
     "importIntro": "Carga una exportación en este hogar. Solo funciona mientras el hogar no tenga lugares ni plantas propios, para que no se mezcle nada.",
     "importNotAllowed": "Este hogar ya tiene lugares o plantas, así que no se puede importar una exportación en él. Para pasar a un servidor nuevo, descarga aquí una exportación e impórtala allí.",
     "file": "Archivo de exportación",
-    "fileHelp": "Un archivo ZIP descargado de Sunfleck. Las exportaciones muy grandes es mejor importarlas con el comando import_household; consulta la documentación.",
+    "fileHelp": "Un archivo ZIP descargado de Sunfleck. Las exportaciones muy grandes es mejor importarlas en el servidor, con el comando import_household.",
     "import": "Importar",
     "imported": "Se han importado {{plants}}, {{photos}} y {{events}}.",
     "plants_one": "{{count}} planta",
@@ -2229,7 +2232,9 @@
     "unknownProfiles": "Perfiles de cuidados que no hay en este servidor, así que se quedan sin indicar: {{items}}",
     "needKeys": "Vuelve a escribir las claves de API en Complementos: {{items}}",
     "notInstalled": "Complementos que no están instalados aquí: {{items}}",
-    "notifications": "Los canales de notificación no se exportan: cada persona vuelve a configurar los suyos."
+    "notifications": "Los canales de notificación no se exportan: cada persona vuelve a configurar los suyos.",
+    "adminsOnly": "Solo un Admin de tu hogar puede descargar sus datos o importar una exportación.",
+    "fileHelpLink": "Cómo ejecutarlo"
   },
   "diagnosis": {
     "button": "Diagnosticar con una foto",
@@ -2371,7 +2376,11 @@
     "bottleLasts_one": "Envase abierto el {{opened}}: quedan unos {{left}}, para {{months}} mes más.",
     "bottleLasts_other": "Envase abierto el {{opened}}: quedan unos {{left}}, para unos {{months}} meses más.",
     "bottleEmpty": "Envase abierto el {{opened}}: probablemente se acabó.",
-    "newBottle": "Envase nuevo"
+    "newBottle": "Envase nuevo",
+    "noneYetViewer": "Todavía ninguno.",
+    "newBottleTitle": "¿Has abierto un envase nuevo de {{name}}?",
+    "newBottleConfirm": "Sunfleck vuelve a contar lo que queda desde un envase lleno, a partir de hoy.",
+    "newBottleStart": "Empezar un envase nuevo"
   },
   "sitter": {
     "hello": "¡Hola, {{name}}!",

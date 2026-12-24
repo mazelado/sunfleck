@@ -138,11 +138,11 @@ describe("plugins", () => {
     expect(screen.getByText("rain.example: site latitude and longitude")).toBeVisible();
     const threshold = screen.getByRole("textbox", { name: "Rain threshold (mm)" });
     expect(threshold).toHaveValue("5");
-    expect(screen.getByText("Rain that puts watering off.")).toBeVisible();
+    expect(screen.getByText(/^Rain that puts watering off\. (At least|From)/)).toBeVisible();
     expect(screen.getByRole("combobox", { name: "Mood" })).toHaveValue("calm");
     expect(screen.getByRole("switch", { name: "Alerts" })).toBeChecked();
 
-    await user.click(screen.getByRole("switch", { name: "Rain is on" }));
+    await user.click(screen.getByRole("switch", { name: /^Rain: / }));
     await user.clear(threshold);
     await user.type(threshold, "8");
     await user.click(screen.getByRole("switch", { name: "Alerts" }));
@@ -292,10 +292,10 @@ describe("plugins", () => {
     const details = await screen.findByRole("button", { name: "Details and settings of Rain" });
     // The switch says what it is now, in words.
     expect(
-      screen.getByRole("switch", { name: "Rain is on" }).closest(".mantine-Switch-root"),
+      screen.getByRole("switch", { name: /^Rain: / }).closest(".mantine-Switch-root"),
     ).toHaveTextContent("Off");
     expect(
-      screen.getByRole("switch", { name: "Sun is on" }).closest(".mantine-Switch-root"),
+      screen.getByRole("switch", { name: /^Sun: / }).closest(".mantine-Switch-root"),
     ).toHaveTextContent("On");
     expect(details).toHaveAttribute("aria-expanded", "false");
     expect(screen.getByText("Sends data")).toBeVisible();
@@ -323,7 +323,7 @@ describe("plugins", () => {
     withPlugins([rain]);
     const { user } = renderApp("/settings/plugins");
 
-    await user.click(await screen.findByRole("switch", { name: "Rain is on" }));
+    await user.click(await screen.findByRole("switch", { name: /^Rain: / }));
 
     expect(screen.getByRole("button", { name: "Details and settings of Rain" })).toHaveAttribute(
       "aria-expanded",
@@ -331,6 +331,27 @@ describe("plugins", () => {
     );
     expect(screen.getByText("rain.example: site latitude and longitude")).toBeVisible();
     expect(screen.getByRole("button", { name: "Save" })).toBeVisible();
+
+    // On isn't saved yet: it says so, and asks before it's lost.
+    expect(screen.getByText("Unsaved changes")).toBeVisible();
+    await user.click(screen.getAllByRole("link", { name: "Plants" })[0] as HTMLElement);
+    expect(await screen.findByRole("dialog", { name: "Leave without saving?" })).toBeVisible();
+  });
+
+  it("are tested as they're saved, when they're on", async () => {
+    signInAs(admin);
+    withPlugins([{ ...rain, enabled: true, can_check: true }]);
+    server.use(
+      http.put("*/api/v1/plugins/rain", () => HttpResponse.json({ ...rain, enabled: true })),
+      http.post("*/api/v1/plugins/rain/check", () =>
+        HttpResponse.json({ works: false, problem: "missing_settings", details: "" }),
+      ),
+    );
+    const { user } = renderApp("/settings/plugins");
+
+    await user.click(await screen.findByRole("button", { name: "Save" }));
+
+    expect(await screen.findByText(/Something it needs is missing/)).toBeVisible();
   });
 
   it("are in the settings for Admins only", async () => {

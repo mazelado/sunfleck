@@ -52,6 +52,12 @@ interface SchemaFieldsProps {
  */
 export function SchemaFields({ schema, inputProps, units, secretsSet = [] }: SchemaFieldsProps) {
   const { t } = useTranslation();
+  const limits = (min?: number, max?: number) =>
+    min !== undefined && max !== undefined
+      ? t("plugins.between", { min, max })
+      : min !== undefined
+        ? t("plugins.atLeast", { min })
+        : max !== undefined && t("plugins.atMost", { max });
   return Object.entries(schema.properties ?? {}).map(([key, raw]) => {
     const field = resolve(raw, schema);
     const common = { key, label: field.title ?? key, description: field.description };
@@ -78,6 +84,11 @@ export function SchemaFields({ schema, inputProps, units, secretsSet = [] }: Sch
           label={unit ? `${common.label} (${unitLabel(unit, units)})` : common.label}
           min={shown(field.minimum)}
           max={shown(field.maximum)}
+          // Not changed behind the person's back: out of range is said, not corrected.
+          clampBehavior="none"
+          description={[field.description, limits(shown(field.minimum), shown(field.maximum))]
+            .filter(Boolean)
+            .join(" ")}
           // Whole millimetres or degrees can be fractions in other units.
           allowDecimal={field.type === "number" || (unit !== undefined && units === "imperial")}
           {...inputProps(key)}

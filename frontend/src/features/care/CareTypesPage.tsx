@@ -15,7 +15,7 @@ import { useTranslation } from "react-i18next";
 
 import { type CareType, useCareTypes } from "../../api/care";
 import { PageHeader } from "../../components/PageHeader";
-import { ErrorAlert } from "../../components/ErrorAlert";
+import { PageLoadError } from "../../components/PageLoadError";
 import { FullPageLoader } from "../../components/FullPageLoader";
 import { useCanEdit } from "../../lib/useCanEdit";
 import { CareTypeDialog } from "./CareTypeDialog";
@@ -33,7 +33,16 @@ export function CareTypesPage() {
   if (careTypes.isPending) {
     return <FullPageLoader />;
   }
-  const all = careTypes.data ?? [];
+  if (!careTypes.data) {
+    return (
+      <PageLoadError
+        title={t("care.settings.title")}
+        back={{ to: "/settings", label: t("settings.title") }}
+        query={careTypes}
+      />
+    );
+  }
+  const all = careTypes.data;
   const custom = all.filter((type) => !type.is_builtin);
 
   return (
@@ -41,9 +50,8 @@ export function CareTypesPage() {
       <PageHeader
         title={t("care.settings.title")}
         back={{ to: "/settings", label: t("settings.title") }}
-        subtitle={t("care.settings.intro")}
+        subtitle={t(canEdit ? "care.settings.intro" : "care.settings.introViewer")}
       />
-      <ErrorAlert error={careTypes.error} />
 
       <Paper withBorder radius="lg" p="lg">
         <Stack gap="sm">
@@ -122,7 +130,7 @@ function CareTypeLabel({ type, label }: { type: CareType; label: string }) {
       </ThemeIcon>
       <Text>{label}</Text>
       {type.counts_as_watering && (
-        <Badge variant="light" color="blue" size="sm">
+        <Badge variant="light" color="blue" size="sm" style={{ flexShrink: 0 }}>
           {t("care.settings.wateringBadge")}
         </Badge>
       )}

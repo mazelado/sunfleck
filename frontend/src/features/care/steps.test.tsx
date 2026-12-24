@@ -206,7 +206,7 @@ describe("a care card's steps", () => {
       "Every 30 days while growing, from its care profile",
       "Half strength, from its care profile",
       "Last given: Grow, N-P-K 4-1-8",
-      "At half strength: 2.5 ml in 1 litre of water (the label says 5 ml in 1 litre of water)",
+      "At half strength: 2.5 ml in 1 liter of water (the label says 5 ml in 1 liter of water)",
     ]);
   });
 

@@ -1,4 +1,5 @@
-import { Button, Group, Text } from "@mantine/core";
+import { Button, Group, Modal, Stack, Text } from "@mantine/core";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { type Fertilizer, useNewBottle } from "../../api/fertilizers";
@@ -13,6 +14,7 @@ import { formatDate } from "../plants/dates";
 export function BottleLine({ fertilizer, canEdit }: { fertilizer: Fertilizer; canEdit: boolean }) {
   const { t, i18n } = useTranslation();
   const newBottle = useNewBottle();
+  const [asking, setAsking] = useState(false);
   const bottle = fertilizer.bottle;
   if (!bottle) {
     return null;
@@ -43,16 +45,49 @@ export function BottleLine({ fertilizer, canEdit }: { fertilizer: Fertilizer; ca
           <Button
             size="compact-sm"
             variant="subtle"
-            loading={newBottle.isPending}
             onClick={() => {
-              newBottle.mutate(fertilizer.id);
+              setAsking(true);
             }}
           >
             {t("fertilizers.newBottle")}
           </Button>
         )}
       </Group>
-      {newBottle.isError && <ErrorAlert error={newBottle.error} />}
+      {/* The count can't be brought back, so not on one tap. */}
+      <Modal
+        opened={asking}
+        onClose={() => {
+          setAsking(false);
+        }}
+        title={t("fertilizers.newBottleTitle", { name: fertilizer.name })}
+      >
+        <Stack gap="md">
+          <Text size="sm">{t("fertilizers.newBottleConfirm")}</Text>
+          <ErrorAlert error={newBottle.error} />
+          <Group justify="flex-end">
+            <Button
+              variant="default"
+              onClick={() => {
+                setAsking(false);
+              }}
+            >
+              {t("common.cancel")}
+            </Button>
+            <Button
+              loading={newBottle.isPending}
+              onClick={() => {
+                newBottle.mutate(fertilizer.id, {
+                  onSuccess: () => {
+                    setAsking(false);
+                  },
+                });
+              }}
+            >
+              {t("fertilizers.newBottleStart")}
+            </Button>
+          </Group>
+        </Stack>
+      </Modal>
     </>
   );
 }

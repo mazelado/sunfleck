@@ -6,7 +6,7 @@ import type { Me } from "../../api/accounts";
 import type { Fertilizer } from "../../api/fertilizers";
 import { accessibilityProblems } from "../../test/axe";
 import { renderApp } from "../../test/render";
-import { ada, listOf, server, signInAs } from "../../test/server";
+import { ada, apiError, listOf, server, signInAs } from "../../test/server";
 
 const gardener: Me = { ...ada, role: "gardener" };
 const viewer: Me = { ...ada, role: "viewer" };
@@ -53,7 +53,7 @@ describe("fertilizers", () => {
 
     expect(await screen.findByText("Tomato feed")).toBeVisible();
     expect(screen.getByText("N-P-K 4-1.5-8")).toBeVisible();
-    expect(screen.getByText("20 ml in 4.5 litres of water")).toBeVisible();
+    expect(screen.getByText("20 ml in 4.5 liters of water")).toBeVisible();
     expect(screen.getByText("Slow-release: lasts about 12 weeks")).toBeVisible();
     expect(screen.getByRole("heading", { name: "What N-P-K means" })).toBeVisible();
     expect(screen.queryByRole("button", { name: "Add fertilizer" })).not.toBeInTheDocument();
@@ -120,6 +120,9 @@ describe("fertilizers", () => {
       ),
     ).toBeVisible();
     await user.click(screen.getByRole("button", { name: "New bottle" }));
+    // The count can't be brought back, so it asks first.
+    expect(newBottles).toBe(0);
+    await user.click(await screen.findByRole("button", { name: "Start a new bottle" }));
 
     await waitFor(() => {
       expect(newBottles).toBe(1);
@@ -148,6 +151,16 @@ describe("fertilizers", () => {
     });
   });
 
+  it("doesn't say there are none when they couldn't be loaded", async () => {
+    signInAs(gardener);
+    server.use(http.get("*/api/v1/fertilizers", () => apiError(500, "server_error")));
+    renderApp("/settings/fertilizers");
+
+    expect(await screen.findByRole("alert", {}, { timeout: 9000 })).toBeVisible();
+    expect(screen.getByRole("heading", { name: "Fertilizers" })).toBeVisible();
+    expect(screen.queryByText(/None yet/)).not.toBeInTheDocument();
+  }, 10_000);
+
   it("asks for both parts of a dose", async () => {
     signInAs(gardener);
     const { user } = renderApp("/settings/fertilizers");
@@ -161,6 +174,9 @@ describe("fertilizers", () => {
     expect(
       await within(dialog).findByText("Give both how much and how much water, or neither."),
     ).toBeVisible();
+    await waitFor(() => {
+      expect(within(dialog).getByLabelText("Dose")).toHaveFocus();
+    });
   });
 
   it("changes a feed to slow-release, and sends no dose with it", async () => {

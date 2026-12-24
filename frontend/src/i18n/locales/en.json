@@ -1241,7 +1241,8 @@
       "deleted": "{{name}} was deleted.",
       "countsAsWatering": "Counts as watering",
       "countsAsWateringHelp": "Updates when a plant was last watered, and asks how the soil was. For example, bottom watering.",
-      "wateringBadge": "Watering"
+      "wateringBadge": "Watering",
+      "introViewer": "The kinds of care your household can log."
     },
     "icons": {
       "droplet": "Water drop",
@@ -1775,7 +1776,6 @@
     "none": "No plugins are installed.",
     "problems": "Some installed plugins couldn't be loaded",
     "on": "On",
-    "turnOn": "{{name}} is on",
     "sendsData": "When on, it sends data to:",
     "lastError": "It last failed on {{when}}:",
     "saved": "{{name}} saved",
@@ -1797,7 +1797,10 @@
       "failed": "The plugin failed while testing."
     },
     "off": "Off",
-    "version": "Version {{version}}"
+    "version": "Version {{version}}",
+    "between": "From {{min}} to {{max}}.",
+    "atLeast": "At least {{min}}.",
+    "atMost": "At most {{max}}."
   },
   "weather": {
     "today": "Today",
@@ -1959,7 +1962,7 @@
     "importIntro": "Load an export into this household. This works only while the household has no places or plants of its own, so nothing gets mixed up.",
     "importNotAllowed": "This household already has places or plants, so an export can't be imported into it. To move to a new server, download an export here and import it there.",
     "file": "Export file",
-    "fileHelp": "A ZIP file downloaded from Sunfleck. Very large exports are best imported with the import_household command; see the docs.",
+    "fileHelp": "A ZIP file downloaded from Sunfleck. Very large exports are best imported on the server, with the import_household command.",
     "import": "Import",
     "imported": "Imported {{plants}}, {{photos}} and {{events}}.",
     "plants_one": "{{count}} plant",
@@ -1973,7 +1976,9 @@
     "unknownProfiles": "Care profiles not on this server, so left unset: {{items}}",
     "needKeys": "Enter the API keys again under Plugins: {{items}}",
     "notInstalled": "Plugins that aren't installed here: {{items}}",
-    "notifications": "Notification channels aren't exported: everyone sets theirs up again."
+    "notifications": "Notification channels aren't exported: everyone sets theirs up again.",
+    "adminsOnly": "Only an Admin of your household can download its data or import an export.",
+    "fileHelpLink": "How to run it"
   },
   "amounts": {
     "ml": "{{value}} ml",
@@ -2323,7 +2328,7 @@
       "g": "g"
     },
     "waterUnits": {
-      "litres": "litres",
+      "litres": "liters",
       "gallons": "gallons"
     },
     "doseAmounts": {
@@ -2333,8 +2338,8 @@
       "g": "{{value}} g"
     },
     "waterAmounts": {
-      "litres_one": "{{value}} litre",
-      "litres_other": "{{value}} litres",
+      "litres_one": "{{value}} liter",
+      "litres_other": "{{value}} liters",
       "gallons_one": "{{value}} gallon",
       "gallons_other": "{{value}} gallons"
     },
@@ -2355,7 +2360,7 @@
       "phosphorus": "P, phosphorus: for healthy roots and shoots.",
       "potassium": "K, potassium: for flowers, fruit and hardiness to cold.",
       "advice": "Sunfleck doesn't recommend a ratio for each plant. Its advice is about how often to feed, and when to stop for the winter.",
-      "source": "Source: the RHS's advice on fertilisers."
+      "source": "Source: the RHS's advice on fertilizers."
     },
     "used": "Fertilizer used",
     "notSaid": "Not said",
@@ -2378,7 +2383,11 @@
     "bottleLasts_one": "Bottle opened {{opened}}: about {{left}} left, for about {{months}} more month.",
     "bottleLasts_other": "Bottle opened {{opened}}: about {{left}} left, for about {{months}} more months.",
     "bottleEmpty": "Bottle opened {{opened}}: probably used up.",
-    "newBottle": "New bottle"
+    "newBottle": "New bottle",
+    "noneYetViewer": "None yet.",
+    "newBottleTitle": "Opened a new bottle of {{name}}?",
+    "newBottleConfirm": "Sunfleck counts what's left from a full bottle again, starting today.",
+    "newBottleStart": "Start a new bottle"
   },
   "sitter": {
     "hello": "Hi {{name}}!",
