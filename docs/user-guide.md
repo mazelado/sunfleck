@@ -141,7 +141,7 @@ that's sorted out, or **Discard** it.
   different care, or if you don't know the species. The **Care guide** describes each profile,
   with those of your own plants first and the rest in groups, such as **Succulents and cacti**;
   **Indoor** or **Outdoor** above the list shows only those, and the search finds plants and
-  profiles ("succulent"). Its seasons and months are for where your home is, north or south.
+  profiles ("succulent"); **All kinds** marks a whole genus. Its seasons and months are for where your home is, north or south.
   A profile's page starts with how often to water this season, beside the rest of the year, and
   shows its light on a scale from shade to full sun, with the DLI range under **Exact figures**.
   It lists **your plants with this profile** (chosen for them, or from their species), and

@@ -11,9 +11,11 @@ import { PageHeader } from "../../components/PageHeader";
 import { ErrorAlert } from "../../components/ErrorAlert";
 import { sentenceCase } from "../../lib/text";
 import { FullPageLoader } from "../../components/FullPageLoader";
+import { LoadError } from "../../components/LoadError";
 import { useAreas } from "../../lib/useAreas";
 import { CareProfileFacts } from "./CareProfileFacts";
 import { CropTiming } from "./CropTiming";
+import { guideAddress } from "./guideAddress";
 import { SafetyNotice } from "./SafetyNotice";
 import { useSouthern } from "./useSouthern";
 
@@ -31,7 +33,15 @@ export function SpeciesPage() {
     return <FullPageLoader />;
   }
   if (!species.data) {
-    return <ErrorAlert error={species.error} />;
+    return (
+      <Stack gap="lg">
+        <PageHeader
+          title={t("guide.species")}
+          back={{ to: guideAddress(), label: t("guide.title") }}
+        />
+        <LoadError query={species} />
+      </Stack>
+    );
   }
   const data = species.data;
   const details: [string, string][] = [
@@ -48,7 +58,7 @@ export function SpeciesPage() {
     <Stack gap="lg">
       <PageHeader
         title={data.common_name ? sentenceCase(data.common_name) : data.scientific_name}
-        back={{ to: "/guide", label: t("guide.title") }}
+        back={{ to: guideAddress(), label: t("guide.title") }}
         subtitle={
           data.common_name && (
             <Text c="dimmed" fs="italic">

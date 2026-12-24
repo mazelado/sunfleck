@@ -4,9 +4,10 @@ import { useParams } from "react-router";
 
 import { type CareProfile, useCareProfile } from "../../api/taxonomy";
 import { PageHeader } from "../../components/PageHeader";
-import { ErrorAlert } from "../../components/ErrorAlert";
 import { FullPageLoader } from "../../components/FullPageLoader";
+import { LoadError } from "../../components/LoadError";
 import { CareProfileFacts } from "./CareProfileFacts";
+import { guideAddress } from "./guideAddress";
 import { ProfileDrawing } from "./ProfileDrawing";
 import { ProfilePlants } from "./ProfilePlants";
 import { ProfileWatering } from "./ProfileWatering";
@@ -26,9 +27,9 @@ export function CareProfilePage() {
       <Stack gap="lg">
         <PageHeader
           title={t("guide.careProfile")}
-          back={{ to: "/guide", label: t("guide.title") }}
+          back={{ to: guideAddress(), label: t("guide.title") }}
         />
-        <ErrorAlert error={profile.error} />
+        <LoadError query={profile} />
       </Stack>
     );
   }
@@ -37,7 +38,7 @@ export function CareProfilePage() {
     <Stack gap="lg">
       <PageHeader
         title={data.name}
-        back={{ to: "/guide", label: t("guide.title") }}
+        back={{ to: guideAddress(), label: t("guide.title") }}
         media={
           <Paper radius="lg" h={170} style={{ overflow: "hidden" }}>
             <ProfileDrawing profile={data.key} />

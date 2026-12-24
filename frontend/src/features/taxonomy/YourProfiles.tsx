@@ -1,10 +1,11 @@
-import { SimpleGrid, Stack, Title } from "@mantine/core";
+import { Stack, Title } from "@mantine/core";
 import { useTranslation } from "react-i18next";
 
 import { usePlantsByProfile } from "../../api/plants";
 import type { CareProfileSummary } from "../../api/taxonomy";
 import { ErrorAlert } from "../../components/ErrorAlert";
 import { ProfileTile } from "./ProfileTile";
+import { TileGrid } from "./TileGrid";
 
 /** The care profiles of the household's own plants, with their photos; nothing without any. */
 export function YourProfiles({ profiles }: { profiles: CareProfileSummary[] }) {
@@ -22,16 +23,17 @@ export function YourProfiles({ profiles }: { profiles: CareProfileSummary[] }) {
       <Title order={2} fz="h4">
         {t("guide.forYourPlants")}
       </Title>
-      <SimpleGrid cols={{ base: 2, sm: 3, md: 4 }} spacing="sm">
+      <TileGrid>
         {yours.map(({ profile, own }) => (
-          <ProfileTile
-            key={profile.key}
-            profile={profile}
-            detail={own.nicknames.join(", ")}
-            photo={own.cover_thumbnail_url}
-          />
+          <li key={profile.key}>
+            <ProfileTile
+              profile={profile}
+              detail={own.nicknames.join(", ")}
+              photo={own.cover_thumbnail_url}
+            />
+          </li>
         ))}
-      </SimpleGrid>
+      </TileGrid>
     </Stack>
   );
 }
