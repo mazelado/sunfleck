@@ -83,9 +83,10 @@ that's sorted out, or **Discard** it.
   coordinates instead.)
 - **The Places tab**: with one home, it is that home's page: its rooms and spots, **Add a room
   or spot**, and its frost dates. Each room shows photos of its plants, how much light it has at
-  this time of year and, when some of its plants need care today, how many. Rename it, or add another home or garden, from its **⋯**
-  menu. With several, the tab lists them, each with its rooms and **Add a room
-  or spot**.
+  this time of year and, when some of its plants need care today, how many. Rename it, or add
+  another home or garden, from its **⋯** menu. With several, the tab lists them, each with its
+  rooms and **Add a room or spot**. **Find a spot for a plant** says which rooms suit one of
+  your plants.
 - A **room or spot** is where plants live in a site: a room, a shelf, a bed or a balcony,
   **indoor** or **outdoor**. Indoors, say which way its window faces, and give its temperature
   range and humidity if you know them; outdoors, how much sun it gets. Its page lists its plants
@@ -118,7 +119,8 @@ that's sorted out, or **Discard** it.
   gets now". Each window is taken at the same distance as the plant is from its own (or about a
   metre), and a plant outdoors is compared with spots outdoors. On the wishlist, **Where it
   would do well** does the same for a wish with a species, before you buy it. These are
-  estimates. With fewer than three rooms to compare, it asks you to add the others.
+  estimates. **Find a spot for a plant**, on the Places tab, asks the same for any of your
+  plants. With fewer than three rooms to compare, it asks you to add the others.
 - **A grow light's brightness** is measured at a distance below it: about 30 cm for the
   typical figures to choose from. If you enter its exact brightness, say where it was
   measured too, as on its box or spec sheet ("600 at 45 cm"). A plant nearer the light gets

@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import type { Spot, Spots } from "../../api/places";
 import type { Wish } from "../../api/wishlist";
 import { accessibilityProblems } from "../../test/axe";
+import { location, site } from "../../test/place";
 import { montyPlant, withPlant } from "../../test/plant";
 import { renderApp } from "../../test/render";
 import { ada, listOf, server, signInAs } from "../../test/server";
@@ -130,6 +131,33 @@ describe("finding the best spot", () => {
     expect(
       await screen.findByText("It needs its species or a care profile to compare with."),
     ).toBeVisible();
+  });
+
+  it("starts from Places too, with a plant to choose", async () => {
+    signInAs(ada);
+    const monty = {
+      ...montyPlant(),
+      cover_thumbnail_url: null,
+      glance: { water: null, fertilizer: null, light: null },
+    };
+    server.use(
+      http.get("*/api/v1/sites", () => HttpResponse.json([site({ locations: [location()] })])),
+      http.get("*/api/v1/plants", () =>
+        HttpResponse.json(listOf([monty, { ...monty, id: 8, nickname: "Fern", status: "dead" }])),
+      ),
+      http.get("*/api/v1/plants/7/spots", () => HttpResponse.json(spots())),
+    );
+    const { user, container } = renderApp("/places");
+
+    await user.click(await screen.findByRole("combobox", { name: "Plant" }));
+    // Only plants that are looked after.
+    expect(screen.getAllByRole("option").map((option) => option.textContent)).toEqual(["Monty"]);
+    await user.click(screen.getByRole("option", { name: "Monty" }));
+
+    expect(await screen.findByRole("link", { name: /^Bedroom, south window/ })).toHaveTextContent(
+      "Good all year",
+    );
+    expect(await accessibilityProblems(container)).toEqual([]);
   });
 
   it("says where a wish would do well, before buying it", async () => {
