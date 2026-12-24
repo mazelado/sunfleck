@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 
 import { usePlantSpots } from "../../api/places";
 import { ErrorAlert } from "../../components/ErrorAlert";
+import { LoadError } from "../../components/LoadError";
 import { groupByLocation } from "../plants/groupByLocation";
 import { LOOKED_AFTER } from "../plants/lookedAfter";
 import { useAllPlants } from "../plants/useAllPlants";
@@ -14,7 +15,8 @@ import { PlantSpots } from "./PlantSpots";
 export function FindSpot() {
   const { t } = useTranslation();
   const [chosen, setChosen] = useState<string | null>(null);
-  const plants = useAllPlants().all.filter((plant) => LOOKED_AFTER.has(plant.status));
+  const { query, all } = useAllPlants();
+  const plants = all.filter((plant) => LOOKED_AFTER.has(plant.status));
   const spots = usePlantSpots(Number(chosen), chosen !== null);
   if (plants.length === 0) {
     return null;
@@ -23,6 +25,7 @@ export function FindSpot() {
     <Paper withBorder radius="lg" p="lg">
       <Stack gap="sm">
         <Title order={2}>{t("spots.findForPlant")}</Title>
+        <LoadError query={query} />
         <Select
           label={t("spots.plant")}
           description={t("spots.intro")}

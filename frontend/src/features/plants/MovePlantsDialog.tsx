@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import type { Location } from "../../api/places";
 import { type PlantSummary, useMovePlants } from "../../api/plants";
 import { ErrorAlert } from "../../components/ErrorAlert";
+import { LoadError } from "../../components/LoadError";
 import { groupByLocation } from "./groupByLocation";
 import { LOOKED_AFTER } from "./lookedAfter";
 import { useAllPlants } from "./useAllPlants";
@@ -71,7 +72,8 @@ function Choice({ location, onClose }: { location: Location; onClose: () => void
 
   return (
     <Stack gap="md">
-      {plants.query.isPending ? null : elsewhere.length === 0 ? (
+      <LoadError query={plants.query} />
+      {!plants.query.data ? null : elsewhere.length === 0 ? (
         <Text size="sm">{t("places.noPlantsToMove")}</Text>
       ) : (
         <Stack gap="xs">

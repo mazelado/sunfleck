@@ -253,6 +253,8 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   "none yet" (#523).
 - **Spanish** is complete again: what Sunfleck noticed about a plant, and how it learns, were still
   in English. On phones, the whole row of a tick box now ticks it (#524).
+- **Plants that couldn't be loaded aren't asked for again without end** on the page for QR labels:
+  it says so, and waits for **Try again** (#526).
 
 ## [2.10.0] - 2026-12-23
 
