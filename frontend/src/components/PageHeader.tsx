@@ -60,6 +60,13 @@ export function PageHeader({
       setActive(false);
     };
   }, [inBar, setActive]);
+  // The browser's tab and history say which page it is, as do screen readers.
+  useEffect(() => {
+    document.title = `${title} · Sunfleck`;
+    return () => {
+      document.title = "Sunfleck";
+    };
+  }, [title]);
 
   return (
     <Stack gap="xs">

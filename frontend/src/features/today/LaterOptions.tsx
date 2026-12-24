@@ -1,6 +1,6 @@
 import { Menu, Text } from "@mantine/core";
 import { IconAlarmSnooze, IconCalendarEvent, IconPlayerSkipForward } from "@tabler/icons-react";
-import { useRef } from "react";
+import type { RefObject } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { Task } from "../../api/today";
@@ -12,6 +12,8 @@ import { LaterButton } from "./LaterButton";
 
 export interface LaterMenuProps {
   task: Task;
+  /** Its button, to give focus back to. */
+  buttonRef: RefObject<HTMLButtonElement | null>;
   onSkip: () => void;
   /** Put it off until a day chosen in a dialog. */
   onPutOff: () => void;
@@ -20,11 +22,10 @@ export interface LaterMenuProps {
 /**
  * The "Later" menu itself: snooze (tomorrow, 3 days, a week, a day), or skip this time. It opens as soon as it's shown: `LaterMenu` shows it on the first tap.
  */
-export function LaterOptions({ task, onSkip, onPutOff }: LaterMenuProps) {
+export function LaterOptions({ task, buttonRef, onSkip, onPutOff }: LaterMenuProps) {
   const { t, i18n } = useTranslation();
   const { name } = useCareTypeName();
   const { trySnooze } = useSnoozeCare(task.plant.nickname);
-  const target = useRef<HTMLButtonElement>(null);
   const labels = { care: name(task.care_type), plant: task.plant.nickname };
   // The plant's own today (it may be in another time zone).
   const plantToday = plantTodayOf(task);
@@ -51,10 +52,10 @@ export function LaterOptions({ task, onSkip, onPutOff }: LaterMenuProps) {
       // Mantine gives focus back to what had it when the menu opened: here the button before the
       // menu was built, which is gone. Give it to the button that replaced it.
       returnFocus={false}
-      onClose={() => target.current?.focus()}
+      onClose={() => buttonRef.current?.focus()}
     >
       <Menu.Target>
-        <LaterButton ref={target} label={t("today.more", labels)} />
+        <LaterButton ref={buttonRef} label={t("today.more", labels)} />
       </Menu.Target>
       <Menu.Dropdown>
         {snoozeOptions.map(([until, label]) => (

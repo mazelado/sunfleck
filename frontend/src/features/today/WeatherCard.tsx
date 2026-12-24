@@ -78,7 +78,14 @@ export function WeatherCard({ conditions }: { conditions: SiteConditions }) {
           ))}
         <Text size="xs" c="dimmed">
           {source ? (
-            <Anchor href={source} target="_blank" rel="noreferrer" inherit c="dimmed">
+            <Anchor
+              href={source}
+              target="_blank"
+              rel="noreferrer"
+              inherit
+              c="dimmed"
+              className="sunfleck-text-button"
+            >
               {conditions.attribution}
             </Anchor>
           ) : (

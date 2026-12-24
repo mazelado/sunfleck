@@ -49,6 +49,7 @@ export function HardeningStep({
             <Button
               size="xs"
               variant="light"
+              style={{ flexShrink: 0 }}
               leftSection={<IconSun size={14} />}
               loading={start.isPending}
               aria-label={t("hardening.startLabel", { name: item.nickname })}

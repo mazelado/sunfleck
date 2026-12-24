@@ -1,7 +1,7 @@
 import { ActionIcon, Anchor, Badge, Box, Group, Stack, Text } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { IconCheck } from "@tabler/icons-react";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
@@ -17,6 +17,7 @@ import { urgency, URGENCY_TEXT } from "../care/urgency";
 import { useCareTypeName } from "../care/useCareTypeName";
 import { useUndoable } from "../care/useUndoable";
 import { PlantImage } from "../plants/PlantImage";
+import { focusNextRow } from "./focusNextRow";
 import { plantTodayOf } from "./grouping";
 import { LaterMenu } from "./LaterMenu";
 
@@ -39,11 +40,21 @@ export function TaskRow({ task, canEdit, queued }: TaskRowProps) {
   // Done or skipped: the row fades and folds away before the list drops it, so the rows below
   // don't jump under the thumb.
   const [leaving, setLeaving] = useState(false);
+  const row = useRef<HTMLLIElement>(null);
+  const later = useRef<HTMLButtonElement>(null);
+  useLayoutEffect(() => {
+    const element = row.current;
+    return () => {
+      focusNextRow(element);
+    };
+  }, []);
   const care = name(task.care_type);
   const amount = task.water_ml ? waterVolume(task.water_ml / 1000, units) : null;
+  const plantPage = `/plants/${String(task.plant.id)}`;
   const labels = { care, plant: task.plant.nickname };
   async function log(skipped: boolean) {
     setLeaving(true);
+    focusNextRow(row.current);
     try {
       const logged = await logCare.log({ care_type_id: task.care_type.id, notes: "", skipped });
       undoable(
@@ -82,17 +93,26 @@ export function TaskRow({ task, canEdit, queued }: TaskRowProps) {
 
   return (
     // Kept to send later, it stays, marked: it's done, but Sunfleck doesn't know yet.
-    <div
+    <li
+      ref={row}
       className="sunfleck-task"
       data-leaving={((leaving || queued) && !queued?.kept) || undefined}
     >
       <Group gap="8px 12px">
         <Group gap="sm" wrap="nowrap" className="sunfleck-task-plant">
-          <Box w={44} style={{ flexShrink: 0 }}>
+          {/* The photo opens the plant too; for the keyboard and screen readers, its name does. */}
+          <Box
+            component={Link}
+            to={plantPage}
+            tabIndex={-1}
+            aria-hidden
+            w={44}
+            style={{ flexShrink: 0 }}
+          >
             <PlantImage src={task.plant.cover_thumbnail_url} alt="" height={44} radius="md" />
           </Box>
           <Stack gap={0} style={{ minWidth: 0 }}>
-            <Anchor component={Link} to={`/plants/${String(task.plant.id)}`} fw={500} c="inherit">
+            <Anchor component={Link} to={plantPage} fw={500} c="inherit">
               {task.plant.nickname}
             </Anchor>
             <Group gap={6} wrap="wrap" style={{ rowGap: 0 }}>
@@ -137,6 +157,7 @@ export function TaskRow({ task, canEdit, queued }: TaskRowProps) {
               </ActionIcon>
               <LaterMenu
                 task={task}
+                buttonRef={later}
                 onSkip={() => void log(true)}
                 onPutOff={() => {
                   setPuttingOff(true);
@@ -153,10 +174,11 @@ export function TaskRow({ task, canEdit, queued }: TaskRowProps) {
             quickChoices={false}
             onClose={() => {
               setPuttingOff(false);
+              later.current?.focus();
             }}
           />
         )}
       </Group>
-    </div>
+    </li>
   );
 }
