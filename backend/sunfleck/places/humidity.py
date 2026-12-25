@@ -4,6 +4,7 @@ from dataclasses import dataclass
 
 from sunfleck.places.models import Location, LocationKind
 from sunfleck.plugins.registry import registry
+from sunfleck.plugins.services import remembered
 from sunfleck.plugins.types import SiteConditions
 from sunfleck.prediction.engine import HUMIDITY_SETTING
 from sunfleck.prediction.humidity import indoor_humidity
@@ -42,7 +43,12 @@ def estimated_humidity(location: Location) -> float | None:
         if value is not None
     ]
     room_c = sum(known) / len(known) if known else TYPICAL_ROOM_C
-    for answer in registry.call("site_conditions", site.household, SiteConditions, site=site):
+    # A site's rooms share its weather: ask once when recalculating many plants.
+    answers = remembered(
+        ("site_conditions", site.pk),
+        lambda: registry.call("site_conditions", site.household, SiteConditions, site=site),
+    )
+    for answer in answers:
         weather: SiteConditions = answer.result
         dew_point, low, high = weather.dew_point_c, weather.today_min_c, weather.today_max_c
         if dew_point is None or low is None or high is None:

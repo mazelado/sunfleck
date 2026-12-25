@@ -31,7 +31,10 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   you use it, or asks for what's in each room twice (#534).
 - **The Care guide no longer jumps while it loads:** your own plants' profiles appear together with
   the others (#534).
-- **Care you log is confirmed as soon as it's saved,** rather than after the lists have loaded again (#534).
+- **Care you log is confirmed as soon as it's saved,** rather than after the lists have loaded
+  again (#534).
+- **Today opens faster after you log care for many plants,** if the weather plugin is on: the
+  weather is looked up once for each site, rather than again for every plant (#535).
 
 ## [2.11.0] - 2026-12-24
 
