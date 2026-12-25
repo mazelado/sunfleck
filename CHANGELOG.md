@@ -23,15 +23,15 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 ### Changed
 
 - **The header and tab bar are solid,** no longer slightly see-through: blurring what's under them
-  doubled the work of drawing each frame while you scroll.
+  doubled the work of drawing each frame while you scroll (#534).
 
 ### Fixed
 
 - **Places opens faster:** it no longer loads all your plants for **Find a spot for a plant** until
-  you use it, or asks for what's in each room twice.
+  you use it, or asks for what's in each room twice (#534).
 - **The Care guide no longer jumps while it loads:** your own plants' profiles appear together with
-  the others.
-- **Care you log is confirmed as soon as it's saved,** rather than after the lists have loaded again.
+  the others (#534).
+- **Care you log is confirmed as soon as it's saved,** rather than after the lists have loaded again (#534).
 
 ## [2.11.0] - 2026-12-24
 
