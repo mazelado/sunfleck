@@ -151,13 +151,42 @@ describe("finding the best spot", () => {
 
     await user.click(await screen.findByRole("combobox", { name: "Plant" }));
     // Only plants that are looked after.
-    expect(screen.getAllByRole("option").map((option) => option.textContent)).toEqual(["Monty"]);
+    expect((await screen.findAllByRole("option")).map((option) => option.textContent)).toEqual([
+      "Monty",
+    ]);
     await user.click(screen.getByRole("option", { name: "Monty" }));
 
     expect(await screen.findByRole("link", { name: /^Bedroom, south window/ })).toHaveTextContent(
       "Good all year",
     );
     expect(await accessibilityProblems(container)).toEqual([]);
+  });
+
+  it("asks for every plant only once there's one to choose, and the rooms' plants once", async () => {
+    signInAs(ada);
+    const asked: string[] = [];
+    server.use(
+      http.get("*/api/v1/sites", () => HttpResponse.json([site({ locations: [location()] })])),
+      http.get("*/api/v1/plants/by-location", () => {
+        asked.push("rooms");
+        return HttpResponse.json([
+          { location_id: location().id, count: 1, cover_thumbnail_urls: [] },
+        ]);
+      }),
+      http.get("*/api/v1/plants", () => {
+        asked.push("plants");
+        return HttpResponse.json(listOf([{ ...montyPlant(), cover_thumbnail_url: null }]));
+      }),
+    );
+    const { user } = renderApp("/places");
+
+    const field = await screen.findByRole("combobox", { name: "Plant" });
+    await screen.findByText("1 plant · 1 room or spot");
+    expect(asked).toEqual(["rooms"]);
+
+    await user.click(field);
+    expect(await screen.findByRole("option", { name: "Monty" })).toBeVisible();
+    expect(asked).toEqual(["rooms", "plants"]);
   });
 
   it("says where a wish would do well, before buying it", async () => {

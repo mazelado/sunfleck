@@ -182,7 +182,6 @@ export const cssVariablesResolver: CSSVariablesResolver = (current) => ({
     "--mantine-color-placeholder": "var(--mantine-color-dimmed)",
     "--mantine-color-text": "#0f1a14",
     "--sunfleck-page": "#f2f4f3",
-    "--sunfleck-bar": "rgba(242, 244, 243, 0.92)",
     "--sunfleck-card-shadow": current.shadows.sm,
     "--sunfleck-track": "#e8ecea",
     "--sunfleck-field-border": "#7f8a84",
@@ -209,7 +208,6 @@ export const cssVariablesResolver: CSSVariablesResolver = (current) => ({
     // Cards, dialogs and fields are a shade lighter than the page.
     "--mantine-color-body": current.colors.dark[6],
     "--sunfleck-page": current.colors.dark[7],
-    "--sunfleck-bar": "rgba(11, 16, 13, 0.92)",
     "--sunfleck-card-shadow": "none",
     "--sunfleck-track": current.colors.dark[5],
     "--sunfleck-field-border": current.colors.dark[3],

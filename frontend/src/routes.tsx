@@ -4,7 +4,11 @@ import type { ComponentType } from "react";
 import { Navigate, Outlet, type RouteObject, type ShouldRevalidateFunction } from "react-router";
 
 import { startMe } from "./api/accounts";
-import { startPlants } from "./api/plants";
+import { startQuery } from "./api/client";
+import { sitesQuery } from "./api/places";
+import { plantsByLocationQuery, plantsByProfileQuery, startPlants } from "./api/plants";
+import { careProfilesQuery } from "./api/taxonomy";
+import { todayQuery } from "./api/today";
 import { AcceptInvitationPage } from "./features/auth/AcceptInvitationPage";
 import { ForgotPasswordPage } from "./features/auth/ForgotPasswordPage";
 import { ResetPasswordPage } from "./features/auth/ResetPasswordPage";
@@ -47,6 +51,13 @@ const onOtherPath: ShouldRevalidateFunction = ({ currentUrl, nextUrl }) =>
  * page's code, rather than one after another as each layer is drawn.
  */
 export function createRoutes(queryClient: QueryClient): RouteObject[] {
+  /** Start requests that need someone signed in; none before that. */
+  const onceSignedIn = (start: () => void) => {
+    void startMe(queryClient).then((me) => {
+      if (me) start();
+    });
+    return null;
+  };
   return [
     {
       element: <SetupGate />,
@@ -149,6 +160,12 @@ export function createRoutes(queryClient: QueryClient): RouteObject[] {
                 },
                 {
                   path: "/guide",
+                  loader: () =>
+                    onceSignedIn(() => {
+                      startQuery(queryClient, careProfilesQuery);
+                      startQuery(queryClient, plantsByProfileQuery);
+                    }),
+                  shouldRevalidate: onOtherPath,
                   ...page(() => import("./features/taxonomy/GuidePage"), "GuidePage"),
                 },
                 {
@@ -165,6 +182,12 @@ export function createRoutes(queryClient: QueryClient): RouteObject[] {
                 },
                 {
                   path: "/places",
+                  loader: () =>
+                    onceSignedIn(() => {
+                      startQuery(queryClient, sitesQuery);
+                      startQuery(queryClient, plantsByLocationQuery);
+                      startQuery(queryClient, todayQuery());
+                    }),
                   ...page(() => import("./features/places/PlacesPage"), "PlacesPage"),
                 },
                 {

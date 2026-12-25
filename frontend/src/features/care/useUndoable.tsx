@@ -33,6 +33,8 @@ interface UndoableOptions {
   /** After watering, ask how the soil was: Sunfleck learns from it. Pass the plants' names by
    * id. Not where the page itself asks. */
   askSoil?: Map<number, string>;
+  /** Called once it's undone. */
+  onUndone?: () => void;
 }
 
 /**
@@ -46,7 +48,7 @@ export function useUndoable() {
   return function undoable(
     message: string,
     logged: CareEvent | CareEvent[] | KeptForLater,
-    { plantId, askSoil }: UndoableOptions = {},
+    { plantId, askSoil, onUndone }: UndoableOptions = {},
   ) {
     makeRoom();
     const sayUndone = () => notifications.show({ message: t("care.undone", { what: message }) });
@@ -67,6 +69,7 @@ export function useUndoable() {
       );
       const failed = results.find((result) => result.status === "rejected");
       if (!failed) {
+        onUndone?.();
         sayUndone();
         return;
       }
@@ -74,7 +77,7 @@ export function useUndoable() {
       undoable(
         message,
         events.filter((_, index) => results[index]?.status === "rejected"),
-        { plantId, askSoil },
+        { plantId, askSoil, onUndone },
       );
       notifications.show({ color: "red", message: errorMessage(failed.reason) });
     };
