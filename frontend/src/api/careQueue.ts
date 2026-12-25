@@ -49,6 +49,9 @@ export type CareToSend = ForOne | ForSeveral;
 
 const isUnreachable = (error: Error) => error instanceof ApiError && error.code === "unreachable";
 
+/** Told what was logged as soon as the server answers, by the care as sent (see `sentOrKept`). */
+const answered = new WeakMap<CareToSend, (result: unknown) => void>();
+
 /** How all care is sent, whatever logged it. */
 function queued(queryClient: QueryClient) {
   return {
@@ -59,6 +62,10 @@ function queued(queryClient: QueryClient) {
     retryDelay: 0,
     // One at a time, in the order it was logged.
     scope: { id: CARE },
+    onSuccess: (result: unknown, care: CareToSend) => {
+      answered.get(care)?.(result);
+    },
+    // It counts as being sent until this is done, so what's logged isn't offered again meanwhile.
     // Care changes plants (when they were last watered) and what's due; refused, the plants
     // may have changed (e.g. one was deleted).
     onSettled: () => queryClient.invalidateQueries({ queryKey: ["plants"] }),
@@ -119,7 +126,8 @@ export interface KeptForLater {
 }
 
 /**
- * Send the care, and resolve with what was logged once it's sent; or with its id as soon as it's
+ * Send the care, and resolve with what was logged once it's sent, without waiting for the lists it
+ * changes to load again; or with its id as soon as it's
  * kept to send later (Sunfleck can't be reached), rather than waiting for that.
  */
 function sentOrKept<Result, Variables extends CareToSend>(
@@ -134,16 +142,14 @@ function sentOrKept<Result, Variables extends CareToSend>(
         resolve({ kept: variables.care.id });
       }
     });
-    send(variables).then(
-      (result) => {
-        unsubscribe();
-        resolve(result);
-      },
-      (error: unknown) => {
-        unsubscribe();
-        reject(error instanceof Error ? error : new Error(String(error)));
-      },
-    );
+    answered.set(variables, (result) => {
+      unsubscribe();
+      resolve(result as Result);
+    });
+    send(variables).catch((error: unknown) => {
+      unsubscribe();
+      reject(error instanceof Error ? error : new Error(String(error)));
+    });
   });
 }
 

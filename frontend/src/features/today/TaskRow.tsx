@@ -62,7 +62,14 @@ export function TaskRow({ task, canEdit, queued }: TaskRowProps) {
           ? t("today.skipped", labels)
           : t("care.logged", { action: done(task.care_type), plant: task.plant.nickname }),
         logged,
-        { plantId: task.plant.id, askSoil: new Map([[task.plant.id, task.plant.nickname]]) },
+        {
+          plantId: task.plant.id,
+          askSoil: new Map([[task.plant.id, task.plant.nickname]]),
+          // Undone before the list was loaded again: this row is still here, folded away.
+          onUndone: () => {
+            setLeaving(false);
+          },
+        },
       );
       // Kept to send later, its row stays, and is as before if that's undone.
       if ("kept" in logged) setLeaving(false);
