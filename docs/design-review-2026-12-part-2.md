@@ -85,7 +85,8 @@ dev` doesn't minify, so it isn't seen there.
 | **A.** Delete the `-webkit-` line: the minifier adds it by itself, in the right order | One line less | Very low. Tried in the minifier: both are kept |
 | B. Make the bars solid | One colour in each theme | Low, but changes the look. Cheaper to draw on old phones |
 
-**Decided: A.**
+**Decided: A.** Changed to **B** on 2026-12-25: measured after 2.11, the blur doubled the work of
+drawing each frame while scrolling, on every page.
 
 ### 3. Weather warnings push care off Today's first screen
 

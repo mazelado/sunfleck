@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { usePlantSpots } from "../../api/places";
+import { usePlantsByLocation } from "../../api/plants";
 import { ErrorAlert } from "../../components/ErrorAlert";
 import { LoadError } from "../../components/LoadError";
 import { groupByLocation } from "../plants/groupByLocation";
@@ -15,10 +16,14 @@ import { PlantSpots } from "./PlantSpots";
 export function FindSpot() {
   const { t } = useTranslation();
   const [chosen, setChosen] = useState<string | null>(null);
-  const { query, all } = useAllPlants();
+  const [opened, setOpened] = useState(false);
+  const rooms = usePlantsByLocation().data;
+  // Every plant only once there's one to choose; or, with none in a room, to know if there are any.
+  const inRooms = Boolean(rooms?.length);
+  const { query, all, loading } = useAllPlants(null, opened || !inRooms);
   const plants = all.filter((plant) => LOOKED_AFTER.has(plant.status));
   const spots = usePlantSpots(Number(chosen), chosen !== null);
-  if (plants.length === 0) {
+  if (!inRooms && plants.length === 0) {
     return null;
   }
   return (
@@ -33,9 +38,12 @@ export function FindSpot() {
           data={groupByLocation(plants, t("plants.noLocation"))}
           value={chosen}
           onChange={setChosen}
+          onFocus={() => {
+            setOpened(true);
+          }}
           searchable
           clearable
-          nothingFoundMessage={t("plants.noMatches")}
+          nothingFoundMessage={loading ? t("common.loading") : t("plants.noMatches")}
         />
         <div aria-live="polite">
           {spots.isFetching && !spots.data && <Loader size="sm" aria-label={t("common.loading")} />}

@@ -20,6 +20,19 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   page, and every plant there uses it, also plants you add or move there later. A plant's own
   sensor still wins. Soil moisture and light stay with each plant (#533).
 
+### Changed
+
+- **The header and tab bar are solid,** no longer slightly see-through: blurring what's under them
+  doubled the work of drawing each frame while you scroll (#534).
+
+### Fixed
+
+- **Places opens faster:** it no longer loads all your plants for **Find a spot for a plant** until
+  you use it, or asks for what's in each room twice (#534).
+- **The Care guide no longer jumps while it loads:** your own plants' profiles appear together with
+  the others (#534).
+- **Care you log is confirmed as soon as it's saved,** rather than after the lists have loaded again (#534).
+
 ## [2.11.0] - 2026-12-24
 
 **Begonia.** Clearer pages, all through the app. The main pages were reviewed one by one, and much of

@@ -325,6 +325,44 @@ describe("today", () => {
     });
   });
 
+  it("confirms before the list has loaded again, without offering the care twice", async () => {
+    signInAs(gardener);
+    withToday();
+    const { user } = renderApp("/");
+    const done = await screen.findByRole("button", { name: "Done: Water Monty" });
+    const row = done.closest("li");
+    // From here on, the list is only answered when told to.
+    let answer = () => {};
+    const waiting = new Promise<void>((resolve) => {
+      answer = resolve;
+    });
+    server.use(
+      http.get("*/api/v1/today", async () => {
+        await waiting;
+        return undefined; // on to the usual answer
+      }),
+      http.post("*/api/v1/plants/1/care-events", () =>
+        HttpResponse.json(event(99, 1), { status: 201 }),
+      ),
+      http.delete("*/api/v1/care-events/99", () => new HttpResponse(null, { status: 204 })),
+    );
+
+    await user.click(done);
+
+    const undo = await screen.findByRole("button", { name: "Undo" });
+    expect(row).toHaveAttribute("data-leaving");
+    expect(done).toHaveAttribute("data-loading");
+
+    // Undone meanwhile, it's to do again, in the same place.
+    await user.click(undo);
+    answer();
+    await waitFor(() => {
+      expect(row).not.toHaveAttribute("data-leaving");
+    });
+    expect(row).toBeInTheDocument();
+    expect(done).not.toHaveAttribute("data-loading");
+  });
+
   it("says when Undo didn't work, and offers it again", async () => {
     signInAs(gardener);
     withToday();

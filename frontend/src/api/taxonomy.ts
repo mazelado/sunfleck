@@ -1,4 +1,4 @@
-import { keepPreviousData, useMutation, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, queryOptions, useMutation, useQuery } from "@tanstack/react-query";
 
 import { api, unwrap } from "./client";
 import type { components } from "./schema";
@@ -39,12 +39,14 @@ export function useSpecies(taxonId: number) {
   });
 }
 
+export const careProfilesQuery = queryOptions({
+  queryKey: ["care-profiles"],
+  queryFn: async () => unwrap(await api.GET("/api/v1/care-profiles")),
+  ...REFERENCE,
+});
+
 export function useCareProfiles() {
-  return useQuery({
-    queryKey: ["care-profiles"],
-    queryFn: async () => unwrap(await api.GET("/api/v1/care-profiles")),
-    ...REFERENCE,
-  });
+  return useQuery(careProfilesQuery);
 }
 
 /** One care profile; `null` loads nothing. */
