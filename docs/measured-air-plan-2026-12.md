@@ -4,8 +4,9 @@ This proposal was for the maintainer to decide on before any code was written. I
 [decision 6 of the Peony plan](peony-plan-2026-11.md#6-temperature-and-humidity-sensors), which
 kept temperature and humidity sensors out of 1.6: they're shown on a plant's page, but change
 nothing. It also answers a related question: would
-[electrical conductivity (EC)](#electrical-conductivity-ec) be useful? It isn't in a release
-yet. The decisions are [at the end](#decided-2026-12-24).
+[electrical conductivity (EC)](#electrical-conductivity-ec) be useful? Measured
+temperature and humidity were released in 2.12 Calathea; EC isn't used. The decisions are
+[at the end](#decided-2026-12-24).
 
 **In short:** for an indoor plant with an air temperature or humidity sensor, use its average
 over the last week instead of what was typed in for the room, and say so in **Why?**. It's a
