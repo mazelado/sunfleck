@@ -23,7 +23,7 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 ### Fixed
 
 - **Today opens faster after you log care for many plants,** if the weather plugin is on: the
-  weather is looked up once for each site, rather than again for every plant.
+  weather is looked up once for each site, rather than again for every plant (#535).
 
 ## [2.11.0] - 2026-12-24
 
