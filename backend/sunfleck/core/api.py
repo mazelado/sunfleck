@@ -79,6 +79,7 @@ RELEASE_NAMES = {
     "2.9": "Zinnia",
     "2.10": "Agave",
     "2.11": "Begonia",
+    "2.12": "Calathea",
 }
 
 

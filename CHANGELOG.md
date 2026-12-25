@@ -9,6 +9,14 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 
 ## [Unreleased]
 
+## [2.12.0] - 2026-12-25
+
+**Calathea.** Sensors for the air. With a temperature or humidity sensor, an indoor plant's watering
+now follows what was measured around it, and one sensor can serve a whole room. Pages are quicker too, after 2.11
+had slowed some of them down. Nothing breaks: the API, the plugin interface and the export only gain
+fields and endpoints, and older exports still import. The database is updated by itself when Sunfleck
+starts. Make a backup first, as before any update.
+
 ### Added
 
 - **Temperature and humidity sensors now help predict watering, indoors:** an indoor plant with an
@@ -1843,7 +1851,8 @@ plants between locations, and finding plants without a care routine.
 - **Docker image** for `linux/amd64` and `linux/arm64`, with SQLite by default, PostgreSQL and
   Redis optional, and a background worker.
 
-[Unreleased]: https://github.com/mazelado/sunfleck/compare/v2.11.0...HEAD
+[Unreleased]: https://github.com/mazelado/sunfleck/compare/v2.12.0...HEAD
+[2.12.0]: https://github.com/mazelado/sunfleck/compare/v2.11.0...v2.12.0
 [2.11.0]: https://github.com/mazelado/sunfleck/compare/v2.10.0...v2.11.0
 [2.10.0]: https://github.com/mazelado/sunfleck/compare/v2.9.0...v2.10.0
 [2.9.0]: https://github.com/mazelado/sunfleck/compare/v2.8.1...v2.9.0

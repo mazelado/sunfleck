@@ -59,6 +59,7 @@ proposals until each release starts.
 | 2.9 | Zinnia |
 | 2.10 | Agave |
 | 2.11 | Begonia |
+| 2.12 | Calathea |
 
 **Phases** group the work by what it's for ("Smarter care"), not by a version number. A phase
 ships in one release or a few, and when plans change, only the release plan below changes.
@@ -95,6 +96,7 @@ ships in one release or a few, and when plans change, only the release plan belo
 | **2.9 Zinnia** | [Feedback you can act on](#zinnia-feedback-you-can-act-on-released) | Released 2026-12-14 |
 | **2.10 Agave** | [A calmer look](#agave-a-calmer-look-released) | Released 2026-12-23 |
 | **2.11 Begonia** | [Clearer pages](#begonia-clearer-pages-released) | Released 2026-12-24 |
+| **2.12 Calathea** | [Sensors for the air](#calathea-sensors-for-the-air-released) | Released 2026-12-25 |
 
 Not yet scheduled: [more integrations](#more-integrations), split from Fuchsia,
 [more gardening](#more-gardening), split from Gardenia, and
@@ -657,6 +659,17 @@ Like Agave, without a plan of its own: a review of each main page, and what it f
 - **Everything else,** from the first steps and forms to seeds, plant sitters and settings, says what
   went wrong and what changed (#510 to #524).
 - **Fixes:** eight bugs from a review of that work (#526 to #531).
+
+### Calathea: sensors for the air (released)
+
+Peony's sensors measured the soil and the light. Now the air counts too. How it's built is in two
+plans: [measured air](measured-air-plan-2026-12.md) and [room sensors](room-sensors-plan-2026-12.md).
+
+- **Measured temperature and humidity** predict watering for indoor plants, instead of the room's
+  typical values (#533).
+- **One air sensor for a whole room,** used by every plant in it (#533).
+- **Quicker pages** after Begonia: scrolling, Places, the Care guide and logging care (#534), and
+  Today when the weather plugin is on (#535).
 
 ### More platform
 
