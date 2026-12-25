@@ -20,6 +20,11 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   page, and every plant there uses it, also plants you add or move there later. A plant's own
   sensor still wins. Soil moisture and light stay with each plant (#533).
 
+### Fixed
+
+- **Today opens faster after you log care for many plants,** if the weather plugin is on: the
+  weather is looked up once for each site, rather than again for every plant.
+
 ## [2.11.0] - 2026-12-24
 
 **Begonia.** Clearer pages, all through the app. The main pages were reviewed one by one, and much of

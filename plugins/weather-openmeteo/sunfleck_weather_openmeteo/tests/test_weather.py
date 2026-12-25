@@ -528,6 +528,49 @@ def test_cold_weather_dries_the_air_indoors(
     }
 
 
+def test_a_sites_weather_is_asked_for_once_but_each_room_gets_its_own_estimate(
+    service: FakeOpenMeteo,
+    household: Household,
+    site: Site,
+    monstera: CareSchedule,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    service.answer = open_meteo(lows=[6.0] * 10, highs=[2.0] * 10, dew_points=[2.0] * 10)
+    turn_on(household)
+    cool = LocationFactory.create(
+        site=site, name="Hallway", temperature_min_c=15.0, temperature_max_c=17.0
+    )
+    elsewhere = LocationFactory.create(site=SiteFactory.create(household=household))
+    others = [
+        schedules.create_schedule(
+            PlantFactory.create(
+                household=household, location=room, care_profile=monstera.plant.care_profile
+            ),
+            schedules.ScheduleData(builtin("water").pk, ScheduleMode.PREDICTED),
+        )
+        for room in (cool, cool, elsewhere)
+    ]
+    CareSchedule.objects.update(calculated_on=None)
+    asked: list[int] = []
+
+    def forecast_for(site: Site) -> weather.Forecast:
+        asked.append(site.pk)
+        return weather.forecast_for(site)
+
+    monkeypatch.setattr(hooks, "forecast_for", forecast_for)
+
+    assert schedules.recalculate_out_of_date() == 4
+
+    assert sorted(asked) == sorted([site.pk, elsewhere.site_id])
+    percents = []
+    for schedule in (monstera, *others):
+        schedule.refresh_from_db()
+        humidity = factor(schedule, "humidity")
+        assert humidity is not None
+        percents.append(humidity["details"]["percent"])
+    assert percents == [28, 39, 39, 28]
+
+
 def test_the_locations_own_humidity_wins_over_the_estimate(
     service: FakeOpenMeteo, household: Household, monstera: CareSchedule
 ) -> None:
