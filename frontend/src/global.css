@@ -148,7 +148,7 @@
 
 /*
  * The 1.0 look ("crisp modern"; see theme.ts): a soft grey-green page with white cards on it,
- * small dimmed headings inside cards, and a translucent header and tab bar.
+ * small dimmed headings inside cards, and a header and tab bar in the page's colour.
  */
 html,
 body,
@@ -156,11 +156,9 @@ body,
   background-color: var(--sunfleck-page);
 }
 
-/* No -webkit- prefix here: the build adds it, and written after the standard property it makes
-   the build drop that one. */
+/* Solid: blurring what's under them (backdrop-filter) is drawn again for every scrolled frame. */
 .sunfleck-bar {
-  background-color: var(--sunfleck-bar);
-  backdrop-filter: saturate(1.4) blur(10px);
+  background-color: var(--sunfleck-page);
 }
 
 .sunfleck-card {

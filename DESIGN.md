@@ -238,8 +238,8 @@ to 960px; reading and form pages stop at 640px.
 ## Elevation & Depth
 
 Nearly flat. In light mode, a card is white on a grey-green page with a very soft shadow. In dark
-mode there's no shadow: a card is a shade lighter than the page. The header and tab bar are a
-translucent page colour with a blur, so content passes quietly beneath them.
+mode there's no shadow: a card is a shade lighter than the page. The header and tab bar are the
+page's colour, solid: a blur beneath them would be drawn again for every frame of scrolling.
 
 ### Shadow Vocabulary
 
