@@ -143,6 +143,36 @@ describe("care guide", () => {
     ).toEqual(["Spring bulbTulips, Tess", "Spring bulb"]);
   });
 
+  it("waits for your own plants, so the page doesn't move, but not if they can't be loaded", async () => {
+    signInAs(gardener);
+    withReferenceData();
+    let fail = () => {};
+    const waiting = new Promise<void>((resolve) => {
+      fail = resolve;
+    });
+    let profilesAnswered = false;
+    server.use(
+      http.get("*/api/v1/care-profiles", () => {
+        profilesAnswered = true;
+        return HttpResponse.json(summaries);
+      }),
+      http.get("*/api/v1/plants/care-profiles", async () => {
+        await waiting;
+        return HttpResponse.json({ code: "broken" }, { status: 400 });
+      }),
+    );
+    renderApp("/guide");
+
+    expect(await screen.findByRole("searchbox", { name: "Search plants" })).toBeVisible();
+    await waitFor(() => {
+      expect(profilesAnswered).toBe(true);
+    });
+    expect(screen.queryByRole("heading", { name: "Leafy houseplants" })).not.toBeInTheDocument();
+
+    fail();
+    expect(await screen.findByRole("heading", { name: "Leafy houseplants" })).toBeVisible();
+  });
+
   it("finds care profiles by name too, and says how many matches there are", async () => {
     signInAs(gardener);
     withReferenceData();
@@ -285,18 +315,19 @@ describe("care guide", () => {
   it("tries again when the care profiles can't be loaded", async () => {
     signInAs(gardener);
     withReferenceData();
-    let calls = 0;
+    let broken = true;
     server.use(
       http.get("*/api/v1/care-profiles", () => {
-        calls += 1;
-        return calls === 1
+        return broken
           ? HttpResponse.json({ code: "broken" }, { status: 400 })
           : HttpResponse.json(summaries);
       }),
     );
     const { user } = renderApp("/guide");
 
-    await user.click(await screen.findByRole("button", { name: "Try again" }));
+    const again = await screen.findByRole("button", { name: "Try again" });
+    broken = false;
+    await user.click(again);
 
     expect(await screen.findByRole("link", { name: /^Tropical aroid/ })).toBeVisible();
     expect(screen.queryByRole("button", { name: "Try again" })).not.toBeInTheDocument();

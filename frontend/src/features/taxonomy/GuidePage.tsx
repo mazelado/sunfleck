@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router";
 
+import { usePlantsByProfile } from "../../api/plants";
 import { type CareProfileSummary, useCareProfiles } from "../../api/taxonomy";
 import { PageHeader } from "../../components/PageHeader";
 import { LoadError } from "../../components/LoadError";
@@ -38,6 +39,9 @@ function examples({ name, example_names }: CareProfileSummary): string {
 export function GuidePage() {
   const { t } = useTranslation();
   const profiles = useCareProfiles();
+  const own = usePlantsByProfile();
+  // Both, so the page doesn't move once your own are known; without yours if that fails.
+  const loading = profiles.isPending || (!own.isFetched && own.failureCount === 0);
   const [params, setParams] = useSearchParams();
   const setting: Filter = FILTERS.find((filter) => filter === params.get("show")) ?? "all";
   const change = (name: "q" | "show", value: string) => {
@@ -71,66 +75,71 @@ export function GuidePage() {
         }}
       />
 
-      <YourProfiles profiles={profiles.data ?? []} />
+      {loading ? (
+        <PlantsSkeleton />
+      ) : (
+        <>
+          <YourProfiles profiles={profiles.data ?? []} />
 
-      <Paper withBorder radius="lg" p="xs">
-        <RowLink
-          to="/guide/glossary"
-          leading={
-            <ThemeIcon variant="light" radius="xl" aria-hidden>
-              <IconBook size={16} />
-            </ThemeIcon>
-          }
-          title={t("guide.glossary")}
-          description={t("guide.glossaryHelp")}
-        />
-        <RowLink
-          to="/plants"
-          leading={
-            <ThemeIcon variant="light" radius="xl" aria-hidden>
-              <IconStethoscope size={16} />
-            </ThemeIcon>
-          }
-          title={t("symptomGuide.button")}
-          description={t("guide.wrongHelp")}
-        />
-      </Paper>
+          <Paper withBorder radius="lg" p="xs">
+            <RowLink
+              to="/guide/glossary"
+              leading={
+                <ThemeIcon variant="light" radius="xl" aria-hidden>
+                  <IconBook size={16} />
+                </ThemeIcon>
+              }
+              title={t("guide.glossary")}
+              description={t("guide.glossaryHelp")}
+            />
+            <RowLink
+              to="/plants"
+              leading={
+                <ThemeIcon variant="light" radius="xl" aria-hidden>
+                  <IconStethoscope size={16} />
+                </ThemeIcon>
+              }
+              title={t("symptomGuide.button")}
+              description={t("guide.wrongHelp")}
+            />
+          </Paper>
 
-      <Stack gap="md">
-        <Group justify="space-between" gap="sm">
-          <Title order={2} fz="h4">
-            {t("guide.profiles")}
-          </Title>
-          <SegmentedControl
-            aria-label={t("guide.showProfiles")}
-            bg="var(--sunfleck-track)"
-            value={setting}
-            onChange={(value) => {
-              change("show", value === "all" ? "" : value);
-            }}
-            data={FILTERS.map((value) => ({ value, label: t(`guide.filters.${value}`) }))}
-          />
-        </Group>
-        <LoadError query={profiles} />
-        {profiles.isPending && <PlantsSkeleton />}
-        {GROUPS.map((group) => {
-          const inGroup = shown.filter((profile) => profileLook(profile.key).group === group);
-          return inGroup.length === 0 ? null : (
-            <Stack key={group} gap="xs">
-              <Title order={3} fz="h5">
-                {t(`guide.groups.${group}`)}
+          <Stack gap="md">
+            <Group justify="space-between" gap="sm">
+              <Title order={2} fz="h4">
+                {t("guide.profiles")}
               </Title>
-              <TileGrid>
-                {inGroup.map((profile) => (
-                  <li key={profile.key}>
-                    <ProfileTile profile={profile} detail={examples(profile)} />
-                  </li>
-                ))}
-              </TileGrid>
-            </Stack>
-          );
-        })}
-      </Stack>
+              <SegmentedControl
+                aria-label={t("guide.showProfiles")}
+                bg="var(--sunfleck-track)"
+                value={setting}
+                onChange={(value) => {
+                  change("show", value === "all" ? "" : value);
+                }}
+                data={FILTERS.map((value) => ({ value, label: t(`guide.filters.${value}`) }))}
+              />
+            </Group>
+            <LoadError query={profiles} />
+            {GROUPS.map((group) => {
+              const inGroup = shown.filter((profile) => profileLook(profile.key).group === group);
+              return inGroup.length === 0 ? null : (
+                <Stack key={group} gap="xs">
+                  <Title order={3} fz="h5">
+                    {t(`guide.groups.${group}`)}
+                  </Title>
+                  <TileGrid>
+                    {inGroup.map((profile) => (
+                      <li key={profile.key}>
+                        <ProfileTile profile={profile} detail={examples(profile)} />
+                      </li>
+                    ))}
+                  </TileGrid>
+                </Stack>
+              );
+            })}
+          </Stack>
+        </>
+      )}
     </Stack>
   );
 }

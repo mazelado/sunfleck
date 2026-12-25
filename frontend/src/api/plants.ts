@@ -1,6 +1,7 @@
 import {
   infiniteQueryOptions,
   keepPreviousData,
+  queryOptions,
   type QueryClient,
   useInfiniteQuery,
   useMutation,
@@ -108,9 +109,10 @@ function plantsQuery(filters: PlantFilters) {
 }
 
 /** The household's plants, a page at a time ("Show more" loads the next page). */
-export function usePlants(filters: PlantFilters = {}) {
+export function usePlants(filters: PlantFilters = {}, enabled = true) {
   return useInfiniteQuery({
     ...plantsQuery(filters),
+    enabled,
     // While a new search loads, keep showing the previous results instead of a spinner.
     placeholderData: keepPreviousData,
   });
@@ -131,19 +133,25 @@ export async function startPlants(queryClient: QueryClient, filters: PlantFilter
 
 /** One plant; `null` loads nothing (for forms that add a new plant). */
 /** The care profiles of the plants the household looks after, with those plants' names. */
+export const plantsByProfileQuery = queryOptions({
+  queryKey: [...PLANTS, "care-profiles"],
+  queryFn: async () => unwrap(await api.GET("/api/v1/plants/care-profiles")),
+  staleTime: EARLY_FRESHNESS_MS,
+});
+
 export function usePlantsByProfile() {
-  return useQuery({
-    queryKey: [...PLANTS, "care-profiles"],
-    queryFn: async () => unwrap(await api.GET("/api/v1/plants/care-profiles")),
-  });
+  return useQuery(plantsByProfileQuery);
 }
 
 /** How many plants are in each location, with a few of their photos. */
+export const plantsByLocationQuery = queryOptions({
+  queryKey: [...PLANTS, "by-location"],
+  queryFn: async () => unwrap(await api.GET("/api/v1/plants/by-location")),
+  staleTime: EARLY_FRESHNESS_MS,
+});
+
 export function usePlantsByLocation() {
-  return useQuery({
-    queryKey: [...PLANTS, "by-location"],
-    queryFn: async () => unwrap(await api.GET("/api/v1/plants/by-location")),
-  });
+  return useQuery(plantsByLocationQuery);
 }
 
 export function usePlant(plantId: number | null) {
