@@ -16,7 +16,7 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   the care, and the amount was lost. Details you add right after marking care as done no longer
   have that box (use **Undo** if you didn't do it), and elsewhere it stays in its place and says
   more clearly what it does. If one of your waterings says **Skipped** but you did water, choose
-  **Edit** in its menu in the plant's history, untick the box and enter the amount again.
+  **Edit** in its menu in the plant's history, untick the box and enter the amount again (#540).
 
 ## [2.12.0] - 2026-12-25
 
