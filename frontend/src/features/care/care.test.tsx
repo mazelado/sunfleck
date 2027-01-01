@@ -167,6 +167,8 @@ describe("logging care", () => {
 
     const dialog = await screen.findByRole("dialog", { name: "Edit care" });
     expect(within(dialog).getByLabelText(/When/)).not.toHaveValue("");
+    // It was just done, so it can't be skipped here: a double tap used to tick that box.
+    expect(within(dialog).queryByRole("checkbox")).toBeNull();
     await user.type(within(dialog).getByRole("textbox", { name: /How much water/ }), "250");
     await user.click(within(dialog).getByRole("button", { name: "Save" }));
 
@@ -472,6 +474,8 @@ describe("history", () => {
       await within(dialog).findByRole("button", { name: "Use the suggested 300 ml" }),
     );
     expect(amount).toHaveValue("300");
+    // It keeps its place: gone, the box for skipping would move under a second tap.
+    expect(within(dialog).getByRole("button", { name: "Use the suggested 300 ml" })).toBeDisabled();
     await user.click(within(dialog).getByRole("button", { name: "Save" }));
     await waitFor(() => {
       expect(logged).toHaveLength(1);

@@ -14,6 +14,7 @@ export function CareDetailsHost() {
       key={open.event.id}
       plantId={open.plantId}
       event={open.event}
+      justDone
       onClose={closeCareDetails}
     />
   );
