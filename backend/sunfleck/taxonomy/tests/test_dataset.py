@@ -18,7 +18,8 @@ def _edit_yaml(file: Path, change: Callable[[Any], None]) -> None:
 
 
 def _genus(data: dict[str, Any], name: str) -> dict[str, Any]:
-    return next(entry for entry in data["genera"] if entry["genus"] == name)
+    genus: dict[str, Any] = next(entry for entry in data["genera"] if entry["genus"] == name)
+    return genus
 
 
 # --- The real dataset -------------------------------------------------------------------------
