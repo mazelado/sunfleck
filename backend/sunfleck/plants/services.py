@@ -173,9 +173,24 @@ def _apply_took(plant: Plant, status: PlantStatus, *, changed: bool, took_was_la
         plant.took_on = plant.status_since
 
 
+def _other_pot(plant: Plant, data: PlantData) -> bool:
+    """Whether `data` puts the plant in another pot, or another bed if it has no pot. Filling
+    in what wasn't known says more about the same pot."""
+    changes = [
+        (plant.container_diameter_cm, data.container_diameter_cm),
+        (plant.container_height_cm, data.container_height_cm),
+        (plant.container_material, data.container_material or ""),
+    ]
+    if not plant.container_diameter_cm or plant.container_material == ContainerMaterial.IN_GROUND:
+        changes.append((plant.location_id, data.location_id))
+    return any(before and before != after for before, after in changes)
+
+
 def _apply_plant(plant: Plant, data: PlantData) -> None:
     """Copy `data` onto `plant`, save it, and set which light sources reach it."""
     location = _location(plant.household, data.location_id)
+    if _other_pot(plant, data):
+        plant.pot_changed_at = timezone.now()
     plant.location = location
     plant.nickname = data.nickname.strip()
     _apply_status(plant, data)

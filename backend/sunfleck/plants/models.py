@@ -129,6 +129,9 @@ class Plant(models.Model):
         _("pot material"), max_length=16, choices=ContainerMaterial.choices, blank=True
     )
     soil_type = models.CharField(_("soil"), max_length=16, choices=SoilType.choices, blank=True)
+    # When its pot (or the bed it grows in) was last changed for another by editing the plant:
+    # water given before then says nothing about this one. Logged repotting has its own date.
+    pot_changed_at = models.DateTimeField(_("pot changed at"), null=True, blank=True)
     acquired_on = models.DateField(_("acquired on"), null=True, blank=True)
     # Lineage: the plant this one was grown from, and how. Deleting the parent keeps the
     # method ("a cutting"), so it isn't mistaken for a bought plant.

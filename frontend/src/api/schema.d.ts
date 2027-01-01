@@ -3669,7 +3669,7 @@ export interface components {
         FactorOut: {
             /**
              * Code
-             * @description What the factor is, e.g. `season`, `light`, `pot_size`, `feedback`, `rest_season`, `fertilize_pause`, `fixed`; the app explains it in words. Two don't change the interval but say how much water to give: `water_amount` (`litres` for a pot, or `depth_mm` in the ground) and `no_pot_size` (add the pot's size to know).
+             * @description What the factor is, e.g. `season`, `light`, `pot_size`, `feedback`, `rest_season`, `fertilize_pause`, `fixed`; the app explains it in words. Two don't change the interval but say how much water to give: `water_amount` (`litres` for a pot, or `depth_mm` in the ground; when that's the amount usually given, `worked_out_litres` or `worked_out_mm` is what the pot or bed would need) and `no_pot_size` (add the pot's size to know).
              */
             code: string;
             /** Details */
@@ -4233,6 +4233,11 @@ export interface components {
             garden: boolean;
             /** Id */
             id: number;
+            /**
+             * Learn Water Amounts
+             * @description Whether the suggested amount of water follows what's usually given.
+             */
+            learn_water_amounts: boolean;
             /** Name */
             name: string;
         };
@@ -4242,6 +4247,8 @@ export interface components {
             collection?: boolean | null;
             /** Garden */
             garden?: boolean | null;
+            /** Learn Water Amounts */
+            learn_water_amounts?: boolean | null;
             /** Name */
             name?: string | null;
         };

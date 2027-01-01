@@ -166,6 +166,7 @@ def _plant(plant: Plant, readings: dict[int, list[CareReading]]) -> schema.Plant
         container_height_cm=plant.container_height_cm,
         container_material=plant.container_material,
         soil_type=plant.soil_type,
+        pot_changed_at=plant.pot_changed_at,
         acquired_on=plant.acquired_on,
         notes=plant.notes,
         sitter_note=plant.sitter_note,
@@ -375,6 +376,7 @@ def build(household: Household) -> schema.Export:
         household=household.name,
         garden=household.garden,
         collection=household.collection,
+        learn_water_amounts=household.learn_water_amounts,
         members=[
             schema.Member(
                 ref=membership.user_id,

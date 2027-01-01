@@ -496,3 +496,38 @@ def test_only_leaving_propagating_is_taking(household: Household) -> None:
     services.update_plant(lost, _data(status="deceased"))
 
     assert (bought.took_on, lost.took_on) == (None, None)
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    ("before", "after", "changed"),
+    [
+        ({"container_diameter_cm": 12}, {"container_diameter_cm": 12}, False),
+        ({"container_diameter_cm": 12}, {"container_diameter_cm": 20}, True),
+        ({"container_material": "plastic"}, {"container_material": "terracotta"}, True),
+        # Only now known.
+        ({}, {"container_diameter_cm": 20, "container_material": "plastic"}, False),
+    ],
+)
+def test_another_pot_is_remembered(
+    household: Household, before: dict[str, Any], after: dict[str, Any], changed: bool
+) -> None:
+    plant = services.create_plant(household, _data(**before))
+
+    services.update_plant(plant, _data(**after))
+
+    assert (plant.pot_changed_at is not None) is changed
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(("diameter", "changed"), [(None, True), (20, False)])
+def test_moving_changes_the_soil_only_of_a_plant_without_a_pot(
+    household: Household, location: Location, diameter: int | None, changed: bool
+) -> None:
+    other = LocationFactory.create(site=location.site)
+    pot = {"container_diameter_cm": diameter}
+    plant = services.create_plant(household, _data(location_id=location.pk, **pot))
+
+    services.update_plant(plant, _data(location_id=other.pk, **pot))
+
+    assert (plant.pot_changed_at is not None) is changed

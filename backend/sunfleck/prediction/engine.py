@@ -8,6 +8,7 @@ prediction also says roughly how much water to give (see `water_amount`).
 """
 
 import math
+import statistics
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from datetime import date, timedelta
@@ -79,6 +80,21 @@ SOIL_DIAMETER_RATIO = 0.9
 # interval is longer. 1 mm is 1 litre per square metre.
 GROUND_MM_PER_WEEK = 25
 GROUND_MM_LIMITS = (10, 40)
+
+# Learning how much water is usually given: from the last few amounts, when each differs from
+# the one worked out here by this much. Once learned, it stays while they're on the same side
+# of it, so giving the learned amount rounded to a kitchen measure doesn't undo it.
+AMOUNTS = 3
+AMOUNT_DIFFERENT = 1.25
+# It's never more than this many times the amount worked out, nor less than its inverse.
+AMOUNT_LIMIT = 2.0
+# The app shows at least 50 ml, in steps of 50 ml: a smaller difference than about half a step
+# is rounding, in litres.
+AMOUNT_SMALLEST = 0.05
+AMOUNT_ROUNDING = 0.03
+# The details that say what was worked out, when the amount is the one usually given.
+WORKED_OUT = frozenset({"worked_out_litres", "worked_out_mm"})
+
 POT_MATERIAL = {
     "terracotta": 0.85,
     "fabric": 0.8,
@@ -231,6 +247,12 @@ class History:
     # Fertilizing only: when the last feeding was a slow-release fertilizer, about how many
     # days it feeds for, from its label.
     slow_release_days: int | None = None
+    # Watering only: the last AMOUNTS amounts of water given, in ml (empty: fewer, or not to be
+    # learned from), the soil feedback since the first, and whether the amount suggested so far
+    # was learned.
+    amounts_ml: Sequence[int] = ()
+    amount_feedback: Sequence[str] = ()
+    amount_learned: bool = False
 
 
 # --- Watering ---------------------------------------------------------------------------------
@@ -410,6 +432,33 @@ def water_amount(profile: Profile, conditions: Conditions, interval_days: int) -
     return Factor("no_pot_size")
 
 
+def usual_amount(amount: Factor, history: History) -> Factor:
+    """The amount of water usually given instead of the one worked out, when it's clearly
+    different and the soil agrees: more only with soil feedback, none of it "still wet", and
+    less only without a "too dry"."""
+    details = amount.details
+    area = details.get("bed_area_m2")
+    litres = details.get("litres") or (details["depth_mm"] * area if area else None)
+    if litres is None or len(history.amounts_ml) < AMOUNTS:
+        return amount
+    base = max(litres, AMOUNT_SMALLEST)
+    given = [ml / 1000 for ml in history.amounts_ml]
+    different = 1.0 if history.amount_learned else AMOUNT_DIFFERENT
+    more = min(given) >= max(base * different, base + AMOUNT_ROUNDING)
+    less = max(given) <= min(base / different, base - AMOUNT_ROUNDING)
+    answers = history.amount_feedback
+    give_more = more and answers and "still_wet" not in answers
+    give_less = less and "too_dry" not in answers
+    if not (give_more or give_less):
+        return amount
+    usual = _clamp(statistics.median(given), base / AMOUNT_LIMIT, base * AMOUNT_LIMIT)
+    if area:
+        learned = {"depth_mm": round(usual / area, 1), "worked_out_mm": details["depth_mm"]}
+    else:
+        learned = {"litres": round(usual, 2), "worked_out_litres": litres}
+    return replace(amount, details={**details, **learned})
+
+
 def feedback_factor(feedback: Sequence[str]) -> Factor | None:
     """Learn from how the soil was at recent waterings.
 
@@ -493,7 +542,7 @@ def predict_watering(
         depth = _clamp(own_amount, *GROUND_MM_LIMITS)
         amount = replace(amount, details={**amount.details, "depth_mm": round(depth / 5) * 5})
     if amount:
-        factors.append(amount)
+        factors.append(usual_amount(amount, history))
 
     due, counted_from_start = _due(history, interval)
     if counted_from_start:

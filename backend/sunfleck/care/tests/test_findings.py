@@ -297,7 +297,7 @@ def test_a_gardener_sees_what_the_data_shows(
     watered(monty, 40, 32, 24, 16, 8, feedback=Feedback.TOO_DRY)
     client = client_as(Role.GARDENER)
 
-    with django_assert_max_num_queries(30):
+    with django_assert_max_num_queries(31):
         response = client.get(url(monty))
 
     assert response.status_code == 200

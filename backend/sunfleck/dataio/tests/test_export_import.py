@@ -83,6 +83,7 @@ def filled(household: Household, ada: Membership) -> Household:
     """A household with one of everything."""
     household.name = "Fern Gully"
     household.garden = True
+    household.learn_water_amounts = False
     household.save()
     site = Site.objects.create(
         household=household,
@@ -127,6 +128,7 @@ def filled(household: Household, ada: Membership) -> Household:
         container_diameter_cm=17,
         container_height_cm=15,
         container_material="terracotta",
+        pot_changed_at=datetime(2026, 3, 1, 9, tzinfo=UTC),
         acquired_on=date(2025, 3, 1),
         notes="From the market",
         sitter_note="Water from the bottom",
@@ -673,6 +675,20 @@ def test_exports_from_before_the_area_switches_turn_every_area_on(filled: Househ
 
     target.refresh_from_db()
     assert (target.garden, target.collection) == (True, True)
+
+
+def test_exports_from_before_learning_water_amounts_import(filled: Household) -> None:
+    def drop_learning(exported: dict[str, Any]) -> None:
+        del exported["learn_water_amounts"]
+        for plant in exported["plants"]:
+            del plant["pot_changed_at"]
+
+    target = new_household()
+    importer.import_into(target, io.BytesIO(rewrite(export_bytes(filled), drop_learning)))
+
+    target.refresh_from_db()
+    assert target.learn_water_amounts is True
+    assert Plant.objects.get(household=target, nickname="Monty").pot_changed_at is None
 
 
 def test_exports_from_before_seeds_import(filled: Household) -> None:

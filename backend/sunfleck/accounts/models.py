@@ -117,6 +117,9 @@ class Household(models.Model):
     collection = models.BooleanField(
         _("collection"), default=False, help_text=_("Propagation, the wishlist and labels.")
     )
+    # Whether the suggested amount of water follows what the household usually gives. Off for
+    # those who tend to overwater: then it only comes from the plant's pot or bed.
+    learn_water_amounts = models.BooleanField(_("learn from the water given"), default=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

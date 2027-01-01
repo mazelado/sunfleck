@@ -204,6 +204,11 @@
     "askAdmin": "An Admin can turn it on in the household's settings.",
     "turnOn": "Turn it on in Settings"
   },
+  "householdLearning": {
+    "title": "How Sunfleck learns",
+    "waterAmounts": "Learn from how much water you give",
+    "waterAmountsHelp": "When you keep giving a plant clearly more or less water than suggested, and the soil agrees, Sunfleck suggests that amount instead. Turn it off if plants here tend to get too much water. It never changes when watering is due."
+  },
   "notFound": {
     "title": "Page not found",
     "home": "Go to Today",
@@ -1688,7 +1693,9 @@
       "ground": "About {{depth}} of water each time, as if that much rain fell",
       "groundGuess": "In the ground, about {{depth}} of water each time, like that much rain. In a pot, add its size to see how much",
       "bed": "About {{depth}} of water each time, as if that much rain fell: {{amount}} for the whole bed",
-      "noPotSize": "Add the <potVolume>pot's size</potVolume> to see how much water to give"
+      "noPotSize": "Add the <potVolume>pot's size</potVolume> to see how much water to give",
+      "usualPot": "About {{amount}} each time, as you usually give. For its pot, Sunfleck worked out {{suggested}}",
+      "usualBed": "About {{amount}} for the whole bed each time, as you usually give. For its size, Sunfleck worked out {{suggested}}"
     },
     "change": "Change schedule…",
     "intervalChange": {

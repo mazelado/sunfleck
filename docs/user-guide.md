@@ -512,7 +512,15 @@ lists the latest harvests. Exports include them.
   Sunfleck adjusts that plant's watering from your last few answers.
 - **How much water you gave**: when logging a watering with details, you can also say how much
   you gave, in your units. Tap the suggested amount to fill it in. It shows in the plant's care
-  history, so you can look back at it, but it doesn't change the schedule.
+  history, so you can look back at it. It never changes when watering is due, but Sunfleck
+  learns how much to suggest from it: when the last 3 amounts were all clearly more (or all
+  clearly less) than it suggests, at least 1.25 times, it suggests what you usually give
+  instead, and says so next to the schedule. To suggest more, it needs at least one soil answer
+  since the first of those waterings, and none that says **Still wet**; to suggest less, none
+  that says **Too dry**. It never goes beyond twice or half the amount it worked out, and starts
+  again when you repot the plant or change its pot. It works for pots whose size is known, and for
+  garden beds with a width and length. For a bed, log the water for the whole bed. An Admin can
+  [turn this off](#how-sunfleck-learns).
 - **History**: once care has been logged, **History** next to **Why?** shows each time it was
   done, next to when Sunfleck said it was due: on the day, or how many days before or after,
   with the soil feedback and the water given. A row of dots shows the same at a glance: early
@@ -865,6 +873,13 @@ them on when the step-by-step setup asks **What do you grow?**, or at any time u
 A part that's off is hidden for everyone in the household, from the pages, menus and forms.
 Nothing is deleted: its data stays, is still exported, and comes back when it's turned on
 again. Households from before 1.3 have both turned on.
+
+### How Sunfleck learns
+
+Under **Household**, an Admin can turn off **Learn from how much water you give**. It's on at
+first. Turn it off if plants in your household tend to get too much water: how much to give then
+comes only from each plant's pot or garden bed again. The amounts you logged are kept, and
+learning from your soil answers isn't affected.
 
 ## Plugins
 

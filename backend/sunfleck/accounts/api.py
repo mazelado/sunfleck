@@ -59,6 +59,9 @@ class HouseholdOut(Schema):
     collection: bool = Field(
         description="Whether the Collection area (propagation, wishlist, labels) is on."
     )
+    learn_water_amounts: bool = Field(
+        description="Whether the suggested amount of water follows what's usually given."
+    )
 
 
 class AvatarCropOut(Schema):
@@ -133,6 +136,7 @@ class HouseholdUpdate(Schema):
     name: str | None = Field(default=None, min_length=1, max_length=100)
     garden: bool | None = None
     collection: bool | None = None
+    learn_water_amounts: bool | None = None
 
 
 class MemberOut(Schema):
@@ -251,6 +255,7 @@ def _household(household: Household) -> HouseholdOut:
         name=household.name,
         garden=household.garden,
         collection=household.collection,
+        learn_water_amounts=household.learn_water_amounts,
     )
 
 

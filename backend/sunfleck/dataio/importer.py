@@ -370,6 +370,7 @@ class _Importer:
             container_height_cm=item.container_height_cm,
             container_material=item.container_material,
             soil_type=item.soil_type,
+            pot_changed_at=item.pot_changed_at,
             acquired_on=item.acquired_on,
             notes=item.notes,
             sitter_note=item.sitter_note,
@@ -646,8 +647,11 @@ class _Importer:
         self.household.name = data.household
         self.household.garden = data.garden
         self.household.collection = data.collection
+        self.household.learn_water_amounts = data.learn_water_amounts
         _check(self.household, "household")
-        self.household.save(update_fields=["name", "garden", "collection", "updated_at"])
+        self.household.save(
+            update_fields=["name", "garden", "collection", "learn_water_amounts", "updated_at"]
+        )
         self.import_members(data.members)
         self.import_care_types(data.care_types)
         self.import_fertilizers(data.fertilizers)

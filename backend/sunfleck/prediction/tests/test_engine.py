@@ -670,3 +670,72 @@ def test_the_soil_holds_the_water_of_the_depth_that_may_dry() -> None:
     )
     # Plants kept moist use more water than succulents.
     assert water_use(fern) > water_use(AROID) > water_use(cactus)
+
+
+# --- Learning how much water is usually given ---------------------------------------------------
+
+POT = replace(LIVING_ROOM, pot_diameter_cm=20)  # 0.37 L is worked out
+BED = Conditions(indoor=False, latitude=LONDON, bed_area_m2=2)  # 25 mm: 50 L
+
+
+def water(
+    conditions: Conditions, *ml: int, soil: tuple[str, ...] = (), learned: bool = False
+) -> Any:
+    history = replace(WATERED, amounts_ml=ml, amount_feedback=soil, amount_learned=learned)
+    prediction = predict_watering(AROID, conditions, history, SPRING_DAY)
+    assert (
+        prediction.interval_days
+        == predict_watering(AROID, conditions, WATERED, SPRING_DAY).interval_days
+    )
+    return next(f.details for f in prediction.factors if f.code == "water_amount")
+
+
+@pytest.mark.parametrize(
+    ("ml", "soil", "litres"),
+    [
+        ((500, 480, 600), ("just_right",), 0.5),
+        ((500, 480, 600), ("too_dry",), 0.5),
+        ((500, 480, 600), (), 0.37),  # nothing says it isn't too much
+        ((500, 480, 600), ("just_right", "still_wet"), 0.37),
+        ((500, 480), ("just_right",), 0.37),  # too few
+        ((500, 400, 600), ("just_right",), 0.37),  # not all clearly more
+        ((2000, 2000, 2000), ("just_right",), 0.74),  # at most twice
+        ((250, 200, 280), (), 0.25),
+        ((250, 200, 280), ("too_dry",), 0.37),
+        ((50, 50, 50), ("just_right",), 0.18),  # at least half
+    ],
+)
+def test_the_amount_usually_given(
+    ml: tuple[int, ...], soil: tuple[str, ...], litres: float
+) -> None:
+    amount = water(POT, *ml, soil=soil)
+
+    assert amount["litres"] == pytest.approx(litres, abs=0.006)
+    assert amount.get("worked_out_litres") == (None if litres == 0.37 else 0.37)
+
+
+def test_a_learned_amount_stays_when_given_rounded() -> None:
+    # 470 ml is learned and shown as 450, which on its own isn't clearly more than 370.
+    assert water(POT, 450, 450, 450, soil=("just_right",))["litres"] == 0.37
+    assert water(POT, 450, 450, 450, soil=("just_right",), learned=True)["litres"] == 0.45
+    assert water(POT, 380, 380, 380, soil=("just_right",), learned=True)["litres"] == 0.37
+
+
+def test_a_tiny_pots_suggestion_rounded_up_isnt_learned() -> None:
+    tiny = replace(LIVING_ROOM, pot_diameter_cm=6)
+
+    assert "worked_out_litres" not in water(tiny, 50, 50, 50, soil=("just_right",))
+
+
+def test_the_amount_usually_given_to_a_bed_is_a_depth() -> None:
+    worked_out = water(BED)["depth_mm"]
+    amount = water(BED, 80_000, 80_000, 80_000, soil=("just_right",))
+
+    assert (amount["depth_mm"], amount["worked_out_mm"]) == (40, worked_out)
+    assert "litres" not in amount
+
+
+def test_without_a_known_size_no_amount_is_learned() -> None:
+    ground = replace(BED, bed_area_m2=None)
+
+    assert water(ground, 80_000, 80_000, 80_000, soil=("just_right",)) == water(ground)

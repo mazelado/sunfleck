@@ -227,7 +227,11 @@ export function useUpdateHousehold() {
     onSuccess: (household) => {
       // At once, so a switch doesn't flip back while `me` is fetched again.
       queryClient.setQueryData<Me | null>(keys.me, (me) => me && { ...me, household });
-      return queryClient.invalidateQueries({ queryKey: keys.me });
+      // The plants' too: whether amounts of water are learned changes what's suggested.
+      return Promise.all([
+        queryClient.invalidateQueries({ queryKey: keys.me }),
+        queryClient.invalidateQueries({ queryKey: ["plants"] }),
+      ]);
     },
   });
 }

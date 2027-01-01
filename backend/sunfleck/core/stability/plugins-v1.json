@@ -87,6 +87,7 @@
       "created_at",
       "garden",
       "id",
+      "learn_water_amounts",
       "name",
       "updated_at"
     ],
@@ -156,6 +157,7 @@
       "nickname",
       "notes",
       "parent",
+      "pot_changed_at",
       "propagation_method",
       "sitter_note",
       "soil_type",

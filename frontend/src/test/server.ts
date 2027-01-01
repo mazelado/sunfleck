@@ -188,7 +188,13 @@ export const ada: Me = {
   locale: "en",
   unit_system: "metric",
   milestones: true,
-  household: { id: 1, name: "Fern Gully", garden: true, collection: true },
+  household: {
+    id: 1,
+    name: "Fern Gully",
+    garden: true,
+    collection: true,
+    learn_water_amounts: true,
+  },
   role: "admin",
 };
 

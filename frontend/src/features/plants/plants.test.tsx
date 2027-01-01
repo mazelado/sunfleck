@@ -1236,7 +1236,13 @@ describe("plant page", () => {
   });
 
   it("leaves out propagating and labels when the household has Collection off", async () => {
-    const household = { id: 1, name: "Fern Gully", garden: true, collection: false };
+    const household = {
+      id: 1,
+      name: "Fern Gully",
+      garden: true,
+      collection: false,
+      learn_water_amounts: true,
+    };
     signInAs({ ...gardener, household });
     withSites([home]);
     withPlant(
