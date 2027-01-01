@@ -270,6 +270,8 @@ accept it by themselves (`acceptSuggestedRoutine`).
 **Recommended: A** first. B helps households that already have the backlog, or add plants
 another way.
 
+**Decided: A,** for 2.13. B is still open.
+
 ## Small things
 
 Each is a few lines, and could go in one tidying PR:

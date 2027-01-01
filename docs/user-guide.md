@@ -36,7 +36,9 @@ Places and Plants.
 3. **Add plants** (Plants → Add a plant): a photo, the species, and where it lives. A place,
    a room, or a window or grow light that isn't there yet can be added from the plant's
    form, without losing what you've typed.
-4. **Accept its suggested routine** on the plant's page: when to water, fertilize and so on.
+4. **Keep its suggested routine:** once the plant has a species or a care profile, **Remind me
+   with the suggested routine** is ticked in its form, and adds when to water and fertilize it.
+   Untick it to choose its care yourself on the plant's page.
 5. Each day, the **Today** page lists what needs care. Tap the check mark when it's done.
 
 The main pages, **Today**, **Plants**, **Places** and the **Care guide**, are in the tab bar

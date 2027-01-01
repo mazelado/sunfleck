@@ -38,8 +38,7 @@ why in the pull request; when one gets cheaper, lower it.
 | Put a plant's care off from its page (added after the 1.0 usability test) | Plants | 3 | 0 | 1 |
 | Log care from a plant's page, with how the soil was | Plants | 3 | 0 | 1 |
 | Find a plant by name | Today | 2 | 1 | 2 |
-| Add a plant to a room, with its species | Today | 7 | 3 | 3 |
-| Accept a new plant's suggested routine | The plant | 1 | 0 | 0 |
+| Add a plant to a room, with its species and suggested routine | Today | 7 | 3 | 3 |
 | Add a photo of a plant | Plants | 2 | 1 | 1 |
 | Water a plant every 5 days instead of the predicted interval | Plants | 4 | 1 | 1 |
 | Change a plant's pot size | Plants | 3 | 1 | 3 |
@@ -73,8 +72,8 @@ In 2.8, watering with no connection was added: one tap, as with one.
   the Places tab showed a household's only place itself), since the window is added on the
   room's page after the room is saved. Adding windows in the room's
   form would save a page and a tap or two.
-- **A new plant's routine is a second step** on its page after saving. Offering it in the
-  plant form, or accepting it by default, would make adding a plant one step.
+- **A new plant's routine comes with it** since 2.13: a box in the plant form, ticked unless you
+  untick it. Until then it was a second step, one more tap on the plant's page after saving.
 - **Changing a plant's pot** goes through the edit page and back (3 page changes) for one
   field. Fine for now; editing in place is a 1.0 design question.
 

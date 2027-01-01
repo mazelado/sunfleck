@@ -1,4 +1,4 @@
-import { Alert, Container, Paper, Stack, Text, TextInput } from "@mantine/core";
+import { Alert, Checkbox, Container, Paper, Stack, Text, TextInput } from "@mantine/core";
 import { isNotEmpty } from "@mantine/form";
 import { notifications } from "@mantine/notifications";
 import { IconHeart } from "@tabler/icons-react";
@@ -11,6 +11,7 @@ import { type Site } from "../../api/places";
 import { useInvalidateWishlist, type Wish } from "../../api/wishlist";
 import { type Plant, useCreatePlant, useDeletePlant, useUpdatePlant } from "../../api/plants";
 import { uploadPhoto } from "../../api/photoUpload";
+import { acceptSuggestedRoutine } from "../../api/schedules";
 import { FormActions } from "../../components/FormActions";
 import { PageHeader } from "../../components/PageHeader";
 import { ConfirmDeleteButton } from "../../components/ConfirmDeleteButton";
@@ -63,6 +64,8 @@ export function PlantForm({ sites, plant, wish }: { sites: Site[]; plant?: Plant
   const leaveGuard = useLeaveGuard(form.isDirty);
   const values = form.getValues();
   const location = locations.find((each) => String(each.id) === values.locationId);
+  // Only these say what care to suggest.
+  const offersRoutine = !plant && Boolean(values.species ?? values.careProfileKey);
   const [addingLight, setAddingLight] = useState(false);
   const [addingLocation, setAddingLocation] = useState(false);
   // The species' own care profile, shown when no other is chosen.
@@ -112,6 +115,14 @@ export function PlantForm({ sites, plant, wish }: { sites: Site[]; plant?: Plant
         care_profile_key: "careProfileKey",
       });
       return;
+    }
+    if (offersRoutine && formValues.suggestedRoutine) {
+      // The plant is saved either way; its page offers the routine again if this fails.
+      try {
+        await acceptSuggestedRoutine(saved.id);
+      } catch (error) {
+        notifications.show({ color: "red", message: errorMessage(error) });
+      }
     }
     if (formValues.photo) {
       // The plant is saved either way; a failed photo can be added again from its page.
@@ -206,6 +217,13 @@ export function PlantForm({ sites, plant, wish }: { sites: Site[]; plant?: Plant
                   form={form}
                   speciesProfile={speciesProfile}
                   location={location}
+                />
+              )}
+              {offersRoutine && (
+                <Checkbox
+                  label={t("plants.suggestedRoutine")}
+                  description={t("plants.suggestedRoutineHelp")}
+                  {...form.getInputProps("suggestedRoutine", { type: "checkbox" })}
                 />
               )}
               <PlantPotFields form={form} units={units} />
