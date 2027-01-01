@@ -9,6 +9,14 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 
 ## [Unreleased]
 
+### Fixed
+
+- **Waterings are no longer logged as skipped by mistake:** when you add details to care, the box
+  for skipping it said "I checked, but didn't need to", which was easy to read as "I checked the
+  soil". It now says "I didn't do it this time", and that the care is logged as skipped. If one of
+  your waterings says **Skipped** but you did water, choose **Edit** in its menu in the plant's
+  history, untick the box and enter the amount again.
+
 ## [2.12.0] - 2026-12-25
 
 **Calathea.** Sensors for the air. With a temperature or humidity sensor, an indoor plant's watering

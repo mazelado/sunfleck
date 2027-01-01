@@ -148,7 +148,7 @@ describe("logging a repot", () => {
 
     const { user, dialog } = await openRepot();
 
-    await user.click(within(dialog).getByLabelText(/I checked, but didn't need to/));
+    await user.click(within(dialog).getByLabelText(/I didn't do it this time/));
     expect(within(dialog).queryByRole("group", { name: "The new pot" })).not.toBeInTheDocument();
     await user.click(within(dialog).getByRole("button", { name: "Save" }));
 

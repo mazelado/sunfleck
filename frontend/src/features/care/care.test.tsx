@@ -226,7 +226,7 @@ describe("logging care", () => {
     const dialog = await screen.findByRole("dialog", { name: "Log care" });
     expect(within(dialog).getByRole("combobox", { name: "What did you do?" })).toHaveValue("Water");
     await user.click(within(dialog).getByText("Still wet"));
-    await user.click(within(dialog).getByLabelText(/I checked, but didn't need to/));
+    await user.click(within(dialog).getByLabelText(/I didn't do it this time/));
     await user.type(within(dialog).getByLabelText(/Notes/), "Bottom watered");
     await user.click(within(dialog).getByRole("button", { name: "Save" }));
 
@@ -493,7 +493,7 @@ describe("history", () => {
     await user.click(await screen.findByRole("button", { name: "Add earlier care" }));
     dialog = await screen.findByRole("dialog", { name: "Log care" });
     await user.type(within(dialog).getByRole("textbox", { name: /How much water/ }), "200");
-    await user.click(within(dialog).getByLabelText(/I checked, but didn't need to/));
+    await user.click(within(dialog).getByLabelText(/I didn't do it this time/));
     expect(within(dialog).queryByRole("textbox", { name: /How much water/ })).toBeNull();
     await user.click(within(dialog).getByRole("button", { name: "Save" }));
     await waitFor(() => {
