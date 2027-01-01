@@ -34,6 +34,8 @@ interface CareEventDialogProps {
   careTypeId?: number;
   /** New care only: it was done before today, so start with yesterday. */
   earlier?: boolean;
+  /** The event was just logged as done: no box for skipping it, which a double tap could tick. */
+  justDone?: boolean;
   onClose: () => void;
 }
 
@@ -62,6 +64,7 @@ export function CareEventDialog({
   event,
   careTypeId,
   earlier,
+  justDone = false,
   onClose,
 }: CareEventDialogProps) {
   const { t } = useTranslation();
@@ -243,11 +246,13 @@ export function CareEventDialog({
               hasSoilSensor={repot.hasSoilSensor}
             />
           )}
-          <Checkbox
-            label={t("care.skippedLabel")}
-            description={t("care.skippedHelp")}
-            {...form.getInputProps("skipped", { type: "checkbox" })}
-          />
+          {!justDone && (
+            <Checkbox
+              label={t("care.skippedLabel")}
+              description={t("care.skippedHelp")}
+              {...form.getInputProps("skipped", { type: "checkbox" })}
+            />
+          )}
           <Textarea
             label={t("care.notes")}
             description={t("common.optional")}
