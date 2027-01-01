@@ -87,7 +87,8 @@ def codes(schedule: CareSchedule) -> list[str]:
 
 
 def soil_factor(schedule: CareSchedule, code: str) -> dict[str, Any]:
-    return next(factor for factor in schedule.factors if factor["code"] == code)
+    found: dict[str, Any] = next(f for f in schedule.factors if f["code"] == code)
+    return found
 
 
 def set_reading(sensor: PlantSensor, value: float | None, minutes_ago: int = 10) -> None:
