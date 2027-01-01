@@ -87,6 +87,15 @@ export function PlantForm({ sites, plant, wish }: { sites: Site[]; plant?: Plant
     }
   }
 
+  /** The plant is saved either way: what fails here can be added again from its page. */
+  async function orNotify(step: () => Promise<unknown>) {
+    try {
+      await step();
+    } catch (error) {
+      notifications.show({ color: "red", message: errorMessage(error) });
+    }
+  }
+
   const handleSubmit = form.onSubmit(async (formValues) => {
     let saved: Plant;
     try {
@@ -116,22 +125,11 @@ export function PlantForm({ sites, plant, wish }: { sites: Site[]; plant?: Plant
       });
       return;
     }
-    if (offersRoutine && formValues.suggestedRoutine) {
-      // The plant is saved either way; its page offers the routine again if this fails.
-      try {
-        await acceptSuggestedRoutine(saved.id);
-      } catch (error) {
-        notifications.show({ color: "red", message: errorMessage(error) });
-      }
-    }
-    if (formValues.photo) {
-      // The plant is saved either way; a failed photo can be added again from its page.
-      try {
-        await uploadPhoto(saved.id, await preparePhoto(formValues.photo));
-      } catch (error) {
-        notifications.show({ color: "red", message: errorMessage(error) });
-      }
-    }
+    const { photo, suggestedRoutine } = formValues;
+    await Promise.all([
+      offersRoutine && suggestedRoutine && orNotify(() => acceptSuggestedRoutine(saved.id)),
+      photo && orNotify(async () => uploadPhoto(saved.id, await preparePhoto(photo))),
+    ]);
     leaveGuard.allowLeave();
     await navigate(`/plants/${String(saved.id)}`);
   });
