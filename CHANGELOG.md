@@ -18,7 +18,7 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   water, an Admin can turn off **Learn from how much water you give** under **Household** (#543).
 - **A new plant comes with its reminders:** the plant form has a ticked box, **Remind me with the
   suggested routine**, once the plant has a species or a care profile. Before, you had to open the
-  plant's page and add its routine there. Untick it to choose the plant's care yourself.
+  plant's page and add its routine there. Untick it to choose the plant's care yourself (#545).
 
 ### Fixed
 
