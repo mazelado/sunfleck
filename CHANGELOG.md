@@ -15,7 +15,7 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
   all clearly more or less than suggested, and your soil answers agree, it suggests what you
   usually give instead, and says so. **This is on after you update,** so some suggested amounts
   may change; when watering is due doesn't. If plants in your household tend to get too much
-  water, an Admin can turn off **Learn from how much water you give** under **Household**.
+  water, an Admin can turn off **Learn from how much water you give** under **Household** (#543).
 
 ### Fixed
 
