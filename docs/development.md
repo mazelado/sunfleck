@@ -170,7 +170,7 @@ shows which version each tool gets).
 | Override | Why | Required by |
 |---|---|---|
 | `minimatch` 11.0.1 or later | [GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249) (denial of service) | eslint 10.14, typescript-eslint 8.72 |
-| `glob` 14.0.2 or later, under `workbox-build` | [GHSA-3g3m-2fjr-6pw4](https://github.com/advisories/GHSA-3g3m-2fjr-6pw4) (traversal after a timeout) | workbox-build 7.4.1 (via vite-plugin-pwa) |
+| `glob` 15.0.14 or later, under `workbox-build` | [GHSA-w4g8-mp59-hhc3](https://github.com/advisories/GHSA-w4g8-mp59-hhc3) and earlier ones (ignore patterns skipped) | workbox-build 7.4.1 (via vite-plugin-pwa) |
 
 ## 7. Configuration
 
