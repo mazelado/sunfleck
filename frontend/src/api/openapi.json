@@ -2108,7 +2108,7 @@
       "FactorOut": {
         "properties": {
           "code": {
-            "description": "What the factor is, e.g. `season`, `light`, `pot_size`, `feedback`, `rest_season`, `fertilize_pause`, `fixed`; the app explains it in words. Two don't change the interval but say how much water to give: `water_amount` (`litres` for a pot, or `depth_mm` in the ground) and `no_pot_size` (add the pot's size to know).",
+            "description": "What the factor is, e.g. `season`, `light`, `pot_size`, `feedback`, `rest_season`, `fertilize_pause`, `fixed`; the app explains it in words. Two don't change the interval but say how much water to give: `water_amount` (`litres` for a pot, or `depth_mm` in the ground; when that's the amount usually given, `worked_out_litres` or `worked_out_mm` is what the pot or bed would need) and `no_pot_size` (add the pot's size to know).",
             "title": "Code",
             "type": "string"
           },
@@ -3454,6 +3454,11 @@
             "title": "Id",
             "type": "integer"
           },
+          "learn_water_amounts": {
+            "description": "Whether the suggested amount of water follows what's usually given.",
+            "title": "Learn Water Amounts",
+            "type": "boolean"
+          },
           "name": {
             "title": "Name",
             "type": "string"
@@ -3463,7 +3468,8 @@
           "id",
           "name",
           "garden",
-          "collection"
+          "collection",
+          "learn_water_amounts"
         ],
         "title": "HouseholdOut",
         "type": "object"
@@ -3491,6 +3497,17 @@
               }
             ],
             "title": "Garden"
+          },
+          "learn_water_amounts": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Learn Water Amounts"
           },
           "name": {
             "anyOf": [

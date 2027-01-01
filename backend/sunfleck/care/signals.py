@@ -10,6 +10,7 @@ from typing import Any
 from django.db.models import Model
 from django.db.models.signals import post_delete, post_save, pre_delete
 
+from sunfleck.accounts.models import Household
 from sunfleck.care.models import CareEvent, CareSchedule, Fertilizer
 from sunfleck.places.models import LightSource, Location, Site
 from sunfleck.plants.models import Plant, PlantLight
@@ -43,6 +44,11 @@ def _care_logged(sender: type[Model], instance: CareEvent, created: bool, **kwar
 def _fertilizer(sender: type[Model], instance: Fertilizer, **kwargs: Any) -> None:
     # How long a slow-release fertilizer lasts moves the next feeding of plants given it.
     mark_out_of_date(care_events__fertilizer=instance.pk)
+
+
+def _household(sender: type[Model], instance: Household, **kwargs: Any) -> None:
+    # Whether the amounts of water given are learned from.
+    mark_out_of_date(household=instance.pk)
 
 
 def _location(sender: type[Model], instance: Location, **kwargs: Any) -> None:
@@ -80,6 +86,7 @@ def connect() -> None:
     pre_delete.connect(
         _fertilizer, sender=Fertilizer, dispatch_uid="care_schedules_fertilizer_delete"
     )
+    post_save.connect(_household, sender=Household, dispatch_uid="care_schedules_household")
     post_save.connect(_location, sender=Location, dispatch_uid="care_schedules_location")
     # Before deleting: afterwards, its plants no longer point at it.
     pre_delete.connect(_location, sender=Location, dispatch_uid="care_schedules_location_del")

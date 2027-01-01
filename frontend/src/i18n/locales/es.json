@@ -627,6 +627,11 @@
     "askAdmin": "Un Admin puede activarla en los ajustes del hogar.",
     "turnOn": "Activarla en Ajustes"
   },
+  "householdLearning": {
+    "title": "Cómo aprende Sunfleck",
+    "waterAmounts": "Aprender de cuánta agua das",
+    "waterAmountsHelp": "Cuando das a una planta claramente más o menos agua de la sugerida varias veces seguidas, y la tierra lo confirma, Sunfleck sugiere esa cantidad. Desactívalo si aquí las plantas suelen recibir demasiada agua. Nunca cambia cuándo toca regar."
+  },
   "about": {
     "title": "Acerca de Sunfleck",
     "version": "Sunfleck {{version}}",
@@ -2079,7 +2084,9 @@
       "ground": "Unos {{depth}} de agua cada vez, como si lloviera eso",
       "groundGuess": "En el suelo, unos {{depth}} de agua cada vez, como si lloviera eso. En maceta, añade su tamaño para ver cuánta",
       "bed": "Unos {{depth}} de agua cada vez, como si lloviera eso: {{amount}} para todo el bancal",
-      "noPotSize": "Añade el <potVolume>tamaño de la maceta</potVolume> para ver cuánta agua darle"
+      "noPotSize": "Añade el <potVolume>tamaño de la maceta</potVolume> para ver cuánta agua darle",
+      "usualPot": "Unos {{amount}} cada vez, como sueles dar. Para su maceta, Sunfleck calculó {{suggested}}",
+      "usualBed": "Unos {{amount}} para todo el bancal cada vez, como sueles dar. Por su tamaño, Sunfleck calculó {{suggested}}"
     },
     "change": "Cambiar la pauta…",
     "intervalChange": {

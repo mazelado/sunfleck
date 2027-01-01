@@ -316,6 +316,8 @@ class Plant(Model):
     sowing: Sowing | None = None
     # Added in 2.2: the day its status last changed.
     status_since: date | None = None
+    # Added in 2.13: when its pot was last changed by editing it.
+    pot_changed_at: datetime | None = None
     # Added in 2.3: whether its page shows the tips for its first weeks.
     first_weeks_tips: bool = False
     # Added in 2.4.
@@ -364,6 +366,8 @@ class Export(Model):
     # Added in 1.3: every area was shown before, so earlier exports turn them all on.
     garden: bool = True
     collection: bool = True
+    # Added in 2.13.
+    learn_water_amounts: bool = True
     members: list[Member] = Field(default_factory=list)
     care_types: list[CustomCareType] = Field(default_factory=list)
     # Added in 1.5.

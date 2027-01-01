@@ -400,6 +400,15 @@ describe("how much water", () => {
     );
   });
 
+  it("says when it's the amount usually given, next to what was worked out", () => {
+    expect(amount({ litres: 0.5, worked_out_litres: 0.37, pot_litres: 5.1 })).toBe(
+      "About 500 ml each time, as you usually give. For its pot, Sunfleck worked out 350 ml",
+    );
+    expect(amount({ depth_mm: 40, worked_out_mm: 25, in_ground: true, bed_area_m2: 2 })).toBe(
+      "About 80 L for the whole bed each time, as you usually give. For its size, Sunfleck worked out 50 L",
+    );
+  });
+
   it("gives a depth of water in the ground", () => {
     expect(amount({ depth_mm: 30, in_ground: true })).toBe(
       "About 30 mm of water each time, as if that much rain fell",

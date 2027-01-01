@@ -435,3 +435,88 @@ def test_deleting_a_care_type_deletes_its_unused_schedules(
     delete_care_type(harvest)
 
     assert not monty.schedules.exists()
+
+
+# --- Learning how much water is given -----------------------------------------------------------
+
+
+@pytest.fixture
+def generous(monty: Plant) -> Plant:
+    """Monty in a 20 cm pot, given much more water than suggested, three times."""
+    monty.container_diameter_cm = 20
+    monty.save()
+    schedules.create_schedule(monty, predicted(builtin("water")))
+    for day in (1, 7, 13):
+        CareEventFactory.create(
+            plant=monty,
+            care_type=builtin("water"),
+            performed_at=datetime(2026, 4, day, 9, tzinfo=UTC),
+            amount_ml=900,
+            feedback="just_right",
+        )
+    return monty
+
+
+def learned(plant: Plant) -> bool:
+    [schedule] = schedules.schedules_for(Plant.objects.get(pk=plant.pk))
+    return schedules.amount_learned(schedule.factors)
+
+
+def test_the_amount_usually_given_is_suggested(generous: Plant) -> None:
+    [schedule] = schedules.schedules_for(generous)
+
+    [amount] = [f for f in schedule.factors if f["code"] == "water_amount"]
+    assert amount["details"]["litres"] == 0.9
+    assert amount["details"]["worked_out_litres"] == 0.56
+
+
+def test_a_household_can_turn_learning_amounts_off_and_on(generous: Plant) -> None:
+    assert learned(generous)
+
+    generous.household.learn_water_amounts = False
+    generous.household.save()
+    assert not learned(generous)
+
+    generous.household.learn_water_amounts = True
+    generous.household.save()
+    assert learned(generous)
+
+
+def test_skipping_because_the_soil_is_wet_stops_suggesting_more(generous: Plant) -> None:
+    CareEventFactory.create(
+        plant=generous, care_type=builtin("water"), skipped=True, feedback="still_wet"
+    )
+
+    assert not learned(generous)
+
+
+def test_soil_answers_from_before_the_amounts_dont_count(generous: Plant) -> None:
+    CareEventFactory.create(
+        plant=generous,
+        care_type=builtin("water"),
+        performed_at=datetime(2026, 3, 20, 9, tzinfo=UTC),
+        feedback="still_wet",
+    )
+
+    assert learned(generous)
+
+
+@pytest.mark.parametrize(("skipped", "still_learned"), [(False, False), (True, True)])
+def test_learning_amounts_starts_again_after_repotting(
+    generous: Plant, skipped: bool, still_learned: bool
+) -> None:
+    CareEventFactory.create(
+        plant=generous,
+        care_type=builtin("repot"),
+        performed_at=datetime(2026, 4, 5, 9, tzinfo=UTC),
+        skipped=skipped,
+    )
+
+    assert learned(generous) is still_learned
+
+
+def test_learning_amounts_starts_again_in_another_pot(generous: Plant) -> None:
+    generous.pot_changed_at = datetime(2026, 4, 5, 9, tzinfo=UTC)
+    generous.save()
+
+    assert not learned(generous)

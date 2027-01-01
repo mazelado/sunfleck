@@ -7,7 +7,11 @@ import { renderApp } from "../../test/render";
 import { ada, server, signInAs } from "../../test/server";
 
 function withAreas(garden: boolean, collection: boolean, role: Me["role"] = "admin"): Me {
-  return { ...ada, role, household: { id: 1, name: "Fern Gully", garden, collection } };
+  return {
+    ...ada,
+    role,
+    household: { id: 1, name: "Fern Gully", garden, collection, learn_water_amounts: true },
+  };
 }
 
 describe("Garden and Collection, when they're off", () => {

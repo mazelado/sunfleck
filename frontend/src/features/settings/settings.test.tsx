@@ -357,6 +357,32 @@ describe("household", () => {
     expect(screen.getByLabelText(/Their email address/)).toHaveValue("new@example.com");
   });
 
+  it("turns learning from how much water is given off, saved at once", async () => {
+    let me = ada;
+    let sent: unknown;
+    withMembers([adaMember]);
+    withInvitations();
+    server.use(
+      http.get("*/api/v1/me", () => HttpResponse.json(me)),
+      http.patch("*/api/v1/household", async ({ request }) => {
+        sent = await request.json();
+        const household = { id: 1, name: "Fern Gully", garden: true, collection: true };
+        me = { ...ada, household: { ...household, learn_water_amounts: false } };
+        return HttpResponse.json(me.household);
+      }),
+    );
+    const { user } = renderApp("/settings/household");
+
+    const learn = await screen.findByRole("switch", { name: /^Learn from how much water/ });
+    expect(learn).toBeChecked();
+    await user.click(learn);
+
+    await waitFor(() => {
+      expect(learn).not.toBeChecked();
+    });
+    expect(sent).toEqual({ learn_water_amounts: false });
+  });
+
   it("keeps the household name's Save off until the name changes", async () => {
     signInAs(ada);
     withMembers([adaMember]);

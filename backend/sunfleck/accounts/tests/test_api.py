@@ -356,6 +356,17 @@ def test_admin_turns_areas_on_and_off_without_renaming(client_as: ClientAs) -> N
 
 
 @pytest.mark.django_db
+def test_admin_turns_learning_water_amounts_off(client_as: ClientAs) -> None:
+    client = client_as(Role.ADMIN)
+    assert Household.objects.get().learn_water_amounts is True
+
+    response = patch(client, "/api/v1/household", {"learn_water_amounts": False})
+
+    assert response.json()["learn_water_amounts"] is False
+    assert Household.objects.get().learn_water_amounts is False
+
+
+@pytest.mark.django_db
 @pytest.mark.parametrize("role", [Role.VIEWER, Role.GARDENER])
 def test_only_admins_can_turn_areas_on(client_as: ClientAs, role: Role) -> None:
     response = patch(client_as(role), "/api/v1/household", {"garden": True})

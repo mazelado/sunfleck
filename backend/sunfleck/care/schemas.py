@@ -439,7 +439,9 @@ class FactorOut(Schema):
         description="What the factor is, e.g. `season`, `light`, `pot_size`, `feedback`, "
         "`rest_season`, `fertilize_pause`, `fixed`; the app explains it in words. Two don't "
         "change the interval but say how much water to give: `water_amount` (`litres` for a "
-        "pot, or `depth_mm` in the ground) and `no_pot_size` (add the pot's size to know)."
+        "pot, or `depth_mm` in the ground; when that's the amount usually given, "
+        "`worked_out_litres` or `worked_out_mm` is what the pot or bed would need) and "
+        "`no_pot_size` (add the pot's size to know)."
     )
     multiplier: float = Field(description="How it changes the interval, e.g. 0.9 is 10% sooner.")
     details: dict[str, Any]

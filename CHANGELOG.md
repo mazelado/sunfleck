@@ -9,6 +9,14 @@ make a backup ([how to upgrade](docs/install.md#upgrading)).
 
 ## [Unreleased]
 
+### Added
+
+- **Sunfleck learns how much water you give:** when the last 3 amounts you logged for a plant were
+  all clearly more or less than suggested, and your soil answers agree, it suggests what you
+  usually give instead, and says so. **This is on after you update,** so some suggested amounts
+  may change; when watering is due doesn't. If plants in your household tend to get too much
+  water, an Admin can turn off **Learn from how much water you give** under **Household** (#543).
+
 ### Fixed
 
 - **Waterings are no longer logged as skipped by mistake:** a double tap on **Use the suggested**

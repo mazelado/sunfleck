@@ -16,7 +16,7 @@ from typing import Any
 from zoneinfo import ZoneInfo
 
 from django.db import IntegrityError, transaction
-from django.db.models import F, Max, Prefetch, Q, QuerySet
+from django.db.models import F, Max, OuterRef, Prefetch, Q, QuerySet, Subquery
 from django.db.models import Window as OverWindow
 from django.db.models.functions import RowNumber
 from django.utils import timezone
@@ -44,7 +44,9 @@ from sunfleck.plugins.registry import registry
 from sunfleck.plugins.types import CareContext
 from sunfleck.prediction.calibration import Calibration
 from sunfleck.prediction.engine import (
+    AMOUNTS,
     FEEDBACK_MEMORY,
+    WORKED_OUT,
     Adjustment,
     Conditions,
     Factor,
@@ -177,6 +179,10 @@ class Histories:
     last_watering: dict[int, datetime]
     # Each plant's latest soil feedback on watering, oldest first.
     feedback: dict[int, list[str]]
+    # The last amounts of water given to each plant in the pot it's in now (in ml), if there
+    # are enough to learn from, and the soil feedback since the first of them.
+    amounts: dict[int, list[int]] = field(default_factory=dict)
+    amount_feedback: dict[int, list[str]] = field(default_factory=dict)
     # For plants whose latest fertilizing was with a slow-release fertilizer: how many days it
     # feeds for.
     slow_release: dict[int, int] = field(default_factory=dict)
@@ -197,13 +203,17 @@ class Histories:
         if care_type.counts_as_watering:
             last = self.last_watering.get(plant.pk)
             feedback = self.feedback.get(plant.pk, [])
+            learns = plant.household.learn_water_amounts
         else:
             last = self.last.get((plant.pk, care_type.pk))
             feedback = []
+            learns = False
         return History(
             last_done=last.astimezone(plant_zone(plant)).date() if last else None,
             started_on=started_on,
             feedback=feedback,
+            amounts_ml=self.amounts.get(plant.pk, []) if learns else [],
+            amount_feedback=self.amount_feedback.get(plant.pk, []),
             slow_release_days=self.slow_release.get(plant.pk) if care_type.is_fertilizing else None,
         )
 
@@ -240,11 +250,15 @@ def load_histories(plant_ids: Iterable[int]) -> Histories:
         )
         .filter(rank__lte=FEEDBACK_MEMORY)
         .order_by("plant_id", "-rank")
-        .values_list("plant_id", "feedback")
+        .values_list("plant_id", "feedback", "performed_at")
     )
+    amounts, amounts_from = _amounts_given(last_watering)
     feedback: dict[int, list[str]] = {}
-    for plant_id, value in recent:
+    amount_feedback: dict[int, list[str]] = {}
+    for plant_id, value, performed_at in recent:
         feedback.setdefault(plant_id, []).append(value)
+        if plant_id in amounts_from and performed_at >= amounts_from[plant_id]:
+            amount_feedback.setdefault(plant_id, []).append(value)
     fertilized = (
         CareEvent.objects.filter(FERTILIZING, plant_id__in=fed)
         .annotate(
@@ -283,8 +297,54 @@ def load_histories(plant_ids: Iterable[int]) -> Histories:
             room_air.setdefault(room.location_id, []).append((room, room_days[room.pk]))
     calibrations = sensor_selectors.calibrations(soil_sensors.values())
     return Histories(
-        last, last_watering, feedback, slow_release, soil_sensors, calibrations, air, room_air
+        last=last,
+        last_watering=last_watering,
+        feedback=feedback,
+        amounts=amounts,
+        amount_feedback=amount_feedback,
+        slow_release=slow_release,
+        soil_sensors=soil_sensors,
+        calibrations=calibrations,
+        air=air,
+        room_air=room_air,
     )
+
+
+def _amounts_given(
+    plant_ids: Iterable[int],
+) -> tuple[dict[int, list[int]], dict[int, datetime]]:
+    """The last AMOUNTS amounts of water given to each plant in the pot it's in now, and when
+    the first of them was given. Plants without that many are left out."""
+    repotted = CareEvent.objects.filter(
+        plant=OuterRef("plant"), care_type__key="repot", skipped=False
+    ).order_by("-performed_at")
+    rows = (
+        CareEvent.objects.filter(
+            plant_id__in=plant_ids, care_type__counts_as_watering=True, amount_ml__isnull=False
+        )
+        .annotate(
+            rank=OverWindow(
+                RowNumber(),
+                partition_by=F("plant_id"),
+                order_by=[F("performed_at").desc(), F("id").desc()],
+            )
+        )
+        .filter(rank__lte=AMOUNTS)
+        .annotate(repotted_at=Subquery(repotted.values("performed_at")[:1]))
+        .order_by("plant_id", "-rank")
+        .values_list(
+            "plant_id", "amount_ml", "performed_at", "repotted_at", "plant__pot_changed_at"
+        )
+    )
+    given: dict[int, list[int]] = {}
+    first: dict[int, datetime] = {}
+    for plant_id, amount, performed_at, *new_pot in rows:
+        if amount is None or any(at and performed_at <= at for at in new_pot):
+            continue
+        given.setdefault(plant_id, []).append(amount)
+        first.setdefault(plant_id, performed_at)
+    enough = {plant_id: amounts for plant_id, amounts in given.items() if len(amounts) == AMOUNTS}
+    return enough, {plant_id: first[plant_id] for plant_id in enough}
 
 
 # --- Predictions ------------------------------------------------------------------------------
@@ -311,6 +371,7 @@ def predict(schedule: CareSchedule, today: date, histories: Histories | None = N
     ]
     conditions = with_measured_air(conditions_for(schedule.plant), air, today)
     if schedule.care_type.counts_as_watering:
+        history = replace(history, amount_learned=amount_learned(schedule.factors))
         context = CareContext(
             plant=schedule.plant,
             site=schedule.plant.location.site if schedule.plant.location else None,
@@ -337,6 +398,15 @@ def predict(schedule: CareSchedule, today: date, histories: Histories | None = N
             extra.append(Adjustment(why_not))
         return predict_watering(profile, conditions, history, today, extra, soil)
     return predict_fertilizing(profile, conditions, history, today)
+
+
+def amount_learned(factors: Iterable[Mapping[str, Any]]) -> bool:
+    """Whether the amount of water these factors suggest is the one usually given."""
+    return any(
+        factor.get("code") == "water_amount"
+        and not WORKED_OUT.isdisjoint(factor.get("details") or {})
+        for factor in factors
+    )
 
 
 def plugin_adjustments(context: CareContext) -> list[Adjustment]:
@@ -461,7 +531,7 @@ def recalculate_all() -> int:
     plants = Plant.objects.filter(schedules__isnull=False).distinct()
     count = 0
     for plant in plants.select_related(
-        "location__site", "taxon__archetype", "care_profile"
+        "household", "location__site", "taxon__archetype", "care_profile"
     ).iterator():
         count += len(schedules_for(plant))
     return count

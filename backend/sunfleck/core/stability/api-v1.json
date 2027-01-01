@@ -212,6 +212,7 @@
       "household.collection": "boolean",
       "household.garden": "boolean",
       "household.id": "integer",
+      "household.learn_water_amounts": "boolean",
       "household.name": "string",
       "id": "integer",
       "locale": "string",
@@ -845,6 +846,7 @@
       "collection": "boolean",
       "garden": "boolean",
       "id": "integer",
+      "learn_water_amounts": "boolean",
       "name": "string"
     }
   },
@@ -1189,6 +1191,7 @@
       "household.collection": "boolean",
       "household.garden": "boolean",
       "household.id": "integer",
+      "household.learn_water_amounts": "boolean",
       "household.name": "string",
       "id": "integer",
       "locale": "string",
@@ -2620,6 +2623,7 @@
       "fields": {
         "collection": "boolean|null",
         "garden": "boolean|null",
+        "learn_water_amounts": "boolean|null",
         "name": "null|string"
       },
       "required": []
@@ -2629,6 +2633,7 @@
       "collection": "boolean",
       "garden": "boolean",
       "id": "integer",
+      "learn_water_amounts": "boolean",
       "name": "string"
     }
   },
@@ -2678,6 +2683,7 @@
       "household.collection": "boolean",
       "household.garden": "boolean",
       "household.id": "integer",
+      "household.learn_water_amounts": "boolean",
       "household.name": "string",
       "id": "integer",
       "locale": "string",
@@ -3166,6 +3172,7 @@
       "household.collection": "boolean",
       "household.garden": "boolean",
       "household.id": "integer",
+      "household.learn_water_amounts": "boolean",
       "household.name": "string",
       "id": "integer",
       "locale": "string",
@@ -3235,6 +3242,7 @@
       "household.collection": "boolean",
       "household.garden": "boolean",
       "household.id": "integer",
+      "household.learn_water_amounts": "boolean",
       "household.name": "string",
       "id": "integer",
       "locale": "string",
@@ -4208,6 +4216,7 @@
       "household.collection": "boolean",
       "household.garden": "boolean",
       "household.id": "integer",
+      "household.learn_water_amounts": "boolean",
       "household.name": "string",
       "id": "integer",
       "locale": "string",
@@ -4812,6 +4821,7 @@
       "household.collection": "boolean",
       "household.garden": "boolean",
       "household.id": "integer",
+      "household.learn_water_amounts": "boolean",
       "household.name": "string",
       "id": "integer",
       "locale": "string",

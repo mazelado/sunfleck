@@ -206,7 +206,13 @@ describe("today's requests", () => {
     signInAs({
       ...ada,
       milestones: false,
-      household: { id: 1, name: "Fern Gully", garden: false, collection: true },
+      household: {
+        id: 1,
+        name: "Fern Gully",
+        garden: false,
+        collection: true,
+        learn_water_amounts: true,
+      },
     });
     const { counts, stop } = countRequests();
 

@@ -144,7 +144,13 @@ describe("accessibility", () => {
   it("a part of the app that's turned off has no problems axe can find", async () => {
     signInAs({
       ...ada,
-      household: { id: 1, name: "Fern Gully", garden: false, collection: false },
+      household: {
+        id: 1,
+        name: "Fern Gully",
+        garden: false,
+        collection: false,
+        learn_water_amounts: true,
+      },
     });
     renderApp("/plants/seeds");
     await screen.findByRole("heading", { level: 1, name: "Garden" });

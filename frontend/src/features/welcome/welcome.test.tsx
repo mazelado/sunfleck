@@ -165,14 +165,29 @@ describe("first-run flow", () => {
   it("asks an Admin of a new household what they grow, which turns on parts of the app", async () => {
     let me: Me = {
       ...ada,
-      household: { id: 1, name: "Fern Gully", garden: false, collection: false },
+      household: {
+        id: 1,
+        name: "Fern Gully",
+        garden: false,
+        collection: false,
+        learn_water_amounts: true,
+      },
     };
     let sent: unknown;
     server.use(
       http.get("*/api/v1/me", () => HttpResponse.json(me)),
       http.patch("*/api/v1/household", async ({ request }) => {
         sent = await request.json();
-        me = { ...me, household: { id: 1, name: "Fern Gully", garden: true, collection: false } };
+        me = {
+          ...me,
+          household: {
+            id: 1,
+            name: "Fern Gully",
+            garden: true,
+            collection: false,
+            learn_water_amounts: true,
+          },
+        };
         return HttpResponse.json(me.household);
       }),
     );
@@ -197,7 +212,13 @@ describe("first-run flow", () => {
   it("saves nothing when what's grown is left as it was", async () => {
     signInAs({
       ...ada,
-      household: { id: 1, name: "Fern Gully", garden: false, collection: false },
+      household: {
+        id: 1,
+        name: "Fern Gully",
+        garden: false,
+        collection: false,
+        learn_water_amounts: true,
+      },
     });
     const { user } = renderApp("/welcome");
 

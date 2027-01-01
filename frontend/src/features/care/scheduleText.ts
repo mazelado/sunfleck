@@ -264,20 +264,27 @@ export function describeWaterAmount(
   if (!factor) return null;
   if (factor.code === "no_pot_size") return t("schedules.amount.noPotSize");
   const details = factor.details as Record<string, unknown>;
-  const format = (value: number) =>
-    new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(value);
+  const volume = (litres: number) => {
+    const { unit, value } = waterVolume(litres, units);
+    return t(`amounts.${unit}`, { value: formatNumber(value, locale, 2), count: value });
+  };
   if (typeof details.litres === "number") {
-    const { unit, value } = waterVolume(details.litres, units);
-    const amount = t(`amounts.${unit}`, { value: format(value), count: value });
-    return t("schedules.amount.pot", { amount });
+    const amount = volume(details.litres);
+    return typeof details.worked_out_litres === "number"
+      ? t("schedules.amount.usualPot", { amount, suggested: volume(details.worked_out_litres) })
+      : t("schedules.amount.pot", { amount });
   }
   const { unit, value } = waterDepth(Number(details.depth_mm), units);
-  const depth = t(`amounts.${unit}`, { value: format(value) });
+  const depth = t(`amounts.${unit}`, { value: formatNumber(value, locale, 2) });
   if (typeof details.bed_area_m2 === "number") {
     // A depth of water over the bed: 1 mm on 1 m² is 1 litre.
-    const bed = waterVolume(Number(details.depth_mm) * details.bed_area_m2, units);
-    const amount = t(`amounts.${bed.unit}`, { value: format(bed.value), count: bed.value });
-    return t("schedules.amount.bed", { depth, amount });
+    const amount = volume(Number(details.depth_mm) * details.bed_area_m2);
+    return typeof details.worked_out_mm === "number"
+      ? t("schedules.amount.usualBed", {
+          amount,
+          suggested: volume(details.worked_out_mm * details.bed_area_m2),
+        })
+      : t("schedules.amount.bed", { depth, amount });
   }
   return details.in_ground
     ? t("schedules.amount.ground", { depth })
