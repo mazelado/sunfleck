@@ -81,11 +81,13 @@ export function WaterAmountInput({
           }}
         />
       </Group>
-      {suggested && !isSuggested && (
+      {/* Once used it stays, disabled: gone, what's below would move under a second tap. */}
+      {suggested && (
         <Group>
           <Button
             variant="subtle"
             size="compact-sm"
+            disabled={isSuggested}
             onClick={() => {
               onChange(suggestion);
             }}

@@ -13,6 +13,7 @@ from allauth.account.adapter import get_adapter
 from allauth.account.models import EmailAddress
 from allauth.account.utils import user_pk_to_url_str
 from allauth.core import context as allauth_context
+from django.conf import settings
 from django.contrib.auth.password_validation import validate_password
 from django.core.files.base import ContentFile
 from django.db import connection, transaction
@@ -81,7 +82,9 @@ def _create_user(*, email: str, password: str, display_name: str, is_superuser: 
     user = User(
         email=normalize_email(email),
         display_name=display_name.strip(),
-        locale=translation.get_supported_language_variant(translation.get_language()),
+        locale=translation.get_supported_language_variant(
+            translation.get_language() or settings.LANGUAGE_CODE
+        ),
     )
     user.is_staff = user.is_superuser = is_superuser
     validate_password(password, user)

@@ -1112,11 +1112,13 @@ def rewrite(data: bytes, change: Callable[[dict[str, Any]], None], drop: str = "
 
 
 def first_plant(exported: dict[str, Any]) -> dict[str, Any]:
-    return next(p for p in exported["plants"] if p["nickname"] == "Monty")
+    plant: dict[str, Any] = next(p for p in exported["plants"] if p["nickname"] == "Monty")
+    return plant
 
 
 def seedlings(exported: dict[str, Any]) -> dict[str, Any]:
-    return next(p for p in exported["plants"] if p["sowing"] is not None)
+    plant: dict[str, Any] = next(p for p in exported["plants"] if p["sowing"] is not None)
+    return plant
 
 
 @pytest.mark.parametrize(

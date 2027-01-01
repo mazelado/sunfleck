@@ -116,7 +116,7 @@ def _summarize[D: (SensorDay, LocationSensorDay)](
     existing = {
         (day.sensor_id, day.date): day
         for day in model._default_manager.filter(
-            sensor__in=[sensor for sensor, _, _ in readings],
+            sensor__in=[sensor.pk for sensor, _, _ in readings],
             date__in={day for _, day, _ in readings},
         )
     }

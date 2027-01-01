@@ -239,7 +239,7 @@ def _feed(household: Household, **fields: Any) -> Fertilizer:
 
 def _again(fertilizer: Fertilizer, **fields: Any) -> FertilizerData:
     """The fertilizer as it is, with some fields changed."""
-    current = {
+    current: dict[str, Any] = {
         "name": fertilizer.name,
         "form": fertilizer.form,
         "dose_amount": fertilizer.dose_amount,
