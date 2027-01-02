@@ -1033,6 +1033,8 @@
       "fewMonths": "Hace unos meses",
       "neverOrUnknown": "Nunca, o no lo sé"
     },
+    "suggestedRoutine": "Avisarme con la rutina sugerida",
+    "suggestedRoutineHelp": "Cuándo regarla y abonarla. Puedes cambiarlo en su página.",
     "moreDetails": "Más detalles: material de la maceta, sustrato, notas",
     "openCover": "Abrir la foto de {{name}}",
     "filter": "Filtrar",

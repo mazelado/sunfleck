@@ -928,6 +928,8 @@
       "fewMonths": "A few months ago",
       "neverOrUnknown": "Never or don't know"
     },
+    "suggestedRoutine": "Remind me with the suggested routine",
+    "suggestedRoutineHelp": "When to water and fertilize it. You can change this on its page.",
     "moreDetails": "More details: pot material, soil, notes",
     "openCover": "Open the photo of {{name}}",
     "filter": "Filter",

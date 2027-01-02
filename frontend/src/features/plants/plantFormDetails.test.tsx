@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { site } from "../../test/place";
 import { montyPlant, withPlant } from "../../test/plant";
 import { renderApp } from "../../test/render";
-import { ada, apiError, server, signInAs } from "../../test/server";
+import { ada, apiError, builtinCareTypes, server, signInAs } from "../../test/server";
 
 const monstera = { id: 1, scientific_name: "Monstera", common_name: null, care_profile: null };
 const aloe = { id: 2, scientific_name: "Aloe", common_name: null, care_profile: null };
@@ -69,6 +69,78 @@ describe("the plant form", () => {
     });
     await user.click(screen.getByRole("button", { name: "Save" }));
     expect(await screen.findByText("Choose today or earlier")).toBeVisible();
+  });
+});
+
+describe("a new plant's routine", () => {
+  const water = {
+    care_type: builtinCareTypes[0],
+    mode: "predicted",
+    fixed_interval_days: null,
+    recommended: true,
+    next_due: null,
+    factors: [],
+  };
+
+  /** What's sent to add a routine, once it is. */
+  function withRoutine() {
+    signInAs(ada);
+    withSpecies();
+    withPlant(montyPlant());
+    const sent: unknown[] = [];
+    server.use(
+      http.post("*/api/v1/plants", () => HttpResponse.json(montyPlant(), { status: 201 })),
+      http.get("*/api/v1/plants/7/routine-suggestion", () => HttpResponse.json([water])),
+      http.post("*/api/v1/plants/7/routine", async ({ request }) => {
+        sent.push(await request.json());
+        return HttpResponse.json([], { status: 201 });
+      }),
+    );
+    return sent;
+  }
+
+  async function chooseMonstera(user: ReturnType<typeof renderApp>["user"]) {
+    await user.type(await screen.findByRole("combobox", { name: /^Species/ }), "Mons");
+    await user.click(await screen.findByRole("option", { name: "Monstera" }));
+  }
+
+  it("is offered once there's a species, and added with the plant", async () => {
+    const sent = withRoutine();
+    const { user } = renderApp("/plants/new");
+    expect(await screen.findByRole("combobox", { name: /^Species/ })).toBeVisible();
+    expect(screen.queryByRole("checkbox", { name: /^Remind me/ })).not.toBeInTheDocument();
+    await chooseMonstera(user);
+    expect(screen.getByRole("checkbox", { name: /^Remind me/ })).toBeChecked();
+    await user.click(screen.getByRole("button", { name: "Save" }));
+
+    expect(await screen.findByRole("heading", { name: "Monty" })).toBeVisible();
+    expect(sent).toEqual([
+      {
+        items: [{ care_type_id: 1, mode: "predicted", fixed_interval_days: null, enabled: true }],
+      },
+    ]);
+  });
+
+  it("isn't added when the box is unticked", async () => {
+    const sent = withRoutine();
+    const { user } = renderApp("/plants/new");
+    await chooseMonstera(user);
+    await user.click(screen.getByRole("checkbox", { name: /^Remind me/ }));
+    await user.click(screen.getByRole("button", { name: "Save" }));
+
+    expect(await screen.findByRole("heading", { name: "Monty" })).toBeVisible();
+    expect(sent).toEqual([]);
+  });
+
+  it("can fail without losing the plant", async () => {
+    withRoutine();
+    server.use(http.post("*/api/v1/plants/7/routine", () => apiError(403, "permission_denied")));
+    const { user } = renderApp("/plants/new");
+    await chooseMonstera(user);
+    await user.click(screen.getByRole("button", { name: "Save" }));
+
+    expect(await screen.findByRole("heading", { name: "Monty" })).toBeVisible();
+    expect(await screen.findByText("Your role doesn't allow this.")).toBeInTheDocument();
   });
 });
 

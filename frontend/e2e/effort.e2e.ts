@@ -19,7 +19,6 @@ const BUDGETS = {
   careFromPlantPage: { taps: 3, fields: 0, pages: 1 },
   findPlant: { taps: 2, fields: 1, pages: 2 },
   addPlant: { taps: 7, fields: 3, pages: 3 },
-  acceptRoutine: { taps: 1, fields: 0, pages: 0 },
   addPhoto: { taps: 2, fields: 1, pages: 1 },
   changeInterval: { taps: 4, fields: 1, pages: 1 },
   editPot: { taps: 3, fields: 1, pages: 3 },
@@ -139,7 +138,7 @@ test("find a plant by name", async () => {
   });
 });
 
-test("add a plant to a room, with its species", async () => {
+test("add a plant to a room, with its species and suggested routine", async () => {
   await startOn("/", "Today");
   await withinBudget(page, BUDGETS.addPlant, async (effort) => {
     await effort.tap(nav().getByRole("link", { name: "Plants" }));
@@ -152,13 +151,7 @@ test("add a plant to a room, with its species", async () => {
     await effort.tap(page.getByText("A few days ago", { exact: true })); // a chip
     await effort.tap(page.getByRole("button", { name: "Save" }));
     await expect(page.getByRole("heading", { name: "Monty", level: 1 })).toBeVisible();
-  });
-});
-
-test("accept a new plant's suggested routine", async () => {
-  // On the new plant's page, where the last task left off.
-  await withinBudget(page, BUDGETS.acceptRoutine, async (effort) => {
-    await effort.tap(page.getByRole("button", { name: "Add to the schedule" }));
+    // Its suggested routine came with it.
     await expect(page.getByRole("button", { name: /^Water schedule: / })).toBeVisible();
   });
 });

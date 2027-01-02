@@ -32,6 +32,8 @@ export interface PlantFormValues {
   /** New plants: about how many days ago it was last watered and fertilized; "" if not known. */
   lastWatered: string;
   lastFertilized: string;
+  /** New plants: whether to add the routine suggested for it. */
+  suggestedRoutine: boolean;
 }
 
 /** The lights that reach a plant, as the form shows them. */
@@ -109,5 +111,6 @@ export function plantFormValues(
     careProfileKey: plant?.care_profile?.chosen ? plant.care_profile.key : null,
     lastWatered: "",
     lastFertilized: "",
+    suggestedRoutine: true,
   };
 }
